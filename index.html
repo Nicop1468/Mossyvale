@@ -82,7 +82,7 @@
 #door25 #note25{font-size:14px;line-height:1.35;color:#68472a;margin:0}
 #door25 button:disabled{opacity:.62}
 @media(max-width:620px){#door25{padding:14px;justify-items:center}#door25 form{padding:20px;gap:9px}}
-</style>
+@media(min-width:950px){.pack .tiles .tile svg{height:45px;width:45px}.pack .tiles .tile{padding:6px;min-height:0}} </style>
 <section id="door25">
 <form id="login25">
 <div><h1>❧ Mossyvale</h1><div style="text-align:center;letter-spacing:2px;font:small-caps 16px Georgia">Les Gardiens de la Vallée</div></div>
@@ -93,7 +93,7 @@
 <p role="status" id="note25">Retrouve ta partie sur tous tes appareils en te connectant au même compte.</p>
 <button id="submit25">Se connecter</button>
 <button type="button" id="guest25">Essayer sans sauvegarde</button>
-<small>0.26　·　Une partie en ligne par compte</small>
+<small>0.27　·　Une partie en ligne par compte</small>
 </form>
 </section>
 <script>/*MIT License
@@ -876,7 +876,7 @@ function closeUI(){if(!S.name||battle||intro)return;handlers=[];barUpdate();$('v
 function barUpdate(){
 let m=Math.floor(S.clock%1440),a=S.team[0],txt=seasons[season()]+' '+(day()%7+1)+' · '+(m<360||m>=1140?'🌙 ':['☀️ ','☁️ ','🌧️ '][S.sky])+String(Math.floor(m/60)).padStart(2,'0')+' h '+String(m%60).padStart(2,'0')+' · '+(!S.sky&&(m<360||m>=1140)?'Clair':weather[S.sky])
 if($('time').textContent!=txt)$('time').textContent=txt
-$('coins').textContent='🪙 '+S.money;statusBars(a);$('zone').textContent=room>=0?places[room]:isles18[isle18(pos.x,pos.z)]?.[2]||lands[region(pos.x,pos.z)]||''
+$('coins').textContent='🪙 '+S.money;statusBars(a);$('zone').textContent=room===0?'Chez '+S.name+' · Privé':room>=0?places[room]:isles18[isle18(pos.x,pos.z)]?.[2]||lands[region(pos.x,pos.z)]||''
 }
 function follow(){scene.remove(buddy);buddy=pet(scene,S.team[0].i,S.team[0].rare);grow(buddy,S.team[0]);buddy.position.copy(pos);for(let [x,z] of [[-1,0],[1,0],[0,1],[0,-1]])if(free(pos.x+x,pos.z+z)){buddy.position.set(pos.x+x,room<0?groundY(pos.x+x,pos.z+z):0,pos.z+z);break}buddy.visible=!battle}
 follow()
@@ -890,7 +890,7 @@ show('Paramètres',line('volume','Volume',0,1,.05)+line('sensitivity','Sensibili
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 0.26 · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 0.27 · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -917,7 +917,19 @@ note(204,.25);b.log='Le cocon s’ouvre !';locked=false;enemyResponse(4,b,b.a,b.
 function help(){show('Carnet de voyage','<p id=hello></p><p><b>F</b> pour décoller et atterrir, <b>M</b> pour la montgolfière. Vise les spirales bleues pour gagner de la hauteur. Sur chaque île, cherche une corde au sud.</p><p><b>V</b> pour changer de vue. En immersion, maintiens le clic en déplaçant la souris pour regarder autour de toi. Les flèches gauche et droite tournent la caméra.</p><p><b>ZQSD ou flèches</b> pour marcher, <b>Maj</b> pour courir, <b>Espace</b> pour sauter. Secoue les arbres pour leurs fruits. Les touches <b>1 à 6</b> ouvrent les menus. Clique au sol pour avancer ou sur un lieu pour le rejoindre. Utilise la molette pour zoomer.</p><p><b>E ou clic sur le bouton vert</b> pour interagir à proximité. Échap ferme les menus.</p><p>Va vers une créature pour l’affronter. Affaiblis-la puis lance un cocon. À zéro PV, passe au centre de soins.</p><p>Carte → Explorer les 4 régions permet de rejoindre les nouveaux sanctuaires. Clique sur l’heure pour les fêtes et le marché. Chez toi, cuisine et place des meubles. Clique sur le nom de ton compagnon en bas à droite pour le caresser, le nourrir ou le faire évoluer. Fais un vœu chaque jour à la fontaine. Les vaches et moutons vivent au nord-ouest. Au nord-est, longe la rivière pour trouver la cascade. Les habitants peuvent te donner leurs horaires. Le potager est à l’ouest et le lac au sud-est. La carte permet de rejoindre les lieux à pied. Tu peux fabriquer des objets dans le sac.</p><small>'+cloud25.status+'</small><br>'+btn('Explorer',closeUI,'green'));$('hello').textContent='Bienvenue, '+S.name+' !'}
 function award(){let tests=[['Nouvelle amitié',S.caught],['Pêche du jour',S.fished],['Main verte',S.grown],['Artisan',S.crafted],['Champion',S.champ],['Naturaliste',Object.keys(S.seen).length>=10]]
 for(let [n,v] of tests)if(v&&!S.medals.includes(n)){S.medals.push(n);S.money+=20;msg('🏅 '+n+' · +20 pièces')}save();return tests}
-function use(k,n=1){if(S.bag[k]<n){msg('Il manque '+(n-S.bag[k])+' × '+k);return false}S.bag[k]-=n;return true}
+const fruits27=['Baie Tise','Baie Pierre','Baie Thoven','Baie Lune','Baie Gonia','Baie Casse']
+const tint27=['#e24f52','#5b88df','#ad58c5','#f8c243','#f77f51','#62c595']
+function count27(k){return k==='Baies'?fruits27.reduce((v,f)=>v+S.bag[f],0):S.bag[k]}
+for(let store of [S.bag,S.chest])if(store){
+ for(let f of fruits27)store[f]??=0
+ if(store.Baies){store[fruits27[0]]+=store.Baies}
+ delete store.Baies
+}
+function use(k,n=1){
+ if(k==='Baies'){
+  if(count27(k)<n){msg('Il manque '+(n-count27(k))+' baie(s)');return false}
+  for(let f of fruits27){let v=Math.min(n,S.bag[f]);S.bag[f]-=v;n-=v;if(!n)break}return true
+ }if(S.bag[k]<n){msg('Il manque '+(n-S.bag[k])+' × '+k);return false}S.bag[k]-=n;return true}
 function menu(i){handlers=[];[bag,team,atlas,journal,map,bicycle][i]()}
 const squares=[[0,283],[285,559],[559,883],[885,1196],[1201,1487],[1488,1774],[0,273],[274,581],[581,888],[890,1180],[1181,1493],[1493,1774],[0,305],[307,586],[589,883],[884,1163],[1164,1480],[1483,1774]]
 function portrait(a,size=64){if(a.i>=18)return birdPortrait18(a,size);
@@ -953,25 +965,29 @@ Potion:['#f5dce7','Redonne 20 PV au compagnon qui te suit. Également utilisable
 Poisson:['#d4ecef','À cuisiner chez toi ou au café avec une baie ou une carotte.','<path fill="#61b2ca" d="M6 32Q20 4 45 26L60 15L56 32L60 49L45 38Q21 60 6 32Z"/><path fill="#a4d5da" d="M7 33Q26 43 45 35Q21 58 7 33Z"/><circle fill="#483336" cx="18" cy="28" r="3"/><path d="M26 21Q34 32 26 42M34 27l5 4-5 5"/>'],
 Carotte:['#ffebc1','Une racine croquante à manger, à cuisiner ou à transformer en potion.','<path fill="#7fac45" d="M35 21Q26 0 42 5L43 14Q54-3 58 8L51 19Q68 18 57 29L39 30Z"/><path fill="#f99035" d="M9 56Q2 49 27 18Q38 11 48 29Q48 42 9 56Z"/><path d="M23 25l9 6m-15 4 5 4m8 6-4-4"/>'],
 Cristal:['#d6eeeb','Pierre précieuse à vendre en boutique ou à offrir à Léo pour sa quête.','<path fill="#65c6ca" d="M11 34L32 4L53 34L32 60Z"/><path fill="#beeee1" d="M11 34L32 4L25 35L32 60Z"/><path fill="#4a95ad" d="M25 35L53 34L32 60Z"/><path stroke="white" d="M48 4v14M41 11h14"/>']}
+fruits27.forEach((f,i)=>{
+ let [bg,desc,art]=supplies.Baies
+ supplies[f]=[tint27[i]+'33',['La préférée des farceurs.','Croquante comme un petit galet.','Un parfum de symphonie.','Dorée comme un croissant de lune.','Une douceur du verger.','Un fruit à picorer.'][i]+' '+desc,art.replace('#e24f52',tint27[i]).replace('#f17461',tint27[i]).replace('#cc3c50',tint27[i])]
+})
 function supply(k){return '<svg viewBox="0 0 64 64" aria-hidden="true">'+supplies[k][2]+'</svg>'}
-function eat(k){if(S.food>=99.96)return msg('Tu as déjà bien mangé.');if(!use(k))return;S.food=Math.min(100,S.food+(k=='Baies'?22:36));save();barUpdate();note(610,.23);bag(k)}
-function bag(k='Baies'){
+function eat(k){if(S.food>=99.96)return msg('Tu as déjà bien mangé.');if(!use(k))return;S.food=Math.min(100,S.food+(fruits27.includes(k)?22:36));save();barUpdate();note(610,.23);bag(k)}
+function bag(k=fruits27[0]){
 let a=S.team[0],grid=Object.entries(S.bag).filter(([n])=>supplies[n]).map(([n,v])=>'<div class="tile '+(n==k?'sel':'')+'" role="button" tabindex=0 onkeydown="if(event.key===\'Enter\')this.click()" onclick="bag(\''+n+'\')">'+supply(n)+'<i>'+v+'</i>'+n+'</div>').join('')
 let left='<div><div class=tiles>'+grid+'</div><p class=kicker>Atelier</p>'+btn('Cocon<br><small>1 bois + 1 baie</small>',()=>craft('Cocon','Bois','Baies'))+btn('Potion<br><small>1 baie + 1 carotte</small>',()=>craft('Potion','Baies','Carotte'))+'</div>'
-let actions=(['Baies','Carotte'].includes(k)?btn('Manger · +'+(k=='Baies'?22:36),()=>eat(k),'green'):'')+(['Potion','Baies'].includes(k)?btn('Soigner · +'+(k=='Baies'?6:20)+' PV',()=>heal(k,k=='Baies'?6:20)):'')
+let actions=([...fruits27,'Carotte'].includes(k)?btn('Manger · +'+(fruits27.includes(k)?22:36),()=>eat(k),'green'):'')+(['Potion',...fruits27].includes(k)?btn('Soigner · +'+(fruits27.includes(k)?6:20)+' PV',()=>heal(k,fruits27.includes(k)?6:20)):'')
 show('Sac à dos','<span class=counter>'+Object.values(S.bag).reduce((a,b)=>a+b,0)+' objets</span>　'+S.money+' pièces<div class=split>'+left+'<div class=focus><div class=art style="background:'+supplies[k][0]+'">'+supply(k)+'</div><h2>'+k+' × '+S.bag[k]+'</h2><p>'+supplies[k][1]+'</p>'+meter('Ta faim',S.food,100,'hunger')+meter(title(a)+' · PV',a.hp,max(a))+actions+'<p><small>Une jauge pleine signifie que tu as bien mangé. Sous 20, tu ralentis légèrement à pied.</small></p></div></div>','pack')}
 
 
-function craft(out,a,b){if(!S.bag[a]||!S.bag[b])return msg('Ressources insuffisantes');S.bag[a]--;S.bag[b]--;S.bag[out]++;S.crafted=true;award();bag()}
+function craft(out,a,b){if(!count27(a)||!count27(b))return msg('Ressources insuffisantes');use(a);use(b);S.bag[out]++;S.crafted=true;award();bag()}
 function heal(k,h){let a=S.team[0];if(a.hp==max(a))return msg('Déjà en pleine forme');if(use(k)){a.hp=Math.min(max(a),a.hp+h);save();bag()}}
 
 const spots=['Pré ouest','Village','Ponton','Ferme','Arène','Serre','Forêt du nord','Donjon','Grotte','Clairière du sud','Champs du sud · nuit','Rive ouest du lac · pluie','Cascade · nuit après l’arène et les deux portes du donjon','Ruines du soleil','Pics de givre','Bois des lanternes','Temple de l’aube · après le défi','Port Corail',...isles18.map(a=>a[2])]
 
 function renewQuests(){S.qday??={};for(let i in S.quests)if(S.quests[i]==2&&S.qday[i]!==day())delete S.quests[i]}
 function journal(){renewQuests();let how=['Capture une créature avec un cocon','Attrape un poisson au ponton','Récolte des carottes au potager','Fabrique un objet à l’atelier, dans le sac','Remporte le défi du champion','Possède '+Math.min(10,Object.keys(S.seen).length)+'/10 espèces différentes']
-show('Quêtes','<p><b>Habitants</b></p>'+jobs.map(([n,k,v],i)=>{let q=S.quests[i],f=S.friends[i]||0;return '<div class=row><span><b>'+n+'</b> · ♥ '+f+'<br><small>'+(q==2?'✓ Aidé aujourd’hui · revient demain':q?v+' × '+k+' ('+S.bag[k]+'/'+v+') · +'+reward23(k,v)+' pièces'+(S.bag[k]>=v?' · <b>prêt à donner</b>':''):'A peut-être besoin d’un coup de main')+'</small></span>'+(q==2?'':btn('Y aller',()=>{let p=items.find(a=>a.label==n);if(p){closeUI();if(room>=0)leave();go(p.x,p.z,p)}}))+'</div>'}).join('')+'<p><b>🏅 Succès</b> · 20 pièces chacun</p>'+award().map(([n,v],i)=>'<div>'+(v?'✓ ':'○ ')+'<b>'+n+'</b><br><small>'+how[i]+'</small></div>').join(''))}
+show('Quêtes','<p><b>Habitants</b></p>'+jobs.map(([n,k,v],i)=>{let q=S.quests[i],f=S.friends[i]||0;return '<div class=row><span><b>'+n+'</b> · ♥ '+f+'<br><small>'+(q==2?'✓ Aidé aujourd’hui · revient demain':q?v+' × '+k+' ('+count27(k)+'/'+v+') · +'+reward23(k,v)+' pièces'+(count27(k)>=v?' · <b>prêt à donner</b>':''):'A peut-être besoin d’un coup de main')+'</small></span>'+(q==2?'':btn('Y aller',()=>{let p=items.find(a=>a.label==n);if(p){closeUI();if(room>=0)leave();go(p.x,p.z,p)}}))+'</div>'}).join('')+'<p><b>🏅 Succès</b> · 20 pièces chacun</p>'+award().map(([n,v],i)=>'<div>'+(v?'✓ ':'○ ')+'<b>'+n+'</b><br><small>'+how[i]+'</small></div>').join(''))}
 function talk(i){renewQuests();let [n,k,v,t]=jobs[i],q=S.quests[i]
-show(n+' · ♥ '+(S.friends[i]||0),'<p>'+(q==2?'Merci pour ton aide ! Tu repasses demain ?':t+' Tu aurais '+v+' × '+k+' pour moi ?')+'</p>'+(q==2?'':btn(q?'Donner · +'+reward23(k,v)+' pièces':'Je vais chercher ça',()=>{if(q){if(!use(k,v))return;let r=reward23(k,v);S.money+=r;S.quests[i]=2;(S.qday??={})[i]=day();S.friends[i]=Math.min(100,(S.friends[i]||0)+25);msg('Merci ! +'+r+' pièces')}else{S.quests[i]=1;msg('Quête ajoutée au carnet')}closeUI()}))+btn('Une piste ?',()=>msg(['Cherche les buissons aux fruits rouges.','Ramasse les bûches près des chemins.','Essaie le ponton au sud-est.','Sème dans le potager à l’ouest.','Fouille la grotte de jade.'][i]))+btn('Offrir une baie',()=>gift(i))+btn('Mes horaires',()=>timetable(i))+btn('À plus tard',closeUI))}
+show(n+' · ♥ '+(S.friends[i]||0),'<p>'+(q==2?'Merci pour ton aide ! Tu repasses demain ?':t+' Tu aurais '+v+' × '+k+' pour moi ?')+'</p>'+(q==2?'':btn(q?'Donner · +'+reward23(k,v)+' pièces':'Je vais chercher ça',()=>{if(q){if(!use(k,v))return;let r=reward23(k,v);S.money+=r;S.quests[i]=2;(S.qday??={})[i]=day();S.friends[i]=Math.min(100,(S.friends[i]||0)+25);msg('Merci ! +'+r+' pièces')}else{S.quests[i]=1;msg('Quête ajoutée au carnet')}closeUI()}))+btn('Une piste ?',()=>msg(['Cherche les buissons aux fruits colorés.','Ramasse les bûches près des chemins.','Essaie le ponton au sud-est.','Sème dans le potager à l’ouest.','Fouille la grotte de jade.'][i]))+btn('Offrir une baie',()=>gift(i))+btn('Mes horaires',()=>timetable(i))+btn('À plus tard',closeUI))}
 function map(){
 $('toast').hidden=true;let list=[...places.slice(0,13),'Potager','Ponton','Fontaine','Caresser Praline','Cascade'],dest=list.map((n,i)=>i<13?items[i]:items.find(a=>a.label.startsWith(n)))
 function choose(q){closeUI();if(room>=0)leave();go(q.x,q.z,q)}
@@ -989,7 +1005,7 @@ for(let z of [-.49,.49]){let tire=mesh(bike,new T.TorusGeometry(.31,.059,8,20),d
 B(bike,blue,0,.77,.45,.65,.06,.06);bike.visible=false
 function bicycle(){stand();if(room>=0)return msg('Le vélo reste dehors');if(!S.bike)return show('Petit vélo','<p>Double ta vitesse sur les chemins de la vallée.</p>'+btn('Acheter · 50 pièces',()=>{if(S.money<50)return msg('Pas assez de pièces');S.money-=50;S.bike=true;closeUI();bicycle()}));ride=!ride;bike.visible=ride;msg(ride?'En selle !':'À pied')}
 
-function shop(){show('Boutique · '+S.money+' pièces','<p>Acheter</p>'+Object.entries({Cocon:8,Potion:6,Graine:2,Baies:3,Bois:4}).map(([k,v])=>btn(k+' · '+v,()=>{if(S.money<v)return msg('Pas assez de pièces');S.money-=v;S.bag[k]++;save();shop()})).join('')+'<p>Vendre</p>'+Object.entries({Poisson:9,Carotte:5,Cristal:12,Baies:2,Bois:2}).map(([k,v])=>btn(k+' × '+S.bag[k]+' · +'+v,()=>{if(use(k)){S.money+=v;save();shop()}})).join(''))}
+function shop(){show('Boutique · '+S.money+' pièces','<p>Acheter</p>'+Object.entries({Cocon:8,Potion:6,Graine:2,...Object.fromEntries(fruits27.map(f=>[f,3])),Bois:4}).map(([k,v])=>btn(k+' · '+v,()=>{if(S.money<v)return msg('Pas assez de pièces');S.money-=v;S.bag[k]++;save();shop()})).join('')+'<p>Vendre</p>'+Object.entries({Poisson:9,Carotte:5,Cristal:12,...Object.fromEntries(fruits27.map(f=>[f,2])),Bois:2}).map(([k,v])=>btn(k+' × '+S.bag[k]+' · +'+v,()=>{if(use(k)){S.money+=v;save();shop()}})).join(''))}
 function rest(price=0,h=0){if(S.money<price)return msg('Pas assez de pièces');S.money-=price;S.clock+=h;for(let a of [...S.team,...S.box])a.hp=max(a);save();msg('Toute l’équipe est en forme !')}
 function dungeon(){
 let n=S.depth||0
@@ -1027,7 +1043,7 @@ function gift(i){if(S.gifts[i]===day())return msg('Déjà un cadeau aujourd’hu
 if(!use('Baies'))return;S.gifts[i]=day();S.friends[i]=Math.min(100,(S.friends[i]||0)+20);if(S.friends[i]>=40){S.bag.Cocon+=3;msg('Un cadeau en retour · +3 cocons')}save();talk(i)}
 function cook(){let recipes=[['Soupe du potager','Carotte','Baies',15],['Truite rôtie','Poisson','Carotte',35],['Bouillon du lac','Poisson','Baies',22]]
 bonds23.forEach((v,i)=>{if(S.bond?.[i])recipes.push(v.recipe)})
-show('Cuisine','<p>Un repas te rassasie et soigne toute l’équipe.</p>'+recipes.map(([n,k,l,v])=>btn(n+' · +'+v+' PV<br><small>'+k+' × 1 + '+l+' × 1</small>',()=>{if(!S.bag[k]||!S.bag[l])return msg('Ingrédients insuffisants');S.bag[k]--;S.bag[l]--;S.food=100;for(let a of S.team)a.hp=Math.min(max(a),a.hp+v);closeUI();msg('Bon appétit !')})).join(''))}
+show('Cuisine','<p>Un repas te rassasie et soigne toute l’équipe.</p>'+recipes.map(([n,k,l,v])=>btn(n+' · +'+v+' PV<br><small>'+k+' × 1 + '+l+' × 1</small>',()=>{if(!count27(k)||!count27(l))return msg('Ingrédients insuffisants');use(k);use(l);S.food=100;for(let a of S.team)a.hp=Math.min(max(a),a.hp+v);closeUI();msg('Bon appétit !')})).join(''))}
 const designs=['Fauteuil','Table basse','Ficus','Lampe','Coussin','Canapé','Lit douillet','Bibliothèque','Chaise','Table dressée','Cheminée','Commode','Bureau','Aquarium','Coffre','Panier du compagnon','Horloge']
 function furniture(){
 if(!furnishings)furnishings=group(rooms[0]);furnishings.clear()
@@ -1050,7 +1066,7 @@ S.money-=90;S.large=true;S.decor.forEach(v=>v[1]*=1.45);save();let old=rooms[0];
 
 
 function service(){if(in21())return door21();if(room==17)return shop();if(room==18)return cook();if(room==19)return rest();switch(room){
-case 0:return show('Chez moi','<p>Décore ton petit nid.</p>'+btn('Placer des meubles',layout)+btn('Cuisiner',cook)+(S.large?'':btn('Agrandir · 90 pièces',enlarge))+btn('Style de la maison',style10)+btn('Dormir 8 h',()=>{rest(0,480);closeUI()}))
+case 0:return show('Chez moi','<p>La porte est la même pour tous. Tes meubles, ton coffre et tes couleurs restent chez toi.</p>'+btn('Placer des meubles',layout)+btn('Cuisiner',cook)+(S.large?'':btn('Agrandir · 90 pièces',enlarge))+btn('Style de la maison',style10)+btn('Dormir 8 h',()=>{rest(0,480);closeUI()}))
 case 1:return rest()
 case 2:return shop()
 case 3:return show('Café du pré',btn('Cuisiner',cook)+'<p>Le goûter maison redonne 20 PV.</p>'+btn('Échanger une baie',()=>{if(S.team[0].hp==max(S.team[0]))return msg('Déjà en forme');if(use('Baies')){S.team[0].hp=Math.min(max(S.team[0]),S.team[0].hp+20);closeUI()}})+btn('Parler à Mina',()=>talk(2)))
@@ -1130,14 +1146,14 @@ for(let j=0;j<3;j++)C(f,wood,4.46+j*.32,1.61,1.28,.081,3.4,.081).rotation.z=-.21
 batch(f)}
 
 
-function enter(i){if(i>=11&&i<=16)iris20(i);yaw=0;pitch=-.09;stand();save();room=i;target=null;world.visible=false;ride=bike.visible=false;zoom=5.8;resize();pos.set(0,0,2.1);follow()
+function enter(i){if(i>=11&&i<=16)iris20(i);yaw=0;pitch=-.09;stand();save();room=i;cloud25.walk?.pause();target=null;world.visible=false;ride=bike.visible=false;zoom=5.8;resize();pos.set(0,0,2.1);follow()
 if(in21())return change21(0)
 if(!rooms[i]){
 let a=group(scene),c=[red,blue,gold,'#ca7466','#9382bd'][i%5],rock=i>10
 rooms[i]=a;B(a,rock?'#6c686e':'#d99d66',0,-.17,0,12,.32,9)
 furnish(a,i>=17?[2,3,7][i-17]:i,c)
 B(a,gold,0,.05,4,2,.12,.91);if(i==0){if(S.large)for(let child of a.children){child.scale.x*=1.45;child.position.x*=1.45}furniture()}}
-indoor=rooms[i];if(i==0&&S.large){zoom=7.65;resize()}indoor.visible=true;msg(places[i])}
+indoor=rooms[i];if(i==0&&S.large){zoom=7.65;resize()}indoor.visible=true;msg(i===0?'Chez '+S.name+' · Intérieur privé':places[i])}
 function leave(){if(hall21){hall21=null;guide21.hidden=true;near=null;jy=vy=0;}if(room>=11&&room<=16)iris20(room);yaw=room==15||room==16?0:Math.PI;pitch=-.05;placing=null;indoor.visible=false;world.visible=true;room=-1;pos.set(S.x,0,S.z);follow();zoom=8;resize();target=null}
 function collect(id,k,n){if(S.cool[id]>S.clock)return msg('Reviens dans '+Math.ceil((S.cool[id]-S.clock)/3)+' s');S.cool[id]=S.clock+90;S.bag[k]+=n;save();msg('+'+n+' × '+k)}
 let crops=group(world,-16,0,2.73)
@@ -1157,10 +1173,10 @@ let ox=x,oz=z
 for(let n=1;n<180;n++){
 if(free(x,z)&&!wet(x,z,.85)&&!roofs(x,z,.78)&&dist(x,z,16,16)>5.71&&arbors.every(([u,v])=>dist(x,z,u,v)>1.24)&&items.slice(0,13).every(q=>dist(x,z,q.x,q.z)>1.58)&&dist(x,z,-3.93,3.55)>2.02&&dist(x,z,5.71,-16.31)>1.6)break
 x=ox+.37*Math.sqrt(n)*Math.cos(n*2.39);z=oz+.37*Math.sqrt(n)*Math.sin(n*2.39)}
-resources[j]=[x,z];let a=group(world,x,groundY(x,z),z),berry=j%3!=0
-if(berry){L(a,leaf,0,.37,0,1.37,.91,1.1);for(let k=0;k<5;k++)O(a,red,.41*Math.cos(k*2),.68,.37*Math.sin(k*2),.24,.24,.24)}
+resources[j]=[x,z];let a=group(world,x,groundY(x,z),z),berry=j%3!=0,fruitIndex=(j-Math.floor(j/3)-1)%6
+if(berry){L(a,leaf,0,.37,0,1.37,.91,1.1);for(let k=0;k<5;k++)O(a,tint27[fruitIndex],.41*Math.cos(k*2),.68,.37*Math.sin(k*2),.24,.24,.24)}
 else C(a,wood,0,.24,0,.46,1.16,.46).rotation.z=1.46
-item(x,z,berry?'Cueillir':'Ramasser',()=>collect('r'+j,berry?'Baies':'Bois',2),a).rid='r'+j}
+item(x,z,berry?'Cueillir · '+fruits27[fruitIndex]:'Ramasser',()=>collect('r'+j,berry?fruits27[fruitIndex]:'Bois',2),a).rid='r'+j}
 for(let [x,z] of [[-19,-7],[7,15],[-9,2.1],[20,-11]])item(x,z,'Fouiller l’herbe',()=>{let id='h'+x;if(S.cool[id])return msg('Déjà fouillé');S.cool[id]=1;S.money+=25;S.bag.Cocon+=2;msg('Trésor ! +25 pièces et 2 cocons');save()})
 const animals=[],benches=[],schedule=[
 [9,13,3,8,9],[10,14,2,11,10],[7,3,3,2,7],[7,8,4,13,7],[10,5,3,6,10]]
@@ -1245,7 +1261,7 @@ K(o,gold,s*.15,1.14,.14,.123,.23,.14)}
 O(o,a.rare?'#8affdf':gold,0,.26,.464,.16,.17,.08);o.userData.big=true}
 function care(){let a=S.team[0],aff=a.aff||0
 function bond(n){a.aff=Math.min(100,(a.aff||0)+n);save();note(790,.23);care()}
-show(title(a),'<p>Niv. '+a.l+' · '+types[a.i%3]+' · '+a.hp+'/'+max(a)+' PV</p>♥ Affection · '+aff+'/100<div class=bar><div style="width:'+aff+'%;background:#df8092"></div></div><p>Une caresse toutes les 30 secondes de jeu. Dès 50 points, ton ami gagne 25 % d’expérience en plus.</p>'+btn('Caresser',()=>{if(a.hug>S.clock)return msg('Encore '+Math.ceil((a.hug-S.clock)/3)+' s de promenade');a.hug=S.clock+90;bond(10)})+btn('Offrir une baie · '+S.bag.Baies,()=>{if(aff==100&&a.hp==max(a))return msg('Ton ami est rassasié');if(use('Baies')){a.hp=Math.min(max(a),a.hp+8);bond(15)}})+(a.evo?'<p>Forme évoluée · +8 PV et +3 de puissance.</p>':'<p>Évolution en '+evolvedNames[a.i]+' au niveau 5 avec 40 points d’affection.</p>'+btn('Faire évoluer',()=>{if(a.l<5||aff<40)return msg('Niveau 5 et 40 points d’affection requis');a.evo=true;a.hp=max(a);follow();closeUI();msg('Bienvenue, '+title(a)+' !');[523,659,784,1047].forEach((n,j)=>setTimeout(()=>note(n,.6),j*130))},'green'))+'<br>'+btn('Équipe',team))}
+show(title(a),'<p>Niv. '+a.l+' · '+types[a.i%3]+' · '+a.hp+'/'+max(a)+' PV</p>♥ Affection · '+aff+'/100<div class=bar><div style="width:'+aff+'%;background:#df8092"></div></div><p>Une caresse toutes les 30 secondes de jeu. Dès 50 points, ton ami gagne 25 % d’expérience en plus.</p>'+btn('Caresser',()=>{if(a.hug>S.clock)return msg('Encore '+Math.ceil((a.hug-S.clock)/3)+' s de promenade');a.hug=S.clock+90;bond(10)})+btn('Offrir une baie · '+count27('Baies'),()=>{if(aff==100&&a.hp==max(a))return msg('Ton ami est rassasié');if(use('Baies')){a.hp=Math.min(max(a),a.hp+8);bond(15)}})+(a.evo?'<p>Forme évoluée · +8 PV et +3 de puissance.</p>':'<p>Évolution en '+evolvedNames[a.i]+' au niveau 5 avec 40 points d’affection.</p>'+btn('Faire évoluer',()=>{if(a.l<5||aff<40)return msg('Niveau 5 et 40 points d’affection requis');a.evo=true;a.hp=max(a);follow();closeUI();msg('Bienvenue, '+title(a)+' !');[523,659,784,1047].forEach((n,j)=>setTimeout(()=>note(n,.6),j*130))},'green'))+'<br>'+btn('Équipe',team))}
 function available(i){let h=S.clock%1440;return i==10?h>=1140||h<360:i==11?S.sky==2:i==12?(h>=1140||h<360)&&S.champ&&S.depth==2:true}
 function motion(o,i,t,base=1){
 let u=t*(2.15+i*.17)+i,wave=Math.sin(u),breathe=Math.cos(u)*.032
@@ -1379,7 +1395,7 @@ pos.y=room<0?deck(pos.x,pos.z)+groundY(pos.x,pos.z):0;let b=buddy.position,d=dis
 }
 let rain=new T.InstancedMesh(box,new T.MeshBasicMaterial({color:'#d2efff',transparent:true,opacity:.58}),400),dummy=new T.Object3D();scene.add(rain)
 let last=performance.now(),next=0
-function loop(now){requestAnimationFrame(loop);let dt=Math.min(.09,(now-last)/1000);last=now;tick+=dt;scene21(dt);animate20();arrival20();skyUpdate18(dt);if(run17)return frame17(dt);breeze17()
+function loop(now){requestAnimationFrame(loop);let dt=Math.min(.09,(now-last)/1000);last=now;tick+=dt;cloud25.walk?.frame(dt);scene21(dt);animate20();arrival20();skyUpdate18(dt);if(run17)return frame17(dt);breeze17()
 if(battle){particles();fxBattle();rain.visible=false;sun.intensity=2;sky.intensity=1.75;sky.color.set('#fffaff');duo.children.forEach((v,i)=>{v.position.y=.12+Math.sin(tick*4+i)*.053+Math.max(0,1-(tick-(i?battle.hit:battle.jump||-2)||3)*3)*.51;motion(v,i?battle.e.i:battle.a.i,tick,1.77)});if(battle.capturing)podFrame();if(battle)camera(0,.31);return}
 if($('veil').hidden){S.food=Math.max(0,S.food-dt*.119);S.clock+=dt*3;if(flight18)fly18(dt);else move(dt);rig19(tick,dt);if(battle)return
 if(Math.floor(S.clock/180)!=lastWeather){lastWeather=Math.floor(S.clock/180);S.sky=(S.sky+1)%3}
@@ -1432,7 +1448,7 @@ for(let s of [-1,0,1])B(root,wing,s*.05,.02,-.27,.045,.02,.24).rotation.y=-s*.3
 let wings=[-1,1].map(s=>{let a=group(root,s*.09,.03,0),t=group(a,s*.3,0,0);O(a,body,s*.15,0,0,.34,.035,.22);O(t,wing,s*.14,0,-.03,.32,.025,.15);return [a,t,s]})
 root.userData={wings};skin(root,'plume');return root}
 function flap(b,v){for(let [a,t,s] of b.userData.wings){a.rotation.z=s*v;t.rotation.z=s*v*.7}}
-arbors.forEach(([x,z,h],j)=>{if(items.some(q=>dist(x,z,q.x,q.z)<2.4))return;item(x,z,'Secouer l’arbre',()=>{let id='a'+j;if(S.cool[id]>S.clock)return msg('Plus de fruits pour le moment');S.cool[id]=S.clock+720;S.bag.Baies+=2;S.shaken=(S.shaken||0)+1;fall={x,z,h,t:0};note(150,.25,.08,90);msg('+2 × Baies');save()},null,1.4)})
+arbors.forEach(([x,z,h],j)=>{if(items.some(q=>dist(x,z,q.x,q.z)<2.4))return;item(x,z,'Secouer l’arbre',()=>{let id='a'+j;if(S.cool[id]>S.clock)return msg('Plus de fruits pour le moment');S.cool[id]=S.clock+720;let fruit=fruits27[j%6];S.bag[fruit]+=2;S.shaken=(S.shaken||0)+1;fall={x,z,h,t:0};note(150,.25,.08,90);msg('+2 × '+fruit);save()},null,1.4)})
 function stepSound(kind){if(!audioCtx||mute||!opts.volume)return
 let [f,len,vol]={bois:[320,.07,.5],neige:[2600,.16,.22],eau:[1100,.18,.35],chemin:[1700,.06,.28],herbe:[650,.1,.22]}[kind],n=Math.floor(audioCtx.sampleRate*len),b=audioCtx.createBuffer(1,n,audioCtx.sampleRate),d=b.getChannelData(0)
 for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**2
@@ -1619,7 +1635,7 @@ const journal0=journal;journal=function(){renewQuests();variants();journal0();le
 $('panel').insertAdjacentHTML('beforeend','<p>Défis du jour · 30 pièces chacun</p>'+goals.map(([k,n,t])=>{let v=Math.min(t,(S[k]||0)-d.base[k]);return '<div class=row>'+n+' · '+v+'/'+t+(d.done[k]?' · Reçu':v>=t?btn('Récupérer',()=>{d.done[k]=1;S.money+=30;save();journal()}):'')+'</div>'}).join(''))}
 const tracker=document.createElement('div');tracker.style.cssText='position:fixed;left:12px;top:90px;max-width:240px;background:#fff9e9e8;color:#26483a;border-radius:14px;padding:8px 12px;font-size:13px;line-height:1.6;pointer-events:none';$('hud').append(tracker)
 setInterval(()=>{if(!S.name)return;variants();S.qstate??={};let lines=[]
-jobs.forEach(([n,k,v],i)=>{if(S.quests[i]==2)S.qstate[i]=1;else if(S.qstate[i]){S.qn[i]=(S.qn[i]||0)+1;delete S.qstate[i]}if(S.quests[i]==1)lines.push((S.bag[k]>=v?'✓ Retourne voir '+n:n+' : '+k+' '+S.bag[k]+'/'+v))})
+jobs.forEach(([n,k,v],i)=>{if(S.quests[i]==2)S.qstate[i]=1;else if(S.qstate[i]){S.qn[i]=(S.qn[i]||0)+1;delete S.qstate[i]}if(S.quests[i]==1)lines.push((count27(k)>=v?'✓ Retourne voir '+n:n+' : '+k+' '+count27(k)+'/'+v))})
 let d=daily();for(let [k,n,t] of goals)if(!d.done[k])lines.push(n+' · '+Math.min(t,(S[k]||0)-d.base[k])+'/'+t)
 tracker.hidden=!!hall21||!!run17||!lines.length||innerWidth<700;tracker.innerHTML=lines.slice(0,5).join('<br>')},500)
 // 0.14 : caméra sans traversée
@@ -2706,7 +2722,7 @@ talk1(i)
 $('panel').insertAdjacentHTML('beforeend','<p><small>'+(lvl>1?'Vous êtes inséparables.':'À ♥ '+(lvl?'100 : un meuble unique':'50 : une recette')+'. Quête : +25 ♥ · baie offerte : +20 ♥.')+'</small></p>')}
 // première journée
 const guide23=['Va parler à Lise et accepte sa demande.','Cueille des baies dans les buissons à fruits rouges.','Rapporte les baies à Lise.','Va pêcher un poisson au ponton.']
-function step23(){if(S.quests[0]==2)S.guideLise=true;if(!S.guideLise)return !S.quests[0]?0:S.bag[jobs[0][1]]<jobs[0][2]?1:2;return S.fished?4:3}
+function step23(){if(S.quests[0]==2)S.guideLise=true;if(!S.guideLise)return !S.quests[0]?0:count27(jobs[0][1])<jobs[0][2]?1:2;return S.fished?4:3}
 function go23(n){let near_=l=>items.filter(q=>q.label==l&&!(q.rid&&S.cool[q.rid]>S.clock)).sort((a,b)=>dist(a.x,a.z,pos.x,pos.z)-dist(b.x,b.z,pos.x,pos.z))[0]
 let q=near_(n==3?'Ponton':n==1?'Cueillir':jobs[0][0]);if(!q)return msg('Les buissons repoussent, patiente un instant.');if(room>=0)leave();go(q.x,q.z,q)}
 const card23=document.createElement('div');card23.style.cssText='position:fixed;left:12px;top:90px;max-width:min(230px,calc(100vw - 148px));background:#fff9e9f2;color:#26483a;border:2px solid #d9994e;border-radius:14px;padding:9px 12px;font-size:13px;line-height:1.5;display:none';$('hud').append(card23)
@@ -2715,7 +2731,7 @@ setInterval(()=>{if(!S.name||!S.guide){card23.style.display='none';return}
 let n=step23();tracker.hidden=true
 if(n==4){if(!$('veil').hidden||cast)return;S.guide=false;S.money+=20;save();barUpdate();msg('Première journée réussie ! +20 pièces · les défis du jour sont ouverts');return}
 card23.style.display=hall21||run17||flight18||room>=0?'none':'block'
-let h='<b>Première journée · '+(n+1)+'/4</b><br>'+guide23[n]+(n==1?' ('+S.bag[jobs[0][1]]+'/'+jobs[0][2]+')':'')
+let h='<b>Première journée · '+(n+1)+'/4</b><br>'+guide23[n]+(n==1?' ('+count27(jobs[0][1])+'/'+jobs[0][2]+')':'')
 if(h!=shown23){shown23=h;card23.innerHTML=h+'<br><button style="margin-top:6px;padding:5px 12px">M’y emmener</button>';card23.querySelector('button').onclick=()=>{if($('veil').hidden)go23(step23())}}},200)
 // 0.24 • mobile et sauvegarde
 function tall24(){return clamp(innerHeight/innerWidth-1,0,1)}
@@ -2750,7 +2766,75 @@ requestAnimationFrame(loop)
 
 
 
-</script><script>function friends26(db){
+</script><script>function walk27(db){
+ const peers=new Map()
+ let enabled=false,active=false,busy=false,next=0,epoch=0,last=0,warning=false
+ const outside=()=>enabled&&!document.hidden&&S.name&&!intro&&room<0&&!battle&&!run17&&!flight18&&!hall21
+ function clear(){
+  for(let {model,tag} of peers.values()){
+   model.removeFromParent();tag.material.map.dispose();tag.material.dispose()
+  }
+  peers.clear()
+ }
+ function paint(){
+  let b=$('walk27'),summary=$('list27')
+  if(!b)return
+  b.textContent=enabled?'Quitter la balade':'Balade entre amis'
+  b.setAttribute('aria-pressed',String(enabled))
+  b.onclick=()=>{enabled=!enabled;next=0;if(!enabled)leave();paint()}
+  summary.textContent=room===0?'Maison privée · Ta position reste masquée.':!enabled?'Partage ta position extérieure avec tes amis en balade.':!outside()?'En pause · Reviens dehors pour retrouver tes amis.':warning?'Reconnexion…':peers.size?[...peers.values()].map(q=>q.name+' · '+Math.round(dist(q.to.x,q.to.z,pos.x,pos.z))+' m').join('   /   '):'En balade · En attente de tes amis'
+ }
+ function add(p){
+  let name=p.name||'Voyageur',model=person(world,['#ad608b','#5579b1','#c47546','#8459a1'][parseInt(p.code[0],16)%4],'#ffe7a3')
+  let canvas=document.createElement('canvas');canvas.width=384;canvas.height=80
+  let c=canvas.getContext('2d');c.font='bold 34px system-ui';c.textAlign='center'
+  c.fillStyle='#194c43';c.beginPath();c.roundRect(2,2,380,76,38);c.fill();c.strokeStyle='#ffdf98';c.lineWidth=4;c.stroke()
+  c.fillStyle='#fff9de';c.fillText('✦ '+name,192,52,342)
+  let map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace
+  let tag=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false,toneMapped:false}))
+  tag.position.y=2.04;tag.scale.set(2.42,.51,1);model.add(tag)
+  let q={name,model,tag,to:new T.Vector3(),face:0}
+  model.position.set(p.x,p.y,p.z);peers.set(p.code,q);return q
+ }
+ function leave(){
+  epoch++;clear();warning=false;next=0
+  if(active)db.rpc('valley_walk',{px:null,py:null,pz:null,angle:null}).then(()=>{})
+  active=false;paint()
+ }
+ async function sync(){
+  if(!outside()){if(active)leave();return}
+  if(busy||performance.now()<next)return
+  const token=epoch;busy=active=true
+  try{
+   let {data,error}=await db.rpc('valley_walk',{px:pos.x,py:pos.y,pz:pos.z,angle:hero.rotation.y%(Math.PI*2)}).abortSignal(AbortSignal.timeout(5500))
+   if(token!==epoch||!outside())return
+   if(error||!Array.isArray(data))throw Error()
+   last=performance.now();warning=false
+   for(let [key,q] of peers)if(!data.some(p=>p.code===key)){q.model.removeFromParent();q.tag.material.map.dispose();q.tag.material.dispose();peers.delete(key)}
+   for(let p of data){
+    let q=peers.get(p.code)||add(p)
+    q.to.set(p.x,p.y,p.z);q.face=p.angle
+   }
+  }catch{if(token===epoch)warning=true}
+  finally{busy=false;if(token===epoch)next=performance.now()+(warning?2000:peers.size?320:1300);paint()}
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)leave()})
+ window.addEventListener('pagehide',leave)
+ setInterval(sync,100)
+ return {paint,leave,pause(){if(active)leave()},frame(dt){
+  if(!outside()){if(active)leave();return}
+  if(performance.now()-last>7000&&peers.size)clear()
+  for(let {model,to,face} of peers.values()){
+   let d=model.position.distanceTo(to),a=face-model.rotation.y
+   model.position.lerp(to,d>7?1:1-Math.exp(-7*dt))
+   model.rotation.y+=Math.atan2(Math.sin(a),Math.cos(a))*(1-Math.exp(-9*dt))
+   stride(model,dt,Math.min(5,d*6))
+   model.visible=dist(pos.x,pos.z,to.x,to.z)>.4||!first
+  }
+ }}
+}
+
+function friends26(db){
  const get=id=>document.getElementById(id)
  let peer='',contacts=[],serial=0,busy=false,cache='',seen={},listCache=''
  const launch=document.createElement('button')
@@ -2847,7 +2931,7 @@ requestAnimationFrame(loop)
   serial++;busy=false;peer=p?.code||'';cache=listCache=''
   show(peer?'Courrier privé':'Carnet d’amis','<section id="post26">'+(peer?
    '<div class="line26"><button id="back26">‹ Amis</button><div class="grow26" id="who26"></div></div><div id="log26" role="log"></div><form class="line26"><input id="msg26" maxlength="400" placeholder="Ton message…" required autocomplete="off"><button class="green">Envoyer</button></form><small>Les 100 derniers messages sont conservés.</small><button class="quiet26" id="remove26">Retirer cet ami</button>':
-   '<div class="card26 line26"><div class="grow26"><small>MON ID JOUEUR</small><span id="mine26">…</span></div><button id="copy26">Copier</button></div><form class="line26"><input id="id26" maxlength="20" required placeholder="ID de ton ami" autocomplete="off"><button class="green">Inviter</button></form><div id="people26">Chargement…</div>')+'<div role="status" id="err26"></div></section>')
+   '<div class="card26 line26"><div class="grow26"><small>MON ID JOUEUR</small><span id="mine26">…</span></div><button id="copy26">Copier</button></div><form class="line26"><input id="id26" maxlength="20" required placeholder="ID de ton ami" autocomplete="off"><button class="green">Inviter</button></form><div class="card26"><button class="green" id="walk27">Balade entre amis</button><small id="list27" style="margin-top:7px"></small></div><div id="people26">Chargement…</div>')+'<div role="status" id="err26"></div></section>')
   get('post26').onkeydown=e=>{if(e.key!=='Escape')e.stopPropagation()}
   get('post26').querySelector('form').onsubmit=e=>{
    e.preventDefault();if(busy)return
@@ -2856,13 +2940,14 @@ requestAnimationFrame(loop)
     if(!/^[A-F0-9]{12}$/.test(code)){get('err26').textContent='Saisis les 12 caractères de l’ID.';return}
     action('invite',code)}
   }
+
   if(peer){
    get('who26').textContent=p.name||'Voyageur';get('who26').append(node('small',fmt(peer)))
    get('back26').onclick=()=>open()
    get('remove26').onclick=()=>{if(confirm('Retirer cet ami et effacer la conversation pour vous deux ?'))action('remove',peer)}
    get('msg26').focus()
   }
-  refresh()
+  cloud25.walk.paint();refresh()
  }
  function refresh(){if(active()&&!document.hidden)action(peer?'read':'list',peer)}
  launch.onclick=()=>open()
@@ -2876,7 +2961,7 @@ requestAnimationFrame(loop)
 const cloud25=(()=>{
  const db=supabase.createClient('https://zohlnthawlumdaldlhiz.supabase.co','sb_publishable_hDrEKrjQGwPfvWVv32GKHg_QWKmKIdl',{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}})
  const el=id=>document.getElementById(id),form=el('login25'),hint=el('note25')
- let register=false,busy=false,started=false,uid='',rev=0,loaded=null,last='',pending='',sending=null,conflict=false,retry=null,delay=null,closing=false
+ let walk=null,register=false,busy=false,started=false,uid='',rev=0,loaded=null,last='',pending='',sending=null,conflict=false,retry=null,delay=null,closing=false
  const table=()=>db.from('mossyvale_saves')
  function tabs(join){
   register=join
@@ -2884,14 +2969,14 @@ const cloud25=(()=>{
   el('submit25').textContent=join?'Créer mon compte':'Se connecter'
   el('confirm25').hidden=!join;el('again25').required=join
   el('pass25').autocomplete=join?'new-password':'current-password'
-  hint.textContent=join?'Nouveau départ pour la 0.26. Ton aventure sera enregistrée en ligne.':'Retrouve ta partie sur tous tes appareils en te connectant au même compte.'
+  hint.textContent=join?'Nouveau départ pour la 0.27. Ton aventure sera enregistrée en ligne.':'Retrouve ta partie sur tous tes appareils en te connectant au même compte.'
  }
  el('loginTab').onclick=()=>tabs(false);el('joinTab').onclick=()=>tabs(true)
  function boot(){
   if(started)return
   started=true;form.reset();el('door25').remove()
   let script=document.createElement('script')
-  script.textContent=el('game25').textContent;document.body.appendChild(script);el('game25').remove();if(uid)friends26(db)
+  script.textContent=el('game25').textContent;document.body.appendChild(script);el('game25').remove();if(uid){walk=walk27(db);friends26(db)}
  }
  el('guest25').onclick=()=>{if(!busy){uid='';loaded=null;boot()}}
  form.onsubmit=async e=>{
@@ -2969,13 +3054,13 @@ const cloud25=(()=>{
   if(!uid&&S.name&&!confirm('Quitter la démo ? La progression sera perdue.'))return
   if(uid&&!conflict&&S.name){save();if(!await flush())return}
   if(conflict&&!confirm('Recharger la version en ligne et abandonner les changements non envoyés ?'))return
-  closing=true
+  walk?.leave();closing=true
   try{await db.auth.signOut({scope:'local'})}finally{location.reload()}
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&uid&&!battle){save();flush()}})
  window.addEventListener('online',()=>{if(pending)flush()})
  window.addEventListener('beforeunload',e=>{if(!closing&&uid&&pending&&!conflict){e.preventDefault();e.returnValue=''}})
- return {get initial(){return loaded},get online(){return !!uid},get status(){return uid?status:'Démo · Aucune sauvegarde'},queue,manual,flush,logout}
+ return {get walk(){return walk},get initial(){return loaded},get online(){return !!uid},get status(){return uid?status:'Démo · Aucune sauvegarde'},queue,manual,flush,logout}
 })()
 
 </script>
