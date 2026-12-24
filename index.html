@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Mossyvale — Les Gardiens de la Vallée</title>
+<!doctype html><html lang="fr"><meta charset=utf-8><meta name="mossy-build" content="7bf1731a20c42416"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Mossyvale — Les Gardiens de la Vallée</title>
 <style>
 *{box-sizing:border-box}body{margin:0;overflow:hidden;font:600 16px "Trebuchet MS",sans-serif;color:#314936;user-select:none;background:#94c8ab}canvas{display:block}button,input,.pill,article{font:inherit;color:inherit;background:#fff9e6;border:2px solid #fffef4;border-radius:22px;padding:11px 17px;box-shadow:0 4px 0 #48382835,0 6px 17px #34312720}button{cursor:pointer;transition:.14s}button:hover,.green{background:#30654e;color:white;transform:translateY(-2px)}button:disabled{opacity:.6;pointer-events:none}header,footer,#tips,#toast,#prompt,#place{position:fixed;display:flex;align-items:center;gap:10px}header{top:22px;left:24px;right:24px}footer,#tips,#toast,#prompt{left:50%;transform:translateX(-50%);white-space:nowrap}footer{bottom:24px}#tips{bottom:94px}#prompt{bottom:109px}#toast{top:90px;z-index:5;pointer-events:none}#place{right:25px;bottom:25px}#brand{background:#244f40;color:#fff4ce;font:bold 24px Georgia;letter-spacing:-.7px;padding:11px 21px}#space{flex:1}small{font:600 13px "Trebuchet MS";opacity:.8}footer button{padding:10px 15px;font-size:13px;border-radius:18px;min-width:72px}svg{display:block;margin:auto auto 4px;width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}#veil{position:fixed;inset:0;background:#162f3445;display:grid;place-items:center}article{width:min(480px,95vw);max-height:88vh;overflow:auto;padding:26px;border-radius:30px}h1{font:bold 30px Georgia;margin:0 0 12px;color:#245842}p{font-weight:500;line-height:1.45;margin:10px 0}article button{margin:5px 3px;border:1px solid #dacdae;border-radius:15px;box-shadow:0 3px #58452220}input{width:100%;margin:12px 0;border-color:#acc3a4;background:white}#close{float:right;padding:6px 12px}#veil.side{background:none;place-items:center start;padding:3vw;pointer-events:none}#veil.side article{pointer-events:auto;width:360px}.dark,#toast,#prompt{background:#204738ed;color:#fff9dc;border:none}#veil.fight{background:linear-gradient(#17302f69,transparent 35%,transparent 55%,#18332888);align-items:end;padding-bottom:24px}#veil.fight article{width:min(780px,95vw);text-align:center;padding:15px}.stat{position:fixed;top:7%;text-align:left;width:26%;min-width:210px}.bar{height:10px;background:#d7d4be;border-radius:20px;overflow:hidden;margin:6px 0}.bar div{background:#6ab478;height:100%}.row{padding:9px 0;border-bottom:1px solid #dbd3bc}.tag{color:#98612b} [hidden]{display:none!important}@media(max-width:950px){#place,#zone{display:none}footer{gap:4px}footer button{min-width:55px;padding:8px}header{gap:5px;left:8px;right:8px}}
 </style>
@@ -93,10 +93,64 @@
 <p role="status" id="note25">Retrouve ta partie sur tous tes appareils en te connectant au même compte.</p>
 <button id="submit25">Se connecter</button>
 <button type="button" id="guest25">Essayer sans sauvegarde</button>
-<small>0.27　·　Une partie en ligne par compte</small>
+<small>0.28　·　Une partie en ligne par compte</small>
 </form>
 </section>
-<script>/*MIT License
+<style>#trail28{position:fixed;top:104px;left:50%;translate:-50% 0;background:#19483e;color:#ffeebc;border:2px solid #fff4cf;z-index:4;font:700 15px system-ui}
+#mapBuddies28{margin-top:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+#mapBuddies28 button,#valley button.pin28{color:white;border:2px solid ivory;font:700 13px system-ui;padding:5px 10px;margin:0;box-shadow:0 2px 6px #14261344;opacity:1}
+#valley button.pin28{position:absolute;translate:-50% -100%;z-index:2;border-radius:20px;max-width:36%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#valley button.pin28:after{content:' •'}
+#valley button.pin28:hover{z-index:3}
+#veil.social28 article{width:min(700px,96vw);padding:18px 22px 22px;background:#fff9e9;border:3px solid #744e35;box-shadow:inset 0 0 0 4px #f4d395,0 10px 35px #0e312857}
+.social28 #close{position:relative;z-index:2}
+.social28 h1{margin:5px 0 16px;font-size:30px}
+#post26 .scene28{position:relative;isolation:isolate;overflow:hidden;border-radius:21px;background:linear-gradient(110deg,#133f3d,#298276 72%,#95cec1);padding:18px 20px;min-height:110px}
+.scene28 svg{position:absolute;inset:auto 0 0 auto;height:100%;width:auto;z-index:-1}
+#post26 .scene28 #walk27{background:#ffdf8a;color:#383524;border:1px solid #fff4cb;box-shadow:0 3px 0 #835c31;font-weight:800}
+#post26 .scene28 #walk27[aria-pressed=true]{background:#e2f5c2;box-shadow:0 3px 0 #528468}
+#post26 .scene28 small{color:#fffde8;font-size:13px;width:62%;line-height:1.45;text-shadow:0 1px 3px #18352d}
+#post26 .tools28{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:12px;margin:12px 0}
+#post26 .tools28>*{margin:0}
+#post26 .tools28 .card26{background:#f3e7c9;padding:9px 12px}
+#post26 #mine26{font:700 14px monospace;letter-spacing:0}
+#post26 .group26{font:800 12px system-ui;letter-spacing:1.6px;display:flex;align-items:center;gap:15px;margin-top:16px}
+#post26 .group26:after{content:'';flex:1;background:#e8d8b7;height:1px}
+#post26 .friend28{border:1px solid #eadcbd;background:#fffcf3;padding:11px 14px;border-radius:19px;gap:11px;box-shadow:0 3px 0 #c1955924;margin:9px 0}
+#post26 .friend28 .grow26{font:800 17px system-ui}
+#post26 .friend28 .where28{margin-top:2px;font-weight:600}
+#post26 .friend28.live28{background:#f1f8e6;border-color:#cddfb4}
+#post26 .live28 .where28{color:#287453}
+#post26 .avatar28{width:53px;height:53px;display:grid;place-items:center;position:relative;background:#f4e3be;border-radius:50%;border:2px solid white;box-shadow:0 1px 5px #64411f40}
+.avatar28:after{content:'';width:12px;height:12px;position:absolute;bottom:-1px;right:0;border:2px solid #fff;border-radius:50%;background:#a5a899}
+.live28 .avatar28:after{background:#39b877}
+#post26 .action28{background:#f5eace;color:#57482c;border:1px solid #e6cca2;box-shadow:0 2px 0 #dbc298}
+#post26 .join28{background:#27614e;color:white;border:1px solid #2e644c;box-shadow:0 3px 0 #184435}
+#post26 .friend28 button:hover{filter:brightness(1.05)}
+#post26 .face28{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+#post26 #err26{margin-top:5px}
+@media(max-width:620px){
+#post26 .tools28{grid-template-columns:1fr}
+#veil.social28 article{padding:14px}
+#post26 .friend28{padding:9px;gap:7px}
+#post26 .friend28 button{font-size:12px;padding:8px}
+#post26 .scene28 svg{opacity:.55}
+#post26 .scene28 small{width:85%}
+#post26 .avatar28{width:44px;height:44px}
+#trail28{top:73px;max-width:55vw}
+}
+#post26 .scene28 button#walk27{color:#264439!important;text-shadow:none!important}
+#post26 button.join28,#valley button.pin28,#mapBuddies28 button{color:#fff!important;text-shadow:none!important;border:2px solid #fff9e6!important;background-image:none!important}
+#post26 button.join28{background:#246248!important}
+#valley button.pin28{box-shadow:0 2px 6px #19302c55!important}
+#upgrade28{padding:24px 36px 34px;border-radius:32px;width:min(420px,91vw);color:#254e3c;text-align:center;background:linear-gradient(#fffbed,#ffefca);border:4px solid #78472d;box-shadow:0 12px 40px #122e2a66,inset 0 0 0 5px #f7d183}
+#upgrade28::backdrop{background:#14312fc4;backdrop-filter:blur(7px)}
+#upgrade28 h1{font:700 29px Georgia;margin:12px auto}
+#upgrade28 small{font:bold 12px system-ui;letter-spacing:3px}
+#upgrade28 p{font:600 15px/1.5 system-ui;color:#5a523a}
+#upgrade28 progress{width:80%;accent-color:#278566}
+#upgrade28 .sprout28{font:56px Georgia;color:#377354}
+</style><script>/*MIT License
 
 Copyright (c) 2020 Supabase
 
@@ -890,7 +944,7 @@ show('Paramètres',line('volume','Volume',0,1,.05)+line('sensitivity','Sensibili
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 0.27 · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 0.28 · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -997,13 +1051,13 @@ if(here>=0)board=board.replace('<i style="','<i hidden style="')
 show('La vallée',btn('Explorer les 4 régions',expeditions,'green')+'<br><small>'+(here>=0?'Tu es hors du village · '+lands[here]:'Le point rouge indique ta position. Choisis une destination.')+'</small>'+board+'<b>Habitants</b><br>'+walkers.filter(w=>w.npc).map(w=>btn(w.label,()=>choose(w))).join(''),'atlas')
 let c=document.createElement('canvas');c.width=848;c.height=748;let g=c.getContext('2d');g.drawImage(ground,176,276,1696,1496,0,0,848,748)
 g.scale(16,16);g.translate(26.5,23.375);for(let z of bridges){g.fillStyle='#986141';g.fillRect(stream(z)-1.9,z-1,3.8,2);g.fillStyle='#ebb869';g.fillRect(stream(z)-1.9,z-.64,3.8,1.28)}g.fillStyle='#73cdd9';g.beginPath();g.ellipse(16,16,4.7,4.27,0,0,7);g.fill()
-$('valley').style.backgroundImage='url('+c.toDataURL()+')'
+$('valley').style.backgroundImage='url('+c.toDataURL()+')';cloud25.walk?.meet.paint()
 }
 
 const bike=group(hero)
 for(let z of [-.49,.49]){let tire=mesh(bike,new T.TorusGeometry(.31,.059,8,20),dark,0,.33,z,1,1,1);tire.rotation.y=1.57;B(bike,red,0,.51,z/2,.095,.1,.76).rotation.x=z}
 B(bike,blue,0,.77,.45,.65,.06,.06);bike.visible=false
-function bicycle(){stand();if(room>=0)return msg('Le vélo reste dehors');if(!S.bike)return show('Petit vélo','<p>Double ta vitesse sur les chemins de la vallée.</p>'+btn('Acheter · 50 pièces',()=>{if(S.money<50)return msg('Pas assez de pièces');S.money-=50;S.bike=true;closeUI();bicycle()}));ride=!ride;bike.visible=ride;msg(ride?'En selle !':'À pied')}
+function bicycle(){if(target?.friend28)target=null;stand();if(room>=0)return msg('Le vélo reste dehors');if(!S.bike)return show('Petit vélo','<p>Double ta vitesse sur les chemins de la vallée.</p>'+btn('Acheter · 50 pièces',()=>{if(S.money<50)return msg('Pas assez de pièces');S.money-=50;S.bike=true;closeUI();bicycle()}));ride=!ride;bike.visible=ride;msg(ride?'En selle !':'À pied')}
 
 function shop(){show('Boutique · '+S.money+' pièces','<p>Acheter</p>'+Object.entries({Cocon:8,Potion:6,Graine:2,...Object.fromEntries(fruits27.map(f=>[f,3])),Bois:4}).map(([k,v])=>btn(k+' · '+v,()=>{if(S.money<v)return msg('Pas assez de pièces');S.money-=v;S.bag[k]++;save();shop()})).join('')+'<p>Vendre</p>'+Object.entries({Poisson:9,Carotte:5,Cristal:12,...Object.fromEntries(fruits27.map(f=>[f,2])),Bois:2}).map(([k,v])=>btn(k+' × '+S.bag[k]+' · +'+v,()=>{if(use(k)){S.money+=v;save();shop()}})).join(''))}
 function rest(price=0,h=0){if(S.money<price)return msg('Pas assez de pièces');S.money-=price;S.clock+=h;for(let a of [...S.team,...S.box])a.hp=max(a);save();msg('Toute l’équipe est en forme !')}
@@ -1358,7 +1412,7 @@ for(let q of list){let n=dist(q.x,q.z,pos.x,pos.z);if(q.obj&&!q.obj.visible&&q.o
 let el=$('prompt');el.hidden=!near;if(near)el.textContent='E　 '+near.label}
 function itemIn(x,z,label,fn,r){return {x,z,label,fn,r}}
 $('prompt').style.cursor='pointer';$('prompt').onclick=()=>near?.fn()
-onkeydown=e=>{let k=e.key.toLowerCase();if(run17){keys[k]=true;e.preventDefault();if(!e.repeat){if(k=='escape')end17(false);if(k==' ')jump17()}return}if(!$('veil').hidden){if(k=='escape'){if(intro)welcome();else closeUI()}if(k=='enter'&&intro&&$('veil').className=='title'){if(S.name)resume();else start(0)}return}
+onkeydown=e=>{let k=e.key.toLowerCase();if(target?.friend28&&k==='escape'){target=null;msg('Marche interrompue');return}if(run17){keys[k]=true;e.preventDefault();if(!e.repeat){if(k=='escape')end17(false);if(k==' ')jump17()}return}if(!$('veil').hidden){if(k=='escape'){if(intro)welcome();else closeUI()}if(k=='enter'&&intro&&$('veil').className=='title'){if(S.name)resume();else start(0)}return}
 if(flight18){keys[k]=true;e.preventDefault();if(!e.repeat){if(k=='f')land18();if(k=='escape')return18()}return}
 if(k=='f'||k=='m'){if(!e.repeat)(k=='f'?launch18:travel18)();return}
 if(k=='v'&&!e.repeat&&!placing){toggleView();return}if(placing&&k=='escape'){placing=null;msg('Placement annulé');return}keys[k]=true;if(k==' '){e.preventDefault();if(!e.repeat&&!jy&&!sitting&&!ride&&!battle)vy=4.6}let n=/^(Digit|Numpad)([1-6])$/.exec(e.code);if(n&&!e.repeat&&!battle){menu(n[2]-1);return}if(k=='e'&&!e.repeat)near?.fn();if(k=='b'&&!e.repeat)bicycle();if(k=='i')menu(0)}
@@ -1395,7 +1449,7 @@ pos.y=room<0?deck(pos.x,pos.z)+groundY(pos.x,pos.z):0;let b=buddy.position,d=dis
 }
 let rain=new T.InstancedMesh(box,new T.MeshBasicMaterial({color:'#d2efff',transparent:true,opacity:.58}),400),dummy=new T.Object3D();scene.add(rain)
 let last=performance.now(),next=0
-function loop(now){requestAnimationFrame(loop);let dt=Math.min(.09,(now-last)/1000);last=now;tick+=dt;cloud25.walk?.frame(dt);scene21(dt);animate20();arrival20();skyUpdate18(dt);if(run17)return frame17(dt);breeze17()
+function loop(now){requestAnimationFrame(loop);if($('upgrade28'))return;let dt=Math.min(.09,(now-last)/1000);last=now;tick+=dt;cloud25.walk?.frame(dt);scene21(dt);animate20();arrival20();skyUpdate18(dt);if(run17)return frame17(dt);breeze17()
 if(battle){particles();fxBattle();rain.visible=false;sun.intensity=2;sky.intensity=1.75;sky.color.set('#fffaff');duo.children.forEach((v,i)=>{v.position.y=.12+Math.sin(tick*4+i)*.053+Math.max(0,1-(tick-(i?battle.hit:battle.jump||-2)||3)*3)*.51;motion(v,i?battle.e.i:battle.a.i,tick,1.77)});if(battle.capturing)podFrame();if(battle)camera(0,.31);return}
 if($('veil').hidden){S.food=Math.max(0,S.food-dt*.119);S.clock+=dt*3;if(flight18)fly18(dt);else move(dt);rig19(tick,dt);if(battle)return
 if(Math.floor(S.clock/180)!=lastWeather){lastWeather=Math.floor(S.clock/180);S.sky=(S.sky+1)%3}
@@ -2319,7 +2373,7 @@ function radar18(){
  for(let q of shrines)dot(q.x,q.z,2.3,'#893c93')
  for(let [i,[x,z]] of isles18.entries()){dot(x,z,6.6,'#fff7dd');dot(x,z,5.75,'#639650');label(x,z,S.cool['isle18'+i]?'★':'?','#fff',9)}
  for(let [x,z] of winds18){dot(x,z,3,'#128dc4');label(x,z,'↑','#fff',6)}
- c.translate(pos.x,pos.z);c.rotate(first?yaw:Math.atan2(Math.sin(hero.rotation.y),-Math.cos(hero.rotation.y)))
+ cloud25.walk?.meet.radar(c);c.translate(pos.x,pos.z);c.rotate(first?yaw:Math.atan2(Math.sin(hero.rotation.y),-Math.cos(hero.rotation.y)))
  c.beginPath();c.moveTo(0,-6);c.lineTo(4.5,4);c.lineTo(0,2.5);c.lineTo(-4.5,4);c.closePath();c.strokeStyle='#fff';c.lineWidth=1.6;c.stroke();c.fillStyle='#e33032';c.fill();c.restore()
 }
 
@@ -2766,23 +2820,113 @@ requestAnimationFrame(loop)
 
 
 
-</script><script>function walk27(db){
- const peers=new Map()
+</script><script>function rendezvous28(peers){
+ const colors=['#aa3b77','#4766bf','#ad501c','#7440ac','#057f76','#82501e']
+ const color=code=>colors[parseInt(code,16)%colors.length]
+ const metres=p=>Math.round(dist(pos.x,pos.z,p.to.x,p.to.z))+' m'
+ const far=p=>isle18(pos.x,pos.z)!==isle18(p.to.x,p.to.z)
+ const zone=p=>isles18[isle18(p.to.x,p.to.z)]?.[2]||lands[region(p.to.x,p.to.z)]||'Village'
+ const hint=document.createElement('button');hint.id='trail28';hint.hidden=true
+ $('hud').append(hint)
+ function stop(text){
+  if(target?.friend28)target=null
+  hint.hidden=true;if(text)msg(text)
+ }
+ hint.onclick=()=>stop('Marche interrompue')
+ function plan(code,p){
+  let {x,z}=p.to
+  if(far(p))return stop('Vol nécessaire · '+zone(p))
+  if(dist(x,z,pos.x,pos.z)<1.55)return stop('Tu as rejoint '+p.name+' !')
+  let route=pathTo(x,z,1.35,pos.x,pos.z)
+  if(!route.length||dist(...route[0],x,z)>1.55)return stop('Aucun chemin à pied vers '+p.name)
+  target={friend28:code,age:0,route,x,z,px:pos.x,pz:pos.z,stuck:0}
+ }
+ function join(code){
+  let p=peers.get(code)
+  if(!p||room>=0||flight18||battle||run17||cast)return msg('Balade indisponible')
+  if(far(p))return msg('Vol nécessaire · '+zone(p))
+  closeUI();stand();ride=bike.visible=false;keys={};plan(code,p)
+ }
+ function update(dt){
+  let q=target
+  if(!q?.friend28){hint.hidden=true;return}
+  let p=peers.get(q.friend28)
+  if(!p||room>=0||battle||flight18||run17||cast||ride)return stop('Balade interrompue')
+  if(far(p))return stop('Vol nécessaire · '+zone(p))
+  let {x,z}=p.to
+  if(dist(x,z,pos.x,pos.z)<1.55)return stop('Tu as rejoint '+p.name+' !')
+  if(dist(q.px,q.pz,pos.x,pos.z)>.1){q.px=pos.x;q.pz=pos.z;q.stuck=0}
+  else if((q.stuck+=dt)>1.8)return stop('Passage bloqué · Essaie un autre chemin')
+  hint.hidden=false
+  hint.textContent='➤  '+p.name+'   ·   '+metres(p)+'     ×'
+  if((q.age>.65&&dist(x,z,q.x,q.z)>.9)||q.age>40||!q.route.length||dist(pos.x,pos.z,...q.route[0])<.1)plan(q.friend28,p)
+ }
+ function radar(c){
+  if(!peers.size)return
+  c.save()
+  if(target?.friend28){
+   c.beginPath();c.moveTo(pos.x,pos.z)
+   for(let [x,z] of target.route.slice().reverse())c.lineTo(x,z)
+   c.strokeStyle='#205849';c.lineWidth=1.5;c.setLineDash([2,1.5]);c.stroke();c.setLineDash([])
+  }
+  for(let [code,p] of peers){
+   let {x,z}=p.to,d=Math.hypot(x,z),scale=Math.min(1,54/(d||1));x*=scale;z*=scale
+   if(dist(x,z,pos.x,pos.z)<7){let a=Math.atan2(z-pos.z,x-pos.x);x=pos.x+7*Math.cos(a);z=pos.z+7*Math.sin(a)}
+   c.beginPath();c.arc(x,z,5.25,0,Math.PI*2);c.fillStyle=color(code);c.fill();c.strokeStyle='#fffbea';c.lineWidth=1.35;c.stroke()
+   c.font='bold 6.7px system-ui';c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(Array.from(p.name)[0].toUpperCase(),x,z-.2,8)
+  }
+  c.restore()
+ }
+ function paint(){
+  let board=$('valley')
+  if(board&&!$('veil').hidden){
+   let list=$('mapBuddies28')
+   if(!list){list=document.createElement('div');list.id='mapBuddies28';board.before(list)}
+   for(let n of document.querySelectorAll('[data-marker28]'))if(!peers.has(n.dataset.marker28))n.remove()
+   list.hidden=!peers.size
+   for(let [code,p] of peers){
+    let {x,z}=p.to
+    let chip=$('chip'+code),pin=$('pin'+code)
+    if(!chip){
+     chip=document.createElement('button');chip.id='chip'+code;chip.dataset.marker28=code;list.append(chip)
+     pin=document.createElement('button');pin.id='pin'+code;pin.dataset.marker28=code;pin.className='pin28';board.append(pin)
+     pin.onclick=chip.onclick=()=>join(code)
+     for(let a of [chip,pin])a.style.setProperty('background-color',color(code),'important')
+    }
+    chip.textContent=p.name+' · '+zone(p)+' · '+metres(p)+(far(p)?' ✈':' ›')
+    chip.title=pin.title=far(p)?'Vol nécessaire':'Rejoindre '+p.name+' à pied'
+    pin.textContent=(Math.abs(x)>26||Math.abs(z)>23?'↖↑↗←•→↙↓↘'[(Math.abs(z)>23?Math.sign(z):0)*3+(Math.abs(x)>26?Math.sign(x):0)+4]+' ':'')+p.name
+    pin.style.left=clamp(50+x*1.89,10,90)+'%';pin.style.top=clamp(50+z*2.14,5,95)+'%'
+    chip.disabled=pin.disabled=far(p)
+   }
+  }
+  for(let row of document.querySelectorAll('[data-friend28]')){
+   let code=row.dataset.friend28,p=peers.get(code),b=row.querySelector('.join28')
+   row.classList.toggle('live28',!!p)
+   row.querySelector('.where28').textContent=p?zone(p)+'  ·  '+metres(p):'Hors balade'
+   b.hidden=!p;b.disabled=!p||far(p);b.textContent=p&&far(p)?'Vol requis':'Rejoindre'
+  }
+ }
+ return {paint,join,update,radar,color}
+}
+
+function walk27(db){
+ const peers=new Map(),meet=rendezvous28(peers)
  let enabled=false,active=false,busy=false,next=0,epoch=0,last=0,warning=false
- const outside=()=>enabled&&!document.hidden&&S.name&&!intro&&room<0&&!battle&&!run17&&!flight18&&!hall21
+ const outside=()=>enabled&&!$('upgrade28')&&!document.hidden&&S.name&&!intro&&room<0&&!battle&&!run17&&!flight18&&!hall21
  function clear(){
   for(let {model,tag} of peers.values()){
    model.removeFromParent();tag.material.map.dispose();tag.material.dispose()
   }
   peers.clear()
  }
- function paint(){
+ function paint(){meet.paint();
   let b=$('walk27'),summary=$('list27')
   if(!b)return
   b.textContent=enabled?'Quitter la balade':'Balade entre amis'
   b.setAttribute('aria-pressed',String(enabled))
   b.onclick=()=>{enabled=!enabled;next=0;if(!enabled)leave();paint()}
-  summary.textContent=room===0?'Maison privée · Ta position reste masquée.':!enabled?'Partage ta position extérieure avec tes amis en balade.':!outside()?'En pause · Reviens dehors pour retrouver tes amis.':warning?'Reconnexion…':peers.size?[...peers.values()].map(q=>q.name+' · '+Math.round(dist(q.to.x,q.to.z,pos.x,pos.z))+' m').join('   /   '):'En balade · En attente de tes amis'
+  summary.textContent=room===0?'Maison privée · Ta position reste masquée.':!enabled?'Partage ta position extérieure avec tes amis en balade.':!outside()?'En pause · Reviens dehors pour retrouver tes amis.':warning?'Reconnexion…':peers.size?peers.size+(peers.size===1?' ami en balade':' amis en balade')+' · Retrouve-les sur la carte.':'En balade · En attente de tes amis'
  }
  function add(p){
   let name=p.name||'Voyageur',model=person(world,['#ad608b','#5579b1','#c47546','#8459a1'][parseInt(p.code[0],16)%4],'#ffe7a3')
@@ -2821,9 +2965,9 @@ requestAnimationFrame(loop)
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)leave()})
  window.addEventListener('pagehide',leave)
  setInterval(sync,100)
- return {paint,leave,pause(){if(active)leave()},frame(dt){
+ return {meet,paint,leave,pause(){if(active)leave()},frame(dt){meet.update(dt);
   if(!outside()){if(active)leave();return}
-  if(performance.now()-last>7000&&peers.size)clear()
+  if(performance.now()-last>7000&&peers.size){clear();paint()}
   for(let {model,to,face} of peers.values()){
    let d=model.position.distanceTo(to),a=face-model.rotation.y
    model.position.lerp(to,d>7?1:1-Math.exp(-7*dt))
@@ -2881,11 +3025,21 @@ function friends26(db){
   if(!contacts.length)box.append(node('p','Partage ton ID avec un ami pour commencer.'))
   for(let [kind,title] of [['in','Invitations reçues'],['friend','Mes amis'],['out','En attente']]){
    let group=contacts.filter(p=>p.kind===kind);if(!group.length)continue
-   box.append(node('div',title,'group26'))
+   box.append(node('div',title+' · '+group.length,'group26'))
    for(let p of group){
     let row=node('div','','line26'),info=node('div',(p.name||'Voyageur')+stars(p),'grow26')
-    info.append(node('small',fmt(p.code)));row.append(info)
-    if(kind==='friend')row.append(button('Écrire',()=>open(p),'green'))
+    row.classList.add('friend28')
+    let avatar=node('div','','avatar28')
+    avatar.innerHTML=portrait({i:parseInt(p.code.slice(-3),16)%12},41)
+    info.title=fmt(p.code);row.append(avatar,info)
+    if(kind!=='friend')info.append(node('small',fmt(p.code)))
+    if(kind==='friend'){
+     let meet=cloud25.walk.meet
+     row.dataset.friend28=p.code
+     let dot=node('b','','face28');dot.style.background=meet.color(p.code);info.prepend(dot)
+     info.append(node('small','Hors balade','where28'))
+     row.append(button('Écrire',()=>open(p),'action28'),button('Rejoindre',()=>meet.join(p.code),'join28'))
+    }
     else{
      if(kind==='in')row.append(button('Accepter',()=>action('accept',p.code),'green'))
      row.append(button(kind==='in'?'Refuser':'Annuler',()=>action('remove',p.code)))
@@ -2893,6 +3047,7 @@ function friends26(db){
     box.append(row)
    }
   }
+  cloud25.walk.meet.paint()
  }
  function chat(rows){
   let box=get('log26'),bottom=box.scrollHeight-box.scrollTop-box.clientHeight<45
@@ -2929,9 +3084,16 @@ function friends26(db){
  function open(p){
   if(battle||intro||run17||flight18)return
   serial++;busy=false;peer=p?.code||'';cache=listCache=''
-  show(peer?'Courrier privé':'Carnet d’amis','<section id="post26">'+(peer?
+  show(peer?'Courrier privé':'Mes amis','<section id="post26">'+(peer?
    '<div class="line26"><button id="back26">‹ Amis</button><div class="grow26" id="who26"></div></div><div id="log26" role="log"></div><form class="line26"><input id="msg26" maxlength="400" placeholder="Ton message…" required autocomplete="off"><button class="green">Envoyer</button></form><small>Les 100 derniers messages sont conservés.</small><button class="quiet26" id="remove26">Retirer cet ami</button>':
-   '<div class="card26 line26"><div class="grow26"><small>MON ID JOUEUR</small><span id="mine26">…</span></div><button id="copy26">Copier</button></div><form class="line26"><input id="id26" maxlength="20" required placeholder="ID de ton ami" autocomplete="off"><button class="green">Inviter</button></form><div class="card26"><button class="green" id="walk27">Balade entre amis</button><small id="list27" style="margin-top:7px"></small></div><div id="people26">Chargement…</div>')+'<div role="status" id="err26"></div></section>')
+   '<div class="card26 line26"><div class="grow26"><small>MON ID JOUEUR</small><span id="mine26">…</span></div><button id="copy26">Copier</button></div><form class="line26"><input id="id26" maxlength="20" required placeholder="ID de ton ami" autocomplete="off"><button class="green">Inviter</button></form><div class="card26"><button class="green" id="walk27">Balade entre amis</button><small id="list27" style="margin-top:7px"></small></div><div id="people26">Chargement…</div>')+'<div role="status" id="err26"></div></section>', 'social28')
+  if(!peer){
+   let scene=get('walk27').parentElement
+   scene.className='scene28';scene.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 360 128" aria-hidden="true"><defs><g id="tree28"><path fill="#183f38" d="M-2 0v-12h-14l9-13h-5l8-13h-5l9-19 10 19H5l9 13H8l9 13H2V0z"/><path fill="#4a8960" d="M0-57v41l-16 4 9-13h-5l8-13h-5Z"/></g></defs><circle cx="277" cy="41" r="26" fill="#ffdb83"/><path fill="#d2eee2" d="M195 42q6-10 15-6 7-16 21 0 18-3 16 6M292 22q6-8 12-5 12-17 24 0 9-2 13 5"/><path fill="#539486" d="M92 110 194 43l50 39 83-47 40 56v37H92"/><path fill="#8aba77" d="M62 128Q187 35 360 90v38"/><path fill="#45845f" d="M140 128Q304 46 360 71v57"/><path fill="#f3cd86" d="M211 128Q305 104 260 95T283 76Q245 87 275 92T269 128"/><use href="#tree28" x="318" y="95"/><use href="#tree28" x="203" y="105"/><use href="#tree28" x="173" y="119"/><use href="#tree28" x="337" y="117"/><path fill="#23634f" d="M0 128Q146 76 215 128M270 128q60-43 100-31v31"/><path stroke="#fff1b1" stroke-width="4" stroke-linecap="round" d="M153 115h1m47 5h1m114-5h1m-15 5h1m-71-18h1"/></svg>')
+   let tools=node('div','','tools28')
+   get('post26').prepend(scene);scene.after(tools)
+   tools.append(get('mine26').closest('.card26'),get('id26').closest('form'))
+  }
   get('post26').onkeydown=e=>{if(e.key!=='Escape')e.stopPropagation()}
   get('post26').querySelector('form').onsubmit=e=>{
    e.preventDefault();if(busy)return
@@ -3060,7 +3222,61 @@ const cloud25=(()=>{
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&uid&&!battle){save();flush()}})
  window.addEventListener('online',()=>{if(pending)flush()})
  window.addEventListener('beforeunload',e=>{if(!closing&&uid&&pending&&!conflict){e.preventDefault();e.returnValue=''}})
- return {get walk(){return walk},get initial(){return loaded},get online(){return !!uid},get status(){return uid?status:'Démo · Aucune sauvegarde'},queue,manual,flush,logout}
+ return {get stale(){return conflict},get walk(){return walk},get initial(){return loaded},get online(){return !!uid},get status(){return uid?status:'Démo · Aucune sauvegarde'},queue,manual,flush,logout}
+})()
+
+;(()=>{
+ const current=document.querySelector('meta[name="mossy-build"]').content
+ if(!/^https?:$/.test(location.protocol))return
+ let checking=false,locked=false
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms))
+ async function upgrade(build){
+  locked=true
+  let modal=document.createElement('dialog')
+  modal.id='upgrade28'
+  modal.innerHTML='<div class="sprout28">❧</div><small>MOSSYVALE</small><h1>Mise à jour dispo !</h1><p role="status">Préparation de la nouvelle version…</p><progress aria-label="Mise à jour"></progress>'
+  document.body.append(modal)
+  modal.oncancel=e=>e.preventDefault()
+  modal.showModal()
+  for(let event of ['keydown','keyup','wheel','pointerdown','touchstart'])window.addEventListener(event,e=>{e.preventDefault();e.stopImmediatePropagation()},{capture:true,passive:false})
+  const label=modal.querySelector('p')
+  if(typeof S!=='undefined'){
+   keys={};target=null
+   cloud25.walk?.pause()
+   if(cloud25.online&&S.name){
+    label.textContent='Sauvegarde de ta partie…'
+    if(!battle&&!run17)save()
+    while(!await cloud25.flush()&&!cloud25.stale){
+     label.textContent='Sauvegarde en attente. Nouvelle tentative automatique…'
+     await sleep(5000)
+    }
+    label.textContent=cloud25.stale?'Une partie plus récente sera reprise à la connexion.':battle||run17?'Reprise au dernier point de sauvegarde.':'Partie enregistrée. Reconnecte-toi après le chargement.'
+   }else if(!cloud25.online)label.textContent='La démo va redémarrer sans sauvegarde.'
+  }
+  await sleep(3500)
+  let url=new URL(location.href)
+  url.searchParams.set('v',build)
+  location.replace(url.href)
+ }
+ async function check(){
+  if(locked||checking||document.hidden)return
+  checking=true
+  try{
+   const url=new URL(location.pathname,location.origin)
+   url.searchParams.set('mv-check',Math.floor(Date.now()/60000))
+   const res=await fetch(url,{headers:{Range:'bytes=0-511'},cache:'no-store',signal:AbortSignal.timeout(9000)})
+   if(!res.ok)return
+   const reader=res.body.getReader(),decoder=new TextDecoder()
+   let text=''
+   while(text.length<512){const {done,value}=await reader.read();if(done)break;text+=decoder.decode(value.subarray(0,512))}
+   reader.cancel().catch(()=>{})
+   const build=text.match(/<meta name="mossy-build" content="([a-f0-9]{16})">/)?.[1]
+   if(build&&build!==current)await upgrade(build)
+  }catch{}finally{checking=false}
+ }
+ setInterval(check,60000)
+ document.addEventListener('visibilitychange',check)
+ window.addEventListener('pageshow',e=>{if(e.persisted)check()})
 })()
 
 </script>
