@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><meta charset=utf-8><meta name="mossy-build" content="e47be2637cbc88c4"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Mossyvale — Les Gardiens de la Vallée</title>
+<!doctype html><html lang="fr"><meta charset=utf-8><meta name="mossy-build" content="e9f26e7b04cc215d"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Mossyvale — Les Gardiens de la Vallée</title>
 <style>
 *{box-sizing:border-box}body{margin:0;overflow:hidden;font:600 16px "Trebuchet MS",sans-serif;color:#314936;user-select:none;background:#94c8ab}canvas{display:block}button,input,.pill,article{font:inherit;color:inherit;background:#fff9e6;border:2px solid #fffef4;border-radius:22px;padding:11px 17px;box-shadow:0 4px 0 #48382835,0 6px 17px #34312720}button{cursor:pointer;transition:.14s}button:hover,.green{background:#30654e;color:white;transform:translateY(-2px)}button:disabled{opacity:.6;pointer-events:none}header,footer,#tips,#toast,#prompt,#place{position:fixed;display:flex;align-items:center;gap:10px}header{top:22px;left:24px;right:24px}footer,#tips,#toast,#prompt{left:50%;transform:translateX(-50%);white-space:nowrap}footer{bottom:24px}#tips{bottom:94px}#prompt{bottom:109px}#toast{top:90px;z-index:5;pointer-events:none}#place{right:25px;bottom:25px}#brand{background:#244f40;color:#fff4ce;font:bold 24px Georgia;letter-spacing:-.7px;padding:11px 21px}#space{flex:1}small{font:600 13px "Trebuchet MS";opacity:.8}footer button{padding:10px 15px;font-size:13px;border-radius:18px;min-width:72px}svg{display:block;margin:auto auto 4px;width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}#veil{position:fixed;inset:0;background:#162f3445;display:grid;place-items:center}article{width:min(480px,95vw);max-height:88vh;overflow:auto;padding:26px;border-radius:30px}h1{font:bold 30px Georgia;margin:0 0 12px;color:#245842}p{font-weight:500;line-height:1.45;margin:10px 0}article button{margin:5px 3px;border:1px solid #dacdae;border-radius:15px;box-shadow:0 3px #58452220}input{width:100%;margin:12px 0;border-color:#acc3a4;background:white}#close{float:right;padding:6px 12px}#veil.side{background:none;place-items:center start;padding:3vw;pointer-events:none}#veil.side article{pointer-events:auto;width:360px}.dark,#toast,#prompt{background:#204738ed;color:#fff9dc;border:none}#veil.fight{background:linear-gradient(#17302f69,transparent 35%,transparent 55%,#18332888);align-items:end;padding-bottom:24px}#veil.fight article{width:min(780px,95vw);text-align:center;padding:15px}.stat{position:fixed;top:7%;text-align:left;width:26%;min-width:210px}.bar{height:10px;background:#d7d4be;border-radius:20px;overflow:hidden;margin:6px 0}.bar div{background:#6ab478;height:100%}.row{padding:9px 0;border-bottom:1px solid #dbd3bc}.tag{color:#98612b} [hidden]{display:none!important}@media(max-width:950px){#place,#zone{display:none}footer{gap:4px}footer button{min-width:55px;padding:8px}header{gap:5px;left:8px;right:8px}}
 </style>
@@ -93,7 +93,7 @@
 <p role="status" id="note25">Retrouve ta partie sur tous tes appareils en te connectant au même compte.</p>
 <button id="submit25">Se connecter</button>
 <button type="button" id="guest25">Essayer sans sauvegarde</button>
-<small>0.38　·　Une partie en ligne par compte</small>
+<small>0.40　·　Une partie en ligne par compte</small>
 </form>
 </section>
 <style>#trail28{position:fixed;top:104px;left:50%;translate:-50% 0;background:#19483e;color:#ffeebc;border:2px solid #fff4cf;z-index:4;font:700 15px system-ui}
@@ -351,6 +351,142 @@ body #veil#veil.evolution38 #panel{background:transparent!important;text-align:c
 
 body #hud#hud #mood32{bottom:111px!important}
 @media(max-width:760px){body #hud#hud #mood32{bottom:169px!important}}
+body #hud#hud #nav#nav#nav{
+ background:none!important;border:none!important;box-shadow:none!important;padding:0!important;gap:14px!important;
+ width:auto!important;min-width:0!important;height:auto!important;overflow:visible!important;
+ bottom:24px!important;align-items:center!important;transition:opacity .32s, bottom .32s
+}
+body #hud#hud #nav#nav#nav.moving39:not(:hover):not(:focus-within){opacity:.42;bottom:14px!important}
+body #hud#hud #nav#nav#nav button{
+ position:relative!important;display:grid!important;place-items:center!important;overflow:visible!important;
+ width:60px!important;height:60px!important;min-width:0!important;padding:0!important;
+ border-radius:50%!important;border:2px solid #fffbe4!important;
+ background:radial-gradient(circle at 44% 30%,#fffef3 15%,#ffedc5 74%,#f0c389)!important;
+ box-shadow:inset 0 -3px #eca85563,0 0 0 1.6px #824e2d,0 4px 0 #9c6036,0 8px 13px #321e1640!important;
+ transition:transform .19s ease,filter .19s!important
+}
+body #hud#hud #nav#nav#nav button svg{width:37px!important;height:37px!important;filter:drop-shadow(0 1px 0 #63371744);margin:0!important}
+body #hud#hud #nav#nav#nav button span{
+ position:absolute!important;bottom:calc(100% + 13px);left:50%;transform:translate(-50%,5px);
+ padding:5px 13px;border-radius:20px;box-shadow:0 2px 6px #40261944;background:#21483e;color:#fff4d8;
+ opacity:0;pointer-events:none;transition:.18s;white-space:nowrap;display:block!important;font:bold 14px 'Segoe UI'
+}
+body #hud#hud #nav#nav#nav button kbd{
+ position:absolute!important;right:-3px!important;top:auto!important;bottom:-4px!important;
+ border-radius:50%!important;background:#28564a!important;color:#fff7d5!important;border:1.5px solid #ffefbf!important;
+ padding:0!important;display:grid!important;place-items:center!important;height:18px!important;width:18px!important;
+ font:bold 11px 'Segoe UI'!important;box-shadow:0 1px 3px #41251455!important
+}
+body #hud#hud #nav#nav#nav button:is(:hover,:focus-visible){transform:translateY(-7px) scale(1.07)!important;filter:brightness(1.05)}
+body #hud#hud #nav#nav#nav button:is(:hover,:focus-visible) span{opacity:1;transform:translate(-50%,0)}
+body #hud#hud #nav#nav#nav button:active{transform:translateY(2px)!important}
+body #cross20{position:fixed;left:50%;top:13%!important;transform:translateX(-50%);pointer-events:none;z-index:12;padding:9px 48px!important;white-space:nowrap;color:#fff9dd!important;background:linear-gradient(90deg,transparent,#153b35cf 22% 78%,transparent)!important;text-shadow:0 2px 3px #172f29;font:bold 23px Georgia!important}
+body #camera39 svg{display:block}
+body.taking39>:not(canvas):not(#photo39):not(#upgrade28){visibility:hidden!important}
+body #photo39:not([hidden]){position:fixed;inset:0;z-index:60;cursor:grab;touch-action:none;user-select:none;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:22px;box-sizing:border-box;font:600 14px 'Segoe UI';color:#fffae5}
+#photo39:active{cursor:grabbing}
+.top39,.controls39{background:#173932d9;border:1px solid #fff4bf88;padding:9px 18px;border-radius:24px;text-align:center;box-shadow:0 3px 11px #1c271c33}
+.top39{pointer-events:none}
+.controls39{display:flex;gap:9px;padding:8px}
+body #photo39 .controls39 button{padding:9px 14px;color:#23483a;border:0;border-radius:22px;background:#fffae4;font:bold 14px 'Segoe UI'}
+body #photo39 .controls39 button:nth-child(2){background:#ffcf74}
+@media(min-width:761px) and (max-width:970px),(max-width:490px){body #hud#hud #nav#nav#nav button{width:44px!important;height:44px!important}body #hud#hud #nav#nav#nav{gap:7px!important}body #hud#hud #nav#nav#nav button svg{width:29px!important;height:29px!important}}
+@media(prefers-reduced-motion:no-preference){body #veil:not([hidden]):not(.fight):not(.atlas30):not(.evolution38) #panel{animation:ouvrir39 .2s ease-out}
+@keyframes ouvrir39{from{opacity:.3;translate:0 10px;scale:.98}to{opacity:1;translate:0 0;scale:1}}}
+@media(prefers-reduced-motion:reduce){#nav,#nav *{transition:none!important}}
+body #brand{cursor:pointer;pointer-events:auto}
+body #veil#veil.carnet39{background:#102e2a72;backdrop-filter:blur(5px)}
+body #veil#veil.carnet39 #panel#panel{width:min(920px,95vw);max-width:95vw;max-height:94vh;overflow:auto;padding:0;background:#204f43;border:3px solid #e8ba72;box-shadow:0 6px #643f29,0 15px 48px #162c2877;border-radius:26px;font:600 15px 'Segoe UI';color:#473628;text-align:center}
+.binding39{padding:10px 12px 14px}
+.tabs39,.chips39,.actions39,.craft39,.heading39,.memberData39>div:first-child{display:flex;align-items:center;gap:7px;justify-content:center}
+.tabs39{justify-content:start;padding:0 47px 10px 4px}
+body #veil#veil.carnet39 #panel#panel #close{top:10px;right:13px;width:34px;height:34px}
+body #veil#veil.carnet39 #panel#panel button:where(:not(#close)){margin:0;min-width:0;box-shadow:none!important;border:1px solid #dbc299!important;background:#fffbeb!important;color:#68472a!important;font:700 14px 'Segoe UI';padding:8px 13px;border-radius:15px;transition:background .16s,transform .16s;line-height:1.2}
+body #veil#veil.carnet39 #panel#panel .tabs39 button{background:transparent!important;color:#ffefc8!important;border-color:transparent!important;padding:8px 20px}
+body #veil#veil.carnet39 #panel#panel .tabs39 button.on39{color:#27483b!important;background:#ffedbb!important}
+.pages39{display:grid;grid-template-columns:1.14fr 1fr;border-radius:17px;background:#fff7df;overflow:hidden;box-shadow:0 3px #be9152}
+.pages39 section{padding:20px 24px;min-width:0;background:linear-gradient(90deg,transparent 95%,#bb884e25),radial-gradient(#ead1a547 .75px, transparent .85px) 0 0/7px 7px}
+.pages39 .detail39{background:linear-gradient(90deg,#bd90532b,transparent 5%),#fffaf0;border-left:2px solid #ddb980;display:flex;flex-direction:column;justify-content:center;align-items:stretch}
+.pages39 h2{color:#285744;font:bold 29px Georgia;margin:9px 0;overflow-wrap:anywhere}
+.heading39,.memberData39>div:first-child{justify-content:space-between}
+.heading39 h2{margin:0}
+.heading39 small{color:#8e5729;background:#fbe4b4;padding:5px 12px;border-radius:14px}
+.scroll39{margin-top:12px;max-height:min(56vh,480px);overflow:auto;padding:2px 6px 6px 1px;scrollbar-width:thin;scrollbar-color:#d6ad75 transparent}
+.chips39{justify-content:start;flex-wrap:wrap;margin-bottom:12px;position:sticky;top:-2px;background:#fff7df;z-index:1;padding:2px 0}
+body #veil#veil.carnet39 #panel#panel .chips39 button{font-size:13px;padding:6px 12px}
+body #veil#veil.carnet39 #panel#panel button:is(.primary39,.on39){color:#fff7d6!important;background:#28634f!important;border-color:#265141!important}
+.grid39{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+body #veil#veil.carnet39 #panel#panel button.square39{position:relative;padding:6px 0;font-size:12px}
+body #veil#veil.carnet39 #panel#panel button:not(#close):hover{transform:translateY(-2px);filter:brightness(.96)}
+body #veil#veil.carnet39 #panel#panel button.sel39{background:#e2efd2!important;border-color:#3e7856!important;box-shadow:inset 0 0 0 1px #3e7856!important}
+.square39 strong{display:block;overflow-wrap:anywhere}
+.square39 em{display:block;position:absolute;right:4px;top:4px;background:#295645;color:#fff4c9;font:700 11px 'Segoe UI';padding:2px 5px;border-radius:12px}
+.emptyItem39 .thing39{opacity:.5;filter:grayscale(.45)}
+.thing39{width:48px;height:48px;border-radius:50%;margin:1px auto 4px;display:grid;place-items:center}
+.thing39 svg{width:41px;height:41px}
+.itemArt39{width:138px;height:138px;display:grid;place-items:center;margin:15px auto 4px;background:var(--wash);border-radius:50%;outline:1px dashed #ca9957;outline-offset:5px}
+.itemArt39 svg{width:98px;height:98px;filter:drop-shadow(0 6px 3px #73351824)}
+.subtitle39,.eyebrow39,.note39 small{font:800 12px 'Segoe UI';letter-spacing:1.7px;text-transform:uppercase;color:#92582e;margin:13px 0 8px;display:block}
+.craft39 button{display:flex;align-items:center;justify-content:center;gap:5px;flex:1}
+.craft39 small,.counts39 small{display:block;font-size:12px}
+.craft39 svg{width:32px;height:32px}
+.pages39 p{font:500 15px/1.45 'Segoe UI';margin:7px auto 12px;max-width:32ch}
+.actions39{margin:17px 0 6px;flex-wrap:wrap}
+.pages39 .meterHead{margin:10px 0 4px;font-size:13px}
+.pages39 .track{height:9px}
+.pages39 .type{align-self:center}
+body #veil#veil.carnet39 #panel#panel button.row39{display:flex;width:100%;gap:14px;align-items:center;margin:0 0 8px;text-align:left;min-height:74px}
+.row39 strong{font-size:16px}
+.row39>b{color:#e19429;font-size:22px}
+.memberData39{flex:1}
+.memberData39 .meterHead{margin:4px 0 2px;font-size:11px}
+.free39{margin-bottom:8px;border:1.5px dashed #cfb189;border-radius:13px;padding:16px;color:#987852}
+.scene39{--hill:#9dcc76;background:linear-gradient(#a3dfec,#fff5c8);position:relative;height:155px;border-radius:30px 30px 15px 15px;overflow:hidden;flex-shrink:0}
+.scene39.biome1{--hill:#dc945b;background:linear-gradient(#ffbd92,#ffe8ba)}
+.scene39.biome2{--hill:#71c2c7;background:linear-gradient(#a8c9ec,#c9fbf4)}
+.scene39>svg{position:absolute;inset:0;width:100%;height:100%}
+.scene39>div{height:100%;display:grid;place-items:center;position:relative;filter:drop-shadow(0 4px 3px #33281633)}
+.scene39 #portrait39{position:static!important;width:166px!important;height:166px!important;transform:scaleY(-1)}
+.atlasGrid39 .square39 small{display:block;text-align:left;margin-left:8px;font-size:10px;color:#977647}
+.mystery39{filter:grayscale(1) brightness(.53);opacity:.6}
+.note39{background:#f9edcf;padding:10px 12px;border-radius:12px;margin:12px 0 2px}
+.note39 small{margin:0 0 3px;font-size:10px}
+.counts39{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.counts39>div{padding:11px;background:#f9eccb;border-radius:13px}
+.counts39 b{display:block;font:bold 24px Georgia;color:#256046}
+@media(max-width:850px){.grid39{grid-template-columns:repeat(3,1fr)}.pages39 section{padding:14px}.craft39 svg{display:none}}
+@media(max-width:650px){.pages39{display:block}.scroll39{max-height:35vh}.pages39 .detail39{border:0;border-top:1px solid #dcbe91}.tabs39{gap:1px}body #veil#veil.carnet39 #panel#panel .tabs39 button{padding:7px 5px;font-size:12px}.pages39 h2{font-size:23px}.binding39{padding:8px}.grid39{grid-template-columns:repeat(4,1fr)}}
+
+body #veil#veil.carnet39 #panel#panel .scene39>svg{stroke:none!important;width:100%!important;height:100%!important}
+body #veil#veil.carnet39 #panel#panel .scene39>svg :is(circle,ellipse,path){stroke:none!important}
+body #veil#veil.carnet39 #panel#panel .row39>svg{width:53px!important;height:53px!important;flex:none;stroke:none}
+body #veil#veil.carnet39 #panel#panel .atlasGrid39 svg{width:59px!important;height:59px!important;stroke:none}
+body #veil#veil.carnet39 #panel#panel .square39 svg *,.row39 svg *{stroke-width:revert}
+.mystery39{filter:grayscale(1)!important;opacity:.5;mix-blend-mode:multiply}
+.scene39 #portrait39{width:155px!important;height:155px!important}
+body #veil#veil.carnet39 #panel#panel .tabs39 button.on39{background:#ffedbb!important;color:#285744!important}
+body:has(#veil.carnet39:not([hidden])) #cross20{display:none}
+@media(min-width:851px){.scroll39[data-tab="0"] .grid39{grid-template-columns:repeat(5,1fr)}.scroll39[data-tab="0"] .square39 strong{font-size:11px}}
+body #veil#veil.market40 #panel#panel{padding:0;width:min(670px,96vw);border:4px solid #77422b;border-radius:26px;background:#fff3d4;overflow:auto;max-height:92vh;color:#513524;text-align:center;font:600 16px 'Segoe UI';box-shadow:0 6px #75422c,0 16px 42px #3623155c}
+.awning40{background:repeating-linear-gradient(90deg,#d95142 0 46px,#fff6d8 46px 92px);height:45px;box-shadow:inset 0 -7px #72271615,0 3px 6px #78381b35;mask:radial-gradient(23px 15px at 23px calc(100% - 15px),black 97%,transparent 100%) 0 0/46px 100%,linear-gradient(black 0 calc(100% - 15px),transparent 0)}
+.body40{padding:10px 24px 21px}
+.body40 h2{color:#295749;font:bold 32px Georgia;margin:5px 0 13px}
+.body40>small{font-size:12px;letter-spacing:2px;color:#99542c}
+.tabs40,.order40,.bottom40{display:flex;align-items:center;justify-content:center;gap:10px}
+.lots40{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:15px 0}
+.lot40,.order40{padding:12px 6px;border-radius:18px;border:1px solid #dcb987;background:#fffbed;box-shadow:0 3px #ebce98}
+.lot40{display:grid;justify-items:center;gap:5px}
+.lot40 svg{width:72px;height:72px;background:#f9e9c4;border-radius:50%;padding:6px;box-sizing:border-box}
+.body40 small{display:block;color:#825235}
+.order40{background:#e2efd5;border-color:#acc799;text-align:left;padding:9px 16px;box-shadow:0 3px #b1c99b}
+.order40 svg{width:50px;height:50px}
+.order40 div{flex:1}
+body #veil#veil.market40 #panel#panel button:not(#close){background:#ffdfa1!important;color:#684023!important;box-shadow:0 2px #bd8247!important;border:1px solid #deb06d!important;border-radius:16px;padding:8px 14px;margin:2px;font:700 14px 'Segoe UI'}
+body #veil#veil.market40 #panel#panel button:is(.on40,.green):not(#close){background:#296550!important;color:white!important;border-color:#296550!important;box-shadow:0 2px #184031!important}
+.bottom40 b{margin-right:auto}.body40 p{margin:13px 0;font-size:14px}
+@media(max-width:580px){.body40{padding:9px}.lots40{gap:4px}.body40 h2{font-size:24px}.lot40 svg{width:48px;height:48px}.body40 b{font-size:13px}.order40{padding:6px}.bottom40{flex-wrap:wrap}body #veil#veil.market40 #panel#panel button:not(#close){font-size:12px;padding:6px}}
+
+body #veil#veil.market40 #panel#panel #close{z-index:3;top:9px;right:10px;position:absolute}.awning40{pointer-events:none}
 </style><script>/*MIT License
 
 Copyright (c) 2020 Supabase
@@ -548,6 +684,7 @@ function map(focus=''){
  const home=()=>room<0?[pos.x,pos.z]:[S.x,S.z]
  let [cx,cz]=home(),level=2.28,mode='friends',selected=focus,tracking=!!focus,point=null,drag=null,dirty=true,stamp=0,previous='',markKey=''
  const objs=[...places.slice(0,13),...['Potager','Ponton','Fontaine','Caresser Praline','Cascade']].map((n,i)=>({name:n,q:i<13?items[i]:items.find(a=>a.label.startsWith(n)),at:coords[i]})).filter(o=>o.q)
+ if(day()%7===0)objs.push({name:'Marché',q:items.find(a=>a.obj===fair)})
  const sites=[...objs,...shrines.map((q,i)=>({name:lands[i],q})),...walkers.filter(w=>w.npc).map(q=>({name:q.label,q,npc:true}))]
  const short=['Maison','Soins','Boutique','Café','Livres','Labo','Arène','Auberge','Serre','Ferme','Noé','Grotte','Donjon','Jardin','Lac','Vœux','Pré','Cascade']
  show('','<section id="chart30"><div id="view30"><canvas id="land30"></canvas><div id="pins30"></div><div class="dial30">N<br>✥</div><div class="zoom30"><button id="plus30" title="Zoom avant">+</button><button id="minus30" title="Zoom arrière">−</button><button id="here30" title="Ma position">◎</button></div><div class="switch30"><button id="wide30">Archipel</button><button id="town30">Village</button></div><div id="tip30">Clique sur un chemin pour choisir ta destination</div></div><div id="side30"><small>MOSSYVALE</small><h2>Carte de la vallée</h2><div class="tabs30"><button id="friends30">Amis</button><button id="sites30">Lieux</button></div><div id="list30"></div><div id="card30"></div><div class="extra30"><button id="regions30">Portails</button><button id="fly30">Montgolfière</button></div></div></section>','atlas30')
@@ -1535,7 +1672,7 @@ show('Paramètres',line('volume','Volume',0,1,.05)+line('sensitivity','Sensibili
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 0.38 · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 0.40 · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -1588,19 +1725,6 @@ $('place').innerHTML=portrait(a,52)+'<div style="flex:1"><div class=heroLine><b>
 $('fuel').innerHTML='<div class=heroLine><strong></strong><small>🍎 Manger</small></div>'+meter('Faim',S.food,100,'hunger')
 $('fuel').querySelector('strong').textContent=S.name
 if(S.food<20)$('fuel').querySelector('.track b').style.background='#cf6041'}
-function team(idx=0,reserve=false){
-let list=reserve?S.box:S.team,a=list[idx]||list[0]
-if(!a)return team()
-function assign(){
-if(reserve){S.box.splice(idx,1);if(S.team.length>=5)S.box.push(S.team.pop());S.team.push(a);save();team(S.team.length-1)}
-else if(idx){S.team.unshift(...S.team.splice(idx,1));follow();save();barUpdate();team()}
-else care()}
-let browse='<div class=kicker>'+ (reserve?'Réserve · '+S.box.length:'En promenade · '+S.team.length+' / 5')+'</div><div style="height:10px"></div>'+list.map((v,j)=>'<div role="button" tabindex=0 onkeydown="if(event.key===\'Enter\')this.click()" onclick="team('+j+','+reserve+')" class="member '+(j==idx?'sel':'')+'">'+portrait(v,57)+'<div class=info><div class=heroLine><strong>'+title(v)+'</strong><small>Niv. '+v.l+'</small></div>'+meter('PV',v.hp,max(v))+'</div></div>').join('')
-if(!reserve)browse+='<div class="member ghost">＋　Place libre</div>'.repeat(5-S.team.length)
-let focus='<div class="focus"><div class="art t'+a.i%3+'">'+portrait(a,145)+'</div><h2>'+title(a)+'</h2>'+badge(a)+'　<small>Niveau '+a.l+'</small>'+meter('Points de vie',a.hp,max(a))+meter('Expérience',a.xp,a.l*10,'xp')+meter('Affection',a.aff||0,100,'love')+btn(reserve?'Intégrer à l’équipe':idx?'Choisir comme compagnon':'Prendre soin',assign,'green')+(reserve&&S.team.length==5?'<br><small>Échange avec la dernière place.</small>':'')+'</div>'
-show(reserve?'La réserve':'Mon équipe',(S.box.length?btn(reserve?'Retour à l’équipe':'Réserve · '+S.box.length,()=>team(0,!reserve)):'')+'<div class=split><div>'+browse+'</div>'+focus+'</div>','collection')}
-function atlas(){
-show('Atlas des créatures','<span class=counter>'+Object.keys(S.seen).length+' / '+names.length+' découvertes</span><p>Une étoile indique une variante rare capturée.</p><div class=tiles>'+names.map((n,i)=>'<div class=tile><i>'+String(i+1).padStart(2,'0')+'</i><div style="'+(S.seen[i]?'':'filter:grayscale(1);opacity:.54')+'">'+portrait({i},103)+'</div><b>'+(S.seen[i]?(S.seen[i]==2?'✨ ':'')+n:'? ? ?')+'</b><small>'+spots[i]+'</small>'+badge({i})+'</div>').join('')+'</div>','book')}
 const supplies={
 Cocon:['#dcebd4','Pour capturer une créature sauvage. Réduis ses PV avant de le lancer.','<path fill="#ecb970" d="M32 5C17 5 9 31 12 44Q14 57 32 59Q50 57 52 44C55 31 47 5 32 5Z"/><path fill="#ffefb0" d="M12 30Q31 36 51 24L53 40Q30 49 12 40Z"/><path fill="#75a95d" d="M32 19Q28 1 11 5Q15 20 32 19M32 19Q37 3 55 6Q49 22 32 19"/><circle fill="#fff5c9" cx="32" cy="36" r="6"/>'],
 Baies:['#ffe6d4','Une collation pour toi ou un soin pour ton compagnon.','<path fill="#70af5c" d="M33 25Q9 22 8 6Q26 3 33 25Q37 1 57 7Q56 24 33 25Z"/><circle fill="#e24f52" cx="21" cy="32" r="14"/><circle fill="#f17461" cx="43" cy="32" r="14"/><circle fill="#cc3c50" cx="32" cy="45" r="14"/><path stroke="#fff3db" stroke-width="4" d="M14 30l3-4m10 17 3-4m9-10 3-3"/>'],
@@ -1616,13 +1740,6 @@ fruits27.forEach((f,i)=>{
 })
 function supply(k){return '<svg viewBox="0 0 64 64" aria-hidden="true">'+supplies[k][2]+'</svg>'}
 function eat(k){if(S.food>=99.96)return msg('Tu as déjà bien mangé.');if(!use(k))return;S.food=Math.min(100,S.food+(fruits27.includes(k)?22:36));save();barUpdate();note(610,.23);bag(k)}
-function bag(k=fruits27[0]){
-let a=S.team[0],grid=Object.entries(S.bag).filter(([n])=>supplies[n]).map(([n,v])=>'<div class="tile '+(n==k?'sel':'')+'" role="button" tabindex=0 onkeydown="if(event.key===\'Enter\')this.click()" onclick="bag(\''+n+'\')">'+supply(n)+'<i>'+v+'</i>'+n+'</div>').join('')
-let left='<div><div class=tiles>'+grid+'</div><p class=kicker>Atelier</p>'+btn('Cocon<br><small>1 bois + 1 baie</small>',()=>craft('Cocon','Bois','Baies'))+btn('Potion<br><small>1 baie + 1 carotte</small>',()=>craft('Potion','Baies','Carotte'))+'</div>'
-let actions=([...fruits27,'Carotte'].includes(k)?btn('Manger · +'+(fruits27.includes(k)?22:36),()=>eat(k),'green'):'')+(['Potion',...fruits27].includes(k)?btn('Soigner · +'+(fruits27.includes(k)?6:20)+' PV',()=>heal(k,fruits27.includes(k)?6:20)):'')
-show('Sac à dos','<span class=counter>'+Object.values(S.bag).reduce((a,b)=>a+b,0)+' objets</span>　'+S.money+' pièces<div class=split>'+left+'<div class=focus><div class=art style="background:'+supplies[k][0]+'">'+supply(k)+'</div><h2>'+k+' × '+S.bag[k]+'</h2><p>'+supplies[k][1]+'</p>'+meter('Ta faim',S.food,100,'hunger')+meter(title(a)+' · PV',a.hp,max(a))+actions+'<p><small>Une jauge pleine signifie que tu as bien mangé. Sous 20, tu ralentis légèrement à pied.</small></p></div></div>','pack')}
-
-
 function craft(out,a,b){if(!count27(a)||!count27(b))return msg('Ressources insuffisantes');use(a);use(b);S.bag[out]++;S.crafted=true;award();bag()}
 function heal(k,h){let a=S.team[0];if(a.hp==max(a))return msg('Déjà en pleine forme');if(use(k)){a.hp=Math.min(max(a),a.hp+h);save();bag()}}
 
@@ -1668,7 +1785,7 @@ if(s==3){d[k]=209+v;d[k+1]=227+v;d[k+2]=238+v}}
 ctx.putImageData(data,0,0);for(let i=0;i<4;i++)terrain20(ctx,i,true);paper30=null;tex.needsUpdate=true
 weather[2]=s==3?'Neige':'Pluie'}
 function calendar(){
-let d=day(),j=d%7,s=season(),offer=j==0?'<p>Marché du lundi · près de la place</p>'+btn('3 cocons · 12 pièces',()=>{if(S.money<12)return msg('Il manque des pièces');S.money-=12;S.bag.Cocon+=3;save();calendar()})+btn('Vendre une carotte · 12 pièces',()=>{if(use('Carotte')){S.money+=12;save();calendar()}}):'<p>Prochain marché dans '+(7-j)+' jour(s).</p>'
+let d=day(),j=d%7,s=season(),offer=j==0?'<p>Marché du lundi · près du moulin</p>'+btn('Aller au marché',()=>{closeUI();if(room>=0)leave();let q=items.find(a=>a.obj===fair);go(q.x,q.z,q)},'green')+btn('3 cocons · 12 pièces',()=>{if(S.money<12)return msg('Il manque des pièces');S.money-=12;S.bag.Cocon+=3;save();calendar()})+btn('Vendre une carotte · 12 pièces',()=>{if(use('Carotte')){S.money+=12;save();calendar()}}):'<p>Prochain marché dans '+(7-j)+' jour(s).</p>'
 show(seasons[s]+' · '+(j+1)+'/7','<p>Jour '+(d+1)+' · '+S.money+' pièces. Une saison dure une semaine.</p>'+offer+'<p>Samedi · '+festivals[s]+'</p>'+(j==5?(S.fete===d?'Fête réussie !':btn('Jouer · +50 pièces',festival,'green')):'<small>Retrouve le jeu de la fête ici le sixième jour.</small>')+btn('Marché fermier',()=>farm37(2))+'<p>Amis du village</p>'+jobs.map(([name],i)=>name+' ♥ '+(S.friends[i]||0)).join('　'))}
 function festival(){let code=Array.from({length:4},()=>Math.floor(dice()*3)),n=0,icons=[['🌺','🌼','🌷'],['🐠','🦆','🐸'],['🌽','🥕','🍄'],['🌟','🌙','❄️']][season()]
 function draw(){show(festivals[season()],'<p>Reproduis la suite de gauche à droite.</p><h1>'+code.map((v,k)=>k<n?'✓':icons[v]).join(' ')+'</h1>'+icons.map((v,k)=>btn(v,()=>{if(k!=code[n]){n=0;msg('Recommence au premier symbole.')}else n++;if(n==4){S.fete=day();S.money+=50;closeUI();msg('Fête réussie · +50 pièces');return}draw()})).join(''))}draw()}
@@ -1802,7 +1919,7 @@ item(3.04,.2,'Fontaine aux souhaits',()=>{let day=Math.floor(S.clock/1440);if(S.
 show('Fontaine aux souhaits','<p>Fais un vœu une fois par jour dans la vallée.</p>'+['Cocon','Potion','Graine'].map((k,i)=>btn(['Une rencontre','Un peu de force','Une belle récolte'][i],()=>{S.wish=day;S.bag[k]+=2;closeUI();msg('+2 × '+k);note(880,.81)})).join(''))},null,2.38)
 let resources=[[-7,-18],[6,-15],[14,-18],[-12,-14],[19,-11],[-1.55,-6.29],[10.05,-4.04],[-13.73,-3.3],[15.5,1.15],[-5,3],[7,10],[-12,8],[1,8.35],[-9,11],[19,10.45],[-13,14],[-9.5,17],[2.5,16],[10,14],[18,-16]]
 for(let [j,[x,z]] of resources.entries()){
-let verge=verge30(x,z,.7,.56,(u,v)=>!roofs(u,v,.78)&&arbors.every(([a,b])=>dist(a,b,u,v)>1.3)&&resources.slice(0,j).every(([a,b])=>dist(a,b,u,v)>1.66)&&items.slice(0,13).every(q=>dist(u,v,q.x,q.z)>1.58)&&dist(u,v,marketX,marketZ)>2.21&&dist(u,v,3,4.25)>2.15&&dist(u,v,5.71,-16.31)>1.8)
+let verge=verge30(x,z,.7,.56,(u,v)=>!roofs(u,v,.78)&&arbors.every(([a,b])=>dist(a,b,u,v)>1.3)&&resources.slice(0,j).every(([a,b])=>dist(a,b,u,v)>1.66)&&items.slice(0,13).every(q=>dist(u,v,q.x,q.z)>1.58)&&dist(u,v,marketX,marketZ)>2.21&&dist(u,v,marketX,marketZ+1.41)>1.86&&dist(u,v,4.5,10)>1.65&&dist(u,v,3,4.25)>2.15&&dist(u,v,5.71,-16.31)>1.8)
 if(!verge)continue
 ;[x,z]=verge
 resources[j]=[x,z];let a=group(world,x,groundY(x,z),z),berry=j%3!=0,fruitIndex=(j-Math.floor(j/3)-1)%6
@@ -2019,7 +2136,7 @@ pos.y=room<0?deck(pos.x,pos.z)+groundY(pos.x,pos.z):0;let b=buddy.position,d=dis
 }
 let rain=new T.InstancedMesh(box,new T.MeshBasicMaterial({color:'#d2efff',transparent:true,opacity:.58}),400),dummy=new T.Object3D();scene.add(rain)
 let last=performance.now(),next=0
-function loop(now){requestAnimationFrame(loop);if($('upgrade28'))return;let dt=Math.min(.09,(now-last)/1000);last=now;tick+=dt;cloud25.walk?.frame(dt);scene21(dt);animate20();arrival20();skyUpdate18(dt);if(run17)return frame17(dt);breeze17()
+function loop(now){requestAnimationFrame(loop);if($('upgrade28'))return;let dt=Math.min(.09,(now-last)/1000);last=now;tick+=dt;cloud25.walk?.frame(dt);if(journal39.frame(dt))return;scene21(dt);animate20();arrival20();skyUpdate18(dt);if(run17)return frame17(dt);breeze17()
 if(battle){companion35.reset();lens34.hide();rain.visible=false;sun.intensity=2;sky.intensity=1.75;sky.color.set('#fffaff');duo.children.forEach((v,i)=>{v.position.y=.12+Math.sin(tick*4+i)*.053+Math.max(0,1-(tick-(i?battle.hit:battle.jump||-2)||3)*3)*.51;motion(v,i?battle.e.i:battle.a.i,tick,1.77)});stage36.frame();if(battle.capturing)podFrame();if(battle)camera(0,.31);return}
 if($('veil').hidden){S.food=Math.max(0,S.food-dt*.119);S.clock+=dt*3;if(flight18)fly18(dt);else move(dt);rig19(tick,dt);if(battle)return
 if(Math.floor(S.clock/180)!=lastWeather){lastWeather=Math.floor(S.clock/180);S.sky=(S.sky+1)%3}
@@ -2036,11 +2153,11 @@ w.x+=dx;w.z+=dz;a.position.set(w.x,groundY(w.x,w.z)+Math.abs(Math.sin(tick*5))*.
 a.rotation.y=Math.cos(r)*1.12;motion(a,w.i,tick)}
 if(room>=0&&indoor?.userData.clerk31)indoor.userData.clerk31.visible=!closed31(room);if(!flight18)nearby();if(!sitting&&!flight18)motion(buddy,S.team[0].i,tick,S.team[0].evo?1.13:1)}
 if(room<0){
-village31(dt);seasonView();seaglass.position.x=.33*Math.sin(tick);windTime.value=tick;riverTime(tick);livestock(tick);rotor.rotation.z=tick*.31
+seasonView();village31(dt);seaglass.position.x=.33*Math.sin(tick);windTime.value=tick;riverTime(tick);livestock(tick);rotor.rotation.z=tick*.31
 spray.children.forEach((v,j)=>{let t=(tick*1.1+j/24)%1,r=.42+.53*t;v.position.set(r*Math.cos(j*2.4),1.42+.69*t-1.54*t*t,r*Math.sin(j*2.4))})
 smoke.children.forEach(v=>{let {x,z,j}=v.userData;v.visible=!closed31(v.userData.home31);let t=(tick*.31+j*.25+x+32)%1;v.position.set(x+t*t*1.44,4.91+v.userData.h+t*2.76,z+.23*Math.sin(t*5));v.scale.setScalar(.68*Math.sin(t*Math.PI))})
 motes.visible=opts.fx!==false&&S.sky!==2&&season()!==3&&(S.clock%1440>1110||S.clock%1440<360)
-if(motes.visible)motes.children.forEach((v,j)=>{v.position.y=.8+.42*Math.sin(tick+j);v.scale.setScalar(.065+.047*Math.cos(tick*2+j))})
+life40.frame(dt)
 for(let a of fronts){let dx=a.position.x-pos.x,dz=a.position.z-pos.z;a.scale.y=!first&&Math.abs(dx-.12*dz)<2.97&&dz>2&&dz<6?.16:1}
 
 }
@@ -2826,6 +2943,7 @@ function skyUpdate18(dt){
  g.rotation.y=-tick*1.66
  g.children.slice(3).forEach((a,i)=>a.position.y=(tick*3+i*1.41)%12)}
  skyPets18.forEach((g,j)=>{
+ g.visible=!!flight18||S.sky!==2&&S.clock%1440>375&&S.clock%1440<1160
  let a=tick*.27+j*2.4,r=j%2?13:29
  g.position.set(Math.sin(a)*r,7+Math.sin(2*a)*1.6+j*.4,Math.cos(a)*r)
  g.rotation.y=a+Math.PI/2;g.children[1].rotation.z=-Math.sin(tick*7+j)*.68;g.children[2].rotation.z=Math.sin(tick*7+j)*.68})
@@ -3417,7 +3535,7 @@ const residents31=walkers.filter(w=>w.npc)
 function shift31(){return shifts31.findLastIndex(h=>h<=S.clock%1440/60)}
 function timetable(i){
  const names=[...places.slice(0,13),'Jardinage au potager','Au ponton','Discussion à la fontaine','Banc de la fontaine','Banc du pré','Banc du nord']
- show('Journée de '+jobs[i][0],schedule31[i].map((p,j)=>'<div class=row style="'+(j===shift31()?'background:#e2efc4;color:#345533':'')+'">'+shifts31[j]+' h　'+names[p]+(j===shift31()?'　●':'')+'</div>').join('')+btn('Retour',()=>talk(i)))
+ show('Journée de '+jobs[i][0],schedule31[i].map((p,j)=>'<div class=row style="'+(j===shift31()?'background:#e2efc4;color:#345533':'')+'">'+shifts31[j]+' h　'+(i===2&&day()%7===0&&j===1?'Marché du moulin':names[p])+(j===shift31()?'　●':'')+'</div>').join('')+btn('Retour',()=>talk(i)))
 }
 function canopy31(w){
  const g=group(w.obj),c=['#df6255','#3ba3be','#ac78cc','#e99a3f','#4da58c'][w.i]
@@ -3446,7 +3564,7 @@ function bubble31(text){
  let map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace
  let a=new T.Sprite(new T.SpriteMaterial({map,depthWrite:false}));a.scale.set(3.55,.7,1);a.visible=false;actors.add(a);return a
 }
-const lines31=['Un thé après la balade ?','Avec ta confiture !','Tu as vu les papillons ?','Oui, près des fleurs !','Quelle averse !','À l’abri au café ?'].map(bubble31)
+
 function watering31(w){
  const g=group(w.obj,.37,.53,.52)
  C(g,'#479d93',0,0,0,.36,.33,.36);C(g,cream,0,.145,0,.38,.035,.38)
@@ -3463,13 +3581,13 @@ function yieldSeat31(q){
  }
 }
 function routine(w,dt){
- const slot=shift31(),p=schedule31[w.i][slot],a=w.obj,b=benches[p-16],wet=S.sky===2&&season()!==3
+ const slot=shift31(),shopping=day()%7===0&&w.i===2&&slot===1,p=shopping?19:schedule31[w.i][slot],a=w.obj,b=benches[p-16],wet=S.sky===2&&season()!==3
  if(!w.cover31){w.cover31=canopy31(w);w.can31=watering31(w)}
  let key=day()*10+slot
  if(w.slot!==key){
   w.slot=key;w.seat31=null
   let dest=p<13?items[p]:items.find(q=>q.label===(p===13?'Potager':'Ponton'))
-  let [x,z]=b?[b.x,b.z+(b===benches[0]?-.63:.63)]:p===15?[w.i?2.12:.45,2.1]:p===13?[-16,4.04]:[dest.x,dest.z]
+  let [x,z]=shopping?[marketX-.84,marketZ+1.01]:b?[b.x,b.z+(b===benches[0]?-.63:.63)]:p===15?[w.i?2.12:.45,2.1]:p===13?[-16,4.04]:[dest.x,dest.z]
   if(p<11){let side=w.i%2?1:-1;for(let off of [side*1.41,-side*1.41,side*.88,-side*.88]){let [u,v]=local(p,off,3.54);if(free(u,v)){x=u;z=v;break}}}
   w.plan=pathTo(x,z,.56,w.x,w.z)
  }
@@ -3482,6 +3600,7 @@ function routine(w,dt){
   w.x+=k*dx;w.z+=k*dz;turnTo(a,dx,dz,dt)
  }else if(wait)turnTo(a,pos.x-w.x,pos.z-w.z,dt)
  else if(chat){let friend=residents31[1-w.i];turnTo(a,friend.x-w.x,friend.z-w.z,dt)}
+ else if(shopping)turnTo(a,marketX-w.x,marketZ-w.z,dt)
  else if(b)turnTo(a,0,b===benches[0]?-1:1,dt)
  else turnTo(a,.28*Math.sin(tick*.64+w.i),garden?-1:1,dt)
  stride(a,dt,walking?1.75:0)
@@ -3499,7 +3618,7 @@ function routine(w,dt){
  const pour=.5+.5*Math.sin(tick*2)
  if(garden){a.userData.a.rotation.x=.15+.19*pour;w.can31.rotation.x=pour*.86}
  w.drops31.forEach((v,i)=>{v.visible=garden&&pour>.42;if(v.visible){let t=(tick*2+i/6)%1;v.position.set(.37+.05*Math.sin(i),.37-.35*t*t,.88+.27*t)}})
- w.activity31=walking?'marche':chat?'discussion':garden?'jardinage':w.seat31?'banc':'pause'
+ w.activity31=walking?'marche':shopping?'courses':chat?'discussion':garden?'jardinage':w.seat31?'banc':'pause'
 }
 
 const villageLights31=fronts.slice(0,11).map((a,i)=>{
@@ -3536,11 +3655,7 @@ function village31(dt){
  const active=fx&&!rainy&&!winter&&h>6&&h<19
  pollen31.visible=active
  if(active){pollen31.position.set(pos.x+Math.sin(tick*.38)*1.3,pos.y+.13*Math.cos(tick*.65),pos.z+.31*Math.cos(tick*.45));pollen31.material.opacity=.62+.2*Math.sin(tick*2)}
- for(const l of lines31)l.visible=false
- if(residents31.slice(0,2).every(w=>w.activity31==='discussion')&&dist(residents31[0].x,residents31[0].z,residents31[1].x,residents31[1].z)<3){
-  let j=Math.floor(tick/3.6)%2,w=residents31[j],l=lines31[rainy?4+j:Math.floor(tick/7.2)%2*2+j]
-  l.visible=tick%3.6<3.12;l.position.copy(w.obj.position);l.position.y+=rainy?2.89:2.22
- }
+
  villageLights31.forEach(({lights,sign,panes},i)=>{
   let shut=closed31(i)
   for(let v of lights){v.visible=fx&&!shut&&night>.01&&fronts[i].scale.y>.5;v.material.opacity=night*(.69+.043*Math.sin(tick*2+i))}
@@ -4657,6 +4772,428 @@ function evolution38(a){
   rt.dispose()
  },delay)
 }
+
+// 0.39 · Raccourcis flottants et appareil photo
+const journal39=(()=>{
+ const nav=$('nav'),labels=['Sac','Équipe','Atlas','Quêtes','Carte','Vélo']
+ const emblems=[
+ '<path fill="#8b472c" d="M12 14C12 2 28 2 28 14H24Q20 4 16 14Z"/><rect x="5" y="10" width="30" height="27" rx="10" fill="#b45632"/><rect x="7" y="9" width="26" height="25" rx="8" fill="#ef9851"/><path fill="#c86435" d="M8 16Q20 25 32 16V22Q20 30 8 22Z"/><rect x="11" y="24" width="18" height="10" rx="4" fill="#a94527"/><rect x="12" y="23" width="16" height="8" rx="3" fill="#fabc62"/><path fill="#ffe997" d="M17 17H23V24H17Z"/><path fill="#639346" d="M27 14Q23 3 35 4Q36 14 27 14"/>',
+ '<path fill="#34725b" d="M4 23C4 11 15 11 20 11Q28 9 35 4L34 21Q39 36 20 37Q2 36 4 23"/><path fill="#81be69" d="M6 22Q6 10 2 6Q14 5 19 13Q28 7 34 6Q30 11 33 21Q36 33 20 34Q4 33 6 22"/><ellipse fill="#fff5c3" cx="20" cy="27" rx="9" ry="6"/><path fill="#397c47" d="M20 14Q10 1 24 2L22 11Q24 4 31 4Q30 13 20 14"/><g fill="#42342c"><circle cx="13" cy="21" r="2"/><circle cx="27" cy="21" r="2"/><path d="M17 25Q20 30 23 25Z"/></g><path stroke="#f59a81" stroke-width="2.5" d="M8 25h5m14 0h5"/>',
+ '<rect fill="#684634" x="6" y="5" width="28" height="32" rx="4"/><rect x="8" y="6" width="25" height="28" rx="3" fill="#fff6cd"/><rect x="6" y="3" width="27" height="28" rx="4" fill="#428b83"/><path fill="#245955" d="M9 3H13V31H9Z"/><path fill="#f8d37e" d="M22 8L25 14L31 17L25 20L22 26L19 20L14 17L19 14Z"/><circle cx="22" cy="17" r="3" fill="#fff9cd"/><path fill="#d86641" d="M23 30H29V39L26 36L23 39Z"/>',
+ '<rect x="6" y="6" width="28" height="31" rx="5" fill="#934827"/><rect x="8" y="6" width="24" height="28" rx="3" fill="#fff7d5"/><rect x="13" y="3" width="14" height="7" rx="3" fill="#d99537"/><path stroke="#b18659" stroke-width="2" d="M12 15H27M12 20H23M12 25H19"/><circle cx="29" cy="28" r="9" fill="#d8594c"/><path stroke="white" stroke-width="3" d="M25 28L28 31L34 24" fill="none"/>',
+ art[4]+'<circle cx="28" cy="15" r="7" fill="#cf4f36"/><circle cx="28" cy="15" r="3" fill="#fff4cb"/>',
+ art[5]+'<path d="M26 13H37L35 19H29Z" fill="#ca7945"/><path fill="#64984f" d="M32 13L27 6Q32 5 33 10Q35 4 39 5L35 13Z"/>'
+ ]
+ nav.querySelectorAll('button').forEach((b,i)=>{
+  b.removeAttribute('title');b.setAttribute('aria-label',labels[i]);b.setAttribute('aria-keyshortcuts',i+1)
+  b.innerHTML='<svg viewBox="0 0 40 40" aria-hidden="true">'+emblems[i]+'</svg><span>'+labels[i]+'</span><kbd>'+(i+1)+'</kbd>'
+ })
+ const btn39=document.createElement('button')
+ btn39.id='camera39';btn39.title='Mode photo · P';btn39.setAttribute('aria-label','Mode photo')
+ btn39.innerHTML='<svg width="20" height="18" viewBox="0 0 24 20"><path fill="currentColor" d="M2 4H6L8 1H16L18 4H22Q24 4 24 7V17Q24 19 22 19H2Q0 19 0 17V7Q0 4 2 4"/><circle cx="12" cy="11" r="5" stroke="#fff4c9" stroke-width="2" fill="none"/></svg>'
+ $('view').after(btn39)
+ const ui=document.createElement('div')
+ ui.id='photo39';ui.hidden=true
+ ui.innerHTML='<div class="top39">✦　Mode photo　·　ZQSD déplacer　·　Glisser pour tourner　·　Molette pour zoomer</div><div class="controls39"><button>Recentrer</button><button>Prendre la photo</button><button>Quitter · Échap</button></div>'
+ document.body.append(ui)
+ const [reset,snap,exit]=ui.querySelectorAll('button')
+ const eye39=new T.PerspectiveCamera(54,1,.055,145),aim=new T.Vector3(),held=new Set()
+ let a,h,r,drag,previous,photo=false,capture=false,x=0,z=0,moved=0,zone=''
+ function center(){
+  aim.set(pos.x,groundY(pos.x,pos.z)+.9,pos.z);a=.23;h=.41;r=5.8
+ }
+ function toggle(){
+  if(!photo){
+   if(!S.name||!$('veil').hidden||intro||battle||flight18||cast||placing||run17||room>=0||jy>.02)return msg('Pose-toi dehors pour prendre une photo.')
+   keys={};target=null;center();held.clear();drag=null
+   previous=[hero.visible,dome.visible,clouds.visible,scene.fog]
+   lens34.hide()
+   document.exitPointerLock?.()
+  }else{
+   ;[hero.visible,dome.visible,clouds.visible,scene.fog]=previous
+   keys={};capture=false
+  }
+  photo=!photo;ui.hidden=!photo;document.body.classList.toggle('taking39',photo)
+ }
+ function download(){
+  capture=false
+  R.domElement.toBlob(blob=>{
+   if(!blob)return
+   const url=URL.createObjectURL(blob),link=document.createElement('a')
+   link.href=url;link.download='Mossyvale-'+Date.now()+'.png';link.click()
+   setTimeout(()=>URL.revokeObjectURL(url),12000)
+   snap.textContent='Photo prise ✓';setTimeout(()=>snap.textContent='Prendre la photo',1250)
+  },'image/png')
+ }
+ btn39.onclick=exit.onclick=toggle;reset.onclick=center;snap.onclick=()=>capture=true
+ for(let type of ['keydown','keyup'])window.addEventListener(type,e=>{
+  if(!photo&&(e.code!=='KeyP'||type!=='keydown'||!$('veil').hidden||e.target.matches?.('input,textarea,[contenteditable]')||e.ctrlKey||e.altKey||e.metaKey))return
+  let k=e.key.toLowerCase()
+  e.stopImmediatePropagation();e.preventDefault()
+  if(type==='keyup'){held.delete(k);return}
+  if(e.repeat)return
+  if(k==='p'||k==='escape')toggle()
+  else if(k===' '||k==='enter')capture=true
+  else held.add(k)
+ },true)
+ window.addEventListener('blur',()=>{held.clear();drag=null})
+ ui.onpointerdown=e=>{if(e.target!==ui)return;ui.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]}
+ ui.onpointermove=e=>{if(!drag)return;a-=(e.clientX-drag[0])*.007;h=clamp(h+(e.clientY-drag[1])*.006,-.08,1.48);drag=[e.clientX,e.clientY]}
+ ui.onlostpointercapture=ui.onpointercancel=ui.onpointerup=()=>drag=null
+ ui.onwheel=e=>{e.preventDefault();r=clamp(r*Math.exp(clamp(e.deltaY*.001,-.5,.5)),1.25,18)}
+ function frame(dt){
+  if(photo){
+   let u=(+held.has('d')-held.has('q'))*dt*4,v=(+held.has('s')-held.has('z'))*dt*4
+   aim.x=clamp(aim.x+u*Math.cos(a)+v*Math.sin(a),pos.x-12,pos.x+12)
+   aim.z=clamp(aim.z-u*Math.sin(a)+v*Math.cos(a),pos.z-12,pos.z+12)
+   aim.y=groundY(aim.x,aim.z)+.9
+   eye39.aspect=innerWidth/innerHeight;eye39.updateProjectionMatrix()
+   eye39.position.set(aim.x+Math.sin(a)*r*Math.cos(h),Math.max(.55,aim.y+Math.sin(h)*r),aim.z+Math.cos(a)*r*Math.cos(h))
+   eye39.lookAt(aim);hero.visible=dome.visible=clouds.visible=true;scene.fog=haze
+   R.render(scene,eye39);if(capture)download()
+   return true
+  }
+  if(dist(pos.x,pos.z,x,z)>.003)moved=tick
+  x=pos.x;z=pos.z;nav.classList.toggle('moving39',tick-moved<.52)
+  if(!intro&&S.name&&!battle&&$('veil').hidden&&!flight18&&!run17){
+   let n=room>=0?places[room]:isles18[isle18(x,z)]?.[2]||lands[region(x,z)]||'Mossyvale'
+   if(n&&zone!==n){
+    zone=n
+    if(!document.getElementById('cross20')){
+     let title=document.createElement('div');title.id='cross20';title.textContent='✧　'+n+'　✧';document.body.append(title)
+     title.animate([{opacity:0},{opacity:1,offset:.18},{opacity:1,offset:.75},{opacity:0}],{duration:2200}).onfinish=()=>title.remove()
+    }
+   }
+  }
+  return false
+ }
+ return {frame}
+})()
+
+// Le carnet reprend les objets et les actions de la partie active.
+function page39(tab,title39,left,right,summary=''){
+ document.getElementById('cross20')?.remove();const previous=$('panel').querySelector('.scroll39'),top=previous?.dataset.tab==tab?previous.scrollTop:0
+ let nav=['Sac','Équipe','Atlas','Profil'].map((n,i)=>btn(n,()=>[bag,team,atlas,profile39][i](),tab===i?'on39':'')).join('')
+ show('','<div class="binding39"><div class="tabs39">'+nav+'</div><div class="pages39"><section><div class="heading39"><h2>'+title39+'</h2><small>'+summary+'</small></div><div class="scroll39" data-tab="'+tab+'">'+left+'</div></section><section class="detail39">'+right+'</section></div></div>','carnet39')
+ $('panel').querySelector('.scroll39').scrollTop=top
+}
+function vignette39(body,t=0){
+ return '<div class="scene39 biome'+t+'"><svg viewBox="0 0 360 152" preserveAspectRatio="none" aria-hidden="true"><circle cx="284" cy="39" r="22" fill="#fff5c3"/><path fill="#fffdf3" opacity=".8" d="M25 42q6-15 20-10q14-25 34 1q17-4 23 9ZM183 24q6-12 15-7q13-19 25 0q14-4 21 7Z"/><path fill="#426d65" opacity=".28" d="M0 94Q58 21 138 87T272 69Q314 34 360 65V152H0"/><path fill="var(--hill)" d="M0 100Q60 57 184 114Q285 50 360 96V152H0"/><path fill="#fff8d3" opacity=".34" d="M0 108Q65 78 191 119T360 100V152H0"/><ellipse cx="180" cy="132" rx="72" ry="9" fill="#345246" opacity=".19"/>'+[25,52,75,279,310,341].map((x,i)=>'<g transform="translate('+x+' '+(117+14*Math.sin(i))+')"><path d="M0 4V-9" stroke="#54805e" stroke-width="2"/><circle cy="-10" r="5" fill="'+(i%2?'#fff5cd':'#ffce76')+'"/></g>').join('')+'</svg><div>'+body+'</div></div>'
+}
+function bag(k,cat=0){
+ handlers=[]
+ let a=S.team[0],items=Object.keys(S.bag).filter(n=>supplies[n]),foods=[...fruits27,'Carotte','Poisson']
+ let filtered=items.filter(n=>!cat||cat===(foods.includes(n)?1:['Potion','Cocon'].includes(n)?2:3))
+ if(!filtered.includes(k))k=filtered.find(n=>S.bag[n]>0&&fruits27.includes(n))||filtered.find(n=>S.bag[n])||filtered[0]
+ let filters=['Tout','Vivres','Combat','Matériaux'].map((n,i)=>btn(n,()=>bag(null,i),cat===i?'on39':'')).join('')
+ let grid=filtered.map(n=>btn('<div class="thing39" style="background:'+supplies[n][0]+'">'+supply(n)+'</div><strong>'+n+'</strong><em>'+S.bag[n]+'</em>',()=>bag(n,cat),'square39 '+(n===k?'sel39 ':'')+(!S.bag[n]?'emptyItem39':''))).join('')
+ let left='<div class="chips39">'+filters+'</div><div class="grid39">'+grid+'</div><div class="subtitle39">Atelier</div><div class="craft39">'+[['Cocon','Bois','Baies','1 bois + 1 baie'],['Potion','Baies','Carotte','1 baie + 1 carotte']].map(([n,b,c,recipe])=>btn(supply(n)+'<span>'+n+'<small>'+recipe+'</small></span>',()=>craft(n,b,c))).join('')+'</div>'
+ const fruit=fruits27.includes(k)
+ let actions=(fruit||k==='Carotte'?btn('Manger · +'+(fruit?22:36),()=>eat(k),'primary39'):'')+(['Potion',...fruits27].includes(k)?btn('Soigner · +'+(fruit?6:20)+' PV',()=>heal(k,fruit?6:20)):'')
+ let right='<div class="eyebrow39">Dans ta poche　·　× '+S.bag[k]+'</div><div class="itemArt39" style="--wash:'+supplies[k][0]+'">'+supply(k)+'</div><h2>'+k+'</h2><p>'+supplies[k][1]+'</p>'+meter('Faim',S.food,100,'hunger')+meter(title(a)+' · PV',a.hp,max(a))+'<div class="actions39">'+(!S.bag[k]?'<small>Stock épuisé</small>':actions||'<small>À utiliser pendant tes aventures</small>')+'</div>'
+ page39(0,'Mon sac',left,right,S.money+' pièces')
+}
+function team(idx=0,reserve=false){
+ handlers=[]
+ let list=reserve?S.box:S.team,a=list[idx]||list[0]
+ if(!a)return team()
+ idx=list.indexOf(a)
+ function assign(){
+  if(reserve){S.box.splice(idx,1);if(S.team.length>=5)S.box.push(S.team.pop());S.team.push(a);save();team(S.team.length-1)}
+  else if(idx){S.team.unshift(...S.team.splice(idx,1));follow();save();barUpdate();team()}
+  else care()
+ }
+ let left=(S.box.length?'<div class="chips39">'+btn('En balade',()=>team(),reserve?'':'on39')+btn('Réserve · '+S.box.length,()=>team(0,true),reserve?'on39':'')+'</div>':'')
+ left+=list.map((v,j)=>btn(portrait(v,54)+'<div class="memberData39"><div><strong>'+title(v)+'</strong><small>Niv. '+v.l+'</small></div>'+meter('PV',v.hp,max(v))+'</div>'+(!reserve&&!j?'<b title="Compagnon">★</b>':''),()=>team(j,reserve),'row39 '+(idx===j?'sel39':''))).join('')
+ if(!reserve)left+='<div class="free39">＋　Place libre</div>'.repeat(5-S.team.length)
+ let right=vignette39('<canvas id="portrait39" width="360" height="360"></canvas>',a.i%3)+'<h2>'+title(a)+'</h2>'+badge(a)+'　Niveau '+a.l+meter('Points de vie',a.hp,max(a))+meter('Expérience',a.xp,a.l*10,'xp')+meter('Affection',a.aff||0,100,'love')+'<div class="actions39">'+btn(reserve?'Intégrer à l’équipe':idx?'Choisir comme compagnon':'Prendre soin',assign,'primary39')+btn('Fiche',()=>atlas(a.i))+'</div>'+(reserve&&S.team.length===5?'<small>Remplace '+title(S.team[4])+' dans la dernière place.</small>':'')
+ page39(1,reserve?'Ma réserve':'Mon équipe',left,right,reserve?list.length+' amis':list.length+' / 5');draw39(a)
+}
+function atlas(index,filter=-1){
+ handlers=[]
+ let ids=names.map((_,i)=>i).filter(i=>filter===-1||i%3===filter)
+ if(!ids.includes(index))index=ids.find(i=>S.seen[i])??ids[0]
+ let chips=['Tous',...types].map((s,i)=>btn(s,()=>atlas(null,i-1),filter===i-1?'on39':'')).join('')
+ function face(i,size){return '<div class="'+(!S.seen[i]?'mystery39':'')+'">'+portrait({i,rare:S.seen[i]===2},size)+'</div>'}
+ let grid=ids.map(i=>btn('<small>№ '+String(i+1).padStart(2,'0')+'</small>'+face(i,61)+'<strong>'+(S.seen[i]?(S.seen[i]===2?'★ ':'')+names[i]:'? ? ?')+'</strong>',()=>atlas(i,filter),'square39 '+(index===i?'sel39':''))).join('')
+ let left='<div class="chips39">'+chips+'</div><div class="grid39 atlasGrid39">'+grid+'</div>'
+ let i=index,known=S.seen[i],sig=['Feu follet','Perle de soin','Ronce douce'][i-22]||attacks[i%3][1]
+ let right='<div class="eyebrow39">Planche '+String(i+1).padStart(2,'0')+'　·　'+(known===2?'★ Variante rare':known?'Capturé':'À découvrir')+'</div>'+vignette39('<canvas id="portrait39" width="360" height="360" class="'+(known?'':'mystery39')+'"></canvas>',i%3)+'<h2>'+(known?names[i]:'Espèce inconnue')+'</h2>'+badge({i})+'<div class="note39"><small>Où chercher</small>'+spots[i]+'</div>'+(known?'<p>'+attacks[i%3][0]+'　·　'+sig+'<br>Évolution en <b>'+evolvedNames[i]+'</b></p>':'<p>Capture cette espèce pour compléter sa fiche.</p>')+'<div class="actions39">'+[-1,1].map(n=>btn(n<0?'‹ Précédente':'Suivante ›',()=>atlas(ids[(ids.indexOf(i)+n+ids.length)%ids.length],filter))).join('')+'</div>'
+ page39(2,'Mon atlas',left,right,Object.keys(S.seen).length+' / '+names.length)
+ draw39({i,rare:known===2});let tile=$('panel').querySelector('.sel39'),sc=$('panel').querySelector('.scroll39')
+ if(tile.getBoundingClientRect().top<sc.getBoundingClientRect().top||tile.getBoundingClientRect().bottom>sc.getBoundingClientRect().bottom)tile.scrollIntoView({block:'nearest'})
+}
+function profile39(){
+ handlers=[]
+ const a=S.team[0],found=Object.keys(S.seen).length
+ const left=vignette39('<canvas id="portrait39" width="360" height="360"></canvas>')+'<h2 id="myName39"></h2><div class="eyebrow39">'+(S.champ?'Champion de la vallée':'Exploration de la vallée')+'</div><div class="note39">'+seasons[season()]+'　·　Jour '+(day()+1)+'　·　'+S.money+' pièces</div>'+meter('Faim',S.food,100,'hunger')+'<div class="actions39">'+btn('Mon sac',()=>bag(),'primary39')+btn('Mes quêtes',journal)+'</div>'
+ const right='<div class="eyebrow39">Souvenirs de voyage</div><div class="counts39">'+[['Espèces',found+' / '+names.length],['Victoires',S.wins],['Captures',S.caught],['Pêches',S.fished],['Récoltes de carottes',S.grown],['Espèces rares',Object.values(S.seen).filter(x=>x===2).length]].map(([n,v])=>'<div><b>'+(v||0)+'</b><small>'+n+'</small></div>').join('')+'</div><div class="subtitle39">Compagnon de route</div>'+btn(portrait(a,55)+'<strong>'+title(a)+'</strong><small>Niv. '+a.l+'</small>',()=>team(),'row39')
+ page39(3,'Mon profil',left,right,'Mossyvale')
+ $('myName39').textContent=S.name
+ draw39()
+}
+function draw39(a){
+ const cache=draw39.images??=new Map(),key=a?[a.i,a.rare,a.evo].join("-"):"human"
+ if(!cache.has(key)){
+  const studio=new T.Scene(),eye=new T.OrthographicCamera(-1.04,1.04,1.04,-1.04,.1,15),sun=new T.DirectionalLight('#fff0d6',2.2)
+  sun.position.set(-2,4,3);studio.add(sun,new T.HemisphereLight('#fffaff','#e9cfc5',2))
+  if(a){let model=pet(studio,a.i,a.rare);grow(model,a);model.scale.setScalar(1.09)}else person(studio,'#24977e','#ffcc64');eye.position.set(1,1.65,4);eye.lookAt(0,a?.72:.78,0)
+  let rt=new T.WebGLRenderTarget(360,360),pixels=new Uint8Array(360*360*4),prev=R.getRenderTarget(),alpha=R.getClearAlpha(),col=R.getClearColor(new T.Color())
+  rt.texture.colorSpace=T.SRGBColorSpace
+  try{R.setRenderTarget(rt);R.setClearColor(0,0);R.render(studio,eye);R.readRenderTargetPixels(rt,0,0,360,360,pixels);cache.set(key,new ImageData(new Uint8ClampedArray(pixels.buffer),360,360))}
+  finally{R.setRenderTarget(prev);R.setClearColor(col,alpha);rt.dispose()}
+ }
+ $('portrait39').getContext('2d').putImageData(cache.get(key),0,0)
+}
+$('brand').onclick=()=>{if($('veil').hidden&&!battle&&!run17&&!cast&&!flight18)profile39()}
+$('brand').title='Mon profil'
+
+// Marché hebdomadaire. Le comptoir et la carriole utilisent les mêmes emplacements que leurs collisions.
+const market40=(()=>{
+ const counter=items.find(q=>q.obj===fair)
+ const deals=[['Baie Tise',2,14,'Une confiture pour Lise'],['Poisson',1,22,'Le déjeuner de Noé'],['Carotte',2,29,'La soupe de Mina'],['Bois',3,20,'Un feu pour Alba']]
+ const seasonal=['Fête des pousses','Soleil des vergers','Foire des récoltes','Veillée des neiges']
+ function market(cart=false,notice=''){
+  if(day()%7!==0)return calendar()
+  handlers=[]
+  const [k,n,pay,name]=deals[season()],done=S.order40===day(),stock=count27(k),fruit=fruits27[(day()/7+1)%fruits27.length]
+  function again(t){save();barUpdate();market(cart,t)}
+  function buy(cost,action){
+   if(S.money<cost)return again('Il te manque '+(cost-S.money)+' pièces.')
+   S.money-=cost;action();again('Merci pour ta visite !')
+  }
+  function card(icon,label,info,action,fn){
+   return '<div class="lot40">'+(icon==='Galette'?'<svg viewBox="0 0 64 64"><ellipse cx="32" cy="38" rx="28" ry="19" fill="#fdf8e8"/><ellipse cx="32" cy="33" rx="23" ry="15" fill="#ab5422"/><ellipse cx="32" cy="29" rx="23" ry="15" fill="#edaa46"/><path fill="#ffd976" d="M16 26L39 37L49 25L27 21Z"/><rect x="25" y="21" width="14" height="10" rx="3" fill="#fff2b0"/></svg>':supply(icon))+'<b>'+label+'</b><small>'+info+'</small>'+btn(action,fn)+'</div>'
+  }
+  let html='<div class="awning40"></div><div class="body40"><small>LUNDI　·　'+seasonal[season()].toUpperCase()+'</small><h2>Le marché du moulin</h2><div class="tabs40">'+btn('Chez Suzon',()=>market(false),cart?'':'on40')+btn('La carriole de Malo',()=>market(true),cart?'on40':'')+'</div><div class="lots40">'
+  if(cart){
+   html+=card('Cocon','3 cocons','Pour tes rencontres','12 pièces',()=>buy(12,()=>S.bag.Cocon+=3))
+   html+=card('Potion','2 potions','Pour ton équipe','10 pièces',()=>buy(10,()=>S.bag.Potion+=2))
+   html+=card('Bois','Bois flotté','3 morceaux de bois','9 pièces',()=>buy(9,()=>S.bag.Bois+=3))
+  }else{
+   html+=card(fruit,fruit,'Panier de 3 baies','7 pièces',()=>buy(7,()=>S.bag[fruit]+=3))
+   html+=card('Graine','Graines','Lot de 3 à semer','5 pièces',()=>buy(5,()=>S.bag.Graine+=3))
+   html+=card('Galette','Galette chaude','Rend 35 de faim','6 pièces',()=>S.food>=100?again('Tu as déjà bien mangé.'):buy(6,()=>S.food=Math.min(100,S.food+35)))
+  }
+  html+='</div><div class="order40">'+supply(k)+'<div><b>'+name+'</b><small>'+k+' × '+n+'　·　Dans ton sac × '+stock+'</small></div>'+ (done?'<b>✓ Livré</b>':btn('Livrer · +'+pay,()=>{
+   if(day()%7!==0||S.order40===day())return calendar()
+   if(count27(k)<n)return again('Il te manque '+(n-count27(k))+' × '+k+'.')
+   use(k,n);S.money+=pay;S.order40=day();note(715,.21);again('Commande livrée ! +'+pay+' pièces')
+  },'green'))+'</div><p role="status">'+(notice||'Une nouvelle commande chaque lundi.')+'</p><div class="bottom40"><b>'+S.money+' pièces</b>'+btn('Vendre mes récoltes',()=>farm37(2))+btn('Calendrier',calendar)+'</div></div>'
+  show('',html,'market40')
+ }
+ counter.fn=()=>market(false);counter.label='Marché du lundi · Suzon'
+ fair.clear()
+ const wood40='#854325',honey='#cc803e',light='#efb669',mint='#338671',rose='#cb5045'
+ const props=group(fair)
+ function crate(root,x,y,z,c){
+  B(root,honey,x,y,z,.67,.13,.48)
+  for(let s of [-1,1])B(root,light,x,y+.05,z+s*.23,.68,.12,.034)
+  for(let j=0;j<6;j++){
+   let u=x+(j%3-1)*.19,v=z+(j<3?-.1:.1)
+   O(root,c,u,y+.15,v,.194,.2,.194)
+   O(root,'#528743',u+.035,y+.25,v,.115,.045,.052).rotation.z=.39
+  }
+ }
+ for(let s of [-1,1]){
+  C(props,wood40,s*1.13,1.24,-.24,.108,2.58,.108)
+  B(props,honey,s*1.13,.37,.45,.16,.75,.17)
+ }
+ for(let i=0;i<5;i++)B(props,i%2?honey:'#b96d35',0,.1+i*.142,.44,2.29,.135,.105)
+ B(props,wood40,0,.76,.32,2.52,.12,.67)
+ for(let j=-1;j<=1;j++)crate(props,j*.75,.866,.34,[rose,'#f3a322','#91b949'][j+1])
+ // Toile bombée, ourlet festonné et faîtage en bois
+ for(let j=-4;j<=4;j++){
+  const color=j%2?'#fff1c8':'#da5345',x=j*.29
+  for(let i=0;i<8;i++){
+   let z=-.72+i*.2,y=2.58-.4*z*z
+   B(props,color,x,y,z,.293,.051,.23).rotation.x=Math.atan(.8*z)
+  }
+  B(props,color,x,2.273,.77,.291,.16,.054)
+  O(props,color,x,2.202,.768,.29,.164,.058)
+ }
+ C(props,wood40,0,2.617,0,.082,2.77,.082).rotation.z=Math.PI/2
+ for(let s of [-1,1]){
+  O(props,gold,s*1.39,2.61,0,.125,.125,.125)
+  C(props,wood40,s*1.15,1.98,.43,.028,.89,.028)
+  O(props,'#ffb938',s*1.15,1.55,.43,.23,.33,.23)
+  for(let t of [1.4,1.71])C(props,wood40,s*1.15,t,.43,.145,.05,.145)
+ }
+ function plaque(root,text,w,y,z){
+  const c=document.createElement('canvas');c.width=512;c.height=120
+  const p=c.getContext('2d');p.fillStyle='#214d41';p.fillRect(0,0,512,120);p.strokeStyle='#ffdc96';p.lineWidth=6;p.strokeRect(5,5,502,110)
+  p.font='bold 76px Georgia';p.textAlign='center';p.fillStyle='#fff4c9';p.fillText(text,256,86,465)
+  let map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace
+  mesh(root,new T.PlaneGeometry(w,w*.235),new T.MeshBasicMaterial({map}),0,y,z,1,1,1)
+ }
+ batch(props);plaque(fair,'Marché',1.64,.43,.55)
+ let seller=person(fair,mint,cream);seller.position.set(-.05,.21,-.12)
+ let cart,cartBlock,cartItem
+ const site=verge30(4.5,10,.81,.51,(x,z)=>dist(x,z,marketX,marketZ)<6&&items.every(q=>dist(x,z,q.x,q.z)>1.42)&&free(x,z+1.07)&&Math.abs(high(x-.75,z)-high(x+.75,z))<.2)
+ if(site){
+  let [x,z]=site
+  cart=group(world,x,groundY(x,z),z)
+  let m=group(cart)
+  for(let s of [-1,1]){
+   let wheel=group(m,s*.66,.32,0);wheel.rotation.z=1.57
+   C(wheel,wood40,0,0,0,.67,.104,.67);C(wheel,light,0,0,0,.55,.124,.55);C(wheel,wood40,0,0,0,.17,.155,.17)
+  }
+  B(m,mint,0,.67,0,1.54,.35,.81);B(m,light,0,.858,0,1.6,.063,.87)
+  C(m,wood40,0,1,-.28,.074,2,.074)
+  for(let s of [-1,1])for(let j=0;j<3;j++){
+   let u=s*(.21+j*.2)
+   O(m,s<0?gold:'#a178ce',u,1,.08,.18,.23,.18)
+   C(m,s<0?leaf:cream,u,1.122,.08,.075,.09,.075)
+  }
+  batch(m);plaque(cart,'Malo',1.02,.669,.424)
+  const shade=canopy31({obj:cart,i:4});shade.visible=true;shade.position.set(-.17,-.37,-.34)
+  shade.children[0].visible=false
+  block(x,z,1.6,.86);cartBlock=blocks.at(-1)
+  cartItem=item(x,z+1,'Carriole de Malo',()=>market(true),cart,1.45)
+ }
+ const voices=['Des baies bien mûres !','Des graines pour toi ?','Une galette chaude ?','On livre au moulin ?'].map(bubble31)
+ const glow=[-1,1].map(s=>{let v=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:'#ffb54c',transparent:true,depthWrite:false,blending:T.AdditiveBlending}));fair.add(v);v.position.set(s*1.15,1.56,.54);v.scale.setScalar(1.11);return v})
+ let active
+ function frame(night){
+  if(active!==fair.visible){
+   active=fair.visible
+   if(cart){
+    cartBlock.active=cart.visible=active
+    gridCache.clear();links.clear()
+    if(active&&Math.abs(pos.x-cart.position.x)<cartBlock[2]&&Math.abs(pos.z-cart.position.z)<cartBlock[3])pos.z=cartItem.z
+   }
+  }
+  for(let v of voices)v.visible=false
+  if(!active)return
+  let d=dist(pos.x,pos.z,marketX,marketZ)
+  seller.rotation.y=clamp(Math.atan2(pos.x-marketX,Math.max(1,pos.z-marketZ)),-.64,.64)
+  seller.userData.limbs[1].arm.rotation.x=d<4?-2+.37*Math.sin(tick*6):-.42
+  express35(seller,tick,1)
+  if(d<4.2&&d>1.3&&tick%8<3.2&&!document.getElementById("cross20")&&$('veil').hidden){
+   let v=voices[Math.floor(tick/8)%4];v.position.set(marketX,fair.position.y+3.33,marketZ);v.visible=true
+  }
+  for(let v of glow)v.material.opacity=night*(.78+.12*Math.sin(tick*4))
+ }
+ return {frame,cart,market,site}
+})()
+
+const life40=(()=>{
+ // Effets groupés sur les arbres du village.
+ const trees=arbors.filter(([x,z])=>Math.abs(x)<21&&Math.abs(z)<19)
+ const leaves=inst(low,'#ffb4c6',88)
+ const wings=['#ec8546','#bd89e7','#82bce7','#ffdb73']
+ flutter.forEach((f,i)=>{
+  for(let j=0;j<2;j++){
+   let wing=f.children[j],s=j?1:-1
+   wing.material=new T.MeshStandardMaterial({color:wings[i%4],roughness:.8})
+   O(wing,cream,s*.11,.03,.19,.57,1.08,.41)
+   O(wing,wings[i%4],-s*.04,0,-.52,.83,.94,.72)
+  }
+  O(f,'#54392a',0,.02,0,.048,.048,.26);f.scale.setScalar(1.34)
+ })
+ const lights=motes.children.map((o,i)=>{
+  const v=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:i%3?'#ffe159':'#bfef83',depthWrite:false,blending:T.AdditiveBlending}))
+  v.scale.setScalar(.68);motes.add(v);return {v,o,x:o.position.x,z:o.position.z}
+ })
+ // Trois moineaux se posent sur les dossiers des bancs.
+ const perched=benches.map((b,i)=>({bird:makeBird(i%2),b,t:0}))
+ const replies=[
+  'Ça sent les galettes !','On passe au moulin ?',
+  'Les pommiers sont en fleurs.','Je prépare les paniers !',
+  'Baignade au lac ?','Je prends les serviettes.',
+  'Les feuilles tourbillonnent !','Une soupe au café ?',
+  'La neige craque sous les pas.','On rentre au chaud ?',
+  'Une flaque ! Attention…','Mes bottes sont prêtes !'
+ ].map(bubble31)
+ const windows=villageLights31.map((entry,i)=>{
+  const panes=[]
+  if(!entry.sign)fronts[i].traverse(v=>{if(v.material===mats['#ffdb83']){v.material=v.material.clone();panes.push(v.material)}})
+  return panes
+ })
+ const drops=inst(ball,'#93d8ff',residents31.length*6,.75)
+ function frame(dt){
+  let h=S.clock%1440/60,s=season(),rain=S.sky===2&&s!==3,daylight=h>=6&&h<19,fx=opts.fx!==false,night=clamp(Math.max(6.7-h,h-17.8)/1.7,0,1)
+  market40.frame(night)
+  leaves.visible=fx&&trees.length>0&&(s===0||s===2)
+  if(leaves.visible){
+   leaves.material.color.set(s===0?'#ffbad1':'#ff9b37')
+   for(let i=0;i<leaves.count;i++){
+    let [x,z,height]=trees[(i*71)%trees.length],u=(i*.618+tick*(.115+i%4*.015))%1
+    let r=.13*Math.sin(u*Math.PI)**.45,t=tick+i*4
+    put(leaves,i,x+1.4*Math.cos(t*.75)+u*1.6,high(x,z)+(1-u)*2.65*height+.1,z+1.18*Math.sin(t*.91),r,.022,r*(s?.56:.78),t*1.5,i,t*.61)
+   }
+  }
+  if(motes.visible)lights.forEach(({o,v,x,z},i)=>{
+   let t=tick*.84+i*2.39,b=.5+.5*Math.sin(t*2.42+.4*Math.cos(i))
+   o.position.set(x+Math.sin(t)*.77,groundY(x,z)+.42+.83*(.5+.5*Math.cos(t*1.37)),z+.61*Math.cos(t*.77))
+   v.position.copy(o.position);v.material.opacity=b*.9;o.scale.setScalar(.026+.071*b)
+  })
+  for(let v of replies)v.visible=false
+
+  let [u,v]=residents31
+  if(u.activity31==='discussion'&&v.activity31==='discussion'&&dist(u.x,u.z,v.x,v.z)<3){
+   let j=Math.floor(tick/3.7)%2,w=residents31[j],n=rain?5:day()%7===0&&Math.floor(tick/7.4)%2===0?0:1+s
+   let line=replies[n*2+j]
+   line.visible=tick%3.7<3.26&&$('veil').hidden
+   line.position.copy(w.obj.position);line.position.y+=rain?2.91:2.22
+   if(!rain)w.obj.userData.limbs[j].arm.rotation.x=-.8+.28*Math.sin(tick*5)
+  }
+  drops.visible=rain&&fx
+  residents31.forEach((w,i)=>{
+   let a=w.obj
+   if(w.seat31&&w.sit31>.91){
+    let limbs=a.userData.limbs
+    limbs.forEach(({leg},j)=>leg.rotation.x=-1.38+.17*Math.sin(tick*3.4+j*Math.PI+i))
+    a.userData.a.rotation.z=.034*Math.sin(tick*1.6+i)
+   }
+   if(w.activity31==='courses'&&!rain){
+    if(!w.basket40){
+     let g=group(a,-.42,.37,.31)
+     C(g,'#b6773a',0,0,0,.4,.22,.38)
+     C(g,'#ebbd74',0,.106,0,.42,.045,.41)
+     mesh(g,new T.TorusGeometry(.165,.021,5,16),wood,0,.107,0,1,1,1)
+     for(let j=-1;j<2;j++)O(g,j?red:gold,.1*j,.16,.03,.13,.13,.13)
+     w.basket40=g
+    }
+    w.basket40.visible=true;w.basket40.rotation.z=Math.sin(tick*2)*.1
+    a.userData.limbs[0].arm.rotation.x=-.64
+   }else if(w.basket40)w.basket40.visible=false
+   if(!w.cover31?.visible)return
+   w.cover31.rotation.x=-.06+.024*Math.sin(tick*2+i)
+   if(fx&&rain)for(let j=0;j<6;j++){
+    let t=(tick*1.65+j*.37+i)%1,theta=j*1.047+i
+    put(drops,i*6+j,w.x+.16+.84*Math.cos(theta),a.position.y+1.86-t*t*1.81,w.z+.12+.85*Math.sin(theta),.027,.052+t*.087,.027)
+   }
+  })
+  windows.forEach((panes,i)=>{
+   if(!panes.length)return
+   let bright=night*(h<5||h>=22+(i%4)*.43?.16:1)
+   for(let m of panes){m.emissive.set('#ff9f3c');m.emissiveIntensity=bright*(1.72+.08*Math.sin(tick*2+i))}
+   for(let l of villageLights31[i].lights)l.material.opacity=bright*.85
+  })
+  perched.forEach((q,i)=>{
+   const {bird,b}=q,x=b.obj.position.x,z=b.obj.position.z+(i===0?.281:-.281),y=b.obj.position.y+1.315
+   let danger=dist(x,z,pos.x,pos.z)<2.5||residents31.some(w=>w.seat31===b||dist(w.x,w.z,x,z)<1.9)
+   bird.visible=daylight&&S.sky!==2&&fx
+   if(!bird.visible){q.t=0;return}
+   if(!q.t&&danger)q.t=.01
+   if(q.t){
+    q.t+=dt
+    if(q.t>6&&danger)q.t=5.8
+    let k=Math.min(1,q.t/1.65,(8-q.t)/1.9)
+    if(q.t>8){q.t=0;k=0}
+    bird.visible=k<1
+    bird.position.set(x+.72+k*2.25,y+3*k+Math.sin(k*3.14)*.45,z-k*2)
+    bird.rotation.set(-.24,q.t<4?2.3:-.84,0);flap(bird,Math.sin(tick*24)*.88)
+   }else{
+    bird.position.set(x+.72,y+.052*Math.max(0,Math.sin(tick*5+i))**6,z)
+    bird.rotation.set(.09*Math.cos(tick*6+i),i+.38*Math.sin(tick*1.7+i),0)
+    flap(bird,0);for(let [wing,t,side] of bird.userData.wings)wing.rotation.y=side*1.25
+   }
+  })
+ }
+ return {frame,leaves,perched,replies,windows,lights,drops}
+})()
 
 </script><script>function rendezvous28(peers){
  const colors=['#aa3b77','#4766bf','#ad501c','#7440ac','#057f76','#82501e']
