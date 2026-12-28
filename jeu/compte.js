@@ -1203,7 +1203,7 @@ const cloud25=(()=>{
  const list=await duel36('list'),{data,error}=await db.rpc('valley_post',{op:'list',code_in:'',body:''})
  if(error)throw error;return [list,data.contacts]
  }
- return {copies90,parcel64,backup62,get connecting(){return !!el("door25")&&busy},duel36,duelList36,visitors33:visitors.book,check33:visitors.check,get stale(){return conflict},get walk(){return walk},get initial(){return loaded},get online(){return !!uid},get status(){return uid?status:'Démo · Aucune sauvegarde'},queue,manual,flush,logout}
+ return {copies90,parcel64,backup62,get connecting(){return !!el("door25")&&busy},duel36,duelList36,visitors33:visitors.book,check33:visitors.check,get stale(){return conflict},get walk(){return walk},get initial(){return loaded},get online(){return !!uid},get db(){return uid?db:null},get status(){return uid?status:'Démo · Aucune sauvegarde'},queue,manual,flush,logout}
 })()
 
 ;(()=>{

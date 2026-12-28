@@ -958,7 +958,7 @@ const arts74=(()=>{
  }
  function skills(b){
   let {a,e,cd}=b,t=type(a)
-  return [0,1,2].map(j=>{let m=choisi(a,j);return [j?signes[t]:'✦',m.nom,j===2&&cd?'Recharge · '+cd:degats(a,e,j)+' PV'+(j&&coef(a,e)!==1?(coef(a,e)>1?' · fort':' · faible'):'')+(m.don==='sort'?' · '+mal[m.fx]+' sûr':m.fx>=0?' · '+mal[m.fx]:m.don?' · '+dons[m.don]:''),j?'type36-'+t:'neutral36']}).concat([['♢','Garde','+'+(t===0?8:5)+' PV · bouclier','guard36']])
+  return [0,1,2].map(j=>{let m=choisi(a,j);return [j?signes[t]:'✦',m.nom,j===2&&cd?'Recharge · '+cd:Math.round(degats(a,e,j)*(b.asc?.atk||1))+' PV'+(j&&coef(a,e)!==1?(coef(a,e)>1?' · fort':' · faible'):'')+(m.don==='sort'?' · '+mal[m.fx]+' sûr':m.fx>=0?' · '+mal[m.fx]:m.don?' · '+dons[m.don]:''),j?'type36-'+t:'neutral36']}).concat([['♢','Garde','+'+(t===0?8:5)+' PV · bouclier','guard36']])
  }
  function tour(b,a,e,i){
   if(b.boss&&!b.phase74&&e.hp*2<=max(e)){b.phase74=true;b.etats?.delete(e);b.charging=true;if(e.i===14)b.armure97=true;b.log='Phase 2 · '+title(e)+' se libère. Utilise Garde !';return true}
@@ -2002,7 +2002,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('sensitivity',
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 1.4 · Coquilles et portraits · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 1.5 · La tour de l’horizon · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -2041,7 +2041,8 @@ const chapitres92=[
  ['L’appel des îles','Trouve le coffre d’une île du ciel, en planeur ou en ballon.',()=>[[0,1,2,3].filter(i=>S.cool['cache18'+i]).length,1],{Cristal:4},150],
  ['Les quatre sceaux','Réunis les insignes des quatre sanctuaires.',()=>[sceaux92(),4],{Cristal:8,Cocon:8},250],
  ['Un lien solide','Amène un compagnon au niveau 12.',()=>[Math.max(...tous92().map(a=>a.l)),12],{Potion:6},250],
- ['Gardien de la vallée','Observe 40 espèces. La vallée n’a plus de secret pour toi !',()=>[Object.keys(S.seen).length,40],{Cristal:12,Cocon:12},600]
+ ['Gardien de la vallée','Observe 40 espèces. La vallée n’a plus de secret pour toi !',()=>[Object.keys(S.seen).length,40],{Cristal:12,Cocon:12},600],
+ ['La tour de l’horizon','Franchis 10 étages de la tour, au nord-est du village.',()=>[S.tour?.best||0,10],{Cristal:10,Cocon:10},400]
 ]
 function chapitre92(){let i=S.chap92||0,c=chapitres92[i];if(!c)return null;let [v,t]=c[2]();return {i,c,v:Math.min(v||0,t),t,pret:(v||0)>=t}}
 function recompense92(){
@@ -2651,23 +2652,23 @@ let prep100=null
 function fight(i,rare=dice()<.025,boss=false,w=null,copy36=false){companion35.reset();$('toast').hidden=true;
 let a=copy36?creature(S.team[0].i,5):S.team.find(a=>a.hp>0);if(!a)return msg('Équipe épuisée · va au centre de soins')
 battle={a,e:creature(i,boss?a.l+1:Math.max(1,a.l-1+Math.floor(dice()*3)),rare),boss,w,log:boss?(hall21?'Défi de '+names[i]+' !':'Défi de l’arène !'):'Un '+names[i]+' sauvage apparaît !',cd:0}
-if(prep100){let p=prep100;prep100=null;battle.suite=p.suite;battle.ombre=p.ombre;Object.assign(battle.e,p.e);battle.e.hp=max(battle.e);battle.log=p.log}
-$('hud').hidden=true;hero.visible=buddy.visible=world.visible=false;if(indoor)indoor.visible=!!hall21;arena.visible=!hall21;zoom=3.78;stage36.prepare(battle);resize();lineup();combat();if(!copy36){sons99.cri(battle.e,false,.35);sons99.cri(battle.a,false,1)}}
+if(prep100){let p=prep100;prep100=null;battle.suite=p.suite;battle.ombre=p.ombre;battle.asc=p.asc;Object.assign(battle.e,p.e);battle.e.hp=Math.round(max(battle.e)*(p.piege?.7:1));battle.log=p.log}
+$('hud').hidden=true;hero.visible=buddy.visible=world.visible=false;if(indoor)indoor.visible=!!hall21;arena.visible=!hall21;zoom=3.78;stage36.prepare(battle);if(battle.asc)battle.zone='Tour · étage '+battle.asc.f;resize();lineup();combat();if(!copy36){sons99.cri(battle.e,false,.35);sons99.cri(battle.a,false,1)}}
 function lineup(){duo.clear();for(let s of [-1,1]){let a=s<0?battle.a:battle.e,o=pet(duo,a.i,a.rare);grow(o,a);o.scale.setScalar(2.16);o.position.set(s*2,.11,-s*.59);o.rotation.y=-s*.85;if(s>0&&battle.ombre)o.traverse(m=>{if(!m.isMesh)return;m.material=m.material.clone();m.material.color?.lerp(new T.Color('#2e1c5c'),.78);if(m.material.emissive){m.material.emissive.set('#5a2fb0');m.material.emissiveIntensity=.32}})}}
 function stat(a,side){return '<div class="stat pill" style="'+side+':9%">'+title(a)+' · Niv. '+a.l+'<div class=bar><div style="width:'+100*a.hp/max(a)+'%"></div></div><small>'+arts74.noms[arts74.type(a)]+'　'+a.hp+' / '+max(a)+' PV</small></div>'}
-function finish(t){if(!battle||locked&&t=='Tu prends la fuite.')return;stage36.end(battle);let w=battle.w,suite100=battle.suite,gagne100=battle.gagne;if(w){w.until=tick+(w.i==9?95:16);w.obj.visible=false}battle=null;sparks.visible=false;locked=false;arena.visible=false;duo.clear();world.visible=room<0;if(room>=0)indoor.visible=true;hero.visible=true;$('hud').hidden=false;zoom=room<0?8:hall21?6.75:5.8;resize();follow();closeUI();if(hall21)sync21();msg(t);award();ocean78.resume(t);if(suite100)setTimeout(()=>suite100(!!gagne100),900)}
+function finish(t){if(!battle||locked&&t=='Tu prends la fuite.')return;stage36.end(battle);let w=battle.w,suite100=battle.suite,gagne100=battle.gagne,w0asc=battle.asc;if(w){w.until=tick+(w.i==9?95:16);w.obj.visible=false}battle=null;sparks.visible=false;locked=false;arena.visible=false;duo.clear();world.visible=room<0;if(room>=0)indoor.visible=true;hero.visible=true;$('hud').hidden=false;zoom=room<0?8:hall21?6.75:5.8;resize();follow();closeUI();if(hall21)sync21();msg(t);award();ocean78.resume(t);if(suite100)setTimeout(()=>suite100(!!gagne100),w0asc?260:900)}
 function win(capture){battle.gagne=true;if(room>=13&&room<=16&&battle.boss){S.cool['seal'+(room-13)]=1;S.bag.Cristal+=2;actions[room]='Insigne obtenu · Rencontrer le gardien'}if(room==12&&battle.e.i==6){S.depth=1;actions[12]='Lire l’inscription'}let {a,e,boss}=battle;let xp=Math.ceil((9+e.l*2)*(a.aff>=50?1.25:1));a.xp+=xp;let monte92=a.xp>=10*a.l,log=' +'+xp+' XP'
 while(a.xp>=10*a.l){a.xp-=10*a.l;a.l++;a.hp=max(a);log+=' · Niveau '+a.l;let new74=arts74.liste(a).filter(m=>m.lv===a.l);if(new74.length)log+=' · Appris : '+new74.map(m=>m.nom).join(', ')}
 if(capture){e.hp=max(e);(S.team.length<5?S.team:S.box).push(e);S.seen[e.i]=Math.max(S.seen[e.i]||0,e.rare?2:1);S.caught++}
 else{S.wins++;if(boss&&room==6)S.champ=true;S.money+=boss?50:9;log+=' · +'+(boss?50:9)+' pièces'}
 sons99.air(capture?'capture':'victoire');finish((capture?title(e)+' rejoint tes compagnons !':'Victoire !')+log);if(capture&&e.rare&&e.i===S.promis96){S.promis96=null;save()}if(capture)fete92(S.caught===1?'Première capture !':'Capture réussie',title(e),'<div class="vedette92">'+portrait(e,112)+'</div><em>Niveau '+e.l+' · '+arts74.noms[arts74.type(e)]+'</em>',3400);else if(monte92)fete92('Niveau supérieur',title(a)+' · niveau '+a.l,'<div class="vedette92">'+portrait(a,112)+'</div>',3000)}
 function turn(i){if(locked||!battle||battle.friendly)return;let b=battle,{a,e}=b
-if(i===4&&b.boss)return
+if(i===4&&(b.boss||b.asc)||i===5&&b.asc)return
 if(i==2&&b.cd)return msg('Attaque en recharge')
 if(i<4&&arts74.avant(b,a)){locked=true;b.cd=Math.max(0,b.cd-1);if(!a.hp){locked=false;return S.team.some(v=>v.hp)?combat(true):finish('Défaite · centre de soins gratuit')}return enemyResponse(i,b,a,e)}
 if(i==4&&!use('Cocon')||i==5&&!use('Potion'))return
 b.cd=Math.max(0,b.cd-1);locked=true;note(430,.18);b.jump=tick
-if(i<3){let damage=arts74.coup(b,a,e,i);if(b.boss&&!b.phase74)damage=Math.min(damage,Math.max(0,e.hp-Math.floor(max(e)*.5)));if(i===2){if(special38(b)===1)a.hp=Math.min(max(a),a.hp+4);if(special38(b)===2)b.petal38=true}anim36(b,0,i,Math.min(e.hp,damage));e.hp=Math.max(0,e.hp-damage);b.log=b.nom74+' · −'+damage+' PV';if(i==2)b.cd=arts74.choisi(a,2).don==='vif'?1:2}
+if(i<3){let damage=Math.round(arts74.coup(b,a,e,i)*(b.asc?.atk||1));if(b.boss&&!b.phase74)damage=Math.min(damage,Math.max(0,e.hp-Math.floor(max(e)*.5)));if(i===2){if(special38(b)===1)a.hp=Math.min(max(a),a.hp+4);if(special38(b)===2)b.petal38=true}anim36(b,0,i,Math.min(e.hp,damage));e.hp=Math.max(0,e.hp-damage);b.log=b.nom74+' · −'+damage+' PV';if(i==2)b.cd=arts74.choisi(a,2).don==='vif'?1:2}
 if(i==3||i==5){let regen=arts74.type(a)===0?8:5;if(i===3&&arts74.type(a)===2)b.etats?.delete(a);anim36(b,0,3,-Math.min(max(a)-a.hp,i==3?regen:20));a.hp=Math.min(max(a),a.hp+(i==3?regen:20));b.log=i==3?'Garde !':'Potion !'}
 if(i==6)b.log=title(a)+' prend le relais.'
 if(i==4)return capture(dice()<chance37(e))
@@ -5097,7 +5098,7 @@ function combat(switching=false){
   let skills=[['✦','Charge',(a.evo?10:7)+' dégâts','neutral36'],[icons36[t],attacks[t][0],power(7)+' dégâts · × '+String(bonus).replace('.',','),'type36-'+t],[icons36[t],['Feu follet','Perle de soin','Ronce douce'][sig]||attacks[t][1],cd?'Recharge · '+cd:(power(13)+bonus38(b))+' dégâts · '+(['+5 si PV ≤ ½','+4 PV','bouclier 40 %'][sig]||'puissant'),'type36-'+t],['♢','Garde','+5 PV · bouclier','guard36']]
   if(!friendly)skills=arts74.skills(b)
   html+='<div class="moves36">'+skills.map(([ic,label,hint,cls],i)=>btn('<i>'+ic+'</i><span>'+label+'<small>'+hint+'</small></span>',()=>{if(battle!==b||wait||locked||i===2&&cd)return;b.coop41?cloud25.walk.group41.move(i):friendly?duelMove36(i):turn(i)},cls).replace('<button ',wait||i===2&&cd?'<button disabled ':'<button ')).join('')+'</div>'
-  html+='<div class="kit36">'+(friendly?btn('Abandonner',()=>b.coop41?cloud25.walk.group41.end():stop36(b)):(!boss?catch37(b,wait):'')+btn('⚗  Potion × '+S.bag.Potion,()=>turn(5))+btn('⇄  Relève',()=>{if(!locked)combat(true)})+btn('Fuir',()=>finish('Tu prends la fuite.')))+'</div>'
+  html+='<div class="kit36">'+(friendly?btn('Abandonner',()=>b.coop41?cloud25.walk.group41.end():stop36(b)):(!boss&&!b.asc?catch37(b,wait):'')+(b.asc?'':btn('⚗  Potion × '+S.bag.Potion,()=>turn(5)))+btn('⇄  Relève',()=>{if(!locked)combat(true)})+btn('Fuir',()=>finish('Tu prends la fuite.')))+'</div>'
  }
  show('',html,'fight battle36',true)
 }
@@ -5135,8 +5136,8 @@ function plan97(b){
  return b.plan97={t,elem,force}
 }
 function degats97(b,a,e,p,guard=false){
- if(p.t==='devaste')return Math.max(1,Math.round(max(a)*(guard?.1:.6)*(b.mou97?.6:1)*(b.petal38?.6:1)))
- let d=(4+p.force*3+e.l*.68)*(p.elem?arts74.coef(e,a):1)*({fort:1.55,sort:b.boss?.9:.6}[p.t]||1)*(guard?.26:1)*(b.phase74?1.18:1)
+ if(p.t==='devaste')return Math.max(1,Math.round((b.asc?.def||1)*max(a)*(guard?.1:.6)*(b.mou97?.6:1)*(b.petal38?.6:1)))
+ let d=(b.asc?.def||1)*(4+p.force*3+e.l*.68)*(p.elem?arts74.coef(e,a):1)*({fort:1.55,sort:b.boss?.9:.6}[p.t]||1)*(guard?.26:1)*(b.phase74?1.18:1)
  if(b.boss&&e.i===17)d*=haute97(b)?1.3:.9;if(b.boss&&e.i===16)d*=.8
  return Math.max(1,Math.round((Math.round(d)-(arts74.type(a)===5?2:0))*(b.petal38?.6:1)*(b.mou97?.6:1)))
 }
@@ -10026,6 +10027,7 @@ function jour96(){
   [embleme96(k),'Trésors : '+saison96[k][0],Math.min(t.n[k],BUT96)+' / '+BUT96+' pour la parure · '+(PARJOUR96-t.pris.length?'encore '+(PARJOUR96-t.pris.length)+' à trouver aujourd’hui':'tous trouvés aujourd’hui'),()=>{closeUI();msg('Cherche les losanges colorés sur la minicarte.')}],
   ['menu3','Défis du jour',S.guide?'Après ta première journée':faits+' sur 3 terminés · 30 pièces chacun',()=>journal61(1)],
   j===0?['menu0','Marché du lundi','Il est ouvert aux Deux Rives',calendar,'fort94']:j===5?['Baie Lune',festivals[k],S.fete===day()?'Fête réussie !':'C’est aujourd’hui · 50 pièces à gagner',calendar,S.fete===day()?'':'fort94']:['menu4','Calendrier',j<5?festivals[k]+' dans '+(5-j)+' jour'+(5-j>1?'s':''):'Marché dans '+(7-j)+' jour',calendar],
+  typeof tour106==='undefined'||S.guide?null:['Cristal','La tour de l’horizon','Record : étage '+(S.tour?.best||0)+' · nouveaux adversaires chaque semaine',tour106.aller],
   typeof oeufs103==='undefined'||S.guide?null:[oeufs103.dessin(S.oeufs?.[0]||{i:0},36),'Nids du jour',oeufs103.reste().length?'À trouver : '+oeufs103.reste().map(v=>oeufs103.region103[v.r]).join(' et '):'Tous trouvés. De nouveaux œufs demain.',oeufs103.couveuse],
   cad?.date===date96()?['Potion','Cadeau du jour','Déjà reçu. Le prochain t’attend demain.',cadeau96]:null
  ],carnet96()+(parures?'<p class="dit90">Tes parures de chapeau</p><div class="parures96">'+parures+'</div>':''),['#b4527c','#2a8a94','#a8562a','#47719c'][k])
