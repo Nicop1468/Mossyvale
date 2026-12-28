@@ -589,7 +589,7 @@ textes:{
 "Tu l’as senti aussi ? Je taille la pierre depuis trente ans, et je n’ai jamais vu ça : elle est tiède.":"You felt it too? I’ve been cutting stone for thirty years and I’ve never seen this: it’s warm.",
 "Et ce n’est pas un tremblement de terre. Ça revient toutes les neuf secondes. Comme…":"And it’s no earthquake. It comes back every nine seconds. Like…",
 "Comme un cœur ?":"Like a heart?",
-"J’allais dire comme une horloge. Mais je préfère ta version. Non, en fait, je ne la préfère pas du tout.":"I was going to say like a clock. But I prefer your version. No, actually, I don’t prefer it at all.",
+"J’allais dire comme une horloge. Mais je préfère ta version. Non, en fait, je ne la préfère pas du tout.":"I was going to say like a clock. But I like your version better. No, wait. I don’t like it one bit.",
 "Il y a une page là-dessus. Je croyais que c’était une image…":"There’s a page about this. I thought it was just a figure of speech…",
 "… Églantine. La gardienne qui a écrit ce carnet. C’est ma grand-mère.":"… Églantine. The guardian who wrote this notebook. She’s my grandmother.",
 "La nuit où les sceaux se sont éteints, elle est sortie avec sa lanterne. J’avais six ans. Elle n’est jamais rentrée.":"The night the seals went out, she left with her lantern. I was six. She never came home.",
@@ -631,7 +631,7 @@ textes:{
 "Cauchemar":"Nightmare",
 "Le cauchemar de Mossy se dresse devant toi !":"Mossy’s nightmare rises before you!",
 "Le rêve te repousse doucement vers la rive. Soigne ton équipe et réessaie.":"The dream gently pushes you back to shore. Heal your team and try again.",
-"… Oh. Il fait doux, maintenant.":"… Oh. It’s gentle now.",
+"… Oh. Il fait doux, maintenant.":"… Oh. It’s warm now.",
 "Quatre petites lumières. Et tant de petits pas sur mon dos. C’étaient vous ?":"Four little lights. And so many tiny footsteps on my back. Was that you?",
 "C’était nous. On s’excuse pour les pioches.":"That was us. Sorry about the pickaxes.",
 "Cela chatouille. J’aime bien.":"It tickles. I quite like it.",
@@ -639,7 +639,7 @@ textes:{
 "Eh bien. Tu as grandi, ma petite Sacha.":"Well now. You’ve grown, my little Sacha.",
 "… Mamie ?":"… Grandma?",
 "Mamie ! Tu… Dix ans ! J’ai cherché partout ! J’ai battu un gardien TROIS FOIS !":"Grandma! You… Ten years! I looked everywhere! I beat a guardian THREE TIMES!",
-"Je sais. Je t’entendais râler jusque dans le rêve.":"I know. I could hear you grumbling all the way in the dream.",
+"Je sais. Je t’entendais râler jusque dans le rêve.":"I know. I could hear you grumbling even inside the dream.",
 "Et toi… Tu n’as pas forcé les sceaux. Tu as pris soin de ceux qui t’accompagnent, et les lumières t’ont suivi. C’est cela, être gardien.":"And you… You didn’t force the seals. You cared for those who walk with you, and the lights followed. That is what being a guardian means.",
 "Mon manteau est un peu usé, mais il devrait t’aller. La vallée est entre de bonnes mains.":"My coat is a little worn, but it should fit you. The valley is in good hands.",
 "Retourner dans la vallée":"Return to the valley",
@@ -3096,5 +3096,9 @@ textes:{
 "En anglais":"In English",
 "Chargement médian (s)":"Median loading time (s)",
 "Encore aucun nouveau joueur mesuré. Avec ou sans compte, ils apparaîtront ici.":"No new players measured yet. With or without an account, they will show up here.",
-"Statistiques anonymes¤":"Anonymous statistics¤"
+"Statistiques anonymes¤":"Anonymous statistics¤",
+"Les veilleuses":"The night lights",
+"Le cœur sous la pierre":"The heart beneath the stone",
+"Le mauvais rêve":"The bad dream",
+"Page #":"Page #"
 }}

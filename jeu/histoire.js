@@ -59,7 +59,8 @@ const hist100=(()=>{
   suivant()
  }
  function ecrire(texte){
-  let p=$('panel').querySelector('.mots93'),s=scene;clearInterval(s.t);s.plein=texte;s.n=0
+  // Traduit avant d’écrire lettre par lettre, sinon l’anglais commencerait en français.
+  texte=langue110.dire(texte);let p=$('panel').querySelector('.mots93'),s=scene;p.translate=false;clearInterval(s.t);s.plein=texte;s.n=0
   p.innerHTML='<span></span><span style="opacity:0"></span>';let [a,b]=p.children;b.textContent=texte
   s.t=setInterval(()=>{if(scene!==s||$('veil').hidden)return clearInterval(s.t);s.n+=2;a.textContent=texte.slice(0,s.n);b.textContent=texte.slice(s.n);if(s.n>=texte.length){clearInterval(s.t);s.t=0}},28)
  }
