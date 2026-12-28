@@ -47,8 +47,12 @@ const camera110=(()=>{
   let v=globalThis.zoom110||0;globalThis.zoom110=v+(Math.max(z,2.2-tpDist)-v)*(1-Math.exp(-dt*1.1))
   yaw0=yaw;pitch0=pitch
  })
+ // Les personnages ne sont jamais percés : ils gardent leurs propres matières, exclues de la fenêtre.
+ const doubles=new Map(),proteger=racine=>racine?.traverse(o=>{let m=o.material;if(!m||Array.isArray(m)||!(m.isMeshStandardMaterial||m.isMeshBasicMaterial)||m.defines&&'LISSE110' in m.defines)return;let d=doubles.get(m);if(!d){d=m.clone();d.onBeforeCompile=m.onBeforeCompile;d.customProgramCacheKey=m.customProgramCacheKey;d.defines={...m.defines,LISSE110:''};doubles.set(m,d)}o.material=d})
+ const persos=()=>{proteger(hero);proteger(buddy);proteger(bike);for(let w of walkers)proteger(w.obj);for(let m of animals)proteger(m.root)}
+ let ronde=0;persos();boucles99.push(dt=>{if((ronde-=dt)<0){ronde=.4;persos()}})
  // Clic molette : replace la caméra derrière le héros.
  let retour=0;R.domElement.addEventListener('mousedown',e=>{if(e.button===1&&first&&tp&&!battle){e.preventDefault();retour=.45}})
  boucles99.push(dt=>{if(retour>0){retour-=dt;let d=Math.atan2(Math.sin(hero.rotation.y),-Math.cos(hero.rotation.y))-yaw;yaw+=Math.atan2(Math.sin(d),Math.cos(d))*(1-Math.exp(-dt*11));yaw0=yaw}})
- return {parcours,get fenetre(){return fenetre},get portee(){return portee},get hausse(){return hausse},get cache(){return cache}}
+ return {proteger,parcours,get fenetre(){return fenetre},get portee(){return portee},get hausse(){return hausse},get cache(){return cache}}
 })()

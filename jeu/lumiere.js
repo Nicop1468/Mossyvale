@@ -3,9 +3,12 @@ const lumiere110=(()=>{
  const T=THREE,etat={pret:false,palier:2,voile:{value:1}},trou={value:new Float32Array(4)},trouB={value:new Float32Array(4)}
  // Ce qui cache le héros s'ouvre en rond, avec un bord tramé, au lieu de disparaître ou de s'aplatir.
  const percer=v=>`
- if(trou110.w>.01){vec3 q110=-${v};if(q110.z-trou110.z>.43&&dot(viewMatrix[1].xyz,q110)+cameraPosition.y>trouB110.y){
+ #ifndef LISSE110
+ if(trou110.w>.01){vec3 q110=-${v};if(q110.z-trou110.z>.15&&dot(viewMatrix[1].xyz,q110)+cameraPosition.y>trouB110.y){
   float d110;if(trouB110.x>.5)d110=length(q110.xy-trou110.xy);else{vec3 a110=normalize(trou110.xyz);float t110=max(dot(q110,a110),.05);d110=length(q110-a110*t110)*mix(1.,length(trou110.xyz)/t110,.55);}
-  if(smoothstep(trou110.w*.62,trou110.w,d110)<fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*.96+.02)discard;}}`
+  if(smoothstep(trou110.w*.62,trou110.w,d110)<fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*.96+.02)discard;}}
+ #endif
+`
  const uni='uniform vec4 trou110,trouB110;\n'
  for(let k of ['physical','basic']){let s=T.ShaderLib[k];s.uniforms.trou110=trou;s.uniforms.trouB110=trouB;s.fragmentShader=uni+s.fragmentShader}
  T.ShaderLib.basic.vertexShader='varying vec3 vTrou110;\n'+T.ShaderLib.basic.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvTrou110=-mvPosition.xyz;')
