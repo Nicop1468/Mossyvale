@@ -2973,5 +2973,8 @@ textes:{
 "Été #":"Summer #",
 "Automne #":"Autumn #",
 "Hiver #":"Winter #",
-"Se poser":"Land"
+"Se poser":"Land",
+"Chez ¤ · Privé":"¤’s place · Private",
+"Chez ¤ · Visite":"¤’s place · Visit",
+"Chez ¤ · Intérieur privé":"¤’s place · Private interior"
 }}
