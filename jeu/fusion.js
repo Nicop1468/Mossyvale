@@ -27,15 +27,47 @@ const fusion110=(()=>{
   }
   return gain
  }
+ // Feuillages : boules de vraies feuilles ; sapins : jupes en étages.
+ function touffe(nb=112,taille=1){
+  let g=new T.IcosahedronGeometry(.42,1),p=g.attributes.position,P=[],N=[],s=9,r=(a=1,b)=>{s=s*48271%2147483647;let q=s/2147483647;return b===undefined?q*a:a+q*(b-a)}
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);let q=1+.07*Math.sin(v.x*13+1)*Math.sin(v.y*11)*Math.sin(v.z*12+2);P.push(v.x*q,v.y*q*.94,v.z*q);v.normalize();N.push(v.x,v.y,v.z)}
+  let n=new T.Vector3(),t=new T.Vector3(),d=new T.Vector3(),w=new T.Vector3()
+  for(let i=0;i<nb;i++){let y=1-(i+.5)/nb*2,a=i*2.39996,q=Math.sqrt(1-y*y);n.set(q*Math.cos(a),y,q*Math.sin(a));t.set(r(-1,1),r(-1,.35),r(-1,1)).cross(n).normalize();d.copy(n).multiplyScalar(.55).add(t).normalize();w.crossVectors(d,n).normalize()
+   let L=r(.15,.23)*taille,W=L*.36,o=n.clone().multiplyScalar(r(.37,.43)),k=[o,o.clone().addScaledVector(d,L*.5).addScaledVector(w,W),o.clone().addScaledVector(d,L),o.clone().addScaledVector(d,L*.5).addScaledVector(w,-W)]
+   n.addScaledVector(d,.35).normalize();for(let z of [0,1,2,0,2,3,0,2,1,0,3,2]){P.push(k[z].x,k[z].y,k[z].z);N.push(n.x,n.y,n.z)}}
+  let e=new T.BufferGeometry();e.setAttribute('position',new T.Float32BufferAttribute(P,3));e.setAttribute('normal',new T.Float32BufferAttribute(N,3));return e
+ }
+ function sapin(){
+  let P=[],N=[],put=(a,b,c)=>{let m=new T.Vector3().subVectors(b,a).cross(new T.Vector3().subVectors(c,a)).normalize();for(let l of [[a,b,c],[a,c,b]])for(let q of l){P.push(q.x,q.y,q.z);let u=new T.Vector3(q.x,.18,q.z).normalize().lerp(m.y<0?m.clone().negate():m,.35).normalize();N.push(u.x,u.y,u.z)}},S2=20
+  for(let e=0;e<3;e++){let h0=.5-e*.3,h1=h0-.44+e*.02,r1=.2+.15*e,r0=e?.05+.05*e:.0,at=(i,r,y)=>new T.Vector3(r*Math.cos(i/S2*Math.PI*2+e),y,r*Math.sin(i/S2*Math.PI*2+e))
+   for(let i=0;i<S2;i++){let k=j=>(j%2?1:.76),y=j=>h1+(j%2?-.03:.06),a=at(i,r0,h0),b=at(i+1,r0,h0),c=at(i,r1*.62,h0+(h1-h0)*.55),d=at(i+1,r1*.62,h0+(h1-h0)*.55),x=at(i,r1*k(i),y(i)),z=at(i+1,r1*k(i+1),y(i+1));put(a,d,c);if(r0)put(a,b,d);put(c,d,x);put(d,z,x)}}
+  let e=new T.BufferGeometry();e.setAttribute('position',new T.Float32BufferAttribute(P,3));e.setAttribute('normal',new T.Float32BufferAttribute(N,3));return e
+ }
+ const hsl={},rose=new T.Color('#f59883').getHex(),givre=new T.Color('#e4faff').getHex(),vegetal=c=>{c.getHSL(hsl);return hsl.h>.17&&hsl.h<.52&&hsl.s>.12&&hsl.l<.62||c.getHex()===rose}
+ function feuillages(){
+  let T1=touffe(),T3=touffe(54,1.35),T2=sapin(),faits=0,l=[]
+  world.traverse(o=>{if(o.isInstancedMesh&&(o.geometry===low||o.geometry===cone)&&o.material.isMeshStandardMaterial&&!o.material.userData.coat&&!o.material.transparent)l.push(o)})
+  for(let o of l){
+   if(o.parent===actors||o.parent.userData.rig35)continue
+   let bon=[],reste=[],pine=o.geometry===cone,grand=0
+   for(let j=0;j<o.count;j++){o.getMatrixAt(j,mat4);let e=mat4.elements,x=Math.hypot(e[0],e[1],e[2]),y=Math.hypot(e[4],e[5],e[6]);c.copy(o.material.color);if(o.instanceColor){o.getColorAt(j,c2);c.multiply(c2)};if(!pine)grand=Math.max(grand,x);(((pine&&c.getHex()===givre&&x<4)||vegetal(c))&&(pine?x>.42&&y>.42&&y<x*2.6:x>.42&&y>.26)?bon:reste).push(j)}
+   if(!bon.length)continue;faits+=bon.length
+   let geo=pine?T2:grand>.95?T1:T3;if(!reste.length){o.geometry=geo;o.computeBoundingSphere?.();continue}
+   let extrait=(ids,g)=>{let m=new T.InstancedMesh(g,o.material,ids.length);ids.forEach((j,i)=>{o.getMatrixAt(j,mat4);m.setMatrixAt(i,mat4);if(o.instanceColor){o.getColorAt(j,c2);m.setColorAt(i,c2)}let arbre=o.tree72?.[j];if(arbre){(m.tree72??=[])[i]=arbre;let q=arbre.parts.find(q=>q[0]===o&&q[1]===j);if(q){q[0]=m;q[1]=i}}});m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow;m.position.copy(o.position);m.quaternion.copy(o.quaternion);m.scale.copy(o.scale);m.computeBoundingSphere();o.parent.add(m)}
+   extrait(bon,geo);extrait(reste,o.geometry);o.parent.remove(o)
+  }
+  world.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.geometry===low&&o.material.isMeshStandardMaterial&&!o.material.userData.coat&&o.scale.x>.42&&vegetal(c.copy(o.material.color))){o.geometry=o.scale.x>.95?T1:T3;faits++}})
+  return faits
+ }
  function tout(){
-  let t=performance.now(),gain=0,exclus=new Set([fronts[0],actors,hero,buddy])
+  let t=performance.now(),gain=0,feuilles=eco63()?0:feuillages(),exclus=new Set([fronts[0],actors,hero,buddy])
   let visite=g=>{
    if(exclus.has(g)||g.userData.rig35||g.userData.limbs||g.isInstancedMesh)return
    let l=g.children.filter(o=>o.isInstancedMesh&&!o.tree72&&!o.userData.coat&&simple(o.material)&&!o.children.length&&o.layers.mask===1&&o.visible&&!o.userData.dyn)
    if(l.length>2)gain+=fondre(g,l)
    for(let o of [...g.children])if(o.children.length)visite(o)
   }
-  visite(world);return {gain,ms:Math.round(performance.now()-t)}
+  visite(world);return {gain,feuilles,ms:Math.round(performance.now()-t)}
  }
  // Ombres des personnages : seules les grosses formes en portent une.
  function alleger(root){

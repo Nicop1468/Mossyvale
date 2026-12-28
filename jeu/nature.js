@@ -1,6 +1,6 @@
 // Sol détaillé et herbe dense qui suit le vent et les pas.
 const nature110=(()=>{
- const heros=()=>pos,grille=256,temps={value:0},vent={value:1},pieds={value:[0,1,2,3].map(()=>new T.Vector4(0,0,0,0))},centre={value:new T.Vector2()}
+ const heros=()=>pos,grille=400,ETENDUE=50,temps={value:0},vent={value:1},pieds={value:[0,1,2,3].map(()=>new T.Vector4(0,0,0,0))},centre={value:new T.Vector2()}
  // Grain peint, répété : brins (R), terre et cailloux (V), grandes taches (B).
  function grain(){
   const N=512,c=document.createElement('canvas');c.width=c.height=N;let x=c.getContext('2d',{willReadFrequently:true}),s=77,r=(a=1,b)=>{s=s*48271%2147483647;let v=s/2147483647;return b===undefined?v*a:a+v*(b-a)}
@@ -31,13 +31,15 @@ const nature110=(()=>{
  world.traverse(o=>{let c=o.isMesh&&o.material.map?.image;if(c&&(o.material.map===tex||c.width===768)&&o.receiveShadow)sol(o.material)})
  // Carte des hauteurs et des zones d'herbe.
  const donnees=new Float32Array(grille*grille*4),plan=new T.DataTexture(donnees,grille,grille,T.RGBAFormat,T.FloatType);plan.minFilter=plan.magFilter=T.LinearFilter
- let ligne=0,source=null
+ const toile=document.createElement('canvas');toile.width=toile.height=1600;const teinte=new T.CanvasTexture(toile);teinte.colorSpace=T.SRGBColorSpace
+ let ligne=0,source=null,saison=-1
+ function peindreTeinte(){let x=toile.getContext('2d',{willReadFrequently:true}),k=16;saison=season();x.fillStyle='#8a8f6a';x.fillRect(0,0,1600,1600);x.drawImage(ground,(ETENDUE-32)*k,(ETENDUE-32)*k,64*k,64*k);for(let o of world.children)if(o.isMesh&&o.material.map?.image?.width===768)x.drawImage(o.material.map.image,(o.position.x-13.5+ETENDUE)*k,(o.position.z-13.5+ETENDUE)*k,27*k,27*k);teinte.needsUpdate=true}
  function relever(ms){// quelques lignes par image, pour ne jamais bloquer
-  if(!source){let c=document.createElement('canvas');c.width=c.height=grille;let x=c.getContext('2d',{willReadFrequently:true});x.drawImage(seasonGround,0,0,grille,grille);source=x.getImageData(0,0,grille,grille).data}
+  if(!source){let c=document.createElement('canvas');c.width=c.height=grille;let x=c.getContext('2d',{willReadFrequently:true});peindreTeinte();x.drawImage(toile,0,0,grille,grille);source=x.getImageData(0,0,grille,grille).data}
   let t=performance.now()
   while(ligne<grille&&performance.now()-t<ms){
-   for(let i=0;i<grille;i++){let x=(i+.5)/grille*64-32,z=(ligne+.5)/grille*64-32,k=(ligne*grille+i)*4,r=source[k],g=source[k+1],b=source[k+2],v=clamp((g-Math.max(r*1.0,b*1.12))/16,0,1)
-    if(v>0&&(Math.abs(x)<24&&Math.abs(z)<24?roofs(x,z,.12)||wet(x,z):Math.abs(x)>30||Math.abs(z)>30))v=0
+   for(let i=0;i<grille;i++){let x=((i+.5)/grille*2-1)*ETENDUE,z=((ligne+.5)/grille*2-1)*ETENDUE,k=(ligne*grille+i)*4,r=source[k],g=source[k+1],b=source[k+2],v=clamp((g-Math.max(r*1.02,b*1.08))/13,0,1)
+    if(v>0&&(Math.abs(x)<24&&Math.abs(z)<24?roofs(x,z,.12)||wet(x,z):blocks.some(b=>Math.abs(x-b[0])<b[2]&&Math.abs(z-b[1])<b[3])||wet(x,z)))v=0
     if(v>0&&dist(x,z,-17,4)<2.9)v=0
     if(v>0&&typeof tour106!=='undefined'&&dist(x,z,18.5,-22.6)<2.6)v=0
     donnees[k]=groundY(x,z);donnees[k+1]=v;donnees[k+3]=1}
@@ -52,12 +54,12 @@ const nature110=(()=>{
  const al=new Float32Array(NB*4);for(let i=0;i<NB*4;i++)al[i]=Math.random();geo.setAttribute('brin',new T.InstancedBufferAttribute(al,4));geo.instanceCount=0
  const mat=new T.MeshStandardMaterial({roughness:.95,side:T.DoubleSide})
  mat.onBeforeCompile=sh=>{
-  Object.assign(sh.uniforms,{temps110:temps,vent110:vent,pieds110:pieds,centre110:centre,plan110:{value:plan},teinte110:{value:tex}})
+  Object.assign(sh.uniforms,{temps110:temps,vent110:vent,pieds110:pieds,centre110:centre,plan110:{value:plan},teinte110:{value:teinte}})
   sh.vertexShader=`attribute vec4 brin;uniform float temps110,vent110;uniform vec4 pieds110[4];uniform vec2 centre110;uniform sampler2D plan110,teinte110;varying vec3 vBrin;\n`+sh.vertexShader.replace('#include <begin_vertex>',`
   vec2 p110=brin.xy*${COTE}.;p110+=floor((centre110-p110)/${COTE}.+.5)*${COTE}.;
-  vec2 u110=(p110+32.)/64.;vec4 d110=texture2D(plan110,u110);float t110=position.y,a110=brin.z*6.2831;
+  vec2 u110=(p110+50.)/100.;vec4 d110=texture2D(plan110,u110);float t110=position.y,a110=brin.z*6.2831;
   float bord110=1.-smoothstep(${(COTE*.5-4).toFixed(1)},${(COTE*.5).toFixed(1)},length(p110-centre110)),pousse110=smoothstep(.25,.95,d110.y)*bord110;
-  if(max(abs(p110.x),abs(p110.y))>31.)pousse110=0.;
+  if(max(abs(p110.x),abs(p110.y))>49.)pousse110=0.;
   float touffe110=.62+.75*smoothstep(-.4,.9,sin(p110.x*.83+1.3*sin(p110.y*.61))*sin(p110.y*.94+p110.x*.27)),h110=(.15+.2*brin.w)*touffe110*pousse110;
   float raf110=sin(p110.x*.42+p110.y*.31-temps110*1.7)+.5*sin(p110.x*.9-p110.y*.7-temps110*2.6),fr110=.5*sin(temps110*5.+brin.z*40.);
   vec2 dir110=vec2(cos(a110),sin(a110)),pli110=dir110*(.35+.45*brin.w)+vec2(.55,.3)*(raf110*.32+fr110*.1+.2)*vent110;
@@ -72,6 +74,7 @@ const nature110=(()=>{
  let pret=false
  boucles99.push(dt=>{
   if(!pret){if(lumiere110.etat.pret)pret=!!relever(intro?9:4);return}
+  if(saison!==season()&&season()<2)peindreTeinte()
   let n=lumiere110.choisi(),ok=n>0&&first&&room<0&&!battle&&season()<2&&Math.abs(heros().x)<46&&Math.abs(heros().z)<46;pre.visible=ok;if(!ok)return
   temps.value=tick;vent.value=S.sky===2?1.7:1;geo.instanceCount=n>1?NB:NB*.38
   centre.value.set(heros().x+Math.sin(yaw)*(tp?6:9),heros().z-Math.cos(yaw)*(tp?6:9))
