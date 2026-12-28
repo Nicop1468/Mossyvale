@@ -1852,8 +1852,7 @@ hero.visible=!battle&&(!fp||tp);dome.visible=clouds.visible=open;loft.visible=fp
 $('aim').hidden=!fp||tp||!$('veil').hidden;canvas.style.cursor=fp?'grab':'default'
 scene.fog=haze;if(!open)haze.density=0
 let warm34=open||room<0&&!intro?globalThis.dusk||0:0;sun.position.set(x-12+warm34*14,23-14*warm34,z+9+warm34*(lens34&&S.clock%1440<720?-27:9));if(room>=0&&!hall21&&(room<11||room>=17))sun.position.set(x-6,13,z+6.5);sun.target.position.set(x,0,z);caler110()
-if(!fp){if(battle){stage36.camera36();lumiere110.rendre(R,scene,cam,ambiance110());return}if(intro){let r=performance.now()/12500;cam.position.set(13*Math.sin(r),20+Math.cos(r)*2,26);cam.lookAt(-1.6,.64,0)}else{cam.position.set(x+4,26,z+31);cam.lookAt(x,0,z)}reflectWater(cam,x,z);if(intro)lumiere110.rendre(R,scene,cam,ambiance110());else if(lens34)lens34.render(cam);else R.render(scene,cam);return}
-let light=clamp((sun.intensity-.28)/1.86,0,1)
+if(!fp){if(battle){stage36.camera36();lumiere110.rendre(R,scene,cam,ambiance110());return}if(intro){let r=performance.now()/12500;cam.position.set(13*Math.sin(r),20+Math.cos(r)*2,26);cam.lookAt(-1.6,.64,0)}else{cam.position.set(x+4,26,z+31);cam.lookAt(x,0,z)}reflectWater(cam,x,z);reflectWater(cam,x,z);if(lumiere110.etat.pret)lumiere110.rendre(R,scene,cam,ambiance110());return}let light=clamp((sun.intensity-.28)/1.86,0,1)
 if(open){
 haze.color.set('#202942').lerp(new T.Color('#e0f2ff'),light);haze.density=.021+.031*pluieMix76
 dome.material.uniforms.rim.value.copy(haze.color);dome.material.uniforms.topTint.value.set('#142042').lerp(new T.Color(S.sky?'#88b4cb':'#69bbf6'),light)
@@ -1862,12 +1861,11 @@ else loft.scale.x=room==0&&home33().large?1.45:1
 eyeHeight+=((sitting?.97:ride?1.61:1.36)-eyeHeight)*.22
 eye.position.set(pos.x,eyeHeight+(sitting?0:pos.y)+hero.userData.a.position.y*(tp?.17:.052),pos.z)
 eye.rotation.set(pitch,-yaw,0,'YXZ')
-if(flight18){airCam18()}else if(hall21&&tp){camera21()}else if(tp){let in_=room>=0,tall=tall24(),grotte98=antre98(),maison110=in_&&!grotte98&&!hall21,d=grotte98?4.7+tall*.5:maison110?4.7:in_?2.8+tall*.5:tpDist*(1+tall*.4),at=k=>[pos.x-Math.sin(yaw)*k,pos.z+Math.cos(yaw)*k]
-while(!in_&&d>1.2&&roofs(...at(d),.25))d-=.2
-{let n=performance.now(),e=Math.min(.1,(n-camT110)/1000);camT110=n;if(!recul110||e>=.1)recul110=d;recul110+=(d-recul110)*(1-Math.exp(-e*(d<recul110?16:3.2)));if(!in_)d=recul110;else recul110=d;let v=pas110>5?1:0;large110+=(v-large110)*(1-Math.exp(-e*4))}
+if(flight18){airCam18()}else if(hall21&&tp){camera21()}else if(tp){let in_=room>=0,tall=tall24(),grotte98=antre98(),maison110=in_&&!grotte98&&!hall21,d=grotte98?4.7+tall*.5:maison110?4.7:in_?2.8+tall*.5:(tpDist+(globalThis.zoom110||0))*(1+tall*.4),at=k=>[pos.x-Math.sin(yaw)*k,pos.z+Math.cos(yaw)*k]
+{let n=performance.now(),e=Math.min(.1,(n-camT110)/1000);camT110=n;if(!recul110||e>=.1)recul110=d;recul110+=(d-recul110)*(1-Math.exp(-e*(d<recul110?7:2.6)));if(!in_)d=recul110;else recul110=d;let v=pas110>5?1:0;large110+=(v-large110)*(1-Math.exp(-e*4))}
 let [cx,cz]=at(d);if(grotte98){cx=clamp(cx,room===12?-2.75:-4.3,room===12?2.75:4.3);cz=clamp(cz,-3,5.9)}else if(maison110){let lx=room===0&&home33().large?8.1:5.55;cx=clamp(cx,-lx,lx);cz=clamp(cz,-3.9,6.9)}else if(in_){cx=clamp(cx,-5.5,5.5);cz=Math.min(cz,4.1)}
 if(hall21){cx=clamp(cx,-5.43,5.43);cz=clamp(cz,-3.93,5.13);if(dist(cx,cz,pos.x,pos.z)<1.02)hero.visible=false}
-let cy=pos.y+2.6-Math.sin(pitch)*d*.8;cy=grotte98?clamp(cy+.75,.8,4.1):maison110?clamp(2.75-Math.sin(pitch)*3.2,.7,3.7):in_?clamp(cy,.6,3.2):Math.max(cy,groundY(cx,cz)+.45)
+let cy=pos.y+(in_?2.6:1.18+.322*d)-Math.sin(pitch)*d*.8;cy=grotte98?clamp(cy+.75,.8,4.1):maison110?clamp(2.75-Math.sin(pitch)*3.2,.7,3.7):in_?clamp(cy,.6,3.2):Math.max(cy,groundY(cx,cz)+.45)
 eye.position.set(cx,cy,cz);globalThis.clearCam?.();if(maison110&&typeof interieur110!=='undefined')interieur110.facade.visible=cz<4.2;let avant98=grotte98?1.5:maison110?1.7:0;if(grotte98)sorties98[cle98()].visible=cz<4;eye.lookAt(pos.x+Math.sin(yaw)*avant98,pos.y+1.15+Math.sin(pitch)*1.5,pos.z-Math.cos(yaw)*avant98)}
 eye.aspect=innerWidth/innerHeight;eye.fov=(tp?66:72)+tall24()*14+large110*5;eye.updateProjectionMatrix();reflectWater(eye,pos.x,pos.z);lumiere110.rendre(R,scene,eye,ambiance110())}
 function ambiance110(){let m=S.clock%1440;return {nuit:room<0&&!battle?clamp((.55-sun.intensity/2.1)*2,0,1):0,pluie:room<0&&S.sky===2?1:0}}
@@ -2047,7 +2045,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('sensitivity',
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 1.9.1 · La vallée s’anime · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 1.9.2 · La caméra intelligente · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -2802,7 +2800,7 @@ if(!route.length||target.age>45||target.stall>.52){
 }
 x=route.at(-1)[0]-pos.x;z=route.at(-1)[1]-pos.z}
 let len=Math.hypot(x,z),speed=Math.min((ride?8:S.food<20?3.5:keys.shift||pad.power>.87?6:4)*(pad.power?.22+.78*pad.power:1)*dt,target?len:1)
-if(first&&target&&len){let d=Math.atan2(x,-z)-yaw;yaw+=Math.atan2(Math.sin(d),Math.cos(d))*Math.min(1,dt*6)}let beforeX=pos.x,beforeZ=pos.z;if(len){x*=speed/len;z*=speed/len;if(free(pos.x+x,pos.z+z)){pos.x+=x;pos.z+=z}else{if(free(pos.x+x,pos.z))pos.x+=x;if(free(pos.x,pos.z+z))pos.z+=z;}turnTo(hero,x,z,dt)}
+if(first&&target&&len){let d=Math.atan2(x,-z)-yaw;d=Math.atan2(Math.sin(d),Math.cos(d));let t110=d*(1-Math.exp(-dt*2.6));yaw+=t110;globalThis.tourne110=(globalThis.tourne110||0)+t110}let beforeX=pos.x,beforeZ=pos.z;if(len){x*=speed/len;z*=speed/len;if(free(pos.x+x,pos.z+z)){pos.x+=x;pos.z+=z}else{if(free(pos.x+x,pos.z))pos.x+=x;if(free(pos.x,pos.z+z))pos.z+=z;}turnTo(hero,x,z,dt)}
 if(target)target.stall=dist(pos.x,pos.z,beforeX,beforeZ)<.0001?(target.stall||0)+dt:0
 stride(hero,dt,dist(pos.x,pos.z,beforeX,beforeZ)/Math.max(dt,.001),ride)
 pos.y=room<0?deck(pos.x,pos.z)+groundY(pos.x,pos.z):0;let b=buddy.position,d=dist(b.x,b.z,pos.x,pos.z);if(d>1&&companion35.state!=='play'&&companion35.state!=='love'){buddy.rotation.y=Math.atan2(pos.x-b.x,pos.z-b.z);let k=Math.min(1,dt*6)*(d-1)/d,u=b.x+(pos.x-b.x)*k,v=b.z+(pos.z-b.z)*k;if(free(u,v)){b.x=u;b.z=v}else if(d>1.82){for(let j=0;j<12;j++){let t=hero.rotation.y+Math.PI+j*.524,U=pos.x+Math.sin(t),V=pos.z+Math.cos(t);if(free(U,V)){b.x=U;b.z=V;break}}}b.y=Math.abs(Math.sin(tick*10))*.16}else b.y=.028*Math.sin(tick*4);if(first&&!tp&&!battle&&!ride&&!sitting&&d<1.6&&companion35.state==='idle'){
@@ -2854,7 +2852,7 @@ spray.children.forEach((v,j)=>{let t=(tick*1.1+j/24)%1,r=.42+.53*t;v.position.se
 smoke.visible=false
 motes.visible=opts.fx!==false&&S.sky!==2&&season()!==3&&(S.clock%1440>1110||S.clock%1440<360)
 life40.frame(dt)
-for(let a of fronts){let dx=a.position.x-pos.x,dz=a.position.z-pos.z;let behind=!first&&dz>1.92&&dz<6.45&&Math.abs(dx-.12*dz)<3.42;let garden=!first&&a===fronts[8]&&Math.abs(pos.x+17)<4.4&&pos.z>1&&pos.z<7.85;a.scale.y=(a===fronts[0] ? .75 : 1)*(garden ? .065 : behind ? .16 : 1) }
+for(let a of fronts)a.scale.y=a===fronts[0]?.75:1
 
 }
 companion35.frame(dt);houseFrame33();cloud25.walk?.social.frame(dt);fx08(dt);farmTick37();world48.frame();landscape50.frame();valley66.frame();valley49.frame(dt);street51.frame(dt);trail52.frame();guide55.frame();village56.frame();tools59.frame(dt);weather57.frame();ciel70.frame();monde72.frame();poche73.frame()
@@ -3084,7 +3082,7 @@ tracker.hidden=true;aussi93=lines;},500)
 const zones76=new Map();function index76(b,tree){b.tree76=tree;for(let i=Math.floor(b.min.x/6);i<=Math.floor(b.max.x/6);i++)for(let j=Math.floor(b.min.z/6);j<=Math.floor(b.max.z/6);j++){let k=i*1024+j;if(!zones76.has(k))zones76.set(k,[]);zones76.get(k).push(b)}}world.updateMatrixWorld(true)
 {const skip=new Set([actors,buddy,...animals.map(m=>m.root),...birds,...sparrows.map(q=>q.m)]),M=new T.Matrix4()
 const scan=o=>{if(skip.has(o))return;if(o.isMesh&&o.frustumCulled){o.geometry.computeBoundingBox();for(let i=0;i<(o.isInstancedMesh?o.count:1);i++){if(o.isInstancedMesh){o.getMatrixAt(i,M);M.premultiply(o.matrixWorld)}else M.copy(o.matrixWorld)
-let b=o.geometry.boundingBox.clone().applyMatrix4(M),v=b.getSize(new T.Vector3());if(Math.max(v.x,v.y,v.z)>.6&&Math.max(v.x,v.z)<14&&b.max.y>1.1)index76(b,o.tree72?.[i])}}o.children.forEach(scan)};scan(world)}
+let b=o.geometry.boundingBox.clone().applyMatrix4(M),v=b.getSize(new T.Vector3());if(Math.max(v.x,v.y,v.z)>.6&&Math.max(v.x,v.z)<14&&b.max.y>1.1){b.gros110=![low,cone,ball,mini91].includes(o.geometry)&&!o.tree72&&Math.max(v.x,v.z)>1.6&&v.y>1.1;index76(b,o.tree72?.[i])}}}o.children.forEach(scan)};scan(world)}
 const ray3=new T.Ray(),hitP=new T.Vector3(),head=new T.Vector3();let camD=9
 clearCam=()=>{if(room>=0)return;head.set(pos.x,pos.y+1.3,pos.z);let dir=eye.position.clone().sub(head),len=dir.length();ray3.set(head,dir.normalize());let free_=len
 for(let i=Math.floor(Math.min(head.x,eye.position.x)/6);i<=Math.floor(Math.max(head.x,eye.position.x)/6);i++)for(let j=Math.floor(Math.min(head.z,eye.position.z)/6);j<=Math.floor(Math.max(head.z,eye.position.z)/6);j++)for(let b of zones76.get(i*1024+j)||[]){if(b.tree76?.scale||b.containsPoint(head))continue;if(ray3.intersectBox(b,hitP)){let d=hitP.distanceTo(head)-.25;if(d<free_)free_=d}}
@@ -6869,7 +6867,7 @@ const world48=(()=>{
  hero.rotation.y=a.y;stride(hero,dt,0);nearby()}
  function frame(){
  for(let [i,m] of gleams.entries())m.scale.x=.32+.29*Math.sin(tick*2+i)
- for(let f of houses){let fade=!first&&f.position.z-pos.z>1.92&&f.position.z-pos.z<6.45&&Math.abs(f.position.x-pos.x)<3.42;if(f.fade!==fade){f.fade=fade;for(let o of f.children){if(o.isSprite){o.material.transparent=true;o.material.depthWrite=false;o.material.needsUpdate=true;if(fade)o.visible=false;continue}if(!o.material){o.visible=!fade;continue}o.material.transparent=fade;o.material.opacity=fade?.18:1;o.material.depthWrite=!fade;o.material.needsUpdate=true}}}
+ for(let f of houses){let fade=false;if(f.fade!==fade){f.fade=fade;for(let o of f.children){if(o.isSprite){o.material.transparent=true;o.material.depthWrite=false;o.material.needsUpdate=true;if(fade)o.visible=false;continue}if(!o.material){o.visible=!fade;continue}o.material.transparent=fade;o.material.opacity=fade?.18:1;o.material.depthWrite=!fade;o.material.needsUpdate=true}}}
  for(let b of boats){
  let a=b.hull;a.position.y=.12+.03*Math.sin(tick*2+b.s);a.rotation.z=.025*Math.sin(tick*2.1)
  let t=b===rowing48?b.v*.12:0
@@ -6935,7 +6933,7 @@ const valley49=(()=>{
    let n=0
    for(let q of list){
     if(q.tree?.scale){q.hidden=null;continue}let dz=q.z-pos.z,dx=q.x-pos.x
-    let cover=first&&!flight18?Math.hypot(dx,dz)<(tp?1.25:.97)&&q.y>1.05&&q.y<3.6:!first&&dz>-.3&&dz<7.7&&Math.abs(dx-dz*.129)<2.06&&Math.abs(q.y-.84*dz-.85)<2.24
+    let cover=first&&!tp&&!flight18&&Math.hypot(dx,dz)<.97&&q.y>1.05&&q.y<3.6
     if(cover!==q.hidden){
      mesh.setMatrixAt(q.i,cover?zero:q.M);mesh.instanceMatrix.needsUpdate=true;q.hidden=cover
     }
@@ -9601,7 +9599,7 @@ const lumiere82=(()=>{
 function settingsPC82(line,toggle){
  let back=intro?'Retour au titre':'Reprendre'
  handlers=[]
- show('Paramètres',`<div class="prefs82"><section><h2>Image</h2>`+panel63()+line('quality','Résolution',.5,1,.1)+(eco63()?'':'<div class="row fin110">Lumière et herbe'+['Auto','Légère','Complète'].map((n,i)=>btn(n,()=>{preference('finition',[null,1,2][i]);if(!i)lumiere110.etat.palier=2;fusion110.densite(i===1?.5:1);settings()},(opts.finition??null)===[null,1,2][i]?'green':'')).join('')+'</div>')+
+ show('Paramètres',`<div class="prefs82"><section><h2>Image</h2>`+panel63()+line('quality','Résolution',.5,1,.1)+(eco63()?'':'<div class="row fin110">Lumière et herbe'+['Auto','Légère','Complète'].map((n,i)=>btn(n,()=>{preference('finition',[null,1,2][i]);if(!i)lumiere110.etat.palier=2;fusion110.densite(i===1?.5:1);settings()},(opts.finition??null)===[null,1,2][i]?'green':'')).join('')+'</div>')+'<div class="row fin110">Caméra qui suit le héros'+['Libre','Automatique'].map((n,i)=>btn(n,()=>{preference('camAuto',!!i);settings()},(opts.camAuto!==false)===!!i?'green':'')).join('')+'</div>'+
  (eco63()?'':line('focus34','Flou miniature',0,1.4,.05)+toggle('water','Reflets de l’eau')+
  '<div class=row>Ombres douces'+btn(opts.shadows?'Activées':'Désactivées',()=>{preference('shadows',!opts.shadows);settings()})+'</div>')+
  toggle('contact34','Ombres de contact')+'</section><section><h2>Son et commandes</h2>'+
