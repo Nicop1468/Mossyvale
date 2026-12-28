@@ -1011,7 +1011,7 @@ function pluie76(){
 let couverture76=0,pluieMix76=0,pause76=0,pre76=false,dernierSol76=-1
 
 
-const opts={focus34:.86,contact34:true,water:true,shadows:true,sensitivity:1,volume:.7,quality:1};try{Object.assign(opts,JSON.parse(localStorage.getItem('mossy-pref')||'{}'))}catch{}
+const opts={focus34:.86,contact34:true,water:true,shadows:true,sensitivity:1,volume:.7,quality:1,musique99:.7};try{Object.assign(opts,JSON.parse(localStorage.getItem('mossy-pref')||'{}'))}catch{}
 const coarse63=matchMedia('(pointer:coarse)').matches
 let lent90=false,scale63=1,frames63=0,since63=0,slow63=0,fast63=0
 function mode63(){return opts.profile63||'auto'}
@@ -1950,7 +1950,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('sensitivity',
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 0.98 · Au fond des grottes · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 0.99 · La vallée chante · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -2560,7 +2560,7 @@ for(let s of [-1,1]){for(let k=0;k<3;k++)O(o,[leaf,red,blue][a.i%3],s*(.49+k*.06
 K(o,gold,s*.15,1.14,.14,.123,.23,.14)}
 O(o,a.rare?'#8affdf':gold,0,.26,.464,.16,.17,.08);o.userData.big=true}
 function care(){let a=S.team[0],aff=a.aff||0
-function bond(n){a.aff=Math.min(100,(a.aff||0)+n);save();note(790,.23);companion35.start('love')}
+function bond(n){a.aff=Math.min(100,(a.aff||0)+n);save();sons99.cri(a);companion35.start('love')}
 show(title(a),'<p>Niv. '+a.l+' · '+arts74.noms[arts74.type(a)]+' · '+a.hp+'/'+max(a)+' PV</p>♥ Affection · '+aff+'/100<div class=bar><div style="width:'+aff+'%;background:#df8092"></div></div><p>Une caresse toutes les 30 secondes de jeu. Dès 50 points, ton ami gagne 25 % d’expérience en plus.</p>'+btn('Jouer à la balle',()=>companion35.start('play'),'green')+btn('Caresser',()=>{if(a.hug>S.clock)return msg('Encore '+Math.ceil((a.hug-S.clock)/3)+' s de promenade');a.hug=S.clock+90;bond(10)})+btn('Offrir une baie · '+count27('Baies'),()=>{if(aff==100&&a.hp==max(a))return msg('Ton ami est rassasié');if(use('Baies')){a.hp=Math.min(max(a),a.hp+8);bond(15)}})+(a.evo?'<p>Forme évoluée · +8 PV et +3 de puissance.</p>':'<p>Évolution en '+evolvedNames[a.i]+' au niveau 5 avec 40 points d’affection.</p>'+btn('Faire évoluer',()=>{if(a.l<5||aff<40)return msg('Niveau 5 et 40 points d’affection requis');evolution38(a)},'green'))+'<br>'+btn('Équipe',team))}
 function available(i){if(i===vedette96id||i===S.promis96)return true;let h=S.clock%1440;if(i>=25){let n=species68[i-25][7];return !n||n===1&&h>=360&&h<1140||n===2&&(h<360||h>=1140)||n===3&&S.sky===2}return i==10?h>=1140||h<360:i==11?S.sky==2:i==12?(h>=1140||h<360)&&S.champ&&S.depth==2:true}
 function motion(o,i,t,base=1){express35(o,t);
@@ -2596,7 +2596,7 @@ batch(arena)
 function fight(i,rare=dice()<.025,boss=false,w=null,copy36=false){companion35.reset();$('toast').hidden=true;
 let a=copy36?creature(S.team[0].i,5):S.team.find(a=>a.hp>0);if(!a)return msg('Équipe épuisée · va au centre de soins')
 battle={a,e:creature(i,boss?a.l+1:Math.max(1,a.l-1+Math.floor(dice()*3)),rare),boss,w,log:boss?(hall21?'Défi de '+names[i]+' !':'Défi de l’arène !'):'Un '+names[i]+' sauvage apparaît !',cd:0}
-$('hud').hidden=true;hero.visible=buddy.visible=world.visible=false;if(indoor)indoor.visible=!!hall21;arena.visible=!hall21;zoom=3.78;stage36.prepare(battle);resize();lineup();combat()}
+$('hud').hidden=true;hero.visible=buddy.visible=world.visible=false;if(indoor)indoor.visible=!!hall21;arena.visible=!hall21;zoom=3.78;stage36.prepare(battle);resize();lineup();combat();if(!copy36){sons99.cri(battle.e,false,.35);sons99.cri(battle.a,false,1)}}
 function lineup(){duo.clear();for(let s of [-1,1]){let a=s<0?battle.a:battle.e,o=pet(duo,a.i,a.rare);grow(o,a);o.scale.setScalar(2.16);o.position.set(s*2,.11,-s*.59);o.rotation.y=-s*.85}}
 function stat(a,side){return '<div class="stat pill" style="'+side+':9%">'+title(a)+' · Niv. '+a.l+'<div class=bar><div style="width:'+100*a.hp/max(a)+'%"></div></div><small>'+arts74.noms[arts74.type(a)]+'　'+a.hp+' / '+max(a)+' PV</small></div>'}
 function finish(t){if(!battle||locked&&t=='Tu prends la fuite.')return;stage36.end(battle);let w=battle.w;if(w){w.until=tick+(w.i==9?95:16);w.obj.visible=false}battle=null;sparks.visible=false;locked=false;arena.visible=false;duo.clear();world.visible=room<0;if(room>=0)indoor.visible=true;hero.visible=true;$('hud').hidden=false;zoom=room<0?8:hall21?6.75:5.8;resize();follow();closeUI();if(hall21)sync21();msg(t);award();ocean78.resume(t)}
@@ -2604,7 +2604,7 @@ function win(capture){if(room>=13&&room<=16&&battle.boss){S.cool['seal'+(room-13
 while(a.xp>=10*a.l){a.xp-=10*a.l;a.l++;a.hp=max(a);log+=' · Niveau '+a.l;let new74=arts74.liste(a).filter(m=>m.lv===a.l);if(new74.length)log+=' · Appris : '+new74.map(m=>m.nom).join(', ')}
 if(capture){e.hp=max(e);(S.team.length<5?S.team:S.box).push(e);S.seen[e.i]=Math.max(S.seen[e.i]||0,e.rare?2:1);S.caught++}
 else{S.wins++;if(boss&&room==6)S.champ=true;S.money+=boss?50:9;log+=' · +'+(boss?50:9)+' pièces'}
-finish((capture?title(e)+' rejoint tes compagnons !':'Victoire !')+log);if(capture&&e.rare&&e.i===S.promis96){S.promis96=null;save()}if(capture)fete92(S.caught===1?'Première capture !':'Capture réussie',title(e),'<div class="vedette92">'+portrait(e,112)+'</div><em>Niveau '+e.l+' · '+arts74.noms[arts74.type(e)]+'</em>',3400);else if(monte92)fete92('Niveau supérieur',title(a)+' · niveau '+a.l,'<div class="vedette92">'+portrait(a,112)+'</div>',3000)}
+sons99.air(capture?'capture':'victoire');finish((capture?title(e)+' rejoint tes compagnons !':'Victoire !')+log);if(capture&&e.rare&&e.i===S.promis96){S.promis96=null;save()}if(capture)fete92(S.caught===1?'Première capture !':'Capture réussie',title(e),'<div class="vedette92">'+portrait(e,112)+'</div><em>Niveau '+e.l+' · '+arts74.noms[arts74.type(e)]+'</em>',3400);else if(monte92)fete92('Niveau supérieur',title(a)+' · niveau '+a.l,'<div class="vedette92">'+portrait(a,112)+'</div>',3000)}
 function turn(i){if(locked||!battle||battle.friendly)return;let b=battle,{a,e}=b
 if(i===4&&b.boss)return
 if(i==2&&b.cd)return msg('Attaque en recharge')
@@ -2619,7 +2619,7 @@ enemyResponse(i,b,a,e)}
 function enemyResponse(i,b,a,e){return counter36(i,b,a,e)}
 let audioCtx,mute=false,mel=0
 function note(hz,len,vol=.065,end=hz){if(!audioCtx||mute||!opts.volume)return;vol*=opts.volume;let t=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);o.frequency.value=hz;o.frequency.exponentialRampToValueAtTime(end,t+len);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.start();o.stop(t+len)}
-function audioStart(){if(audioCtx)return;audioCtx=new AudioContext();setInterval(()=>{let chord=[[261.63,329.63,392,493.88],[220,261.63,329.63,392],[174.61,220,261.63,329.63],[196,246.94,293.66,440]][Math.floor(mel/8)%4];if(mel%8==0)note(chord[0]/2,3,.064);let n=[0,2,1,3,2,1,3,2][mel++%8];note(chord[n]*(mel%4==0?2:1),1.69,.041);},425)}
+function audioStart(){if(audioCtx)return;audioCtx=new AudioContext();sons99.battre();setInterval(()=>sons99.battre(),120)}
 function audioToggle(){if(!audioCtx)audioStart();else mute=!mute;son61()}
 addEventListener('pointerdown',()=>{audioStart();note(610,.083,.026)})
 function free(x,z){if(in21()&&hall21)return Math.abs(x)<4.03&&z> -3.76&&z<4.64&&!hall21.solid.some(([a,b,r])=>dist(x,z,a,b)<r);if(room>=0){if(room>=11&&room<=16&&Math.abs(x)>2.98&&z<3.36)return false;if(room>=17&&Math.abs(x)>2.75&&z<2.6)return false;if(room===0&&haut76)return Math.abs(x)<7.79&&z<4.2&&z> -3.58;if(room==0){let k=home33().large?1.45:1;return Math.abs(x)<5.42*k&&z<4.2&&z> -1.65&&!(Math.abs(x+4*k)<1.17*k&&Math.abs(z-.34)<1.83)&&!(Math.abs(x-4*k)<1.32*k&&Math.abs(z)<.94)}if(room<11&&x>2.65&&z<([3,8].includes(room)?3:2.34))return false;if([2,3,4,5,6,8].includes(room)&&x< -2.63&&z<2.88)return false;if([0,1,7,9,10].includes(room)&&Math.abs(x+4)<1.17&&Math.abs(z-.34)<1.83)return false;if([2,3].includes(room)&&Math.abs(Math.abs(x)-4)<1.14&&Math.abs(z-.5)<1.16)return false;return Math.abs(x)<5.42&&z<4.2&&z> -1.65}
@@ -5120,7 +5120,7 @@ function counter36(i,b,a,e){
  locked=true;combat()
  setTimeout(()=>{
   if(battle!==b)return
-  if(!e.hp)return win(false);if(arts74.tour(b,a,e,i)){if(!e.hp)return win(false);locked=false;b.round=(b.round||1)+1;return combat()}
+  if(!e.hp){sons99.cri(e,true);return win(false)}if(arts74.tour(b,a,e,i)){if(!e.hp)return win(false);locked=false;b.round=(b.round||1)+1;return combat()}
   let p=b.plan97||plan97(b),guard=i===3,coupe=b.coupe97;b.turns=(b.turns||0)+1;b.plan97=null;b.coupe97=false
   let passe=t=>{b.log=t;locked=false;b.round=(b.round||1)+1;combat()}
   if(p.t==='charge'){b.charging=true;note(90,.6,.1,220);return passe('⚠ '+title(e)+' concentre toute son énergie. Utilise Garde au prochain tour !')}
@@ -9524,7 +9524,7 @@ function settingsPC82(line,toggle){
  (eco63()?'':line('focus34','Flou miniature',0,1.4,.05)+toggle('water','Reflets de l’eau')+
  '<div class=row>Ombres douces'+btn(opts.shadows?'Activées':'Désactivées',()=>{preference('shadows',!opts.shadows);settings()})+'</div>')+
  toggle('contact34','Ombres de contact')+'</section><section><h2>Son et commandes</h2>'+
- line('volume','Volume',0,1,.05)+line('sensitivity','Sensibilité de la caméra',.2,2,.1)+
+ line('volume','Volume général',0,1,.05)+line('musique99','Musique',0,1,.05)+line('sensitivity','Sensibilité de la caméra',.2,2,.1)+
  '<div class=row>Effets d’ambiance'+btn(opts.fx===false?'Désactivés':'Activés',()=>{preference('fx',opts.fx===false);settings()})+'</div>'+
  '<div class="keys82"><kbd>F8</kbd> Alléger l’interface<br><kbd>V</kbd> Changer de vue<br><kbd>M</kbd> Prendre la montgolfière</div>'+
  '<h2>Ma partie</h2><p id="cloudLabel">'+cloud25.status+'</p>'+
