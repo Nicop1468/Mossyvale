@@ -28,6 +28,9 @@ const fusion110=(()=>{
   return gain
  }
  // Feuillages : boules de vraies feuilles ; sapins : jupes en étages.
+ const touffes=[]
+ // Machines modestes : on garde le volume et la moitié des feuilles.
+ function densite(k){for(let e of touffes){let {noyau:a,total:b}=e.userData;e.setDrawRange(0,k>=1?Infinity:a+Math.floor((b-a)/12*k)*12)}}
  function touffe(nb=112,taille=1){
   let g=new T.IcosahedronGeometry(.42,1),p=g.attributes.position,P=[],N=[],s=9,r=(a=1,b)=>{s=s*48271%2147483647;let q=s/2147483647;return b===undefined?q*a:a+q*(b-a)}
   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);let q=1+.07*Math.sin(v.x*13+1)*Math.sin(v.y*11)*Math.sin(v.z*12+2);P.push(v.x*q,v.y*q*.94,v.z*q);v.normalize();N.push(v.x,v.y,v.z)}
@@ -35,7 +38,7 @@ const fusion110=(()=>{
   for(let i=0;i<nb;i++){let y=1-(i+.5)/nb*2,a=i*2.39996,q=Math.sqrt(1-y*y);n.set(q*Math.cos(a),y,q*Math.sin(a));t.set(r(-1,1),r(-1,.35),r(-1,1)).cross(n).normalize();d.copy(n).multiplyScalar(.55).add(t).normalize();w.crossVectors(d,n).normalize()
    let L=r(.15,.23)*taille,W=L*.36,o=n.clone().multiplyScalar(r(.37,.43)),k=[o,o.clone().addScaledVector(d,L*.5).addScaledVector(w,W),o.clone().addScaledVector(d,L),o.clone().addScaledVector(d,L*.5).addScaledVector(w,-W)]
    n.addScaledVector(d,.35).normalize();for(let z of [0,1,2,0,2,3,0,2,1,0,3,2]){P.push(k[z].x,k[z].y,k[z].z);N.push(n.x,n.y,n.z)}}
-  let e=new T.BufferGeometry();e.setAttribute('position',new T.Float32BufferAttribute(P,3));e.setAttribute('normal',new T.Float32BufferAttribute(N,3));return e
+  let e=new T.BufferGeometry();e.setAttribute('position',new T.Float32BufferAttribute(P,3));e.setAttribute('normal',new T.Float32BufferAttribute(N,3));e.userData={noyau:p.count,total:P.length/3};touffes.push(e);return e
  }
  function sapin(){
   let P=[],N=[],put=(a,b,c)=>{let m=new T.Vector3().subVectors(b,a).cross(new T.Vector3().subVectors(c,a)).normalize();for(let l of [[a,b,c],[a,c,b]])for(let q of l){P.push(q.x,q.y,q.z);let u=new T.Vector3(q.x,.18,q.z).normalize().lerp(m.y<0?m.clone().negate():m,.35).normalize();N.push(u.x,u.y,u.z)}},S2=20
@@ -74,5 +77,5 @@ const fusion110=(()=>{
   let l=[];root.traverse(o=>{if(o.isInstancedMesh&&o.castShadow){let r=0;for(let j=0;j<o.count;j++){o.getMatrixAt(j,mat4);let e=mat4.elements;r=Math.max(r,Math.hypot(e[0],e[1],e[2])*Math.hypot(e[4],e[5],e[6]))}l.push([r,o])}else if(o.isMesh&&o.castShadow&&!o.isInstancedMesh){let s=o.scale;l.push([s.x*s.y*.6,o])}})
   l.sort((a,b)=>b[0]-a[0]);l.slice(4).forEach(([,o])=>o.castShadow=false)
  }
- return {tout,alleger}
+ return {tout,alleger,densite}
 })()

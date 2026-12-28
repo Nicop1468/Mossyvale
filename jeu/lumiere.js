@@ -58,11 +58,12 @@ const lumiere110=(()=>{
  }
  function tirer(R,m,c){quad.material=m;R.setRenderTarget(c);R.render(plan,oeil)}
  const choisi=()=>eco63()||opts.fx===false||opts.finition===0?0:opts.finition===1?1:Math.min(2,etat.palier)
+ function regler(p){etat.palier=p;lentes=0;if(typeof fusion110!=='undefined')fusion110.densite(p>1?1:p?.5:.25)}
  // Qualité automatique : on descend d'un cran si l'image ne suit pas.
  function mesurer(){
   let n=performance.now();if(!t0||n-t0>400||!$('veil').hidden){t0=n;mes=0;return}
   mes++;if(n-t0<390)return;let ms=(n-t0)/mes;t0=n;mes=0;if(opts.finition!=null)return
-  lentes=ms>25?lentes+1:Math.max(0,lentes-1);if(lentes>9&&etat.palier>0){etat.palier--;lentes=0}
+  lentes=ms>25?lentes+1:Math.max(0,lentes-1);if(lentes>9&&etat.palier>0)regler(etat.palier-1)
  }
  function rendre(R,scene,camera,o={}){
   let p=choisi();mesurer()
@@ -84,6 +85,7 @@ const lumiere110=(()=>{
  // Démarrage : la carte graphique prépare tous les effets en parallèle, derrière l'écran d'accueil.
  async function prechauffer(R,scene,cameras,avance){
   R.debug.checkShaderErrors=false
+  try{let g=R.getContext(),e=g.getExtension('WEBGL_debug_renderer_info'),n=e?String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)):'';if(/intel(?!.*arc)|iris|uhd|mali|adreno|swiftshader|basic render|llvmpipe|radeon\(tm\) (graphics|vega|r[2-7])/i.test(n))regler(1)}catch{}
   try{await Promise.race([(async()=>{let lots=preparables(scene);for(let c of cameras)await R.compileAsync(scene,c);remettre(lots)})(),new Promise(ok=>setTimeout(ok,25000))])}catch(e){console.warn(e)}
   etat.pret=true
  }

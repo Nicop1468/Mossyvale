@@ -85,3 +85,9 @@ const nature110=(()=>{
 })()
 // Bulles : taille confortable à toute distance, jamais collées à l'objectif.
 {const v=new THREE.Vector3();boucles99.push(()=>{for(let b of bulles110)if(b.visible){b.getWorldPosition(v);let d=first&&room<0?v.distanceTo(eye.position):9,k=clamp(d/7.5,.26,1.15);b.scale.set(3.55*k,.7*k,1);b.material.opacity=clamp((d-1.1)/.8,0,1)*clamp((19-d)/4,0,1)}})}
+// Poussière sous les pas quand on court, plus un petit nuage à la réception d'un saut.
+{const N=26,m=new THREE.InstancedMesh(new THREE.SphereGeometry(.5,8,6),new THREE.MeshStandardMaterial({color:'#ead9b4',roughness:1,transparent:true,opacity:.62,depthWrite:false}),N),q=Array.from({length:N},()=>({t:9})),p=new THREE.Object3D();m.frustumCulled=false;m.castShadow=false;world.add(m);let i=0,der=null,cumul=0,saut=0
+const nuage=(x,z,n,f)=>{for(let k=0;k<n;k++){let a=Math.random()*7,o=q[i++%N];Object.assign(o,{t:0,x:x+Math.cos(a)*.12,z:z+Math.sin(a)*.12,vx:Math.cos(a)*f,vz:Math.sin(a)*f,s:.1+Math.random()*.12})}}
+boucles99.push(dt=>{let ok=room<0&&!battle&&!flight18&&!rowing48&&opts.fx!==false&&lumiere110.choisi()>0;m.visible=ok;let d=der?dist(pos.x,pos.z,...der):0;der=[pos.x,pos.z];pas110+=((dt>0&&d<1?d/dt:0)-pas110)*Math.min(1,dt*9);if(!ok)return
+if(pas110>4.6&&!jy&&d<1&&(cumul+=d)>.62){cumul=0;nuage(pos.x,pos.z,2,.35)}if(saut&&!jy)nuage(pos.x,pos.z,7,1.1);saut=jy
+q.forEach((o,k)=>{o.t+=dt;let u=o.t/.55;if(u<1){o.x+=o.vx*dt*(1-u);o.z+=o.vz*dt*(1-u);p.position.set(o.x,high(o.x,o.z)+.05+u*.22,o.z);p.scale.setScalar(o.s*(.5+1.5*u)*(1-u*u))}else p.scale.setScalar(0);p.updateMatrix();m.setMatrixAt(k,p.matrix)});m.instanceMatrix.needsUpdate=true})}
