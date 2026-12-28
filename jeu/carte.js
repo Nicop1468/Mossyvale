@@ -16,14 +16,19 @@ const carte110=(()=>{
    sun.position.set(cx-12,24,cz+8);sun.target.position.set(cx,0,cz);sun.target.updateMatrixWorld()
    cam.position.set(cx,90*Math.sin(PENTE),cz+90*Math.cos(PENTE));cam.lookAt(cx,0,cz);cam.updateMatrixWorld()
    if(!rt){rt=new T.WebGLRenderTarget(PX,PX,{samples:4,type:T.HalfFloatType});rt.isXRRenderTarget=true;rt.texture.colorSpace=T.SRGBColorSpace}
-   R.shadowMap.autoUpdate=true;R.setRenderTarget(rt);R.render(scene,cam);R.readRenderTargetPixels(rt,0,0,PX,PX,tampon)
-   let img=new ImageData(PX,PX),L=PX*4;for(let y=0;y<PX;y++)for(let x=0,p=(PX-1-y)*L,q=y*L;x<L;x++)img.data[q+x]=table[tampon[p+x]]
-   for(let k=3;k<img.data.length;k+=4)img.data[k]=255
-   prochaine.getContext('2d').putImageData(img,i*PX,j*PX)
+   R.shadowMap.autoUpdate=true;R.setRenderTarget(rt);R.render(scene,cam);// Lecture différée : la carte graphique répond quand elle a fini, sans bloquer le jeu.
+   let g=R.getContext(),fb=R.properties.get(rt).__webglFramebuffer;R.state.bindFramebuffer(g.FRAMEBUFFER,fb);let b=g.createBuffer();g.bindBuffer(g.PIXEL_PACK_BUFFER,b);g.bufferData(g.PIXEL_PACK_BUFFER,PX*PX*8,g.STREAM_READ);g.readPixels(0,0,PX,PX,g.RGBA,g.HALF_FLOAT,0);g.bindBuffer(g.PIXEL_PACK_BUFFER,null);enVol={b,f:g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0),i,j,n:0};g.flush()
   }finally{
    S.clock=c0;S.sky=s0;haze.density=d0;scene.fog=f0;scene.background=b0;reflectionOn.value=r0;world.visible=w0;R.setRenderTarget(cible);R.shadowMap.autoUpdate=auto
    for(let o of caches)o.visible=true;for(let v of eteints)v.o.layers.disable(0);eclairage110(0)
   }
+ }
+ let enVol=null
+ function recevoir(){
+  let g=R.getContext(),v=enVol,e=g.clientWaitSync(v.f,0,0);if(e===g.TIMEOUT_EXPIRED&&v.n++<240)return false
+  enVol=null;g.deleteSync(v.f);g.bindBuffer(g.PIXEL_PACK_BUFFER,v.b);g.getBufferSubData(g.PIXEL_PACK_BUFFER,0,tampon);g.bindBuffer(g.PIXEL_PACK_BUFFER,null);g.deleteBuffer(v.b);if(!prochaine)return false
+  let img=new ImageData(PX,PX),L=PX*4,d=img.data;for(let y=0;y<PX;y++)for(let x=0,p=(PX-1-y)*L,q=y*L;x<L;x+=4){d[q+x]=table[tampon[p+x]];d[q+x+1]=table[tampon[p+x+1]];d[q+x+2]=table[tampon[p+x+2]];d[q+x+3]=255}
+  prochaine.getContext('2d').putImageData(img,v.i*PX,v.j*PX);if(++tuile===N*N)finir();return true
  }
  function finir(){
   let g=document.createElement('canvas');g.width=g.height=N*PX;let x=g.getContext('2d');x.filter='saturate(1.1) contrast(1.04)';x.drawImage(prochaine,0,0);x.filter='none'
@@ -35,10 +40,10 @@ const carte110=(()=>{
  boucles99.push(dt=>{
   if(!S.name||intro||room>=0||battle||flight18||run17||rowing48||!lumiere110.etat.pret)return
   if(saison!==season()){saison=season();tuile=0;attente=1.2;prochaine=null}
+  if(enVol){recevoir();return}
   if(tuile>=N*N||(attente-=dt)>0)return
   if(!prochaine){prochaine=document.createElement('canvas');prochaine.width=prochaine.height=N*PX;prochaine.getContext('2d',{willReadFrequently:false})}
-  attente=.12;try{cliche(tuile%N,Math.floor(tuile/N))}catch(e){console.warn(e);tuile=99;prochaine=null;return}
-  if(++tuile===N*N)finir()
+  attente=.1;try{cliche(tuile%N,Math.floor(tuile/N))}catch(e){console.warn(e);tuile=99;prochaine=null;return}
  })
  const dessinee=landscape30;landscape30=()=>grande||dessinee()
 
@@ -114,7 +119,7 @@ const carte110=(()=>{
   const L=c.canvas.width,m=cloud25.walk?.meet,k=flight18?3.7:7.6,h=S.clock%1440/60
   c.setTransform(L/360,0,0,L/360,L/2,L/2);c.clearRect(-180,-180,360,360);c.save();c.beginPath();c.arc(0,0,153,0,T2);c.clip()
   c.fillStyle='#e4f4ee';c.fillRect(-160,-160,320,320);c.lineCap='round';c.imageSmoothingQuality='high'
-  let src=petite||dessinee(),e=src.width/COTE;c.save();c.scale(k/e,k/e);c.drawImage(src,-(pos.x+COTE/2)*e,-(pos.z+COTE/2)*e);c.restore()
+  if(petite){let e=petite.width/COTE;c.save();c.scale(k/e,k/e);c.drawImage(petite,-(pos.x+COTE/2)*e,-(pos.z+COTE/2)*e);c.restore()}else c.drawImage(ground,(-32-pos.x)*k,(-32-pos.z)*k,64*k,64*k)
   let nuit=clamp(Math.max(6.4-h,h-18.2)/1.6,0,1)
   if(nuit>0){c.globalCompositeOperation='multiply';c.fillStyle='rgba(66,84,158,'+.72*nuit+')';c.fillRect(-160,-160,320,320);c.globalCompositeOperation='lighter';for(let [x,z] of coords.slice(0,11)){let u=(x-pos.x)*k,v=(z-pos.z)*k+6;if(Math.hypot(u,v)>175)continue;let g=c.createRadialGradient(u,v,0,u,v,19);g.addColorStop(0,'rgba(255,186,84,'+.75*nuit+')');g.addColorStop(1,'rgba(255,150,50,0)');rond(c,u,v,19,g)}c.globalCompositeOperation='source-over'}
   else if(S.sky===2){c.fillStyle='#41607a44';c.fillRect(-160,-160,320,320)}
