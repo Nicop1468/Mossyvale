@@ -2059,7 +2059,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('sensitivity',
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.1.6 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.2.0 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -2773,11 +2773,12 @@ for(let q of list){let n=dist(q.x,q.z,pos.x,pos.z);if(q.obj&&!q.obj.visible&&q.o
 if(room<0)near=tools59.pick(near);let el=$('prompt');el.hidden=!near;if(near)el.textContent='E　 '+near.label}
 function itemIn(x,z,label,fn,r){return {x,z,label,fn,r}}
 $('prompt').style.cursor='pointer';$('prompt').onclick=()=>near?.fn()
-onkeydown=e=>{let k=e.key.toLowerCase();if(rowing48&&$('veil').hidden){keys[k]=true;if(k==='e'||k==='escape')world48.dock();return}if(target?.friend28&&k==='escape'){target=null;msg('Marche interrompue');return}if(run17){keys[k]=true;e.preventDefault();if(!e.repeat){if(k=='escape')end17(false);if(k==' ')jump17()}return}if(!$('veil').hidden){if(k=='escape'){if(intro)welcome();else closeUI()}if(k=='enter'&&intro&&$('veil').className=='title'){if(S.name)resume();else start(0)}return}
+function zqsd110(k){k=k.toLowerCase();return k==='w'?'z':k==='a'?'q':k} // claviers QWERTY : WASD = ZQSD
+onkeydown=e=>{let k=zqsd110(e.key);if(rowing48&&$('veil').hidden){keys[k]=true;if(k==='e'||k==='escape')world48.dock();return}if(target?.friend28&&k==='escape'){target=null;msg('Marche interrompue');return}if(run17){keys[k]=true;e.preventDefault();if(!e.repeat){if(k=='escape')end17(false);if(k==' ')jump17()}return}if(!$('veil').hidden){if(k=='escape'){if(intro)welcome();else closeUI()}if(k=='enter'&&intro&&$('veil').className=='title'){if(S.name)resume();else start(0)}return}
 if(flight18){keys[k]=true;e.preventDefault();if(!e.repeat){if(k=='f')land18();if(k=='escape')return18()}return}
 if(tools59.busy)return;if(k=='f'||k=='m'){if(!e.repeat)(k=='f'?launch18:travel18)();return}
 if(k=='v'&&!e.repeat&&!placing){toggleView();return}if(placing&&k=='escape'){placing=null;msg('Placement annulé');return}keys[k]=true;if(k==' '){e.preventDefault();if(!e.repeat&&!jy&&!sitting&&!ride&&!battle)vy=4.6}let n=/^(Digit|Numpad)([1-6])$/.exec(e.code);if(n&&!e.repeat&&!battle){menu(n[2]-1);return}if(k=='e'&&!e.repeat)near?.fn();if(k=='b'&&!e.repeat)bicycle();if(k=='i')menu(0)}
-onkeyup=e=>keys[e.key.toLowerCase()]=false;onblur=()=>{keys={};if(run17){run17.aim=null;run17.buffer=0}}
+onkeyup=e=>keys[zqsd110(e.key)]=false;onblur=()=>{keys={};if(run17){run17.aim=null;run17.buffer=0}}
 R.domElement.onwheel=e=>{if(!battle&&first&&tp)tpDist=clamp(tpDist+Math.sign(e.deltaY)*.4,2.4,7);if(!battle&&!first){zoom=clamp(zoom+Math.sign(e.deltaY)*.72,4,18);resize()}}
 R.domElement.onclick=e=>{if(tools59.busy||flight18||!$('veil').hidden||dragged)return
 let ray=new T.Raycaster();ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),first&&!placing?eye:cam)
@@ -5718,7 +5719,7 @@ const journal39=(()=>{
  btn39.onclick=exit.onclick=toggle;reset.onclick=center;snap.onclick=()=>capture=true
  for(let type of ['keydown','keyup'])window.addEventListener(type,e=>{
   if(!photo&&(e.code!=='KeyP'||type!=='keydown'||!$('veil').hidden||e.target.matches?.('input,textarea,[contenteditable]')||e.ctrlKey||e.altKey||e.metaKey))return
-  let k=e.key.toLowerCase()
+  let k=zqsd110(e.key)
   e.stopImmediatePropagation();e.preventDefault()
   if(type==='keyup'){held.delete(k);return}
   if(e.repeat)return
@@ -9440,7 +9441,7 @@ const ocean78=(()=>{
  ui.onpointermove=e=>{if(drag)point(e)};ui.onpointerup=ui.onpointercancel=()=>drag=false
  for(let k of ['keydown','keyup'])window.addEventListener(k,e=>{
   if(!active||paused||$('conflict62')||$('upgrade28'))return
-  let v=e.key.toLowerCase();if(e.ctrlKey||e.altKey||e.metaKey)return
+  let v=zqsd110(e.key);if(e.ctrlKey||e.altKey||e.metaKey)return
   e.stopImmediatePropagation();e.preventDefault();held[v]=k==='keydown'
   if(k==='keyup'||e.repeat)return
   if(v==='r')zoom78=1; if(v==='escape')where?leaveRoom():exit()
@@ -9612,6 +9613,14 @@ const lumiere82=(()=>{
  }
 })()
 
+async function changerLangue110(l){
+ if(l===langue110.lang)return
+ if(S.name){
+  if(cloud25.online){save();if(!await cloud25.flush())return msg('Enregistrement impossible pour le moment. La langue n’a pas été changée.')}
+  else if(!confirm('La démo va recommencer du début. Changer de langue ?'))return
+ }
+ langue110.changer(l);location.reload()
+}
 function settingsPC82(line,toggle){
  let back=intro?'Retour au titre':'Reprendre'
  handlers=[]
@@ -9622,6 +9631,7 @@ function settingsPC82(line,toggle){
  line('volume','Volume général',0,1,.05)+line('musique99','Musique',0,1,.05)+line('sensitivity','Sensibilité de la caméra',.2,2,.1)+
  '<div class=row>Effets d’ambiance'+btn(opts.fx===false?'Désactivés':'Activés',()=>{preference('fx',opts.fx===false);settings()})+'</div>'+
  '<div class="keys82"><kbd>F8</kbd> Alléger l’interface<br><kbd>V</kbd> Changer de vue<br><kbd>M</kbd> Prendre la montgolfière</div>'+
+ '<div class=row>Langue<span translate="no">'+[['fr','Français'],['en','English']].map(([l,n])=>btn(n,()=>changerLangue110(l),langue110.lang===l?'green':'')).join('')+'</span></div>'+
  '<h2>Ma partie</h2><p id="cloudLabel">'+cloud25.status+'</p>'+
  (cloud25.online&&S.name?btn('Enregistrer',cloud25.manual,'green'):'')+(cloud25.online&&S.name?btn('Copies de secours',cloud25.copies90):'')+btn(cloud25.online?'Se déconnecter':'Retour à la connexion',cloud25.logout)+
  '</section></div><div class="back82">'+btn(back,()=>intro?welcome():closeUI(),'green')+'</div>','settings desktop82',intro)

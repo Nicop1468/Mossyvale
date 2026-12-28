@@ -1,0 +1,120 @@
+LISSE#
+saturate(#) contrast(#)
+input,textarea,select
+[data-friend#]
+groupeBtn#
+Escape
+PGRST#
+action# locate#
+fr-FR
+sb_publishable_hDrEKrjQGwPfvWVv#GKHg_QWKmKIdl
+(prefers-reduced-motion: reduce)
+scaleX(¤)
+transform #s cubic-bezier(.#,.#,.#)
+link[data-suite]
+revision,state
+PASSWORD_RECOVERY
+revision,save_id
+save_id,revision
+revision,saved_at,state
+application/json
+meta[name="mossy-build"]
+bytes=#-#
+YXZ
+boutique# lieu# gardeur#
+boutique# livre#
+parle# scene#
+vTrou#
+WEBGL_debug_renderer_info
+KHR_parallel_shader_compile
+atelier# week#
+(pointer:coarse)
+green active#
+url(#r¤)
+url(#l¤)
+stroke="none"
+¤ opacity=".#"
+opacity=".#"
+stroke-width="#"
+stroke="none" opacity=".#"
+opacity=".#" stroke-linecap="round"
+stroke-dasharray="# #"
+stroke="#a#bcc#" stroke-width="#"
+stroke="#fff#a#" stroke-width="#"
+style="stroke:none"
+ligne# ¤
+boutique# lieu#
+float h#(
+brightness(#)
+airBtns#
+homeBtn#
+ZXY
+Zz
+fight battle#
+farmTile ¤
+scaleY(-#)
+Mossyvale-¤.png
+image/png
+KeyP
+input,textarea,[contenteditable]
+emptyItem#
+square# ¤
+row# ¤
+square# ¤
+myName#
+mine#:¤
+Bourg#
+Cafe#
+Pont#
+Serre#
+Logis#
+Berge#
+header,#poche#,#nav,#place,#fuel,#mood#,#airBtns#
+wood#:¤:¤
+plant#:¤
+dig#:¤
+peak#:¤
+suivre# ¤
+atelier# journal#
+header [onclick="settings()"]
+header [onclick="help()"]
+Enter
+atelier# guide#
+grotte#:¤
+[data-obj#]
+input,textarea,[contenteditable=true]
+(pointer:fine)
+HUD · F#
+settings desktop#
+Home
+parure# ¤
+saturate(.#) brightness(#) contrast(.#)
+sepia(.#) contrast(.#) brightness(#) saturate(.#)
+choix# ¤
+Mossyvale · ¤
+@Carotte
+@Bois
+@Poisson
+@piece
+stroke-linecap="round"
+@Potion
+(¤)\uFE#F?
+SCRIPT
+STYLE
+TEXTAREA
+OPTION
+TITLE
+SELECT
+svg,.picto#,[contenteditable]
+svg,.picto#
+theme ¤ ¤
+boutique# lieu# pause#
+.tete# span
+.scene# .choix# button
+.postLaunch
+.track b
+End
+.coups# i
+Français
+English
+langue#

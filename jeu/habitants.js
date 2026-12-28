@@ -12,7 +12,7 @@ const habitants110=(()=>{
  function bulle(w,texte,duree=3.4){
   let b=w.bulle110;if(!b){let c=document.createElement('canvas');c.width=512;c.height=168;let map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;b=w.bulle110=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false,fog:false,toneMapped:false}));b.renderOrder=8;w.obj.add(b);b.userData.c=c}
   let c=b.userData.c,x=c.getContext('2d');x.clearRect(0,0,512,168);x.font='700 31px "Trebuchet MS",system-ui'
-  let l=[''];for(let m of texte.split(' ')){let t=(l.at(-1)+' '+m).trim();if(x.measureText(t).width>420&&l.at(-1))l.push(m);else l[l.length-1]=t}l=l.slice(0,3)
+  let l=[''];for(let m of langue110.dire(texte).split(' ')){let t=(l.at(-1)+' '+m).trim();if(x.measureText(t).width>420&&l.at(-1))l.push(m);else l[l.length-1]=t}l=l.slice(0,3)
   let W=Math.max(...l.map(t=>x.measureText(t).width))+56,H=l.length*38+30,u=256-W/2,v=142-H
   x.shadowColor='#0f2a2555';x.shadowBlur=9;x.shadowOffsetY=4;x.fillStyle='#fffdf4';x.beginPath();x.roundRect(u,v,W,H,26);x.moveTo(238,v+H-1);x.lineTo(256,v+H+20);x.lineTo(274,v+H-1);x.fill();x.shadowColor='transparent';x.lineWidth=4;x.strokeStyle='#c99a5b';x.beginPath();x.roundRect(u,v,W,H,26);x.stroke();x.fillStyle='#fffdf4';x.fillRect(240,v+H-4,32,8)
   x.fillStyle='#3d3226';x.textAlign='center';x.textBaseline='middle';l.forEach((t,j)=>x.fillText(t,256,v+17+19+j*38))
