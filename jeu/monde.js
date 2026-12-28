@@ -949,7 +949,7 @@ const arts74=(()=>{
   let skip=avant(b,e);if(b.boss&&!b.phase74&&e.hp*2<=max(e)){e.hp=Math.max(1,e.hp);return tour(b,a,e,i)}return skip
  }
  function tag(a,b){let s=statut(b,a);return noms[type(a)]+(s?' · '+mal[s.id]+' '+s.duree:'')}
- return {noms,signes,type,liste,choisi,coef,stage,coup,skills,tour,avant,applique,tag,pass}
+ return {fort,noms,signes,type,liste,choisi,coef,stage,coup,skills,tour,avant,applique,tag,pass}
 })()
 
 function pluie76(){
@@ -1935,7 +1935,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('sensitivity',
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 0.93 · Suis la flèche dorée · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 0.94 · La vallée accueillante · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -2152,10 +2152,21 @@ function shop(onglet='achat',dit=''){
  show('','<div class="tete90"><div><small>BOUTIQUE DU VILLAGE</small><h2>'+(vente?'Que me rapportes-tu ?':'Bienvenue !')+'</h2></div><strong>'+icones91.piece+S.money+'</strong></div><div class="ong90">'+btn('Acheter',()=>shop('achat'),vente?'':'ici90')+btn('Vendre',()=>shop('vente'),vente?'ici90':'')+btn('Commandes et atelier',()=>atelier60.open())+'</div><p class="dit90" role="status">'+(dit||(vente?'Les prix changent chaque jour.':'Les cocons servent à capturer, les potions à soigner.'))+'</p><div class="etal90">'+(cartes||'<p>Rien à vendre pour le moment. Pêche, cultive ou ramasse des baies, puis reviens me voir !</p>')+'</div>','boutique90')
 }
 function rest(price=0,h=0){if(S.money<price)return msg('Pas assez de pièces');S.money-=price;S.clock+=h;for(let a of [...S.team,...S.box])a.hp=max(a);save();msg('Toute l’équipe est en forme !')}
+// 0.94 · Un même modèle pour tous les lieux : bandeau, phrase d'accueil et actions expliquées.
+const dessin94=k=>icones91.objets[k]?supply(k):k.startsWith('outil')?art61(+k.slice(5)):k.startsWith('menu')?'<svg viewBox="0 0 40 40" style="stroke:none">'+icones91.menu[+k.slice(4)]+'</svg>':k
+function lieu94(titre,sur,texte,lignes,pied='',ton='#1d5144'){
+ show('','<div class="tete90 tete94" style="--fond:'+ton+'"><div><small>'+sur+'</small><h2>'+titre+'</h2></div></div>'+(texte?'<p class="dit90">'+texte+'</p>':'')+'<div class="liste94">'+lignes.filter(Boolean).map(([ic,t,d,fn,cls='',bloque=''])=>btn('<span class="ic94">'+dessin94(ic)+'</span><span class="tx94"><b>'+t+'</b><small>'+(bloque||d)+'</small></span><span class="va94" aria-hidden="true">›</span>',bloque?()=>msg(bloque):fn,'ligne94 '+cls+(bloque?' ferme94':''))).join('')+'</div>'+pied,'boutique90 lieu94')
+}
+const tons94=['#5d9f43','#dc5a33','#3f8fc0','#5fb3c8','#d99a1f','#8a6a4c','#6b4a92','#e0a02a']
+function profil94(a){msg(title(a)+' · '+(a.hp>=max(a)?'en pleine forme':'a besoin de soins'))}
+function elements94(){
+ lieu94('Le guide des éléments','BIBLIOTHÈQUE','Huit éléments se partagent la vallée. Un élément fort inflige 50 % de dégâts en plus ; un élément faible, 35 % de moins.',[],'<div class="types94">'+arts74.noms.map((n,i)=>{let tag=j=>'<i style="background:'+tons94[j]+'">'+arts74.signes[j]+' '+arts74.noms[j]+'</i>',faible=arts74.fort.flatMap((v,j)=>v.includes(i)?[j]:[]);return '<div><b style="color:'+tons94[i]+'">'+arts74.signes[i]+' '+n+'</b><small>Fort contre</small>'+arts74.fort[i].map(tag).join('')+'<small>Craint</small>'+(faible.map(tag).join('')||'—')+'</div>'}).join('')+'</div><p class="dit90"><b>En combat :</b> Garde amortit les coups et rend des PV. Utilise-la quand un gardien se charge.</p><div class="bas94">'+btn('Ouvrir l’Atlas',atlas,'green')+btn('Fermer',closeUI)+'</div>','#32558f')
+}
 function dungeon(){
-let n=S.depth||0
-if(n===2)return show('Le sanctuaire solaire','<p>Tu as ouvert les deux portes. Soléo se repose au milieu des cristaux. Tu peux tenter de le capturer.</p>'+btn('Approcher Soléo',()=>fight(7)))
-show('Donjon des racines','<p>Salle '+(n+1)+' sur 3 · '+(n?'Une inscription brille sur la pierre. Quel élément éteint les flammes ?':'Un gardien bloque la première porte. Bats-le ou capture-le pour avancer.')+'</p>'+(n?types.map((t,i)=>btn(t,()=>{if(i!=2)return msg('La porte reste fermée…');S.depth=2;actions[12]='Approcher Soléo';S.bag.Cristal+=2;save();msg('Porte ouverte · +2 cristaux');dungeon()})).join(''):btn('Défier Trèflin',()=>fight(6))))
+ let n=S.depth||0
+ if(n===2)return lieu94('Le sanctuaire solaire','DONJON DES RACINES','Les deux portes sont ouvertes. Soléo se repose au milieu des cristaux.',[[portrait(creature(7),44),'Approcher Soléo','Une créature rare. Prévois plusieurs cocons.',()=>fight(7),'fort94']],'','#6e3a2a')
+ if(n)return lieu94('La porte gravée','DONJON DES RACINES · SALLE 2 SUR 3','Une inscription brille sur la pierre : « Quel élément éteint les flammes ? »',types.map((t,i)=>[['Menthe','Baie Gonia','Poisson'][i],t,'Poser la main sur ce symbole',()=>{if(i!=2)return msg('La porte reste fermée… Relis l’inscription.');S.depth=2;actions[12]='Approcher Soléo';S.bag.Cristal+=2;save();fete92('Énigme résolue','La porte s’ouvre','<div class="butin92">'+supply('Cristal')+'<b>× 2</b></div>');dungeon()}]),'','#6e3a2a')
+ lieu94('Le gardien des racines','DONJON DES RACINES · SALLE 1 SUR 3','Un gardien bloque la première porte. Bats-le ou capture-le pour avancer.',[[portrait(creature(6),44),'Défier Trèflin','Élément '+arts74.noms[arts74.type(creature(6))]+'. Soigne ton équipe avant d’entrer.',()=>fight(6),'fort94']],'','#6e3a2a')
 }
 S.friends??={};S.decor??=[];S.gifts??={}
 const day=()=>Math.floor(S.clock/1440),season=()=>Math.floor(day()/7)%4,seasons=['Printemps','Été','Automne','Hiver'],festivals=['Le bal des fleurs','La fête du lac','La grande récolte','La nuit des étoiles']
@@ -2188,8 +2199,8 @@ $('time').style.cursor='pointer';$('time').onclick=calendar
 function gift(i){if(S.gifts[i]===day())return msg('Déjà un cadeau aujourd’hui')
 if(!use('Baies'))return;S.gifts[i]=day();S.friends[i]=Math.min(100,(S.friends[i]||0)+20);if(S.friends[i]>=40){S.bag.Cocon+=3;msg('Un cadeau en retour · +3 cocons')}save();talk(i)}
 function cook(){let recipes=[['Soupe du potager','Carotte','Baies',15],['Truite rôtie','Poisson','Carotte',35],['Bouillon du lac','Poisson','Baies',22]]
-bonds23.forEach((v,i)=>{if(S.bond?.[i])recipes.push(v.recipe)})
-show('Cuisine','<p>Un repas te rassasie et soigne toute l’équipe.</p>'+recipes.map(([n,k,l,v])=>btn(n+' · +'+v+' PV<br><small>'+k+' × 1 + '+l+' × 1</small>',()=>{if(!count27(k)||!count27(l))return msg('Ingrédients insuffisants');use(k);use(l);S.food=100;for(let a of S.team)a.hp=Math.min(max(a),a.hp+v);closeUI();msg('Bon appétit !')})).join(''))}
+ bonds23.forEach((v,i)=>{if(S.bond?.[i])recipes.push(v.recipe)})
+ lieu94('Aux fourneaux','CUISINE','Un repas te rassasie complètement et soigne toute l’équipe.',recipes.map(([n,k,l,v])=>[k==='Baies'?'Baie Tise':k,n,'1 '+(k==='Baies'?'baie':k.toLowerCase())+' + 1 '+(l==='Baies'?'baie':l.toLowerCase())+' · rend '+v+' PV',()=>{use(k);use(l);S.food=100;for(let a of S.team)a.hp=Math.min(max(a),a.hp+v);save();barUpdate();closeUI();note(613,.25);msg(n+' · Bon appétit !')},'fort94',!count27(k)||!count27(l)?'Il manque : '+[k,l].filter(x=>!count27(x)).map(x=>x==='Baies'?'une baie':x.toLowerCase()).join(' et '):'']),'','#a5522f')}
 const designs=['Fauteuil','Table basse','Ficus','Lampe','Coussin','Canapé','Lit douillet','Bibliothèque','Chaise','Table dressée','Cheminée','Commode','Bureau','Aquarium','Coffre','Panier du compagnon','Horloge']
 function furniture(){
 if(!furnishings)furnishings=group(rooms[0]);furnishings.clear()
@@ -2212,18 +2223,27 @@ previous33=null;S.money-=90;S.large=true;S.decor.forEach(v=>v[1]*=1.45);save();l
 
 
 function service(){if(haut76)return catalog33();if(host48&&room===10)return show(host48[2],"<p>"+host48[4]+"</p>"+btn("Merci !",closeUI));if(closed31(room))return hours31(room);if(in21())return door21();if(room==17)return shop();if(room==18)return cook();if(room==19)return rest();switch(room){
-case 0:if(visit33)return show('Visite privée','<p>Tu peux explorer la maison et admirer la décoration.</p>'+btn('Quitter la maison',()=>{closeUI();leave()}));return show('Chez moi','<p>La porte est la même pour tous. Tes meubles, ton coffre et tes couleurs restent chez toi.</p>'+btn('Mon jardin',()=>yard43.open(),'green')+btn('Atelier et boutique',layout,'green')+btn(S.etage76?'Monter aux combles':'Construire un étage',chantier76)+btn('Coffre',coffre76)+btn('Visites et invitations',visits33)+btn('Cuisiner',cook)+(S.large?'':btn('Agrandir · 90 pièces',enlarge))+btn('Revêtements',()=>catalog33(3))+btn('Dormir 8 h',()=>{rest(0,480);closeUI()}))
-case 1:return rest()
+case 0:if(visit33)return show('Visite privée','<p>Tu peux explorer la maison et admirer la décoration.</p>'+btn('Quitter la maison',()=>{closeUI();leave()}));return lieu94('Chez moi','MA MAISON','Tes meubles, ton coffre et tes couleurs restent chez toi.',[
+ ['Menthe','Mon jardin','Décorer l’extérieur et relever le courrier',()=>yard43.open()],
+ ['Planche','Meubles et décoration','Acheter, placer et déplacer tes meubles',()=>layout()],
+ ['outil1',S.etage76?'Monter aux combles':'Construire un étage',S.etage76?'Ta pièce sous les toits':'Agrandis ta maison vers le haut',chantier76],
+ ['menu0','Coffre','Ranger des objets à l’abri',coffre76],
+ ['Tisane','Cuisiner','Préparer un repas pour l’équipe',cook],
+ ['menu1','Visites et invitations','Ouvrir ta maison à un ami',visits33],
+ S.large?null:['outil3','Agrandir la pièce','90 pièces · 45 % d’espace en plus',enlarge,'',S.money<90?'Il te manque '+(90-S.money)+' pièces':''],
+ ['Baie Pierre','Murs et sols','Changer les couleurs et les revêtements',()=>catalog33(3)],
+ ['Baie Lune','Dormir 8 heures','Soigne tout le monde et fait avancer la journée',()=>{rest(0,480);closeUI()},'fort94']],'','#7a4a2c')
+case 1:return lieu94('Centre de soins','SOINS GRATUITS','Installe-toi, on s’occupe de toute l’équipe.',S.team.map(a=>[portrait(a,44),title(a)+' · niveau '+a.l,'<span class="pv94"><i style="width:'+100*a.hp/max(a)+'%"></i></span>'+a.hp+' / '+max(a)+' PV',()=>profil94(a)]).concat([['Potion','Soigner tout le monde','Gratuit, y compris les compagnons en réserve',()=>{rest();closeUI()},'fort94']]),'','#2a8577')
 case 2:return shop()
-case 3:return show('Café du pré',btn('Cuisiner',cook)+'<p>Le goûter maison redonne 20 PV.</p>'+btn('Échanger une baie',()=>{if(S.team[0].hp==max(S.team[0]))return msg('Déjà en forme');if(use('Baies')){S.team[0].hp=Math.min(max(S.team[0]),S.team[0].hp+20);closeUI()}})+btn('Parler à Mina',()=>talk(2)))
-case 4:return show('Guide des éléments','<p>La feuille absorbe l’eau, l’eau éteint le feu, le feu brûle la feuille.</p><p>Une attaque efficace inflige 50 % de dégâts en plus. La garde protège et restaure des PV.</p>'+btn('Ouvrir l’Atlas',atlas))
-case 5:return show('Laboratoire','<p>Une variante brillante apparaît en moyenne une fois sur quarante. Les cocons fonctionnent mieux quand les PV sont bas.</p>'+btn('Consulter l’Atlas',atlas)+btn('Parler à Léo',()=>talk(4)))
+case 3:return lieu94('Café du pré','LE COMPTOIR DE MINA','Ça sent bon le fruit chaud. Que puis-je te servir ?',[['Brochette','Cuisiner','Utiliser les fourneaux avec tes ingrédients',cook],['Baie Tise','Goûter maison','Contre une baie · rend 20 PV à '+title(S.team[0]),()=>{if(use('Baies')){S.team[0].hp=Math.min(max(S.team[0]),S.team[0].hp+20);save();barUpdate();closeUI();msg('Miam ! +20 PV')}},'fort94',S.team[0].hp>=max(S.team[0])?title(S.team[0])+' est déjà en pleine forme':!count27('Baies')?'Il te faut une baie':''],['menu1','Parler à Mina','Prendre des nouvelles et l’aider',()=>talk(2)]],'','#a5522f')
+case 4:return elements94()
+case 5:return lieu94('Laboratoire','LES NOTES DE LÉO','Une créature brillante apparaît environ une fois sur quarante. Les cocons marchent mieux quand les PV sont bas.',[['menu2','Consulter l’Atlas',Object.keys(S.seen).length+' espèces observées sur '+names.length,atlas],['Cristal','Parler à Léo','Il cherche toujours de beaux cristaux',()=>talk(4)]],'','#3f6f9b')
 case 6:return fight(7,false,true)
 case 7:return rest(5,360)
 case 8:return collect('serre','Graine',3)
 case 9:return talk(0)
 case 10:return talk(1)
-case 11:if(monde72.porte)return monde72.service();return show('Grotte de jade','<p>Des éclats turquoise brillent entre les pierres.</p>'+btn('Extraire un cristal',()=>{closeUI();collect('jade','Cristal',1)})+btn('Approcher Nacrelle',()=>fight(8)))
+case 11:if(monde72.porte)return monde72.service();return lieu94('Grotte de jade','AU CŒUR DE LA ROCHE','Des éclats turquoise palpitent entre les pierres.',[['Cristal','Extraire un cristal','Le filon se reforme en une minute et demie',()=>{closeUI();collect('jade','Cristal',1)},'fort94'],[portrait(creature(8),44),'Approcher Nacrelle','Élément '+arts74.noms[arts74.type(creature(8))]+' · une rencontre rare',()=>fight(8)]],'','#1f6f78')
 case 12:return dungeon()
 }}
 const actions=['Décorer ou dormir','Soigner gratuitement','Acheter ou vendre','Commander','Lire un livre','Étudier les espèces','Défier la championne','Repos · 5 pièces','Prendre des graines','Parler à Lise','Parler à Noé','Explorer le filon','Explorer les salles']
@@ -3489,7 +3509,7 @@ function skyUpdate18(dt){
 const stops18=[[0,.42,'Mossyvale'],...bases.map(([x,z],i)=>[x,z,lands[i]]),...isles18]
 function travel18(){if(rowing48)return msg('E · Accoste d’abord');
  if(room>=0||cast||placing||run17||flight18||battle||intro)return msg('Rejoins le plein air.')
- stand();show('Montgolfière','<p>Choisis ta destination. Les îles deviennent accessibles après ton premier atterrissage en planeur.</p>'+btn("⚓ Les îles nacrées · port de Corail",()=>ocean78.open(),"green")+stops18.map(([x,z,n],i)=>i<5||S.cool['isle18'+(i-5)]?btn('🎈 '+n,()=>{closeUI();begin18();flight18.dest=[x,z,n];balloon18.visible=true;note(395,.43,.08,640)}):'').join('')+'<p>Îles découvertes · '+isles18.filter((_,i)=>S.cool['isle18'+i]).length+' / 4</p>')
+ stand();lieu94('Montgolfière','OÙ VA-T-ON ?','Les îles du ciel s’ajoutent ici après ton premier atterrissage en planeur. Découvertes : '+isles18.filter((_,i)=>S.cool['isle18'+i]).length+' sur 4.',[['Poisson','Les îles nacrées','Embarquer pour l’archipel, au large de Port Corail',()=>ocean78.open(),'fort94'],...stops18.map(([x,z,n],i)=>i<5||S.cool['isle18'+(i-5)]?[['menu4','Morille','Étoile de givre','Poisson','Baie Lune','Menthe','Baie Gonia','Baie Pierre','Cristal'][i]||'menu4',n,['Retour au village','Forêt, champignons et lanternes','Neige et grands sapins','Plage, palmiers et bateaux','Désert et vieilles pierres'][i]||'Île du ciel',()=>{closeUI();begin18();flight18.dest=[x,z,n];balloon18.visible=true;note(395,.43,.08,640)}]:null)],'','#b8573a')
 }
 function begin18(){
  $('toast').hidden=true;stand();save();target=null;keys={};ride=bike.visible=false;jy=vy=0
