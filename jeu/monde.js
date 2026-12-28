@@ -325,11 +325,13 @@ g.save();g.translate(quarry47.x,quarry47.z);oval(0,0,2.7,1.96,'#736875');oval(0,
 function objectif91(){
  if(!S.name)return null
  let pnj=i=>walkers.find(w=>w.npc&&w.i===i),proche=f=>items.filter(f).sort((a,b)=>dist(a.x,a.z,pos.x,pos.z)-dist(b.x,b.z,pos.x,pos.z))[0]
- if(S.guide){let n=step23();if(n===1)return proche(q=>q.label.startsWith('Cueillir')&&!(q.rid&&S.cool[q.rid]>S.clock));if(n===3)return proche(q=>q.label==='Ponton');return n<3?pnj(0)?.obj.position:null}
+ let sauvage=()=>walkers.filter(w=>!w.npc&&w.obj.visible&&!(w.until>tick)).map(w=>w.obj.position).sort((a,b)=>dist(a.x,a.z,pos.x,pos.z)-dist(b.x,b.z,pos.x,pos.z))[0]
+ if(S.guide){let n=etape93();return n===2?proche(q=>q.label.startsWith('Cueillir')&&!(q.rid&&S.cool[q.rid]>S.clock)):n===4?sauvage():n===1||n===3?pnj(0)?.obj.position:null}
+ {let q=chapitre92();if(q&&!q.pret){if(q.i===1)return sauvage();if(q.c[5]!=null)return items[q.c[5]]}}
  for(let i=0;i<jobs.length;i++)if(S.quests[i]===1&&count27(jobs[i][1])>=jobs[i][2])return pnj(i)?.obj.position
  return null
 }
-let objet91=null,vu91=-9
+let objet91=null
 function reperes91(c,k){
  let ici=(x,z)=>[(x-pos.x)*k,(z-pos.z)*k],rond=(x,y,r,f)=>{c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=f;c.fill()}
  for(let [i,f,signe] of [[0,'#d9694a','maison'],[1,'#2a9d8f','soin'],[2,'#d99a2b','sac'],[6,'#8a5bb5','etoile']]){
@@ -349,7 +351,6 @@ function reperes91(c,k){
   let etat=S.quests[w.i],pret=etat===1&&count27(jobs[w.i][1])>=jobs[w.i][2]
   if(!etat||pret){rond(x+10,y-10,7.500,'#fff');rond(x+10,y-10,6,pret?'#2fa35c':'#f0a020');c.fillStyle='#fff';c.font='900 11px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(pret?'✓':'!',x+10,y-9.500)}
  }
- if(tick-vu91>.5){vu91=tick;objet91=objectif91()}
  if(objet91){
   let [x,y]=ici(objet91.x,objet91.z),d=Math.hypot(x,y),loin=d>128;if(loin){x*=128/d;y*=128/d}
   let b=1+.13*Math.sin(tick*4);c.save();c.translate(x,y);if(loin){c.save();c.rotate(Math.atan2(y,x));c.beginPath();c.moveTo(15,-8);c.lineTo(26,0);c.lineTo(15,8);c.fillStyle='#c4472f';c.fill();c.restore()}
@@ -1922,7 +1923,7 @@ $('coins').innerHTML=icones91.piece+Number(S.money);statusBars(a);$('zone').text
 }
 function follow(){scene.remove(buddy);buddy=pet(scene,S.team[0].i,S.team[0].rare);grow(buddy,S.team[0]);buddy.position.copy(pos);for(let [x,z] of [[-1,0],[1,0],[0,1],[0,-1]])if(free(pos.x+x,pos.z+z)){buddy.position.set(pos.x+x,room<0?groundY(pos.x+x,pos.z+z):0,pos.z+z);break}buddy.visible=!battle}
 follow()
-function start(i){let n=$('name').value.trim();if(!n)return msg('Choisis ton prénom pour commencer');intro=false;$('hud').hidden=false;S.name=n;S.team=[creature(i)];S.seen={[i]:1};S.guide=true;daily();follow();closeUI();audioStart();barUpdate();help()}
+function start(i){let n=$('name').value.trim();if(!n)return msg('Choisis ton prénom pour commencer');intro=false;$('hud').hidden=false;S.name=n;S.team=[creature(i)];S.seen={[i]:1};S.guide=true;daily();follow();closeUI();audioStart();barUpdate();fete92('Bienvenue dans la vallée',$('name')?.value||S.name,'<div class="vedette92">'+portrait(S.team[0],112)+'</div><em>'+title(S.team[0])+' t’accompagne !</em>',3600)}
 function preference(k,v){opts[k]=v;try{localStorage.setItem('mossy-pref',JSON.stringify(opts))}catch{}
 R.shadowMap.enabled=opts.shadows&&!eco63()
 if(k==='profile63'){scale63=1;frames63=since63=slow63=fast63=0}
@@ -1934,7 +1935,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('sensitivity',
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 0.92 · L’aventure commence · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 0.93 · Suis la flèche dorée · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -2103,9 +2104,37 @@ const spots=['Pré ouest','Village','Ponton','Ferme','Arène','Serre','Forêt du
 
 function renewQuests(){demain61()}
 function journal(){journal61()}
-function talk(i){renewQuests();let [n,k,v,t]=jobs[i],q=S.quests[i]
-show(n+' · ♥ '+(S.friends[i]||0),'<p>'+(guild65.rep(n)?'Merci pour tes livraisons aux Deux Rives ! ':'')+(q==2?'Merci pour ton aide ! Tu repasses demain ?':t+' Tu aurais '+v+' × '+k+' pour moi ?')+'</p>'+(q==2?'':btn(q?'Donner · +'+reward23(k,v)+' pièces':'Je vais chercher ça',()=>{if(q){if(S.quests[i]!==1||!use(k,v))return;let r=reward23(k,v);S.money+=r;S.quests[i]=2;(S.qday??={})[i]=day();S.friends[i]=Math.min(100,(S.friends[i]||0)+25);msg('Merci ! +'+r+' pièces')}else{S.quests[i]=1;msg(cloud25.online&&!S.hidden29?'Quête acceptée · Rejoindre est suspendu pour tes amis':'Quête ajoutée au carnet')}closeUI()}))+btn('Une piste ?',()=>msg(pistes61[k]))
-+btn('Discuter · '+(S.bourg83?.jour?.[i]===day()?'déjà parlé':'amitié'),()=>bourg83.discuter(i),'green')+btn('Offrir une baie',()=>gift(i))+btn('Mes horaires',()=>timetable(i))+btn('À plus tard',closeUI))}
+// 0.93 · Dialogues : portrait en buste, demande lisible et une action principale.
+let bustes93=null
+function buste93(i){
+ if(!bustes93){
+  bustes93=[]
+  try{
+   let g=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});g.setSize(360,360)
+   ;['lise','noe','mina','iris','leo'].forEach((nom,k)=>{
+    let sc=new T.Scene(),m=person(sc,[red,blue,'#a579db',leaf,gold][k],k?cream:'#ffd77c',nom),l=new T.DirectionalLight('#fff1d6',2.3),c=new T.PerspectiveCamera(26,1,.1,20)
+    m.rotation.y=.32;l.position.set(2,4,5);sc.add(l,new T.HemisphereLight('#ffffff','#d2b48c',1.9));c.position.set(0,1.28,3.9);c.lookAt(0,1.12,0)
+    g.render(sc,c);bustes93[k]=g.domElement.toDataURL()
+   })
+   g.dispose();g.forceContextLoss()
+  }catch(e){console.warn(e)}
+ }
+ return bustes93[i]?'<img src="'+bustes93[i]+'" alt="">':''
+}
+const metiers93=['Maraîchère','Charpentier','Cuisinière','Botaniste','Lapidaire'],pluriel93=(k,n)=>n+' '+(k==='Baies'?(n>1?'baies':'baie'):k.toLowerCase()+(n>1&&!/[sx]$/.test(k)&&k!=='Bois'?(k==='Cristal'?'':'s'):'')).replace('cristal',n>1?'cristaux':'cristal')
+function parler93(i,texte,milieu,actions){
+ let c=S.friends[i]||0
+ show('','<div class="buste93" style="--ton:'+['#f2b49f','#9fcfd8','#cdb4ea','#b5d99a','#f6d58c'][i]+'">'+buste93(i)+'</div><div class="dit93"><div class="tete93"><h2>'+jobs[i][0]+'</h2><span>'+metiers93[i]+'</span><span class="coeur93" title="Amitié"><i style="width:'+c+'%"></i><b>♥ '+c+'</b></span></div><p class="mots93">'+texte+'</p>'+milieu+'<div class="choix93">'+actions+'</div></div>','parle93')
+}
+function talk(i){
+ renewQuests();let [n,k,v,t]=jobs[i],q=S.quests[i],a=count27(k),pret=a>=v,gain=reward23(k,v)
+ let accepter=()=>{S.quests[i]=1;note(660,.16,.05,880);msg('Demande acceptée · '+pluriel93(k,v)+' pour '+n);closeUI()}
+ let donner=()=>{if(S.quests[i]!==1||!use(k,v))return;S.money+=gain;S.quests[i]=2;(S.qday??={})[i]=day();S.friends[i]=Math.min(100,(S.friends[i]||0)+25);barUpdate();closeUI();fete92('Demande accomplie',n+' te remercie !','<div class="butin92">'+icones91.piece+'<b>+'+gain+'</b><b>♥ +25</b></div>',2800)}
+ let parle=S.bourg83?.jour?.[i]===day()
+ parler93(i,q===2?(guild65.rep(n)?'Merci aussi pour tes livraisons aux Deux Rives ! ':'')+'Merci pour ton aide ! Repasse demain, j’aurai sûrement besoin de toi.':q===1?(pret?'Oh, tu as tout trouvé ! C’est pour moi ?':'Alors, ces recherches ? '+t):t+' Tu pourrais m’apporter '+pluriel93(k,v)+' ?',
+ q===2?'':'<div class="voeu93 '+(pret?'pret93b':'')+'"><span>'+supply(k==='Baies'?fruits27[0]:k)+'</span><div><b>'+pluriel93(k,v)+'</b><small>Dans ton sac : '+a+(pret?' ✓':' · '+pistes61[k])+'</small></div><em>'+icones91.piece+gain+'</em></div>',
+ (q===2?'':q===1?(pret?btn('Donner '+pluriel93(k,v),donner,'green'):btn('J’y retourne',closeUI,'green')):btn('Avec plaisir !',accepter,'green'))+btn(parle?'Bavarder encore':'Bavarder · ♥',()=>bourg83.discuter(i),q===2?'green':'')+btn('Offrir une baie',()=>gift(i))+btn('Ses horaires',()=>timetable(i))+btn('À plus tard',closeUI))
+}
 const bike=group(hero)
 for(let z of [-.49,.49]){let tire=mesh(bike,new T.TorusGeometry(.31,.059,8,20),dark,0,.33,z,1,1,1);tire.rotation.y=1.57;B(bike,red,0,.51,z/2,.095,.1,.76).rotation.x=z}
 B(bike,blue,0,.77,.45,.65,.06,.06);bike.visible=false
@@ -2622,7 +2651,7 @@ if(room<0)b.y=groundY(b.x,b.z)+deck(b.x,b.z)+Math.max(0,b.y)
 }
 let dummy=new T.Object3D()
 let last=performance.now(),next=0
-function loop(now){requestAnimationFrame(loop);if(document.hidden||eco63()&&now-last<32)return;mobile57.frame();sample63(now);if($('upgrade28')||$('conflict62'))return;let dt=Math.min(.09,(now-last)/1000);last=now;tick+=dt;valley49.sound();cloud25.walk?.frame(dt);if(ocean78.frame(dt)||mine46.frame(dt)||yard43.frame(dt)||journal39.frame(dt))return;decor44.frame();souffle90();scene21(dt);animate20();arrival20();skyUpdate18(dt);if(run17)return frame17(dt);breeze17()
+function loop(now){requestAnimationFrame(loop);if(document.hidden||eco63()&&now-last<32)return;mobile57.frame();sample63(now);if($('upgrade28')||$('conflict62'))return;let dt=Math.min(.09,(now-last)/1000);last=now;tick+=dt;valley49.sound();cloud25.walk?.frame(dt);if(ocean78.frame(dt)||mine46.frame(dt)||yard43.frame(dt)||journal39.frame(dt))return;decor44.frame();souffle90();guide93();scene21(dt);animate20();arrival20();skyUpdate18(dt);if(run17)return frame17(dt);breeze17()
 if(battle){companion35.reset();lens34.hide();rain.update76(dt);sun.intensity=room<0&&S.sky===2?1.26:2;sky.intensity=room<0&&S.sky===2?1.42:1.75;sky.color.set('#fffaff');duo.children.forEach((v,i)=>{v.position.y=.12+Math.sin(tick*4+i)*.053+Math.max(0,1-(tick-(i?battle.hit:battle.jump||-2)||3)*3)*.51;motion(v,i?battle.e.i:battle.a.i,tick,1.77)});stage36.frame();if(battle.capturing)podFrame();if(battle)camera(0,.31);return}
 if($('veil').hidden){S.food=Math.max(0,S.food-dt*.119);S.clock+=dt*3;daily();if(rowing48)world48.row(dt);else if(flight18)fly18(dt);else if(!tools59.busy)move(dt);rig19(tick,dt);if(battle)return
 if(Math.floor(S.clock/180)!=lastWeather){lastWeather=Math.floor(S.clock/180);S.sky=(S.sky+1)%3}
@@ -2875,8 +2904,7 @@ setInterval(()=>{if(!S.name)return;renewQuests();variants();let lines=[]
 jobs.forEach(([n,k,v],i)=>{
 if(S.quests[i]==1){let l=count27(k)>=v?'✓ Retourne voir '+n:n+' · '+k+' '+count27(k)+'/'+v;if(S.suivi73===i)lines.unshift('★ '+l);else lines.push(l)}})
 let d=daily();for(let [k,n,t] of goals)if(!d.done[k])lines.push(n+' · '+Math.min(t,(S[k]||0)-d.base[k])+'/'+t)
-let q92=S.guide?null:chapitre92();if(q92)lines.unshift('<b class="but92">'+(q92.pret?'★ Récompense à recevoir · 4':'Chapitre '+(q92.i+1)+' · '+q92.c[0]+(q92.t>1?' '+q92.v+'/'+q92.t:''))+'</b>')
-tracker.hidden=!!S.guide||!!hall21||!!run17||!lines.length||innerWidth<700;tracker.innerHTML=lines.slice(0,5).join('<br>')},500)
+tracker.hidden=true;aussi93=lines;},500)
 // 0.14 : caméra sans traversée
 const zones76=new Map();function index76(b,tree){b.tree76=tree;for(let i=Math.floor(b.min.x/6);i<=Math.floor(b.max.x/6);i++)for(let j=Math.floor(b.min.z/6);j<=Math.floor(b.max.z/6);j++){let k=i*1024+j;if(!zones76.has(k))zones76.set(k,[]);zones76.get(k).push(b)}}world.updateMatrixWorld(true)
 {const skip=new Set([actors,buddy,...animals.map(m=>m.root),...birds,...sparrows.map(q=>q.m)]),M=new T.Matrix4()
@@ -3980,12 +4008,89 @@ function go23(n){if(n===0||n===2)return cherche61(0);let near_=l=>items.filter(q
 let q=near_(n==3?'Ponton':n==1?'Cueillir':jobs[0][0]);if(!q)return msg('Les buissons repoussent, patiente un instant.');if(room>=0)leave();go(q.x,q.z,q)}
 const card23=document.createElement('div');card23.id='guide38';card23.style.cssText='position:fixed;left:12px;top:90px;max-width:min(230px,calc(100vw - 148px));background:#fff9e9f2;color:#26483a;border:2px solid #d9994e;border-radius:14px;padding:9px 12px;font-size:13px;line-height:1.5;display:none';$('hud').append(card23)
 let shown23=''
-setInterval(()=>{if(!S.name||!S.guide){card23.style.display='none';return}
-let n=step23();tracker.hidden=true
-if(n==4){if(!$('veil').hidden||cast)return;S.guide=false;S.money+=20;save();barUpdate();msg('Première journée réussie ! +20 pièces · les défis du jour sont ouverts');return}
-card23.style.display=hall21||run17||flight18||room>=0?'none':'block'
-let h='<b>Première journée · '+(n+1)+'/4</b><br>'+guide23[n]+(n==1?' ('+count27(jobs[0][1])+'/'+jobs[0][2]+')':'')
-if(h!=shown23){shown23=h;card23.innerHTML=h+'<br><button style="margin-top:6px;padding:5px 12px">M’y emmener</button>';card23.querySelector('button').onclick=()=>{if($('veil').hidden)go23(step23())}}},200)
+card23.style.display='none'
+// 0.93 · Un seul objectif à la fois, du tutoriel jusqu'au dernier chapitre.
+let aussi93=[],depart93=null,vuBut93='',plie93=false
+const etapes93=[
+ ['Fais tes premiers pas','Avance avec <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou clique au sol. Maintiens <kbd>Maj</kbd> pour courir.'],
+ ['Rencontre Lise','Suis la flèche dorée, puis appuie sur <kbd>E</kbd> pour lui parler et accepter sa demande.'],
+ ['Cueille des baies','Approche un buisson chargé de fruits et appuie sur <kbd>E</kbd>.'],
+ ['Retourne voir Lise','Appuie sur <kbd>E</kbd> devant elle pour lui donner les baies.'],
+ ['Capture une créature','Approche une créature sauvage et appuie sur <kbd>E</kbd>. Fatigue-la, puis lance un cocon.']
+]
+function etape93(){
+ if(!S.tuto93)return 0
+ if(S.quests[0]===2)S.guideLise=true
+ if(!S.guideLise)return !S.quests[0]?1:count27(jobs[0][1])<jobs[0][2]?2:3
+ return S.caught?5:4
+}
+function but93(){
+ if(S.guide){
+  let n=etape93();if(n>4)return null
+  let [titre,texte]=etapes93[n]
+  if(n===4&&!S.bag.Cocon){titre='Refais le plein de cocons';texte='La boutique du village en vend. Suis le bouton ci-dessous.'}
+  return {petit:'PREMIÈRE JOURNÉE · '+(n+1)+' / 5',titre,texte,v:n===2?count27(jobs[0][1]):0,t:n===2?jobs[0][2]:0,bouton:n?'M’y emmener':'',action:()=>{
+   if(n===4){if(!S.bag.Cocon){let e=items[2];return go(e.x,e.z,e)}let w=walkers.filter(w=>!w.npc&&w.obj.visible&&!(w.until>tick)).sort((a,b)=>dist(a.x,a.z,pos.x,pos.z)-dist(b.x,b.z,pos.x,pos.z))[0];return w?go(w.x,w.z,w):msg('Les créatures reviennent bientôt.')}
+   go23(n-1)}}
+ }
+ let q=chapitre92();if(!q)return null
+ return {petit:'CHAPITRE '+(q.i+1)+' / '+chapitres92.length,titre:q.c[0],texte:q.pret?'Bravo, c’est réussi !':q.c[1],v:q.v,t:q.t,pret:q.pret,bouton:q.pret?'Recevoir ma récompense':q.c[5]!=null?'M’y emmener':'',action:()=>{if(q.pret)return recompense92();if(room>=0)leave();let e=items[q.c[5]];go(e.x,e.z,e)}}
+}
+const carte93=document.createElement('section');carte93.id='but93';carte93.setAttribute('aria-live','polite');carte93.hidden=true;$('hud').append(carte93)
+const astuce93=document.createElement('div');astuce93.id='astuce93';astuce93.hidden=true;astuce93.setAttribute('role','status');document.body.append(astuce93)
+let finAstuce93
+function astuce(cle,texte){
+ S.vus93??={};if(S.vus93[cle])return;S.vus93[cle]=1
+ astuce93.innerHTML='<b>Astuce</b><span>'+texte+'</span>';astuce93.hidden=false;clearTimeout(finAstuce93);finAstuce93=setTimeout(()=>astuce93.hidden=true,8500)
+}
+const conseils93=[
+ [/^Ponton/,'peche','Lance ta ligne avec <kbd>E</kbd>, puis appuie encore sur <kbd>E</kbd> dès que le bouchon plonge.'],
+ [/[Pp]otager|Planter|Semis/,'potager','Sème une graine, arrose-la et reviens la récolter. La pluie arrose à ta place.'],
+ [/^Coffre/,'coffre','Chaque région cache un coffre. Il ne s’ouvre qu’une seule fois.'],
+ [/^S’asseoir/,'banc','Une petite pause ? Asseoir ton personnage ne fait pas perdre de temps.'],
+ [/Centre de soins/,'soins','Les soins sont gratuits. Passe ici quand ton équipe est fatiguée.'],
+ [/Crypte|Mine de glace|Caverne|Temple/,'sanctuaire','Réussis le parcours de poteaux pour ouvrir le sanctuaire. Son gardien est coriace !'],
+ [/^Abattre/,'arbre','Équipe la hache avec <kbd>O</kbd>. L’arbre repoussera dans quelques jours.']
+]
+setInterval(()=>{
+ if(!S.name||intro){carte93.hidden=true;document.body.classList.remove('debut93');return}
+ document.body.classList.toggle('debut93',!!S.guide)
+ depart93??=[pos.x,pos.z]
+ if(S.guide&&!S.tuto93&&dist(...depart93,pos.x,pos.z)>2.5){S.tuto93=1;save()}
+ if(S.guide&&etape93()>4&&!battle&&!cast&&$('veil').hidden){
+  S.guide=false;S.chap92=0;recompense92()
+  setTimeout(()=>astuce('hud','De nouveaux boutons sont là : accès rapide, <kbd>O</kbd> pour les outils, <kbd>F</kbd> pour le planeur et <kbd>M</kbd> pour la montgolfière.'),4800)
+ }
+ objet91=room<0&&!battle?objectif91():null
+ let q=but93();carte93.hidden=!q||!!hall21||!!run17||!!flight18
+ if(near?.label&&!S.guide)for(let [m,k,t] of conseils93)if(m.test(near.label)){astuce(k,t);break}
+ if(!q)return
+ let cible=objet91&&room<0?Math.round(dist(objet91.x,objet91.z,pos.x,pos.z)):0
+ let cle=JSON.stringify([q.petit,q.titre,q.texte,q.v,q.t,q.bouton,S.guide?0:aussi93.slice(0,4),plie93])
+ if(cle!==vuBut93){
+  vuBut93=cle
+  carte93.innerHTML='<small>'+q.petit+'<em></em></small><b>'+q.titre+'</b><p>'+q.texte+'</p>'+(q.t>1?'<div class="jauge93"><i style="width:'+100*q.v/q.t+'%"></i></div><span class="compte93">'+q.v+' / '+q.t+'</span>':'')+(q.bouton?'<button type="button" class="aller93'+(q.pret?' pret93':'')+'">'+q.bouton+'</button>':'')+(!S.guide&&aussi93.length?'<button type="button" class="plus93" aria-expanded="'+!plie93+'">Aujourd’hui '+(plie93?'▸':'▾')+'</button>'+(plie93?'':'<ul>'+aussi93.slice(0,4).map(l=>'<li>'+l+'</li>').join('')+'</ul>'):'')
+  let a=carte93.querySelector('.aller93'),p=carte93.querySelector('.plus93')
+  if(a)a.onclick=()=>{if($('veil').hidden&&!battle)but93()?.action()}
+  if(p)p.onclick=()=>{plie93=!plie93}
+ }
+ let em=carte93.querySelector('em'),d=cible>2&&!q.pret?cible+' m':'';if(em.textContent!==d)em.textContent=d
+},250)
+// Flèche dorée au-dessus de l'objectif.
+const balise93=new T.Group();balise93.visible=false;scene.add(balise93)
+{
+ let or=new T.MeshStandardMaterial({color:'#ffc93c',emissive:'#ff9d1e',emissiveIntensity:.75,roughness:.35}),halo=new T.MeshBasicMaterial({color:'#ffe08a',transparent:true,opacity:.75,depthWrite:false})
+ let f=group(balise93);f.name='fleche';let c=mesh(f,new T.ConeGeometry(.5,1,4),or,0,.1,0,.62,.52,.62);c.rotation.x=Math.PI;c.castShadow=false
+ let t=mesh(f,new T.BoxGeometry(),or,0,.52,0,.2,.42,.2);t.castShadow=false
+ let a=mesh(balise93,new T.RingGeometry(.62,.8,40),halo,0,0,0,1,1,1);a.name='anneau';a.rotation.x=-Math.PI/2;a.castShadow=a.receiveShadow=false
+}
+function guide93(){
+ let q=objet91,v=!!q&&S.name&&!intro&&room<0&&!battle&&!flight18&&!hall21&&!run17&&!cast&&!document.body.classList.contains('taking39')
+ if(v){let d=dist(q.x,q.z,pos.x,pos.z);v=d>1.4&&d<70;let y=groundY(q.x,q.z),k=clamp(d/16,1,2.6)
+  balise93.position.set(q.x,y,q.z);let [f,a]=balise93.children;f.position.y=2.35+.18*Math.sin(tick*3.4)+(k-1)*.7;f.rotation.y=tick*1.6;f.scale.setScalar(k)
+  a.position.y=.13;let p=(tick*.7)%1;a.scale.setScalar(.7+p*.9);a.material.opacity=.75*(1-p)}
+ balise93.visible=v
+}
 // 0.24 • mobile et sauvegarde
 function tall24(){return clamp(innerHeight/innerWidth-1,0,1)}
 // joystick et saut pour l'épreuve des poteaux
@@ -4832,6 +4937,7 @@ function combat(switching=false){
  const friendly=b.friendly,wait=locked||friendly&&!b.ready
  let html='<div class="row36">'+stat36(a,true)+'<div class="badge36">'+b.zone+'<small>'+(b.coop41?'BOSS EN DUO':friendly?'DUEL AMICAL':boss?(b.phase74?'PHASE 2':'PHASE 1'):'RENCONTRE')+' · '+(b.round||1)+'</small></div>'+stat36(e,false)+'</div>'
  html+='<div class="log36" role="status">'+b.log+'</div>'
+ if(S.guide&&!friendly&&!boss&&!locked)html+='<div class="aide93">'+(!S.bag.Cocon?'Plus de cocon ! Tu peux fuir et en acheter à la boutique.':e.hp>max(e)*.6?'Choisis une attaque pour faire baisser ses PV.':'Il est fatigué : lance un cocon maintenant !')+'</div>'
  if(!friendly&&!locked&&(switching||!a.hp)){
   html+='<div class="reserve36">'+S.team.filter(v=>v!==a&&v.hp).map(v=>btn(portrait(v,38)+title(v)+' ♥ '+v.hp,()=>{if(locked||battle!==b)return;let free=!a.hp;b.a=v;lineup();if(free)combat();else turn(6)})).join('')+(a.hp?btn('Retour',()=>combat()):'')+'</div>'
  }else{
@@ -4996,7 +5102,7 @@ function duels36(){
 
 
 
-function chance37(e){return (.26+.72*(1-e.hp/max(e)))*(e.i>6?.79:1)}
+function chance37(e){if(S.guide&&!S.caught&&e.hp<=max(e)*.6)return 1;return (.26+.72*(1-e.hp/max(e)))*(e.i>6?.79:1)}
 function catch37(b,wait){
  let off=wait||!S.bag.Cocon
  return btn('<svg viewBox="0 0 52 52" width="46" height="46" aria-hidden="true"><circle cx="26" cy="29" r="20" fill="#ffb041" stroke="#fff4ba" stroke-width="3"/><path d="M7 25Q24 35 45 25L45 31Q24 41 7 31Z" fill="#98502a"/><circle cx="26" cy="32" r="6" fill="#fff5c3" stroke="#88411c" stroke-width="3"/><path fill="#9cdb69" stroke="#28594b" stroke-width="2" d="M26 17Q7 17 9 4Q21 3 26 13Q28 1 43 2Q42 16 26 17Z"/></svg><span>Attraper '+title(b.e)+'<small>'+(S.bag.Cocon?'Cocon × '+S.bag.Cocon+'　·　'+Math.round(chance37(b.e)*100)+' % de chances':'Plus de cocons')+'</small></span>',()=>{if(!off&&battle===b)turn(4)},'catch36').replace('<button ',off?'<button disabled ':'<button ')
@@ -8117,7 +8223,7 @@ function journal61(tab=S.guide?0:3){
    return '<div class="chap92 '+(fait?'fait92':ici?'ici92':'')+'"><i>'+(fait?'✓':i+1)+'</i><div><b>'+(fait||ici?nom:'Chapitre à venir')+'</b>'+(ici?'<small>'+but+'</small><progress value="'+q.v+'" max="'+q.t+'"></progress><small>'+q.v+' / '+q.t+' · Récompense : '+gain+'</small>':fait?'':'<small>Termine le chapitre en cours pour le découvrir.</small>')+'</div>'+(ici?(q.pret?btn('Recevoir',recompense92,'green'):lieu!=null?btn('Y aller',()=>{closeUI();if(room>=0)leave();let e=items[lieu];go(e.x,e.z,e)},'go60'):''):'')+'</div>'
   }).join('')+(q?'':'<p>Tu as terminé toute l’aventure. La vallée te doit beaucoup, gardien !</p>')
  }else if(!tab){
-  if(S.guide&&guide<4)body+=line(tools59.icon(guide===3?4:0),'Première journée · '+(guide+1)+'/4',guide23[guide],btn('Me guider',()=>{closeUI();go23(guide)},'go60'))
+  if(S.guide&&etape93()<5)body+=line(tools59.icon(0),'Première journée · '+(etape93()+1)+' / 5',etapes93[etape93()][1],btn('M’y emmener',()=>{closeUI();but93()?.action()},'go60'))
   if(S.search56===day()&&S.treat56!==day()&&S.clock%1440<1320){
    const found=S.found56===day(),q=found?village56.chair:village56.catItem
    body+=line(supply('Menthe'),'Le goûter de Romane',found?'Retourne au café avant 22 h.':'Cherche Biscotte à gauche de l’étal rouge avant 22 h.',btn('Y aller',()=>{closeUI();if(room>=0)leave();go(q.x,q.z)},'go60'))
@@ -9318,10 +9424,8 @@ const bourg83=(()=>{
   }
   handlers=[]
   let coeur=S.friends[i]||0
-  show(n+' · '+metier,'<div class="heart83"><progress value="'+coeur+'" max="100"></progress> ♥ '+coeur+'/100</div><p>'+(choix<0?intro:choix?d:b)+'</p>'+
-   (choix<0?btn(a,()=>discuter(i,0),'green')+btn(c,()=>discuter(i,1)):
-   (appris?'<p>Nouvelle recette au bivouac<br><b>'+recettes[i][0]+'</b></p>':'')+(gain?'<p>+'+gain+' en amitié</p>':''))+
-   btn('Retour',()=>talk(i))+btn('Au revoir',closeUI))
+  parler93(i,choix<0?intro:choix?d:b,(appris?'<div class="voeu93 pret93b"><span>'+supply('Morille')+'</span><div><b>Nouvelle recette : '+recettes[i][0]+'</b><small>À cuisiner autour d’un feu de camp</small></div></div>':'')+(gain?'<p class="gain93">♥ +'+gain+' en amitié</p>':''),
+   (choix<0?btn(a,()=>discuter(i,0),'green')+btn(c,()=>discuter(i,1),'green'):'')+btn('Revenir',()=>talk(i))+btn('Au revoir',closeUI))
  }
  function recette(i){
   if(i<5&&!journal().livre[i])return

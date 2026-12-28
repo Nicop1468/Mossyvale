@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><meta charset=utf-8><meta name="mossy-build" content="31ec6038012301e9"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Mossyvale — Les Gardiens de la Vallée</title>
+<!doctype html><html lang="fr"><meta charset=utf-8><meta name="mossy-build" content="2b9c359dd5f15d2c"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Mossyvale — Les Gardiens de la Vallée</title>
 <style>
 *{box-sizing:border-box}body{margin:0;overflow:hidden;font:600 16px "Trebuchet MS",sans-serif;color:#314936;user-select:none;background:#94c8ab}canvas{display:block}button,input,.pill,article{font:inherit;color:inherit;background:#fff9e6;border:2px solid #fffef4;border-radius:22px;padding:11px 17px;box-shadow:0 4px 0 #48382835,0 6px 17px #34312720}button{cursor:pointer;transition:.14s}button:hover,.green{background:#30654e;color:white;transform:translateY(-2px)}button:disabled{opacity:.6;pointer-events:none}header,footer,#tips,#toast,#prompt,#place{position:fixed;display:flex;align-items:center;gap:10px}header{top:22px;left:24px;right:24px}footer,#tips,#toast,#prompt{left:50%;transform:translateX(-50%);white-space:nowrap}footer{bottom:24px}#tips{bottom:94px}#prompt{bottom:109px}#toast{top:90px;z-index:5;pointer-events:none}#place{right:25px;bottom:25px}#brand{background:#244f40;color:#fff4ce;font:bold 24px Georgia;letter-spacing:-.7px;padding:11px 21px}#space{flex:1}small{font:600 13px "Trebuchet MS";opacity:.8}footer button{padding:10px 15px;font-size:13px;border-radius:18px;min-width:72px}svg{display:block;margin:auto auto 4px;width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}#veil{position:fixed;inset:0;background:#162f3445;display:grid;place-items:center}article{width:min(480px,95vw);max-height:88vh;overflow:auto;padding:26px;border-radius:30px}h1{font:bold 30px Georgia;margin:0 0 12px;color:#245842}p{font-weight:500;line-height:1.45;margin:10px 0}article button{margin:5px 3px;border:1px solid #dacdae;border-radius:15px;box-shadow:0 3px #58452220}input{width:100%;margin:12px 0;border-color:#acc3a4;background:white}#close{float:right;padding:6px 12px}#veil.side{background:none;place-items:center start;padding:3vw;pointer-events:none}#veil.side article{pointer-events:auto;width:360px}.dark,#toast,#prompt{background:#204738ed;color:#fff9dc;border:none}#veil.fight{background:linear-gradient(#17302f69,transparent 35%,transparent 55%,#18332888);align-items:end;padding-bottom:24px}#veil.fight article{width:min(780px,95vw);text-align:center;padding:15px}.stat{position:fixed;top:7%;text-align:left;width:26%;min-width:210px}.bar{height:10px;background:#d7d4be;border-radius:20px;overflow:hidden;margin:6px 0}.bar div{background:#6ab478;height:100%}.row{padding:9px 0;border-bottom:1px solid #dbd3bc}.tag{color:#98612b} [hidden]{display:none!important}@media(max-width:950px){#place,#zone{display:none}footer{gap:4px}footer button{min-width:55px;padding:8px}header{gap:5px;left:8px;right:8px}}
 </style>
@@ -87,6 +87,31 @@
 body #door25#door25 #garder90{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;cursor:pointer}
 body #door25#door25 #garder90 input{width:18px;height:18px;margin:0;padding:0;accent-color:#27604c}</style>
 <style>
+#but93{position:fixed;left:16px;top:66px;width:262px;box-sizing:border-box;background:#133e36f2;color:#fff9e7;border:1px solid #ffefc340;border-radius:20px;padding:13px 16px 14px;box-shadow:0 8px 24px #10251f55;font:600 14px/1.45 'Segoe UI',system-ui;pointer-events:auto;text-align:left}
+#but93[hidden],.zen82 #but93{display:none}#but93 small{display:flex;justify-content:space-between;font:800 11px system-ui;letter-spacing:1.5px;color:#ffcf77}#but93 em{font-style:normal;letter-spacing:0;color:#bfe3cd}
+#but93>b{display:block;font:700 19px/1.2 Georgia;margin:5px 0 4px}#but93 p{margin:0;color:#dcebdd}
+body #hud #but93 button.aller93{display:block;width:100%;margin:11px 0 0;padding:9px 12px;border-radius:13px;border:0;background:#ffcf77;color:#3b2a14;font:800 14px system-ui;box-shadow:0 3px 0 #b9812f;cursor:pointer}
+body #hud #but93 button.aller93:hover{background:#ffdf9f}body #hud #but93 button.pret93{animation:appel93 1.3s ease-in-out infinite}
+body #hud #but93 button.plus93{all:unset;cursor:pointer;margin-top:11px;font:700 12px system-ui;color:#bfe3cd}#but93 ul{margin:5px 0 0;padding:0;list-style:none;font-size:13px;color:#cfe2d4}#but93 li{padding:2px 0}
+.jauge93{height:8px;border-radius:5px;background:#ffffff26;margin-top:9px;overflow:hidden}.jauge93 i{display:block;height:100%;border-radius:5px;background:#ffcf77;transition:width .4s}.compte93{display:block;font-size:12px;color:#bfe3cd}
+#astuce93 kbd{background:#24584a!important;color:#fff6dc!important}
+#but93 kbd,#astuce93 kbd{display:inline-block;min-width:20px;padding:0 5px;margin:0 2px;border-radius:6px;background:#fff6dc;color:#2b4a3e;font:800 12px/20px system-ui;text-align:center;box-shadow:0 2px 0 #b8a878}
+#astuce93{position:fixed;left:50%;bottom:208px;translate:-50%;max-width:min(520px,80vw);background:#fffaeaf5;color:#2b4a3e;border-left:6px solid #e59a2f;border-radius:16px;padding:11px 18px;font:600 15px/1.45 system-ui;box-shadow:0 8px 26px #10251f55;z-index:6;pointer-events:none}#astuce93[hidden]{display:none}#astuce93 b{color:#b0672a;margin-right:8px}
+.debut93 #hud :is(#poche73,#kit59,#mood32,.postLaunch),body.debut93 #airBtns18{display:none!important}
+.aide93{margin:0 auto 8px;width:fit-content;background:#ffcf77;color:#3b2a14;border-radius:14px;padding:6px 16px;font:800 14px system-ui}
+@keyframes appel93{50%{transform:scale(1.035);filter:brightness(1.08)}}@media(prefers-reduced-motion:reduce){#but93 *{animation:none!important}}
+#veil#veil.parle93{place-items:end center;background:linear-gradient(transparent 35%,#10251f99);backdrop-filter:none;padding-bottom:22px}
+#veil#veil.parle93 #panel#panel{position:relative;width:min(940px,94vw)!important;max-width:none!important;padding:0!important;display:grid;grid-template-columns:232px 1fr;overflow:visible!important;border-radius:28px!important;text-align:left}
+#veil#veil.parle93 #panel #close#close{position:absolute!important;float:none!important;right:14px;top:12px;margin:0!important;z-index:3}
+#veil#veil.parle93 #panel>p{grid-column:2;margin:-8px 26px 16px!important;max-width:none!important;color:#8a7350}
+.buste93{position:relative;grid-row:1/3;border-radius:22px 0 0 22px;background:radial-gradient(circle at 50% 35%,#fffdf0,var(--ton));min-height:230px;overflow:visible}
+.buste93 img{position:absolute;left:50%;bottom:0;width:292px;translate:-50%;filter:drop-shadow(0 6px 5px #3a251c40);pointer-events:none;border-radius:0 0 22px 22px}
+.dit93{padding:20px 26px 18px}.tete93{display:flex;align-items:baseline;gap:12px;padding-right:52px}#veil.parle93 .tete93 h2{margin:0;font:700 28px Georgia;color:#234e40;text-align:left}.tete93 span{font:600 14px system-ui;color:#8a7350}
+.coeur93{position:relative;margin-left:auto;width:130px;height:22px;border-radius:12px;background:#f0dfc0;overflow:hidden;align-self:center}.coeur93 i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#f59a8c,#e2607a)}.coeur93 b{position:relative;display:block;text-align:center;font:800 13px/22px system-ui;color:#6d2b36}
+#veil#veil.parle93 .mots93{font:500 18px/1.5 Georgia!important;color:#3a3a2c;margin:10px 0 12px!important;max-width:none!important}
+.voeu93{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #e7d6ae;border-radius:18px;padding:9px 16px;margin-bottom:12px}.voeu93 span svg{width:46px;height:46px;display:block}.voeu93 div{flex:1}.voeu93 b{font:700 17px Georgia;color:#234e40}.voeu93 small{display:block;font:500 14px system-ui;color:#6f5d40}.voeu93 em{font:800 17px system-ui;color:#8a5a1c}.pret93b{background:#eef8e2;border-color:#a9cf8c}
+.gain93{color:#c0476a!important;font-weight:800}
+.choix93{display:flex;flex-wrap:wrap;gap:8px}#veil#veil.parle93 .choix93 button{margin:0;padding:10px 16px;font-size:15px}
 .chap92{display:flex;align-items:center;gap:14px;text-align:left;padding:12px 16px;margin:8px 0;border-radius:18px;background:#fffdf4;border:1px solid #e7d6ae}
 .chap92>i{flex:0 0 38px;height:38px;border-radius:50%;display:grid;place-items:center;font:800 17px Georgia;background:#e9ddbe;color:#80673e}.chap92>div{flex:1}
 .chap92 b{font:700 17px Georgia;color:#234e40}.chap92 small{display:block;font:500 14px/1.4 system-ui;color:#6f5d40}.chap92 progress{width:100%;height:10px;accent-color:#e59a2f;margin:6px 0 2px}
@@ -134,7 +159,7 @@ body #door25#door25 #garder90 input{width:18px;height:18px;margin:0;padding:0;ac
 <label id="garder90"><input type="checkbox" id="garde90" checked> Rester connecté sur cet ordinateur</label>
 <button type="button" id="oubli90">Mot de passe oublié ?</button>
 <button type="button" id="guest25">Démo temporaire · sans sauvegarde</button>
-<small>0.92 · L’aventure commence　·　Une partie en ligne par compte</small>
+<small>0.93 · Suis la flèche dorée　·　Une partie en ligne par compte</small>
 </form>
 </section>
 <style>#trail28{position:fixed;top:104px;left:50%;translate:-50% 0;background:#19483e;color:#ffeebc;border:2px solid #fff4cf;z-index:4;font:700 15px system-ui}
@@ -1072,4 +1097,4 @@ body:has(#mer78:not([hidden])) #map57{display:none!important}
  #veil.camp85 .plat83 button{padding:7px 16px;margin:2px!important}
  #veil.camp85 h2{margin:12px auto}
 }
-</style><script src="lib/supabase.js?h=beb3bf57e4"></script><script src="lib/three.js?h=38fa6451d7"></script><script src="jeu/illustrations.js?h=3b89793393" defer></script><link rel="preload" as="script" id="game25" href="jeu/monde.js?h=2834c58956"><script src="jeu/compte.js?h=1ffb3429cd"></script>
+</style><script src="lib/supabase.js?h=beb3bf57e4"></script><script src="lib/three.js?h=38fa6451d7"></script><script src="jeu/illustrations.js?h=3b89793393" defer></script><link rel="preload" as="script" id="game25" href="jeu/monde.js?h=39eee4483c"><script src="jeu/compte.js?h=1ffb3429cd"></script>
