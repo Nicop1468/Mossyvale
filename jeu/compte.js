@@ -975,6 +975,7 @@ const cloud25=(()=>{
   try{for(let page of [el('game25'),...document.querySelectorAll('link[data-suite]')])await new Promise((ok,ko)=>{let script=document.createElement('script');script.src=page.href;script.onload=ok;script.onerror=ko;document.body.append(script)})}
   catch{el('arrival41').hidden=false;el('arrival41').querySelector('b').textContent='Chargement interrompu. Vérifie ta connexion, puis recharge la page.';throw Error('chargement')}
   if(typeof S==='undefined')throw Error('chargement')
+  await lumiere110.prechauffer(R,scene,[eye,cam])
   walk=walk27(uid?db:null);if(uid)friends26(db);el('door25').remove()
  }
  el('guest25').onclick=()=>{if(!busy){uid='';loaded=null;boot()}}
