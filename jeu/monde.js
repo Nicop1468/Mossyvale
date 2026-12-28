@@ -1951,7 +1951,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('sensitivity',
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 1.2 · Le rêve de la vallée · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 1.3 · Les petits nouveaux · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -2259,7 +2259,7 @@ case 5:return lieu94('Laboratoire','LES NOTES DE LÉO','Une créature brillante 
 case 6:return fight(7,false,true)
 case 7:return rest(5,360)
 case 8:return collect('serre','Graine',3)
-case 9:return talk(0)
+case 9:return S.guide?talk(0):oeufs103.nurserie()
 case 10:return talk(1)
 case 11:if(monde72.porte)return monde72.service();return lieu94('Grotte de jade','AU CŒUR DE LA ROCHE','Des éclats turquoise palpitent entre les pierres.',[['Cristal','Extraire un cristal','Le filon se reforme en une minute et demie',()=>{closeUI();collect('jade','Cristal',1)},'fort94'],[portrait(creature(8),44),'Approcher Nacrelle','Élément '+arts74.noms[arts74.type(creature(8))]+' · une rencontre rare',()=>fight(8)]],'','#1f6f78')
 case 12:return dungeon()
@@ -5702,7 +5702,7 @@ function team(idx=0,reserve=false){
  }
  let left=(S.box.length?'<div class="chips39">'+btn('En balade',()=>team(),reserve?'':'on39')+btn('Réserve · '+S.box.length,()=>team(0,true),reserve?'on39':'')+'</div>':'')
  left+=list.map((v,j)=>btn(portrait(v,54)+'<div class="memberData39"><div><strong>'+title(v)+'</strong><small>Niv. '+v.l+'</small></div>'+meter('PV',v.hp,max(v))+'</div>'+(!reserve&&!j?'<b title="Compagnon">★</b>':''),()=>team(j,reserve),'row39 '+(idx===j?'sel39':''))).join('')
- if(!reserve)left+='<div class="free39">＋　Place libre</div>'.repeat(5-S.team.length)
+ if(!S.guide)left+=btn('Mes œufs · '+(S.oeufs?.length||0),()=>oeufs103.couveuse());if(!reserve)left+='<div class="free39">＋　Place libre</div>'.repeat(5-S.team.length)
  let right=vignette39('<canvas id="portrait39" width="360" height="360"></canvas>',a.i%3)+'<h2>'+title(a)+'</h2>'+badge(a)+'　Niveau '+a.l+meter('Points de vie',a.hp,max(a))+meter('Expérience',a.xp,a.l*10,'xp')+meter('Affection',a.aff||0,100,'love')+'<div class="hint73">'+(a.evo?'Forme évoluée':evolvedNames[a.i]+' · niveau 5 et 40 ♥')+'</div><p>'+arts74.pass[arts74.type(a)]+'</p>'+'<div class="actions39">'+btn(reserve?'Intégrer à l’équipe':idx?'Choisir comme compagnon':'Prendre soin',assign,'primary39')+btn('Techniques',()=>arts74.stage(a,()=>team(idx,reserve)))+btn('Fiche',()=>atlas(a.i))+'</div>'+(reserve&&S.team.length===5?'<small>Remplace '+title(S.team[4])+' dans la dernière place.</small>':'')
  page39(1,reserve?'Ma réserve':'Mon équipe',left,right,reserve?list.length+' amis':list.length+' / 5');draw39(a)
 }
@@ -10012,6 +10012,7 @@ function jour96(){
   [embleme96(k),'Trésors : '+saison96[k][0],Math.min(t.n[k],BUT96)+' / '+BUT96+' pour la parure · '+(PARJOUR96-t.pris.length?'encore '+(PARJOUR96-t.pris.length)+' à trouver aujourd’hui':'tous trouvés aujourd’hui'),()=>{closeUI();msg('Cherche les losanges colorés sur la minicarte.')}],
   ['menu3','Défis du jour',S.guide?'Après ta première journée':faits+' sur 3 terminés · 30 pièces chacun',()=>journal61(1)],
   j===0?['menu0','Marché du lundi','Il est ouvert aux Deux Rives',calendar,'fort94']:j===5?['Baie Lune',festivals[k],S.fete===day()?'Fête réussie !':'C’est aujourd’hui · 50 pièces à gagner',calendar,S.fete===day()?'':'fort94']:['menu4','Calendrier',j<5?festivals[k]+' dans '+(5-j)+' jour'+(5-j>1?'s':''):'Marché dans '+(7-j)+' jour',calendar],
+  typeof oeufs103==='undefined'||S.guide?null:[oeufs103.dessin(S.oeufs?.[0]||{i:0},36),'Nids du jour',oeufs103.reste().length?'À trouver : '+oeufs103.reste().map(v=>oeufs103.region103[v.r]).join(' et '):'Tous trouvés. De nouveaux œufs demain.',oeufs103.couveuse],
   cad?.date===date96()?['Potion','Cadeau du jour','Déjà reçu. Le prochain t’attend demain.',cadeau96]:null
  ],carnet96()+(parures?'<p class="dit90">Tes parures de chapeau</p><div class="parures96">'+parures+'</div>':''),['#b4527c','#2a8a94','#a8562a','#47719c'][k])
 }

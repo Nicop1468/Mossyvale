@@ -41,10 +41,10 @@ const garde99=(()=>{
   diademe:{n:'Diadème des sceaux',aide:'Ravive les 4 sceaux',cond:()=>sceaux()>3,nu:1,plus(a){C(a,'#fff2c0',0,1.37,-.02,.91,.05,.89);['#7cc35a','#8ad4ef','#ffc93c','#4b8fe0','#d08cf0'].forEach((c,n)=>{let t=(n-2)*.33;K(a,c,.44*Math.sin(t),1.49+(n===2?.05:0),.42*Math.cos(t),.1,n===2?.3:.2,.08)})}}
  }
  const base=()=>({peau:1,cheveux:0,coupe:'court',visage:'rien',tenue:'tunique',teinte:0,chapeau:'classique'})
- function choix(){
-  let v={...base(),...S.look||{}}
-  if(!peaux[v.peau])v.peau=1;if(!cheveux[v.cheveux])v.cheveux=0;if(!teintes[v.teinte])v.teinte=0
-  for(let [k,t] of [['coupe',coupes],['visage',visages],['tenue',tenues],['chapeau',chapeaux]])if(!Object.hasOwn(t,v[k]))v[k]=base()[k]
+ function choix(l=S.look){
+  let v={...base(),...l||{}},ok=(t,n)=>Number.isInteger(n)&&n>=0&&n<t.length
+  if(!ok(peaux,v.peau))v.peau=1;if(!ok(cheveux,v.cheveux))v.cheveux=0;if(!ok(teintes,v.teinte))v.teinte=0
+  for(let [k,t] of [['coupe',coupes],['visage',visages],['tenue',tenues],['chapeau',chapeaux]])if(typeof v[k]!=='string'||!Object.hasOwn(t,v[k]))v[k]=base()[k]
   return v
  }
  function allure(v=choix()){
@@ -53,8 +53,8 @@ const garde99=(()=>{
   return [c,h.hat||'#ffcc64',q]
  }
  const batir=(p,v)=>person(p,...allure(v)),suivis=[hero]
- function vetir(root){
-  let atelier=new T.Group(),neuf=batir(atelier),m=root.userData,n=neuf.userData,a=m.a
+ function vetir(root,v){
+  let atelier=new T.Group(),neuf=batir(atelier,v),m=root.userData,n=neuf.userData,a=m.a
   for(let e of [...a.children])if(e.isInstancedMesh||e===m.ribbon35){a.remove(e);e.dispose?.()}
   for(let e of [...n.a.children])a.add(e)
   a.userData.rig35=n.a.userData.rig35;m.ribbon35=n.ribbon35
@@ -110,5 +110,5 @@ const garde99=(()=>{
  function ouvrir(suite){essai=choix();creation=typeof suite==='function'?suite:null;onglet=creation?'corps':'tenue';angle=.45;ecran()}
  window.addEventListener('keydown',e=>{if(e.key.toLowerCase()!=='h'||e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target.matches?.('input,textarea,select')||!$('veil').hidden||!S.name||S.guide||intro||battle||placing||flight18||rowing48||run17||cast||document.body.classList.contains('taking39'))return;ouvrir()})
  rafraichir()
- return {ouvrir,batir,suivre(r){suivis.push(r);if(cle!==JSON.stringify(base()))vetir(r);return r},tenues,chapeaux,possede,choix}
+ return {ouvrir,batir,ami(root,look){vetir(root,choix(look))},suivre(r){suivis.push(r);if(cle!==JSON.stringify(base()))vetir(r);return r},tenues,chapeaux,possede,choix}
 })()

@@ -9,6 +9,7 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `jeu/compte.js` | Connexion, sauvegarde en ligne, amis, visites, mises à jour |
 | `jeu/garderobe.js` | Apparence du héros, tenues et chapeaux |
 | `jeu/histoire.js` | L’histoire des quatre sceaux : Sacha, Églantine et Mossy |
+| `jeu/oeufs.js` | Nids, nurserie, couveuse et éclosion |
 | `jeu/compagnon.js` | Vie avec le compagnon : trouvailles, jeux, monture |
 | `jeu/sons.js` | Musiques, cris et jingles |
 | `jeu/illustrations.js` | Images de paysage intégrées |

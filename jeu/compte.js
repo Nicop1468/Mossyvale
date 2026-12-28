@@ -179,6 +179,7 @@ function social32(peers,meet,online,wake,add,drop){
    removePet(q);q.key32=key
    if(valid){let v=q.pet32=pet(world,b.i,!!b.rare);grow(v,b);q.species=b.i;q.size=b.evo?.91:.78;v.position.copy(q.model.position);q.ready32=false}
   }
+  if(p.look&&typeof p.look==='object'){let look=JSON.stringify(p.look);if(look!==q.look103){q.look103=look;try{garde99.ami(q.model,p.look)}catch(e){console.warn(e)}}}
   if(p.gesture&&q.stamp!==p.stamp){q.stamp=p.stamp;react(q,ids.indexOf(p.gesture))}
   if(p.letter&&seen.get(p.code)!==p.letter.id){seen.set(p.code,p.letter.id);say(q,p.letter.text)}
   let status=meet.status(q),name=p.name||'Voyageur'
