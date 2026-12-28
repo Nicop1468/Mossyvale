@@ -33,9 +33,10 @@ const nature110=(()=>{
  const donnees=new Float32Array(grille*grille*4),plan=new T.DataTexture(donnees,grille,grille,T.RGBAFormat,T.FloatType);plan.minFilter=plan.magFilter=T.LinearFilter
  const toile=document.createElement('canvas');toile.width=toile.height=1600;const teinte=new T.CanvasTexture(toile);teinte.colorSpace=T.SRGBColorSpace
  let ligne=0,source=null,saison=-1
- function peindreTeinte(){let x=toile.getContext('2d',{willReadFrequently:true}),k=16;saison=season();x.fillStyle='#8a8f6a';x.fillRect(0,0,1600,1600);x.drawImage(ground,(ETENDUE-32)*k,(ETENDUE-32)*k,64*k,64*k);for(let o of world.children)if(o.isMesh&&o.material.map?.image?.width===768)x.drawImage(o.material.map.image,(o.position.x-13.5+ETENDUE)*k,(o.position.z-13.5+ETENDUE)*k,27*k,27*k);teinte.needsUpdate=true}
+ const givre={value:0};
+ function peindreTeinte(base){givre.value=season()===3?1:0;let x=toile.getContext('2d',{willReadFrequently:true}),k=16;saison=season();x.fillStyle='#8a8f6a';x.fillRect(0,0,1600,1600);x.drawImage(base||ground,(ETENDUE-32)*k,(ETENDUE-32)*k,64*k,64*k);for(let o of world.children)if(o.isMesh&&o.material.map?.image?.width===768)x.drawImage(o.material.map.image,(o.position.x-13.5+ETENDUE)*k,(o.position.z-13.5+ETENDUE)*k,27*k,27*k);teinte.needsUpdate=true}
  function relever(ms){// quelques lignes par image, pour ne jamais bloquer
-  if(!source){let c=document.createElement('canvas');c.width=c.height=grille;let x=c.getContext('2d',{willReadFrequently:true});peindreTeinte();x.drawImage(toile,0,0,grille,grille);source=x.getImageData(0,0,grille,grille).data}
+  if(!source){let c=document.createElement('canvas');c.width=c.height=grille;let x=c.getContext('2d',{willReadFrequently:true});peindreTeinte(seasonGround);x.drawImage(toile,0,0,grille,grille);source=x.getImageData(0,0,grille,grille).data;peindreTeinte()}
   let t=performance.now()
   while(ligne<grille&&performance.now()-t<ms){
    for(let i=0;i<grille;i++){let x=((i+.5)/grille*2-1)*ETENDUE,z=((ligne+.5)/grille*2-1)*ETENDUE,k=(ligne*grille+i)*4,r=source[k],g=source[k+1],b=source[k+2],v=clamp((g-Math.max(r*1.02,b*1.08))/13,0,1)
@@ -54,11 +55,11 @@ const nature110=(()=>{
  const al=new Float32Array(NB*4);for(let i=0;i<NB*4;i++)al[i]=Math.random();geo.setAttribute('brin',new T.InstancedBufferAttribute(al,4));geo.instanceCount=0
  const mat=new T.MeshStandardMaterial({roughness:.95,side:T.DoubleSide})
  mat.onBeforeCompile=sh=>{
-  Object.assign(sh.uniforms,{voile110:lumiere110.etat.voile,temps110:temps,vent110:vent,pieds110:pieds,centre110:centre,plan110:{value:plan},teinte110:{value:teinte}})
-  sh.vertexShader=`attribute vec4 brin;uniform float temps110,vent110;uniform vec4 pieds110[4];uniform vec2 centre110;uniform sampler2D plan110,teinte110;varying vec3 vBrin;\n`+sh.vertexShader.replace('#include <begin_vertex>',`
+  Object.assign(sh.uniforms,{givre110:givre,voile110:lumiere110.etat.voile,temps110:temps,vent110:vent,pieds110:pieds,centre110:centre,plan110:{value:plan},teinte110:{value:teinte}})
+  sh.vertexShader=`attribute vec4 brin;uniform float temps110,vent110,givre110;uniform vec4 pieds110[4];uniform vec2 centre110;uniform sampler2D plan110,teinte110;varying vec3 vBrin;\n`+sh.vertexShader.replace('#include <begin_vertex>',`
   vec2 p110=brin.xy*${COTE}.;p110+=floor((centre110-p110)/${COTE}.+.5)*${COTE}.;
   vec2 u110=(p110+50.)/100.;vec4 d110=texture2D(plan110,u110);float t110=position.y,a110=brin.z*6.2831;
-  float bord110=1.-smoothstep(${(COTE*.5-4).toFixed(1)},${(COTE*.5).toFixed(1)},length(p110-centre110)),pousse110=smoothstep(.25,.95,d110.y)*bord110;
+  float bord110=1.-smoothstep(${(COTE*.5-4).toFixed(1)},${(COTE*.5).toFixed(1)},length(p110-centre110)),pousse110=smoothstep(.25,.95,d110.y)*bord110*mix(1.,.7*step(.5,fract(brin.w*11.3)),givre110);
   if(max(abs(p110.x),abs(p110.y))>49.)pousse110=0.;
   float touffe110=.62+.75*smoothstep(-.4,.9,sin(p110.x*.83+1.3*sin(p110.y*.61))*sin(p110.y*.94+p110.x*.27)),h110=(.15+.2*brin.w)*touffe110*pousse110;
   float raf110=sin(p110.x*.42+p110.y*.31-temps110*1.7)+.5*sin(p110.x*.9-p110.y*.7-temps110*2.6),fr110=.5*sin(temps110*5.+brin.z*40.);
@@ -66,7 +67,8 @@ const nature110=(()=>{
   for(int i=0;i<4;i++){vec2 e=p110-pieds110[i].xy;float l=length(e),f=(1.-smoothstep(0.,pieds110[i].z+.001,l))*step(.01,pieds110[i].z);pli110+=e/max(l,.05)*f*2.2;h110*=1.-.45*f;}
   float fl110=t110*t110;vec3 transformed=vec3(p110.x+position.x*.062*(-dir110.y)+pli110.x*h110*fl110,d110.x+h110*t110*(1.-.16*dot(pli110,pli110)*t110*.5),p110.y+position.x*.062*dir110.x+pli110.y*h110*fl110);
   vec3 sol110=pow(texture2D(teinte110,vec2(u110.x,1.-u110.y)).rgb,vec3(1.));
-  vBrin=sol110*mix(mix(.8,1.5,t110*t110*.6+t110*.4),1.04,.85*smoothstep(11.,27.,distance(cameraPosition,vec3(p110.x,d110.x,p110.y))))*(1.+.42*(fract(brin.w*7.3)-.5))*mix(vec3(1.),vec3(1.16,1.1,.72),step(.82,fract(brin.z*13.7))*t110)*mix(vec3(1.),vec3(1.12,1.08,.7),t110*smoothstep(.3,1.4,raf110)*.55);`)
+  vBrin=sol110*mix(mix(.8,1.5,t110*t110*.6+t110*.4),1.04,.85*smoothstep(11.,27.,distance(cameraPosition,vec3(p110.x,d110.x,p110.y))))*(1.+.42*(fract(brin.w*7.3)-.5))*mix(vec3(1.),vec3(1.16,1.1,.72),step(.82,fract(brin.z*13.7))*t110)*mix(vec3(1.),vec3(1.12,1.08,.7),t110*smoothstep(.3,1.4,raf110)*.55);
+  vBrin=mix(vBrin,mix(vec3(.34,.40,.30),vec3(.90,.95,1.),smoothstep(.15,.8,t110+.3*(brin.w-.5))),givre110);`)
   sh.fragmentShader='varying vec3 vBrin;uniform float voile110;\n'+sh.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb=vBrin;').replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);').replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.a=voile110;')
  }
  mat.customProgramCacheKey=()=>'herbe110'
@@ -74,8 +76,8 @@ const nature110=(()=>{
  let pret=false
  boucles99.push(dt=>{
   if(!pret){if(lumiere110.etat.pret)pret=!!relever(intro?9:4);return}
-  if(saison!==season()&&season()<2)peindreTeinte()
-  let n=lumiere110.choisi(),ok=n>0&&first&&room<0&&!battle&&season()<2&&Math.abs(heros().x)<46&&Math.abs(heros().z)<46;pre.visible=ok;if(!ok)return
+  if(saison!==season()&&dernierSol76===season())peindreTeinte()
+  let n=lumiere110.choisi(),ok=n>0&&first&&room<0&&!battle&&Math.abs(heros().x)<46&&Math.abs(heros().z)<46;pre.visible=ok;if(!ok)return
   temps.value=tick;vent.value=S.sky===2?1.7:1;geo.instanceCount=n>1?NB:NB*.38
   centre.value.set(heros().x+Math.sin(yaw)*(tp?6:9),heros().z-Math.cos(yaw)*(tp?6:9))
   let l=pieds.value,b=buddy;l[0].set(heros().x,heros().z,ride?1:.62,0);l[1].set(b.position.x,b.position.z,b.visible?.72:0,0);let k=2
