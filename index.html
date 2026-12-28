@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><meta charset=utf-8><meta name="mossy-build" content="75d16434a1609762"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Mossyvale — Les Gardiens de la Vallée</title>
+<!doctype html><html lang="fr"><meta charset=utf-8><meta name="mossy-build" content="266cc65d8d655ba0"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Mossyvale — Les Gardiens de la Vallée</title>
 <style>
 *{box-sizing:border-box}body{margin:0;overflow:hidden;font:600 16px "Trebuchet MS",sans-serif;color:#314936;user-select:none;background:#94c8ab}canvas{display:block}button,input,.pill,article{font:inherit;color:inherit;background:#fff9e6;border:2px solid #fffef4;border-radius:22px;padding:11px 17px;box-shadow:0 4px 0 #48382835,0 6px 17px #34312720}button{cursor:pointer;transition:.14s}button:hover,.green{background:#30654e;color:white;transform:translateY(-2px)}button:disabled{opacity:.6;pointer-events:none}header,footer,#tips,#toast,#prompt,#place{position:fixed;display:flex;align-items:center;gap:10px}header{top:22px;left:24px;right:24px}footer,#tips,#toast,#prompt{left:50%;transform:translateX(-50%);white-space:nowrap}footer{bottom:24px}#tips{bottom:94px}#prompt{bottom:109px}#toast{top:90px;z-index:5;pointer-events:none}#place{right:25px;bottom:25px}#brand{background:#244f40;color:#fff4ce;font:bold 24px Georgia;letter-spacing:-.7px;padding:11px 21px}#space{flex:1}small{font:600 13px "Trebuchet MS";opacity:.8}footer button{padding:10px 15px;font-size:13px;border-radius:18px;min-width:72px}svg{display:block;margin:auto auto 4px;width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}#veil{position:fixed;inset:0;background:#162f3445;display:grid;place-items:center}article{width:min(480px,95vw);max-height:88vh;overflow:auto;padding:26px;border-radius:30px}h1{font:bold 30px Georgia;margin:0 0 12px;color:#245842}p{font-weight:500;line-height:1.45;margin:10px 0}article button{margin:5px 3px;border:1px solid #dacdae;border-radius:15px;box-shadow:0 3px #58452220}input{width:100%;margin:12px 0;border-color:#acc3a4;background:white}#close{float:right;padding:6px 12px}#veil.side{background:none;place-items:center start;padding:3vw;pointer-events:none}#veil.side article{pointer-events:auto;width:360px}.dark,#toast,#prompt{background:#204738ed;color:#fff9dc;border:none}#veil.fight{background:linear-gradient(#17302f69,transparent 35%,transparent 55%,#18332888);align-items:end;padding-bottom:24px}#veil.fight article{width:min(780px,95vw);text-align:center;padding:15px}.stat{position:fixed;top:7%;text-align:left;width:26%;min-width:210px}.bar{height:10px;background:#d7d4be;border-radius:20px;overflow:hidden;margin:6px 0}.bar div{background:#6ab478;height:100%}.row{padding:9px 0;border-bottom:1px solid #dbd3bc}.tag{color:#98612b} [hidden]{display:none!important}@media(max-width:950px){#place,#zone{display:none}footer{gap:4px}footer button{min-width:55px;padding:8px}header{gap:5px;left:8px;right:8px}}
 </style>
@@ -83,6 +83,9 @@
 #door25 button:disabled{opacity:.62}
 @media(max-width:620px){#door25{padding:14px;justify-items:center}#door25 form{padding:20px;gap:9px}}
 @media(min-width:950px){.pack .tiles .tile svg{height:45px;width:45px}.pack .tiles .tile{padding:6px;min-height:0}} </style>
+<style>body #door25#door25 #oubli90{background:transparent;border:0;font-size:14px;padding:2px;text-decoration:underline;color:#275f4b}
+body #door25#door25 #garder90{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;cursor:pointer}
+body #door25#door25 #garder90 input{width:18px;height:18px;margin:0;padding:0;accent-color:#27604c}</style>
 <section id="door25">
 <form id="login25">
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px"><button type="button" aria-pressed="true" id="loginTab">Connexion</button><button type="button" id="joinTab" aria-pressed="false">Inscription</button></div>
@@ -91,6 +94,8 @@
 <label hidden id="confirm25">Confirme ton mot de passe<input type="password" id="again25" autocomplete="new-password"></label>
 <p role="status" id="note25">Retrouve ta partie sur tous tes appareils en te connectant au même compte.</p>
 <button id="submit25">Se connecter</button>
+<label id="garder90"><input type="checkbox" id="garde90" checked> Rester connecté sur cet ordinateur</label>
+<button type="button" id="oubli90">Mot de passe oublié ?</button>
 <button type="button" id="guest25">Démo temporaire · sans sauvegarde</button>
 <small>0.89 · Au coin du feu　·　Une partie en ligne par compte</small>
 </form>
@@ -11423,8 +11428,19 @@ function groupe41(peers,add,drop,social,meet){
 }
 
 
+// Session conservée sur cet ordinateur, ou jusqu'à la fermeture de l'onglet si la case est décochée.
+const memoire90=(()=>{
+ const coffre=n=>{try{return window[n]}catch{return null}},essai=f=>{try{return f()}catch{return null}}
+ let garder=true
+ return {
+  set garder(v){garder=v},
+  getItem:k=>essai(()=>coffre('localStorage').getItem(k))??essai(()=>coffre('sessionStorage').getItem(k)),
+  setItem(k,v){essai(()=>coffre(garder?'sessionStorage':'localStorage').removeItem(k));essai(()=>coffre(garder?'localStorage':'sessionStorage').setItem(k,v))},
+  removeItem(k){for(let n of ['localStorage','sessionStorage'])essai(()=>coffre(n).removeItem(k))}
+ }
+})()
 const cloud25=(()=>{
- const db=supabase.createClient('https://zohlnthawlumdaldlhiz.supabase.co','sb_publishable_hDrEKrjQGwPfvWVv32GKHg_QWKmKIdl',{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}})
+ const db=supabase.createClient('https://zohlnthawlumdaldlhiz.supabase.co','sb_publishable_hDrEKrjQGwPfvWVv32GKHg_QWKmKIdl',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit',storageKey:'mossy-session',storage:memoire90}})
  const el=id=>document.getElementById(id),form=el('login25'),hint=el('note25')
  let walk=null,register=false,busy=false,started=false,uid='',rev=0,loaded=null,last='',pending='',sending=null,conflict=false,retry=null,delay=null,closing=false
  const table=()=>db.from('mossyvale_saves')
@@ -11445,8 +11461,66 @@ const cloud25=(()=>{
   script.textContent=el('game25').textContent;document.body.appendChild(script);el('game25').remove();walk=walk27(uid?db:null);if(uid)friends26(db);el('door25').remove()
  }
  el('guest25').onclick=()=>{if(!busy){uid='';loaded=null;boot()}}
+ async function entrer90(user){
+  let result=await table().select('revision,state').eq('player',user.id).maybeSingle()
+  if(result.error)throw result.error
+  let row=result.data
+  if(row&&(!row.state?.name||!row.state.team?.length||!row.state.bag||!Number.isFinite(row.state.clock)))throw Error('save')
+  if(row?.state?.saveFormat>89){hint.textContent='Partie plus récente. Actualise le jeu avant de continuer.';return}
+  uid=user.id;rev=row?.revision||0;loaded=row?.state||null;last=loaded?JSON.stringify(loaded):''
+  if(rev)status25('Enregistrée · révision '+rev)
+  await boot()
+ }
+ const site90='https://nicop1468.github.io/Mossyvale/'
+ let recup90=false
+ function occupe90(v){busy=v;el('arrival41').hidden=!v;form.inert=v;form.querySelectorAll('button').forEach(b=>b.disabled=v)}
+ el('oubli90').onclick=async()=>{
+  if(busy)return
+  const email=el('email25').value.trim()
+  if(!el('email25').checkValidity()){hint.textContent='Écris d’abord ton adresse e-mail, puis touche « Mot de passe oublié ».';el('email25').focus();return}
+  busy=true;hint.textContent='Envoi du lien…'
+  try{
+   const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:site90})
+   hint.textContent=error?({over_email_send_rate_limit:'Un lien vient déjà d’être envoyé. Patiente quelques minutes.',email_address_not_authorized:'L’envoi d’e-mails n’est pas encore disponible pour cette adresse.'})[error.code]||'Envoi impossible. Réessaie dans un instant.':'Si un compte existe pour cette adresse, un lien vient de partir. Pense aux indésirables.'
+  }catch{hint.textContent='Envoi impossible. Vérifie ton réseau.'}
+  finally{busy=false}
+ }
+ function recuperer90(){
+  recup90=true;tabs(false)
+  form.querySelector('strong').textContent='Nouveau mot de passe'
+  el('loginTab').parentElement.hidden=el('email25').parentElement.hidden=el('oubli90').hidden=el('guest25').hidden=true
+  el('email25').required=false;el('confirm25').hidden=false;el('again25').required=true;el('pass25').autocomplete='new-password'
+  el('submit25').textContent='Enregistrer et jouer';hint.textContent='Choisis ton nouveau mot de passe.'
+ }
+ db.auth.onAuthStateChange(evt=>{if(evt==='PASSWORD_RECOVERY'&&!started)recuperer90()})
+ // Reprise automatique : après une mise à jour ou un rechargement, la partie s'ouvre toute seule.
+ const lien90=location.hash
+ ;(async()=>{
+  try{
+   if(/error_code=/.test(lien90)){hint.textContent='Ce lien n’est plus valable. Demande-en un nouveau.';history.replaceState(null,'',location.pathname+location.search);return}
+   const {data}=await db.auth.getSession()
+   if(!data?.session||started||busy||recup90||/type=recovery/.test(lien90))return
+   occupe90(true)
+   hint.textContent='Bon retour ! Ouverture de ta partie…'
+   await entrer90(data.session.user)
+  }catch{hint.textContent='Reprise impossible pour le moment. Connecte-toi pour réessayer.'}
+  finally{if(!started&&busy)occupe90(false)}
+ })()
  form.onsubmit=async e=>{
   e.preventDefault();if(busy)return
+  memoire90.garder=el('garde90').checked
+  if(recup90){
+   const mot=el('pass25').value
+   if(mot!==el('again25').value){hint.textContent='Les mots de passe sont différents.';return}
+   occupe90(true)
+   try{
+    const {data,error}=await db.auth.updateUser({password:mot})
+    if(error){hint.textContent=({same_password:'Choisis un mot de passe différent de l’ancien.',weak_password:'Choisis un mot de passe plus fort.'})[error.code]||'Changement impossible. Demande un nouveau lien.';return}
+    await entrer90(data.user)
+   }catch{hint.textContent='Mot de passe changé, mais la partie ne s’ouvre pas. Recharge la page.'}
+   finally{if(!started)occupe90(false)}
+   return
+  }
   const email=el('email25').value.trim(),password=el('pass25').value
   if(register&&password!==el('again25').value){hint.textContent='Les mots de passe sont différents.';return}
   busy=true;el('arrival41').hidden=false;form.inert=true;form.querySelectorAll('button').forEach(b=>b.disabled=true)
@@ -11455,14 +11529,7 @@ const cloud25=(()=>{
    const {data,error}=register?await db.auth.signUp({email,password,options:{emailRedirectTo:'https://nicop1468.github.io/Mossyvale/'}}):await db.auth.signInWithPassword({email,password})
    if(error){hint.textContent=({invalid_credentials:'Adresse ou mot de passe incorrect.',email_not_confirmed:'Confirme ton adresse e-mail avant de te connecter.',over_email_send_rate_limit:'Envoi limité. Réessaie plus tard.',email_address_not_authorized:'Inscription indisponible. Le service e-mail du jeu doit être configuré.',user_already_exists:'Essaie de te connecter avec ce compte.',weak_password:'Choisis un mot de passe plus fort.'})[error.code]||'Connexion impossible. Vérifie ton réseau ou réessaie plus tard.';return}
    if(!data.session){tabs(false);hint.textContent='Vérifie tes e-mails pour confirmer ton compte, puis connecte-toi ici.';return}
-   let result=await table().select('revision,state').eq('player',data.user.id).maybeSingle()
-   if(result.error)throw result.error
-   let row=result.data
-   if(row&&(!row.state?.name||!row.state.team?.length||!row.state.bag||!Number.isFinite(row.state.clock)))throw Error('save')
-   if(row?.state?.saveFormat>89){hint.textContent='Partie plus récente. Actualise le jeu avant de continuer.';return}
-   uid=data.user.id;rev=row?.revision||0;loaded=row?.state||null;last=loaded?JSON.stringify(loaded):''
-   if(rev)status25('Enregistrée · révision '+rev)
-   await boot()
+   await entrer90(data.user)
   }catch{hint.textContent='Chargement impossible. Ta partie en ligne reste intacte. Réessaie.'}
   finally{if(!started){el('arrival41').hidden=true;form.inert=false}busy=false;form.querySelectorAll('button').forEach(b=>b.disabled=false)}
  }
