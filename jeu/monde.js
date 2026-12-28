@@ -1763,7 +1763,7 @@ canvas.onpointermove=e=>{if(!grab||!first||flight18?.dest)return;let x=e.clientX
 canvas.onpointercancel=canvas.onlostpointercapture=canvas.onpointerup=()=>grab=null
 function camera(x,z){
 let fp=first&&!battle&&!placing&&!intro,open=fp&&room<0
-hero.visible=!battle&&(!fp||tp);dome.visible=clouds.visible=open;loft.visible=fp&&!open&&!hall21;if(hall21)mood21()
+hero.visible=!battle&&(!fp||tp);dome.visible=clouds.visible=open;loft.visible=fp&&!open&&!hall21&&!antre98();if(hall21)mood21()
 $('aim').hidden=!fp||tp||!$('veil').hidden;canvas.style.cursor=fp?'grab':'default'
 scene.fog=haze;if(!open)haze.density=0
 let warm34=open||room<0&&!intro?globalThis.dusk||0:0;sun.position.set(x-12+warm34*14,23-14*warm34,z+9+warm34*(lens34&&S.clock%1440<720?-27:9));sun.target.position.set(x,0,z)
@@ -1777,12 +1777,12 @@ else loft.scale.x=room==0&&home33().large?1.45:1
 eyeHeight+=((sitting?.97:ride?1.61:1.36)-eyeHeight)*.22
 eye.position.set(pos.x,eyeHeight+(sitting?0:pos.y)+hero.userData.a.position.y*(tp?.17:.052),pos.z)
 eye.rotation.set(pitch,-yaw,0,'YXZ')
-if(flight18){airCam18()}else if(hall21&&tp){camera21()}else if(tp){let in_=room>=0,tall=tall24(),d=in_?2.8+tall*.5:tpDist*(1+tall*.4),at=k=>[pos.x-Math.sin(yaw)*k,pos.z+Math.cos(yaw)*k]
+if(flight18){airCam18()}else if(hall21&&tp){camera21()}else if(tp){let in_=room>=0,tall=tall24(),grotte98=antre98(),d=grotte98?4.7+tall*.5:in_?2.8+tall*.5:tpDist*(1+tall*.4),at=k=>[pos.x-Math.sin(yaw)*k,pos.z+Math.cos(yaw)*k]
 while(!in_&&d>1.2&&roofs(...at(d),.25))d-=.2
-let [cx,cz]=at(d);if(in_){cx=clamp(cx,-5.5,5.5);cz=Math.min(cz,4.1)}
+let [cx,cz]=at(d);if(grotte98){cx=clamp(cx,room===12?-2.75:-4.3,room===12?2.75:4.3);cz=clamp(cz,-3,5.9)}else if(in_){cx=clamp(cx,-5.5,5.5);cz=Math.min(cz,4.1)}
 if(hall21){cx=clamp(cx,-5.43,5.43);cz=clamp(cz,-3.93,5.13);if(dist(cx,cz,pos.x,pos.z)<1.02)hero.visible=false}
-let cy=pos.y+2.6-Math.sin(pitch)*d*.8;cy=in_?clamp(cy,.6,3.2):Math.max(cy,groundY(cx,cz)+.45)
-eye.position.set(cx,cy,cz);globalThis.clearCam?.();eye.lookAt(pos.x,pos.y+1.15+Math.sin(pitch)*1.5,pos.z)}
+let cy=pos.y+2.6-Math.sin(pitch)*d*.8;cy=grotte98?clamp(cy+.75,.8,4.1):in_?clamp(cy,.6,3.2):Math.max(cy,groundY(cx,cz)+.45)
+eye.position.set(cx,cy,cz);globalThis.clearCam?.();let avant98=grotte98?1.5:0;if(grotte98)sorties98[cle98()].visible=cz<4;eye.lookAt(pos.x+Math.sin(yaw)*avant98,pos.y+1.15+Math.sin(pitch)*1.5,pos.z-Math.cos(yaw)*avant98)}
 eye.aspect=innerWidth/innerHeight;eye.fov=72+tall24()*14;eye.updateProjectionMatrix();reflectWater(eye,pos.x,pos.z);R.render(scene,eye)}
 function aimAt(ray,p){
 if(room>=0){
@@ -1950,7 +1950,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('sensitivity',
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 0.97 · Lire l’adversaire · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 0.98 · Au fond des grottes · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -2267,15 +2267,22 @@ let wall,rug
 function decorate(){let palette=['#efaa78','#78bbae','#cba3d8','#ffce60'];wall.material.color.set(palette[S.paint]);rug.material.color.set(palette[(S.rug+1)%4])}
 const rooms=[]
 // 0.90 · Grotte de jade et Donjon des racines.
-const lueurs90=[],vie90={11:[],12:[]}
+const sorties98={},lueurs90=[],vie90={11:[],12:[]}
 function lueur90(k,force=1.1){let m=new T.MeshStandardMaterial({color:k,emissive:k,emissiveIntensity:force,roughness:.32});lueurs90.push([m,force,lueurs90.length]);return m}
-function antre90(a,i){
- let h=seed50(911+i*37),f=group(a),jade=i===11,PI=Math.PI
- let roc=jade?['#46586a','#3c4c5e','#55697a','#334252']:['#6a4b42','#5a3f3a','#7b5a4a','#4a3433'],sol=jade?['#62727c','#586873','#6d7f86']:['#8a6d58','#7c604f','#967a62']
- let vif=lueur90(jade?'#4ff0c0':'#ffa53c',jade?.75:1.2),doux=lueur90(jade?'#8fb6ff':'#ffd26e',.7),un=t=>t[Math.floor(h()*t.length)]
+const cle98=()=>room===11&&monde72.porte?'f'+monde72.porte.i:room,antre98=()=>(room===11||room===12)&&!!sorties98[cle98()]
+const variantes98=[
+ {cle:'f0',hote:32,vif:'#6fd6ff',force:.7,doux:'#d6b8ff',roc:['#4a5072','#3d4463','#5a6086','#343a57'],sol:['#646a86','#595f7b','#70769a'],eau:['#5a8fd0','#2b4f98'],nuit:'#161a30',feux:['#6fc8ff','#b79bff','#7ad6ff'],pous:'#dbe9ff'},
+ {cle:'f1',hote:34,vif:'#ffb02e',force:1,doux:'#ff7a4a',roc:['#7a4f3f','#684236','#8c5f49','#57372f'],sol:['#96705a','#86624e','#a37d63'],eau:['#ffae2e','#e07a10'],nuit:'#28150f',feux:['#ffa534','#ff8a3a','#ffc45a'],pous:'#ffe0a0'}
+]
+function antre90(a,i,q=null){
+ let cle=q?q.cle:i;vie90[cle]=[]
+ let h=seed50(911+(q?q.hote:i)*37),f=group(a),jade=i===11,PI=Math.PI
+ let roc=q?q.roc:jade?['#46586a','#3c4c5e','#55697a','#334252']:['#6a4b42','#5a3f3a','#7b5a4a','#4a3433'],sol=q?q.sol:jade?['#62727c','#586873','#6d7f86']:['#8a6d58','#7c604f','#967a62']
+ let vif=lueur90(q?q.vif:jade?'#4ff0c0':'#ffa53c',q?q.force:jade?.75:1.2),doux=lueur90(q?q.doux:jade?'#8fb6ff':'#ffd26e',.7),un=t=>t[Math.floor(h()*t.length)]
  // Coque sombre : plus de ciel visible derrière les parois.
- let nuit=new T.MeshBasicMaterial({color:jade?'#16232e':'#231615',side:T.DoubleSide})
+ let nuit=new T.MeshBasicMaterial({color:q?q.nuit:jade?'#16232e':'#231615',side:T.DoubleSide})
  for(let [x,y,z,w,t,d] of [[0,4,-6.4,26,16,.2],[-8.6,4,0,.2,16,26],[8.6,4,0,.2,16,26],[0,4,11,26,16,.2],[0,9,0,26,.2,26],[0,-.4,0,26,.1,26]]){let m=B(a,nuit,x,y,z,w,t,d);m.castShadow=m.receiveShadow=false}
+ if(q)B(a,q.roc[1],0,-.06,.4,12.4,.1,10.6)
  // Dallage irrégulier.
  for(let x=-5;x<=5;x++)for(let z=-4;z<=4;z++){
   if(h()<.1)continue
@@ -2297,10 +2304,18 @@ function antre90(a,i){
   // Socle de Nacrelle.
   C(f,roc[2],0,.12,-2.6,2.5,.24,2.1);C(f,roc[0],0,.27,-2.6,2,.14,1.65);for(let n=0;n<12;n++){let t=n*PI/6;L(f,n%3?roc[1]:vif,1.17*Math.cos(t),.28,-2.6+.96*Math.sin(t),.2,.2,.2)}
   // Bassin lumineux.
-  let eau=new T.MeshStandardMaterial({color:'#2a8f98',emissive:'#0f5f6a',emissiveIntensity:.4,roughness:.12,transparent:true,opacity:.86})
-  let bassin=mesh(a,tube,eau,-3.35,.062,1.35,2.5,.03,2);bassin.castShadow=false;vie90[11].push(t=>{eau.emissiveIntensity=.4+.13*Math.sin(t*1.3)})
+  let eau=new T.MeshStandardMaterial({color:q?q.eau[0]:'#2a8f98',emissive:q?q.eau[1]:'#0f5f6a',emissiveIntensity:.4,roughness:.12,transparent:true,opacity:.86})
+  let bassin=mesh(a,tube,eau,-3.35,.062,1.35,2.5,.03,2);bassin.castShadow=false;vie90[cle].push(t=>{eau.emissiveIntensity=.4+.13*Math.sin(t*1.3)})
   for(let n=0;n<17;n++){let t=n*PI*2/17;L(f,un(roc),-3.35+1.34*Math.cos(t),.08,1.35+1.08*Math.sin(t),.43,.28,.38)}
   for(let n=0;n<4;n++)C(f,'#5fae6a',-3.75+n*.31,.09,1.05+.5*Math.sin(n*2),.29,.02,.29)
+  let brumes=q?.cle==='f0'
+  if(brumes){
+   // Bosquet de champignons géants.
+   let chap=lueur90('#a98cff',.55),chap2=lueur90('#6fd8ff',.55)
+   for(let [x,z,t,m] of [[4.2,1.5,2.5,chap],[3.35,2.5,1.5,chap2],[4.75,2.95,1.8,chap2],[-4.7,3.1,1.7,chap],[4.6,-.9,1.3,chap],[-2.9,-3.5,1.25,chap2]])champi(x,z,t,m)
+   let voile=new T.SpriteMaterial({map:glowTex,color:'#c9d8ff',transparent:true,opacity:.2,depthWrite:false})
+   for(let n=0;n<9;n++){let v=new T.Sprite(voile),x=(h()-.5)*9,z=(h()-.5)*6,p=h()*9;v.scale.set(4.4,1.5,1);a.add(v);vie90[cle].push(t=>v.position.set(x+.7*Math.sin(t*.22+p),.45,z+.4*Math.cos(t*.17+p)))}
+  }else{
   // Wagonnet sur rails.
   for(let n=0;n<8;n++)B(f,wood,3.35,.07,n*.52-.6,1.05,.06,.17)
   for(let s of [-1,1])B(f,'#8d9aa6',3.35+s*.35,.13,1.2,.07,.08,4.2)
@@ -2310,6 +2325,12 @@ function antre90(a,i){
   // Étais de mine et lanternes.
   for(let z of [-1.7,2.6]){for(let s of [-1,1]){B(f,wood,s*5.05,1.95,z,.27,3.9,.27);B(f,'#7a4730',s*4.72,3.42,z,.17,1,.17).rotation.z=s*.75}B(f,'#a26440',0,3.95,z,10.6,.28,.3)}
   lanterne(-2.4,3.2,-1.7);lanterne(2.4,3.2,-1.7)
+  }
+  if(q?.cle==='f1'){
+   // Coulées d'ambre le long des parois.
+   for(let [x,z] of [[-4.6,-1.3],[4.7,-1.6],[-1.7,-3.75],[1.8,-3.75],[-4.8,2.1]]){for(let n=0;n<6;n++)O(f,vif,x+.05*Math.sin(n*1.7+x),3-n*.42,z,.42-n*.055,.95,.3-n*.03);O(f,vif,x,.1,z+.1,.95,.16,.7);O(f,doux,x+.09,2.6,z+.13,.1,.5,.08)}
+   for(let n=0;n<14;n++)O(f,n%3?vif:doux,(h()-.5)*9.6,.12,2.2+h()*1.8,.2+h()*.16,.2,.2+h()*.16)
+  }
   mousse(-1.9,2.9,1.6);mousse(4.4,-1.5,1.4);mousse(-4.3,-1.4,1.5);mousse(1.7,3.5,1.1)
   let bleu=lueur90('#6fd8ff',.5);for(let [x,z,t] of [[-1.9,3.2,.42],[-2.3,2.85,.3],[-4.5,-1.1,.5],[-4.05,-1.5,.33],[4.5,-1.2,.45],[1.95,3.6,.32]])champi(x,z,t,bleu)
  }else{
@@ -2335,7 +2356,7 @@ function antre90(a,i){
   for(let [x,z] of [[-2.15,-3.3],[2.15,-3.3],[-4.85,-1.2],[4.85,-1.2],[-4.8,2.4],[4.8,2.4]]){
    C(f,dark,x,.62,z,.11,1.24,.11);C(f,'#5e6670',x,1.3,z,.36,.18,.36);C(f,dark,x,.05,z,.42,.1,.42)
    let g=group(a,x,1.55,z);K(g,feu,0,.06,0,.29,.5,.29);K(g,coeur,0,0,0,.17,.32,.17);g.traverse(o=>o.castShadow=false)
-   let p=h()*9;vie90[12].push(t=>{g.scale.set(1+.1*Math.sin(t*11+p),1+.2*Math.sin(t*8.3+p),1);g.rotation.z=.1*Math.sin(t*5+p)})
+   let p=h()*9;vie90[cle].push(t=>{g.scale.set(1+.1*Math.sin(t*11+p),1+.2*Math.sin(t*8.3+p),1);g.rotation.z=.1*Math.sin(t*5+p)})
   }
   // Vie oubliée : jarres, champignons, coffre, tentures.
   for(let [x,z,t] of [[-4.6,3.5,.62],[-4.05,3.75,.45],[4.55,3.6,.55]]){O(f,'#b8683f',x,t*.5,z,t,t,t);C(f,'#d6895a',x,t*.98,z,t*.55,.1,t*.55);C(f,gold,x,t*.52,z,t*1.02,.06,t*1.02)}
@@ -2344,18 +2365,27 @@ function antre90(a,i){
   let rouge=lueur90('#ff8c5a',.35);for(let [x,z,t] of [[-3,-2.7,.4],[3,-2.65,.5],[2.6,3.5,.38],[-2.6,3.3,.45],[-2.95,3.6,.3]])champi(x,z,t,rouge)
   mousse(-2.7,3.4,1.5);mousse(2.8,3.4,1.4);mousse(-3,-2.5,1.2);mousse(4.4,.6,1.2)
  }
- let hote=pet(a,jade?8:7);hote.position.set(0,jade?.34:.17,jade?-2.6:-1.9);vie90[i].push(t=>{hote.position.y=(jade?.34:.17)+.035*Math.sin(t*2.1)})
- for(let [x,z,k,p] of jade?[[-4,-2.2,'#49ffd0',9],[4,-2,'#58e8ff',9],[-3.3,1.6,'#39e0d0',6]]:[[-3.6,-2.6,'#ff9a42',9],[3.6,-2.6,'#ff9a42',9],[0,2.6,'#ffb765',6]]){let l=new T.PointLight(k,p,8);l.position.set(x,1.8,z);a.add(l);vie90[i].push(t=>{l.intensity=p*(jade?.86+.14*Math.sin(t*1.4+x):.85+.1*Math.sin(t*9+x)+.06*Math.sin(t*17))})}
+ // Paroi d'entrée : une ouverture sur la lumière du jour, masquée quand la caméra passe derrière.
+ {let g=sorties98[cle]=group(a),jour=new T.MeshBasicMaterial({color:q?.cle==='f1'?'#fff0cf':jade?'#d9fbff':'#ffe9b8'})
+  for(let n=0;n<15;n++){let x=n*.84-5.9;for(let k=0;k<3;k++){if(Math.abs(x)<1.35&&k<2)continue;L(g,roc[(n+k)%4],x+(h()-.5)*.3,.7+k*1.7,4.95+(h()-.5)*.3,1.8,2.2+h()*.5,1.3)}}
+  for(let n=0;n<9;n++){let t=PI*n/8;L(g,roc[(n+1)%4],1.25*Math.cos(t),1.35+1.25*Math.sin(t),4.5,.75,.7,.7)}
+  for(let q of [-1,1])for(let n=0;n<3;n++)L(g,roc[n%4],q*1.32,.25+n*.45,4.5,.7,.62,.7)
+  if(jade)for(let q of [-1,1])mesh(g,gem90,vif,q*1.75,.4,4.2,.3,.9,.3).rotation.z=-q*.3
+  else for(let q of [-1,1]){C(g,wood,q*1.72,1.2,4.15,.09,1,.09);O(g,vif,q*1.72,1.85,4.15,.24,.36,.24)}
+  B(g,jour,0,1.25,4.85,2.2,2.6,.06);for(let n=0;n<4;n++)B(g,sol[n%3],0,.05+n*.01,4.5-n*.3,1.7-n*.12,.08,.26)
+  batch(g);g.traverse(o=>{if(o.isMesh)o.castShadow=false})}
+ let hote=pet(a,q?q.hote:jade?8:7);hote.position.set(0,jade?.34:.17,jade?-2.6:-1.9);vie90[cle].push(t=>{hote.position.y=(jade?.34:.17)+.035*Math.sin(t*2.1)})
+ for(let [x,z,k,p] of q?[[-4,-2.2,q.feux[0],9],[4,-2,q.feux[1],9],[0,1.8,q.feux[2],6]]:jade?[[-4,-2.2,'#49ffd0',9],[4,-2,'#58e8ff',9],[-3.3,1.6,'#39e0d0',6]]:[[-3.6,-2.6,'#ff9a42',9],[3.6,-2.6,'#ff9a42',9],[0,2.6,'#ffb765',6]]){let l=new T.PointLight(k,p,8);l.position.set(x,1.8,z);a.add(l);vie90[cle].push(t=>{l.intensity=p*(jade?.86+.14*Math.sin(t*1.4+x):.85+.1*Math.sin(t*9+x)+.06*Math.sin(t*17))})}
  // Poussières lumineuses.
- let pm=new T.MeshBasicMaterial({color:jade?'#b9ffe9':'#ffd58a',transparent:true,opacity:.8,depthWrite:false}),pts=[]
+ let pm=new T.MeshBasicMaterial({color:q?q.pous:jade?'#b9ffe9':'#ffd58a',transparent:true,opacity:.8,depthWrite:false}),pts=[]
  let nuee=new T.InstancedMesh(ball,pm,46),o=new T.Object3D();nuee.frustumCulled=false;for(let n=0;n<46;n++)pts.push([(h()-.5)*10,h()*3.6,(h()-.5)*7.4,h()*9]);a.add(nuee)
- vie90[i].push(t=>{pts.forEach(([x,y,z,p],n)=>{o.position.set(x+.3*Math.sin(t*.5+p),(y+t*(jade?.09:.24))%3.7+.15,z+.3*Math.cos(t*.4+p));o.scale.setScalar(.025+.017*Math.sin(t*2+p));o.updateMatrix();nuee.setMatrixAt(n,o.matrix)});nuee.instanceMatrix.needsUpdate=true})
+ vie90[cle].push(t=>{pts.forEach(([x,y,z,p],n)=>{o.position.set(x+.3*Math.sin(t*.5+p),(y+t*(jade?.09:.24))%3.7+.15,z+.3*Math.cos(t*.4+p));o.scale.setScalar(.025+.017*Math.sin(t*2+p));o.updateMatrix();nuee.setMatrixAt(n,o.matrix)});nuee.instanceMatrix.needsUpdate=true})
  batch(f)
 }
 const gem90=new T.CylinderGeometry(0,.5,.34,6).translate(0,.33,0);{let bas=new T.CylinderGeometry(.5,.4,.66,6).translate(0,-.17,0),h=gem90.toNonIndexed(),b=bas.toNonIndexed();for(let k of ['position','normal','uv']){let u=h.attributes[k],v=b.attributes[k],t=new Float32Array(u.array.length+v.array.length);t.set(u.array);t.set(v.array,u.array.length);gem90.setAttribute(k,new T.BufferAttribute(t,u.itemSize))}gem90.setIndex([...Array(gem90.attributes.position.count).keys()]);gem90.clearGroups();gem90.computeVertexNormals()}
 function souffle90(){
- if(room!==11&&room!==12||battle||!indoor?.visible||room===11&&monde72.porte)return
- let t=opts.fx===false?0:tick;for(let f of vie90[room])f(t)
+ if(!antre98()||battle||!indoor?.visible)return
+ let t=opts.fx===false?0:tick;for(let f of vie90[cle98()])f(t)
  for(let [m,force,n] of lueurs90)m.emissiveIntensity=force*(1+.18*Math.sin(t*1.6+n))
 }
 function furnish(a,i,c){
@@ -8804,32 +8834,11 @@ const monde72=(()=>{
   if(!porte)return null
   let a=porte
   if(a.room)return a.room
-  let root=group(scene),g=group(root),t=a.i?'#936352':'#4e556b'
-  B(g,t,0,-.16,0,10,.32,9);L(g,t,0,-.68,0,12,1.3,10.6);for(let n=-5;n<=5;n++){L(g,t,n,-.29,4.2,1.55,.65,1.54);L(g,t,n,-.5,-4,1.78,1.08,1.8)}
-  for(let j=-6;j<=6;j++){
-   L(g,t,j,1.27,-3.47,2.01,3.8+Math.cos(j),2.64)
-   let size=1.5+Math.cos(j*2.7);L(g,t,j,.15,-2.02,.82,.59,.79);K(g,a.color,j,.16+size*.46,-2.02,.49,size,.61).rotation.z=.34*Math.sin(j)
-  }
-  for(let s of [-1,1])for(let n=0;n<6;n++){
-   L(g,t,s*(3.92+.19*Math.sin(n)),.57,n-2.36,2.12,2.98-n*.33,2.19)
-   for(let j=0;j<3;j++)K(g,a.color,s*(2.94+.14*j),.59,n-2.38,.29,1.37-j*.26,.32).rotation.z=s*.32
-  }
-  for(let n=0;n<10;n++)L(g,'#baa58d',.25*Math.sin(n*2),.016,3.96-n*.49,.78,.05,.38)
-  C(g,'#54404f',0,.31,-1.37,1.21,.6,1.21);K(g,a.color,0,1.07,-1.37,.74,1.49,.78)
-  
-  for(let n=0;n<12;n++){
-   let x=Math.sin(n*2.39),z=Math.cos(n*2.39)
-   L(g,t,1.16*x,.08,-1.37+.66*z,.44,.27,.39)
-   if(n%2)K(g,a.color,1.18*x,.36,-1.37+.71*z,.24,.63,.24).rotation.z=-x*.4
-  }
-  for(let s of [-1,1])for(let n=0;n<6;n++)L(g,t,s*(3.99+n*.21),.09,3.8,.86,.61,.92)
-  B(g,gold,0,.033,4,2,.05,.8);batch(g)
-  let lamp=new T.PointLight(a.color,5,7);lamp.position.set(0,1.9,-1);root.add(lamp)
-  return a.room=root
+  {let root=group(scene);antre90(root,11,variantes98[a.i]);return a.room=root}
  }
  function service(){
   const p=porte,key='grotte72:'+p.i,i=p.i?34:32
-  handlers=[];show(p.name,'<p>Un reflet traverse la roche. '+names[i]+' veille sur ce filon.</p>'+btn('Récolter un cristal',()=>{closeUI();collect(key,'Cristal',1)})+btn('Rencontrer '+names[i],()=>{closeUI();fight(i)},'green'))
+  handlers=[];lieu94(p.name,'UN FILON CACHÉ',p.i?'L’ambre coule comme du miel le long des parois.':'La brume étouffe tes pas. Quelque chose scintille.',[['Cristal','Récolter un cristal','Le filon se reforme en une minute et demie',()=>{closeUI();collect(key,'Cristal',1)},'fort94'],[portrait(creature(i),44),'Rencontrer '+names[i],'Élément '+arts74.noms[arts74.type(creature(i))]+' · veille sur ce filon',()=>{closeUI();fight(i)}]],'',p.i?'#a5622a':'#4a4f86')
  }
  function dehors(){
   if(!porte)return
