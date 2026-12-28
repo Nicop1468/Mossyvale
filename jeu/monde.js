@@ -1079,6 +1079,23 @@ function batch54(p,size){
 }
 // Personnages et créatures : mêmes formes, contours lisses.
 const lisses110=new Map([[ball,new T.SphereGeometry(.5,22,16)],[mini91,new T.SphereGeometry(.5,14,10)],[tube,new T.CylinderGeometry(.5,.5,1,36)],[cone,new T.CylinderGeometry(.09,.5,1,26)]])
+// Un personnage : une seule matière teintée par pièce, et des membres d'un seul bloc.
+const blanc110=new T.MeshStandardMaterial({roughness:.92}),blancV110=new T.MeshStandardMaterial({roughness:.92,vertexColors:true}),sombres110=new Set(['26262d','553636','382538','1b1b22'])
+function assembler110(p){
+ p.updateWorldMatrix(true,true);let inv=p.matrixWorld.clone().invert(),bins={}
+ p.traverse(a=>{if(!a.isMesh)return;let m=a.material,h=m.color?.getHexString(),uni=m.isMeshStandardMaterial&&!m.map&&!m.transparent&&m.roughness===.92&&m.emissive.getHex()===0&&!sombres110.has(h);(bins[a.geometry.id+'-'+(uni?'u':m.id)]??={uni,l:[]}).l.push(a)})
+ p.clear()
+ for(let {uni,l} of Object.values(bins)){let a=l[0],m=new T.InstancedMesh(a.geometry,uni?blanc110:a.material,l.length);l.forEach((v,i)=>{m.setMatrixAt(i,inv.clone().multiply(v.matrixWorld));if(uni)m.setColorAt(i,v.material.color)});m.castShadow=m.receiveShadow=true;p.add(m)}
+}
+function membre110(g){
+ let l=g.children.filter(o=>o.isMesh);if(l.length<2)return
+ let P=[],N=[],K=[],I=[],b=0,v=new T.Vector3(),nm=new T.Matrix3()
+ for(let o of l){o.updateMatrix();nm.getNormalMatrix(o.matrix);let a=o.geometry.attributes,c=o.material.color,ix=o.geometry.index
+  for(let i=0;i<a.position.count;i++){v.fromBufferAttribute(a.position,i).applyMatrix4(o.matrix);P.push(v.x,v.y,v.z);v.fromBufferAttribute(a.normal,i).applyMatrix3(nm).normalize();N.push(v.x,v.y,v.z);K.push(c.r,c.g,c.b)}
+  let n=ix?ix.count:a.position.count;for(let i=0;i<n;i++)I.push(b+(ix?ix.getX(i):i));b+=a.position.count;g.remove(o)}
+ let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(P,3));geo.setAttribute('normal',new T.Float32BufferAttribute(N,3));geo.setAttribute('color',new T.Float32BufferAttribute(K,3));geo.setIndex(I)
+ let m=new T.Mesh(geo,blancV110);m.castShadow=m.receiveShadow=true;g.add(m)
+}
 function lisser110(p){p.traverse(a=>{let g=a.isMesh&&lisses110.get(a.geometry);if(g)a.geometry=g});return p}
 function batch(p){p.updateWorldMatrix(true,true);let inv=p.matrixWorld.clone().invert(),bins={}
 p.traverse(a=>{if(a.isMesh)(bins[a.geometry.id+'-'+a.material.id]??=[]).push(a)})
@@ -1206,7 +1223,7 @@ if(i==10)for(let s of [-1,1]){O(a,gold,s*.52,.55,-.14,.36,.77,.21).rotation.z=-s
 if(i==11)for(let j=-1;j<2;j++)O(a,white,j*.21,.92,0,.44,.32,.5)
 if(i==12)for(let s of [-1,1])for(let j=0;j<4;j++)O(a,j%2?gold:accent,s*(.5+.079*j),.44+.162*j,-.22,.19,.56,.28).rotation.z=-s*(1.34-j*.26)
 if(i==7)for(let k=0;k<12;k++)O(a,accent,.49*Math.sin(k*.524),.55+.49*Math.cos(k*.524),-.13,.37,.36,.31)
-lisser110(a);batch(a);rig35(a,false);return a}
+lisser110(a);assembler110(a);rig35(a,false);return a}
 // 0.91 · Une allure par habitant : teint, coiffure, couvre-chef et accessoires.
 const allures91={
  lise:{peau:'#ffcfa3',cheveux:'#c4632f',meche:'#d9783a',coiffe:'paille',nattes:1,tablier:'#fff3d6',fleur:'#e8574a'},
@@ -1245,14 +1262,14 @@ const rond91=new T.TorusGeometry(.098,.016,6,16)
 function person(p,c,hat,nom){let root=group(p),a=group(root),q=typeof nom==='object'?nom:allures91[nom]||{},sac=!nom||nom.sac,paille=!q.coiffe||q.coiffe==='classique',peau=q.peau||'#ffca99',k=q.cheveux||dark
 outfit(a,c,q);for(let s of [-1,1]){O(a,white,s*.15-.012,1.03,.389,.036,.04,.024);O(a,cream,s*.174,.515,.249,.062,.062,.051);if(sac)B(a,wood,s*.232,.636,-.257,.065,.37,.09);if(sac)O(a,gold,s*.23,.68,-.31,.068,.07,.044)};if(paille&&!allures91[nom])O(a,gold,.36,1.462,.337,.084,.085,.064);K(a,c,0,.56,0,.76,.76,.57);O(a,peau,0,1,0,.82,.79,.78);O(a,k,0,1.12,-.08,.88,.79,.78);if(sac)B(a,wood,0,.65,-.27,.52,.52,.26)
 for(let s of [-1,1]){O(a,dark,s*.15,1,.36,.076,.118,.061);O(a,'#f18977',s*.23,.91,.31,.112,.064,.06);O(a,k,s*.32,1.15,.187,.21,.33,.23)}
-if(q.coiffe)coiffer91(a,c,hat,q);if(paille){C(a,hat,0,1.345,0,1.15,.071,1.11);O(a,hat,0,1.4,0,.84,.48,.82);C(a,c,0,1.422,0,.861,.101,.84);O(a,white,.36,1.45,.254,.19,.18,.18)}q.plus?.(a);lisser110(a);batch(a)
+if(q.coiffe)coiffer91(a,c,hat,q);if(paille){C(a,hat,0,1.345,0,1.15,.071,1.11);O(a,hat,0,1.4,0,.84,.48,.82);C(a,c,0,1.422,0,.861,.101,.84);O(a,white,.36,1.45,.254,.19,.18,.18)}q.plus?.(a);lisser110(a);assembler110(a)
 rig35(a,true);let ribbon35=scarf35(a);let limbs=[]
 for(let s of [-1,1]){
 let arm=group(root,s*.311,.735,0),leg=group(root,s*.15,.35,0)
 O(arm,q.manches||c,0,-.087,0,.225,.245,.224);O(arm,q.gants||peau,0,-.241,.026,.186,.213,.197)
 C(leg,q.pantalon||'#54445b',0,-.115,0,.18,.234,.18);O(leg,q.bottes||dark,0,-.235,.046,.242,.226,.35);B(leg,'#c88a50',0,-.307,.053,.19,.051,.28)
 limbs.push({s,arm,leg})}
-root.userData={a,limbs,ribbon35,phase:0};for(let l of limbs){lisser110(l.arm);lisser110(l.leg)}return root}
+root.userData={a,limbs,ribbon35,phase:0};for(let l of limbs){lisser110(l.arm);lisser110(l.leg);membre110(l.arm);membre110(l.leg)}return root}
 function turnTo(a,x,z,dt){let r=Math.atan2(x,z)-a.rotation.y;a.rotation.y+=Math.atan2(Math.sin(r),Math.cos(r))*Math.min(1,dt*14)}
 function stride(root,dt,speed,cycle=false){step35(root,dt,speed,cycle)}
 
@@ -1971,7 +1988,7 @@ reflectionTime=waterClock.value
 let m=c===eye?mirrorEye:mirrorTop,d=new T.Vector3();c.getWorldDirection(d);d.y=-d.y
 m.projectionMatrix.copy(c.projectionMatrix);m.position.copy(c.position);m.position.y=.154-c.position.y;m.up.set(0,-1,0);m.lookAt(d.add(m.position));m.updateMatrixWorld();mirrorVP.multiplyMatrices(m.projectionMatrix,m.matrixWorldInverse);if(m.isPerspectiveCamera)oblique110(m)
 let prev=R.getRenderTarget(),auto=R.shadowMap.autoUpdate
-if(lens34)lens34.current.visible=false;lake.visible=false;if(lakeSurface50)lakeSurface50.visible=false;R.shadowMap.autoUpdate=false;R.setRenderTarget(mirrorTarget);let pluieVisible=rain.visible;rain.visible=false;R.render(scene,m);rain.visible=pluieVisible;R.setRenderTarget(prev);R.shadowMap.autoUpdate=auto;lake.visible=true;if(lakeSurface50)lakeSurface50.visible=true;if(lens34)lens34.current.visible=true}
+if(lens34)lens34.current.visible=false;lake.visible=false;if(lakeSurface50)lakeSurface50.visible=false;R.shadowMap.autoUpdate=false;R.setRenderTarget(mirrorTarget);let pluieVisible=rain.visible;rain.visible=false;let foule110=globalThis.foule110g,vu110=foule110?.visible;if(foule110)foule110.visible=false;R.render(scene,m);rain.visible=pluieVisible;if(foule110)foule110.visible=vu110;R.setRenderTarget(prev);R.shadowMap.autoUpdate=auto;lake.visible=true;if(lakeSurface50)lakeSurface50.visible=true;if(lens34)lens34.current.visible=true}
 
 
 function bar(){ $('time').textContent='☀️  09 h 20  ·  Soleil';$('coins').textContent='🪙  60';$('place').textContent='🌱 Brindoux   ·   Niv. 3'}
@@ -2011,7 +2028,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('sensitivity',
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 1.6 · Nouvelle lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 1.6.1 · Nouvelle lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -2817,7 +2834,7 @@ sun.color.set('#ffa375').lerp(new T.Color('#ffe6bc'),light)
 sun.intensity=.32+1.84*light;sky.intensity=1.1+.65*light;sky.color.set('#737eef').lerp(new T.Color('#fffaff'),light);scene.background.set(room>=0?'#344d47':'#8fc5e9')
 lens34.light(hr,dusk,light);trail45.frame(hr,dusk);rain.update76(dt);climat77(dt,hr,dusk);lumiere82(hr,light);bourg83.frame(dt,light);bois85.frame();patine89(dt,light)
 if(tick>next){next=tick+.35;barUpdate()}
-let repos76=R.shadowMap.autoUpdate;if((performance.now()<pause76||patine89.skip)&&room<0&&sun.shadow.map)R.shadowMap.autoUpdate=false;camera(room<0?pos.x:0,room<0?pos.z:0);R.shadowMap.autoUpdate=repos76}
+let repos76=R.shadowMap.autoUpdate,frais110=performance.now()-(globalThis.ombre110||0)<26;if(!frais110)globalThis.ombre110=performance.now();globalThis.foule110g??=actors;if((frais110&&room<0&&!battle||performance.now()<pause76||patine89.skip)&&room<0&&sun.shadow.map)R.shadowMap.autoUpdate=false;camera(room<0?pos.x:0,room<0?pos.z:0);R.shadowMap.autoUpdate=repos76}
 // 0.8 : ambiance
 const D=new T.Object3D(),flat=new T.CircleGeometry(.5,12).rotateX(-Math.PI/2)
 const inst=(g,c,n,o=1)=>{let m=new T.InstancedMesh(g,new T.MeshStandardMaterial({color:c,transparent:o<1,opacity:o,depthWrite:o==1,roughness:o<1?.15:.9}),n);m.frustumCulled=false;world.add(m);return m}
@@ -2925,12 +2942,12 @@ plume:`float u=(vO.x+vO.z)*17.;float v=fract(vO.y*13.+vO.z*9.+.5*abs(sin(u*3.141
 tissu:`vec2 q110=vec2(vO.x+vO.z,vO.y)*92.;float net110=clamp(1.2-fwidth(q110.y)*1.6,0.,1.);float t=.985+net110*(.05*sin(q110.x*3.14159)+.045*sin(q110.y*3.14159))+.05*(vn(vO.xy*7.+vO.z*5.)-.5);`}
 const skins=new Map()
 function skin(root,kind){root.traverse(o=>{let m=o.material;if(!m?.isMeshStandardMaterial||m.userData.coat)return
-let k=kind+m.color.getHexString(),n=skins.get(k)
+let k=kind+m.color.getHexString()+(m.vertexColors?'v':''),n=skins.get(k)
 if(!n){n=m.clone();n.userData={coat:kind}
 if(!['26262d','553636','382538','1b1b22'].includes(m.color.getHexString())){n.onBeforeCompile=sh=>{sh.vertexShader='varying vec3 vO;\n'+sh.vertexShader.replace('#include <fog_vertex>','#include <fog_vertex>\nvO=transformed*vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));')
 sh.fragmentShader=noiseGLSL.replace('varying vec3 vW;','varying vec3 vO;')+'\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{'+coats[kind]+'diffuseColor.rgb*=t;}').replace('#include <opaque_fragment>','float bord110=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),2.6);outgoingLight+=(diffuseColor.rgb*.75+vec3(.1,.085,.06))*bord110*.62*clamp(.35+.65*normal.y+.3,0.,1.);\n#include <opaque_fragment>')}
 n.customProgramCacheKey=()=>'coat'+kind}skins.set(k,n)}o.material=n})}
-const basePet=pet;pet=function(...args){let a=basePet(...args);skin(a,'pelage');return a}
+const basePet=pet;pet=function(...args){let a=basePet(...args);skin(a,'pelage');globalThis.fusion110pret?.(a);return a}
 skin(buddy,'pelage');walkers.forEach(w=>skin(w.obj,w.npc?'tissu':'pelage'));skin(hero,'tissu')
 const tails=[]
 for(let m of animals){skin(m.root,m.kind==1?'laine':m.kind==0?'pelage':'plume')

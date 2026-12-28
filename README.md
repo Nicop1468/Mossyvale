@@ -15,6 +15,7 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `jeu/oeufs.js` | Nids, nurserie, couveuse et éclosion |
 | `jeu/compagnon.js` | Vie avec le compagnon : trouvailles, jeux, monture |
 | `jeu/lumiere.js` | Rendu final : ombres douces, halo, couleurs, préparation au démarrage |
+| `jeu/fusion.js` | Décor fixe fusionné, pour la fluidité |
 | `jeu/nature.js` | Sol détaillé et herbe dense |
 | `jeu/sons.js` | Musiques, cris et jingles |
 | `jeu/illustrations.js` | Images de paysage intégrées |

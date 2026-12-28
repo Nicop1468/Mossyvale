@@ -26,12 +26,14 @@ const lumiere110=(()=>{
  }`)
  const flouAo=passe({img:null,prof:null,pas:new T.Vector2()},`uniform sampler2D img,prof;uniform vec2 pas;
  void main(){float z=texture2D(prof,v).x,s=texture2D(img,v).x,w=1.;for(int i=-3;i<=3;i++){if(i==0)continue;vec2 u=v+pas*float(i);float k=exp(-abs(texture2D(prof,u).x-z)*2400.);s+=texture2D(img,u).x*k;w+=k;}gl_FragColor=vec4(vec3(s/w),1.);}`)
- const vif=passe({img:null,pas:new T.Vector2()},`uniform sampler2D img;uniform vec2 pas;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,i==0||i==2?-1.:1.);vec3 k=min(texture2D(img,v+o*pas).rgb,vec3(4.));c+=k*.25;}float l=max(c.r,max(c.g,c.b)),g=max(0.,l-1.02);gl_FragColor=vec4(c*g/max(l,.001)*1.25,1.);}`)
+ const vif=passe({img:null,pas:new T.Vector2()},`uniform sampler2D img;uniform vec2 pas;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,i==0||i==2?-1.:1.);vec3 k=texture2D(img,v+o*pas).rgb;if(k.x+k.y+k.z<=0.||!(k.x+k.y+k.z<60.))k=vec3(0.);c+=min(k,vec3(4.))*.25;}float l=max(c.r,max(c.g,c.b)),g=max(0.,l-1.02);gl_FragColor=vec4(c*g/max(l,.001)*1.25,1.);}`)
  const bas=passe({img:null,pas:new T.Vector2()},`uniform sampler2D img;uniform vec2 pas;void main(){vec3 c=texture2D(img,v).rgb*.25;c+=(texture2D(img,v+pas*vec2(1.,1.)).rgb+texture2D(img,v+pas*vec2(-1.,1.)).rgb+texture2D(img,v+pas*vec2(1.,-1.)).rgb+texture2D(img,v-pas).rgb)*.1875;gl_FragColor=vec4(c,1.);}`)
  const haut=passe({img:null,pas:new T.Vector2(),force:1},`uniform sampler2D img;uniform vec2 pas;uniform float force;void main(){vec3 c=vec3(0.);for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)c+=texture2D(img,v+pas*vec2(x,y)).rgb*(x==0&&y==0?.25:x==0||y==0?.125:.0625);gl_FragColor=vec4(c*force,1.);}`);haut.blending=T.AdditiveBlending;haut.transparent=true
  const fin=passe({img:null,halo:null,omb:null,ao1:0,nuit:0,pluie:0,grain:0,vig:1},`uniform sampler2D img,halo,omb;uniform float ao1,nuit,pluie,grain,vig;
  void main(){
-  vec3 c=max(texture2D(img,v).rgb,0.);
+  vec3 c=texture2D(img,v).rgb;
+  if(!(c.r+c.g+c.b<99.)||c.r+c.g+c.b<.0001){vec2 px=1./vec2(textureSize(img,0));vec3 s=vec3(0.);float w=0.;for(int i=0;i<4;i++){vec3 q=texture2D(img,v+px*vec2(i<2?float(i)*4.-2.:0.,i<2?0.:float(i)*4.-10.)).rgb;if(q.r+q.g+q.b<99.){s+=q;w+=1.;}}c=w>0.?s/w:vec3(0.);}
+  c=max(c,0.);
   if(ao1>.5){float a=texture2D(omb,v).x;float l=dot(c,vec3(.3,.59,.11));c*=mix(mix(vec3(.55,.47,.58),vec3(1.),a),vec3(1.),smoothstep(.75,1.3,l)*.6);}
   c+=texture2D(halo,v).rgb*(.34+.3*nuit);
   vec3 h=max(c-.82,0.);c=min(c,.82)+.2*(1.-exp(-h/.2));
