@@ -186,8 +186,8 @@ const lumiere110=(()=>{
   try{
    let petit=new T.WebGLRenderTarget(48,48,{type:T.HalfFloatType});petit.isXRRenderTarget=true;petit.texture.colorSpace=T.SRGBColorSpace
    let l=[];scene.traverseVisible(o=>{if(o.isMesh||o.isPoints||o.isSprite)l.push(o)});let caches=l.map(o=>o.frustumCulled),masques=l.map(o=>o.layers.mask),n=8,auto=R.shadowMap.autoUpdate
-   for(let o of l){o.frustumCulled=false;o.layers.mask=2}let c=cameras[0].clone();c.layers.set(1);c.layers.enable(1)
-   for(let k=0;k<n;k++){let a=Math.floor(l.length*k/n),b=Math.floor(l.length*(k+1)/n);for(let i=0;i<l.length;i++)l[i].layers.mask=i>=a&&i<b?2:4;R.shadowMap.autoUpdate=false;R.setRenderTarget(petit);R.render(scene,c);R.setRenderTarget(null);avance?.(.95+.05*(k+1)/n);await pause()}
+   for(let o of l){o.frustumCulled=false;o.layers.mask=2}let c=cameras[0].clone();c.layers.mask=3
+   for(let k=0;k<n;k++){let a=Math.floor(l.length*k/n),b=Math.floor(l.length*(k+1)/n);for(let i=0;i<l.length;i++)l[i].layers.mask=i>=a&&i<b?2:4;R.shadowMap.autoUpdate=k===n-1;R.setRenderTarget(petit);R.render(scene,c);R.setRenderTarget(null);avance?.(.95+.05*(k+1)/n);await pause()}
    l.forEach((o,i)=>{o.frustumCulled=caches[i];o.layers.mask=masques[i]});R.shadowMap.autoUpdate=auto;petit.dispose()
   }catch(e){console.warn(e)}
   etat.pret=true

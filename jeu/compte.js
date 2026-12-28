@@ -979,7 +979,7 @@ const cloud25=(()=>{
   try{globalThis.bilan110=fusion110.tout();globalThis.fusion110pret=fusion110.alleger;for(let w of walkers)fusion110.alleger(w.obj);fusion110.alleger(hero);fusion110.alleger(buddy)}catch(e){console.warn(e)}
   avancer(.55);await souffler();await lumiere110.prechauffer(R,scene,[eye,cam],v=>avancer(.55+.4*v))
   // Les premières images se dessinent derrière l'écran de chargement.
-  for(let i=0;i<3;i++)await souffler();avancer(1);await souffler()
+  for(let i=0,ok=0,d=performance.now();i<60&&ok<3&&performance.now()-d<4000;i++){let t=performance.now();await souffler();ok=performance.now()-t<75?ok+1:0}avancer(1);await souffler()
   walk=walk27(uid?db:null);if(uid)friends26(db);el('door25').remove()
  }
  el('guest25').onclick=()=>{if(!busy){uid='';loaded=null;boot()}}
