@@ -1,0 +1,13 @@
+# Mossyvale — Les Gardiens de la Vallée
+
+Jeu : https://nicop1468.github.io/Mossyvale/
+
+| Fichier | Contenu |
+| --- | --- |
+| `index.html` | Page, écran de connexion et petits styles |
+| `jeu/monde.js` | Le jeu : monde 3D, créatures, combats, quêtes, menus |
+| `jeu/compte.js` | Connexion, sauvegarde en ligne, amis, visites, mises à jour |
+| `jeu/illustrations.js` | Images de paysage intégrées |
+| `style/theme.css` | Thème principal, polices et portraits |
+| `lib/` | Three.js et Supabase |
+| `outils/preparer.py` | À lancer avant chaque envoi : numéro de version et empreintes des fichiers |
