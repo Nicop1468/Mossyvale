@@ -22,8 +22,8 @@ const avis110=(()=>{
   }catch{msg('Envoi impossible. Ton texte est gardé, réessaie dans un instant.')}finally{envoi=false}
  }
  let n=0,t0=performance.now(),val=0;boucles99.push(()=>{n++;let t=performance.now();if(t-t0>2000){val=n*1000/(t-t0);n=0;t0=t}});const ips=()=>val
- // Soutenir : le jeu reste gratuit. Passer DONS à true une fois les dons activés sur itch.io.
- const DONS=false,PAGE='https://mossyvale.itch.io/mossyvale',aller=u=>{window.open(u,'_blank','noopener');msg('Page ouverte dans un nouvel onglet.')}
+ // Soutenir : le jeu reste gratuit. DONS à false retire le bouton de don.
+ const DONS=true,PAGE='https://mossyvale.itch.io/mossyvale',aller=u=>{window.open(u,'_blank','noopener');msg('Page ouverte dans un nouvel onglet.')}
  function soutenir(){
   handlers=[]
   show('Soutenir le jeu','<p>'+(DONS?'Mossyvale est gratuit, sans pub, et le restera. Un don aide à le faire grandir, mais ne donne aucun avantage dans le jeu.':'Mossyvale est gratuit, sans pub, et le restera. Un petit geste l’aide déjà beaucoup.')+'</p><div class="choix110">'+(DONS?btn('💛 Faire un don',()=>aller(PAGE+'/donate'),'green'):'')+btn('⭐ Suivre le jeu et commenter sur itch.io',()=>aller(PAGE),DONS?'':'green')+btn('🔗 Copier le lien pour un ami',copier)+btn('💬 Donner mon avis',dessiner)+'</div>','soutien110')
