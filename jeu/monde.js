@@ -1881,7 +1881,7 @@ globalThis.ciel110=()=>{
  lumiere110.ciel.maj(R,scene,(room>=0?'in'+Math.round(j*3):battle?'co':Math.floor(m/36)+'-'+S.sky+'-'+season()),u=>{
   if(room>=0){u.haut.value.set('#d9b98f');u.bord.value.set('#b98d62');u.sol.value.set('#7d5434');u.astre.value.set('#ffd9a0').multiplyScalar(.35);u.dir.value.set(-.4,.7,-.5).normalize();u.force.value=.22+.2*j;return}
   u.haut.value.set('#101b46').lerp(couleur111.set(pl?'#8296a4':'#4f97de'),j);u.bord.value.set('#2b3560').lerp(couleur111.set(pl?'#b3bfc4':'#cfe8f2'),j).lerp(couleur111.set('#ff9a63'),cr*.75);u.sol.value.set('#141c22').lerp(couleur111.set(season()===3?'#b9c8d6':'#6f8a48'),j);u.astre.value.set('#8fa6ff').multiplyScalar(.12).lerp(couleur111.set(cr>.2?'#ffb070':'#fff0d0'),j);if(pl)u.astre.value.multiplyScalar(.08);u.dir.value.set(-.5+1*cr,.95-.6*cr,.38).normalize();u.force.value=.34+.12*j})}
-function ambiance110(){let m=S.clock%1440,dehors=room<0&&!battle,cr=globalThis.dusk||0,ex=dehors&&!intro&&S.sky!==2;return {soleil:sun,rais:room>=0?0:battle?0:ex?.2+.4*cr:.05,couleur:couleur110.set('#fff0cf').lerp(couleur111.set('#ff9e5c'),cr*.8).multiplyScalar(clamp(sun.intensity/2,.08,1)),file:opts.mouvement!==false&&first&&dehors&&!intro&&!rowing48?.55:0,heros:tp?eye.position.distanceTo(pos):0,chaud:dehors?cr:room>=0?.35:0,nuit:room<0&&!battle?clamp((.55-sun.intensity/2.1)*2,0,1):0,pluie:room<0&&S.sky===2?1:0}}
+function ambiance110(){let m=S.clock%1440,dehors=room<0&&!battle,cr=globalThis.dusk||0,ex=dehors&&!intro&&S.sky!==2;return {soleil:sun,rais:room>=0?0:battle?0:ex?.1+.45*cr:.04,couleur:couleur110.set('#fff0cf').lerp(couleur111.set('#ff9e5c'),cr*.8).multiplyScalar(clamp(sun.intensity/2,.08,1)),file:opts.mouvement!==false&&first&&dehors&&!intro&&!rowing48?.55:0,heros:tp?eye.position.distanceTo(pos):0,chaud:dehors?cr:room>=0?.35:0,nuit:room<0&&!battle?clamp((.55-sun.intensity/2.1)*2,0,1):0,pluie:room<0&&S.sky===2?1:0}}
 function aimAt(ray,p){
 if(room>=0){
 if(p&&p.z>=3.29||ray.ray.direction.z>.6&&Math.abs(ray.ray.direction.x)<.54)return go(0,4,itemIn(0,4,'Sortir',leave,1.35))
@@ -2058,7 +2058,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('sensitivity',
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.1 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.1.1 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
