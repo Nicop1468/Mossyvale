@@ -53,8 +53,8 @@ const lumiere110=(()=>{
  // Ombres douces : nettes au contact, plus floues à mesure que l'objet s'éloigne du sol.
  function ombresDouces(){let c=T.ShaderChunk.shadowmap_pars_fragment,a='#if defined( SHADOWMAP_TYPE_PCF )';if(!c.includes(a)||c.includes('ign110'))return;T.ShaderChunk.shadowmap_pars_fragment=c.replace(a,`#if defined( SHADOWMAP_TYPE_PCF )
    {vec2 px110=1./shadowMapSize;float ign110=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832,s110=0.,n110=0.;
-   for(int i=0;i<9;i++){float r=sqrt((float(i)+.5)/9.),t=float(i)*2.39996+ign110;float z=unpackRGBAToDepth(texture2D(shadowMap,shadowCoord.xy+vec2(cos(t),sin(t))*r*px110*9.));if(z<shadowCoord.z-.0006){s110+=z;n110+=1.;}}
-   if(n110<.5)shadow=1.;else{float w110=clamp((shadowCoord.z-s110/n110)*88.*12.,1.5,11.),o110=0.;for(int i=0;i<16;i++){float r=sqrt((float(i)+.5)/16.),t=float(i)*2.39996+ign110;o110+=texture2DCompare(shadowMap,shadowCoord.xy+vec2(cos(t),sin(t))*r*px110*w110,shadowCoord.z);}shadow=o110/16.;}}
+   for(int i=0;i<9;i++){float r=sqrt((float(i)+.5)/9.),t=float(i)*2.39996+ign110;float z=unpackRGBAToDepth(textureLod(shadowMap,shadowCoord.xy+vec2(cos(t),sin(t))*r*px110*9.,0.));if(z<shadowCoord.z-.0006){s110+=z;n110+=1.;}}
+   if(n110<.5)shadow=1.;else{float w110=clamp((shadowCoord.z-s110/n110)*88.*12.,1.5,11.),o110=0.;for(int i=0;i<16;i++){float r=sqrt((float(i)+.5)/16.),t=float(i)*2.39996+ign110;o110+=step(shadowCoord.z,unpackRGBAToDepth(textureLod(shadowMap,shadowCoord.xy+vec2(cos(t),sin(t))*r*px110*w110,0.)));}shadow=o110/16.;}}
   #elif defined( SHADOWMAP_TYPE_PCF_110 )`)}
  // Ciel HDR : la voûte éclaire et se reflète sur toutes les matières.
  const ciel=(()=>{let sc=new T.Scene(),m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,toneMapped:false,uniforms:{haut:{value:new T.Color()},bord:{value:new T.Color()},sol:{value:new T.Color()},astre:{value:new T.Color()},dir:{value:new T.Vector3(0,1,0)},force:{value:1}},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 d;uniform vec3 haut,bord,sol,astre,dir;uniform float force;
@@ -105,24 +105,24 @@ const lumiere110=(()=>{
  }`)
  // Flou d'objectif du mode photo : net sur le sujet, disques doux devant et derrière.
  const objectif=passe({img:null,prof:null,pas:new T.Vector2(),bords:new T.Vector2(),net:5,force:0},`uniform sampler2D img,prof;uniform vec2 pas,bords;uniform float net,force;
- float loin(vec2 u){float d=texture2D(prof,u).x;return bords.x*bords.y/(bords.y-d*(bords.y-bords.x));}
+ float loin(vec2 u){float d=textureLod(prof,u,0.).x;return bords.x*bords.y/(bords.y-d*(bords.y-bords.x));}
  float disque(float z){return clamp((abs(z-net)-.35)/max(z,.2)*force,0.,1.);}
  void main(){
   float z=loin(v),c=disque(z),w=1.;vec4 base=texture2D(img,v);vec3 s=min(base.rgb,vec3(6.));if(!(s.r+s.g+s.b<99.))s=vec3(0.);
-  for(int i=1;i<72;i++){float r=sqrt(float(i)/72.),a=float(i)*2.39996;vec2 u=v+vec2(cos(a),sin(a))*r*pas;float q=loin(u),k=disque(q);if(q>z)k=min(k,c*2.);vec3 p=min(texture2D(img,u).rgb,vec3(6.));if(!(p.r+p.g+p.b<99.))p=s/w;s+=mix(s/w,p,smoothstep(r-.12,r+.12,k));w+=1.;}
+  for(int i=1;i<72;i++){float r=sqrt(float(i)/72.),a=float(i)*2.39996;vec2 u=v+vec2(cos(a),sin(a))*r*pas;float q=loin(u),k=disque(q);if(q>z)k=min(k,c*2.);vec3 p=min(textureLod(img,u,0.).rgb,vec3(6.));if(!(p.r+p.g+p.b<99.))p=s/w;s+=mix(s/w,p,smoothstep(r-.12,r+.12,k));w+=1.;}
   gl_FragColor=vec4(s/w,base.a);
  }`)
  // Lumière volumétrique : on suit chaque rayon de vue dans la carte d'ombre du soleil.
  const rais=passe({prof:null,ombre:null,inv:new T.Matrix4(),cam:new T.Matrix4(),sol:new T.Matrix4(),dir:new T.Vector3()},`#include <packing>
  uniform sampler2D prof,ombre;uniform mat4 inv,cam,sol;uniform vec3 dir;
  void main(){vec4 p=inv*vec4(vec3(v,texture2D(prof,v).x)*2.-1.,1.);vec3 q=p.xyz/p.w;float l=min(length(q),19.);vec3 o=cam[3].xyz,r=normalize(mat3(cam)*q);
- float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),s=0.;for(int i=0;i<22;i++){vec3 w=o+r*l*(float(i)+j)/22.;vec4 h=sol*vec4(w,1.);vec3 u=h.xyz/h.w;float e=u.x<0.||u.x>1.||u.y<0.||u.y>1.||u.z>1.?.75:step(u.z-.0012,unpackRGBAToDepth(texture2D(ombre,u.xy)));s+=e*exp(-max(0.,w.y-1.)*.16);}
+ float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),s=0.;for(int i=0;i<22;i++){vec3 w=o+r*l*(float(i)+j)/22.;vec4 h=sol*vec4(w,1.);vec3 u=h.xyz/h.w;float e=u.x<0.||u.x>1.||u.y<0.||u.y>1.||u.z>1.?.75:step(u.z-.0012,unpackRGBAToDepth(textureLod(ombre,u.xy,0.)));s+=e*exp(-max(0.,w.y-1.)*.16);}
  float g=.62,c=dot(r,dir),ph=(1.-g*g)/pow(1.+g*g-2.*g*c,1.5)*.42+.16;gl_FragColor=vec4(vec3(min(1.,s/22.*l/19.*ph*1.15)),1.);}`)
  // Flou de mouvement : seulement le décor, jamais le héros.
  const file=passe({img:null,prof:null,inv:new T.Matrix4(),avant:new T.Matrix4(),force:1,heros:4},`uniform sampler2D img,prof;uniform mat4 inv,avant;uniform float force,heros;
  void main(){float z=texture2D(prof,v).x;vec4 w=inv*vec4(vec3(v,z)*2.-1.,1.);w/=w.w;vec4 a=avant*w;vec4 base=texture2D(img,v);vec2 d=(v-(a.xy/a.w*.5+.5))*force;float l=length(d);if(l>.028)d*=.028/l;
  vec4 c0=inv*vec4(0.,0.,-1.,1.);float loin=smoothstep(heros+.7,heros+3.,distance(c0.xyz/c0.w,w.xyz));d*=loin;if(l*loin<.0009){gl_FragColor=base;return;}
- vec3 s=base.rgb;float n=1.,j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;for(int i=-4;i<=4;i++){if(i==0)continue;vec3 c=texture2D(img,v+d*(float(i)+j)/8.).rgb;if(c.r+c.g+c.b<99.){s+=c;n+=1.;}}gl_FragColor=vec4(s/n,base.a);}`)
+ vec3 s=base.rgb;float n=1.,j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;for(int i=-4;i<=4;i++){if(i==0)continue;vec3 c=textureLod(img,v+d*(float(i)+j)/8.,0.).rgb;if(c.r+c.g+c.b<99.){s+=c;n+=1.;}}gl_FragColor=vec4(s/n,base.a);}`)
  const vpA=new T.Matrix4(),vpB=new T.Matrix4(),vInv=new T.Matrix4();let vpT=0,vpC=null
  let net=null,vite=null
  let rt=null,demi=[],niveaux=[],taille=new T.Vector2(),fond=new T.Color(),lentes=0,mes=0,t0=0
@@ -173,7 +173,15 @@ const lumiere110=(()=>{
  async function prechauffer(R,scene,cameras,avance){
   R.debug.checkShaderErrors=!!globalThis.verif110
   try{let g=R.getContext(),e=g.getExtension('WEBGL_debug_renderer_info'),n=e?String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)):'';if(/intel(?!.*arc)|iris|uhd|mali|adreno|swiftshader|basic render|llvmpipe|radeon\(tm\) (graphics|vega|r[2-7])/i.test(n)&&!globalThis.fort110)regler(1);else{ombresDouces();ciel.activer();mirrorTarget.setSize(1024,640);globalThis.ciel110?.()}}catch(e){console.warn(e)}
-  try{await Promise.race([(async()=>{let lots=preparables(scene);for(let c of cameras)await R.compileAsync(scene,c);remettre(lots)})(),new Promise(ok=>setTimeout(ok,25000))])}catch(e){console.warn(e)}
+  // Par petits lots, pour que la page reste vivante ; un seul exemplaire de chaque matière suffit.
+  const pause=()=>new Promise(ok=>{let c=new MessageChannel();c.port1.onmessage=ok;c.port2.postMessage(0)}),lots=preparables(scene),vus=new Set(),uniques=[]
+  try{
+   scene.traverse(o=>{let m=o.material;if(!m)return;for(let v of Array.isArray(m)?m:[m]){let a=o.geometry?.attributes||{},k=[v.uuid,o.isInstancedMesh,!!o.instanceColor,o.receiveShadow,o.isSkinnedMesh,!!a.color,!!a.tangent,!!a.uv,o.isPoints,o.isLine].join();if(vus.has(k))continue;vus.add(k);uniques.push(o)}})
+   let t=performance.now();for(let i=0;i<uniques.length;i+=5){let l=uniques.slice(i,i+5);R.compile({traverse:f=>l.forEach(f),traverseVisible(){}},cameras[0],scene);if(performance.now()-t>9){avance?.(.6*i/uniques.length);await pause();t=performance.now()}}
+   // On attend que la carte graphique ait vraiment fini, sans jamais la bloquer.
+   let ext=R.getContext().getExtension('KHR_parallel_shader_compile'),g=R.getContext();if(ext){let fin=performance.now()+25000,p=R.info.programs.map(p=>p.program),n=p.length;while(p.length&&performance.now()<fin){p=p.filter(q=>!g.getProgramParameter(q,ext.COMPLETION_STATUS_KHR));avance?.(.6+.35*(1-p.length/n));if(p.length)await new Promise(ok=>setTimeout(ok,30))}}
+  }catch(e){console.warn(e)}
+  remettre(lots)
   etat.pret=true
  }
  return {rendre,prechauffer,etat,choisi,vider,trou,trouB,ciel,relief}

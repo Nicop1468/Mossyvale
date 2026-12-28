@@ -719,7 +719,7 @@ function visitorBook33(db){
  door.insertAdjacentHTML('afterbegin',scene+'<div id="brand41"><div class="twig41">❧</div><h1>Mossyvale</h1><p>Les Gardiens de la Vallée</p></div>')
  let form=document.getElementById('login25')
  form.insertAdjacentHTML('afterbegin','<div class="head41"><span>❦</span><strong>Bienvenue dans la vallée</strong></div>')
- door.insertAdjacentHTML('beforeend','<div id="arrival41" role="status" hidden><div>❧</div><b>En route pour Mossyvale…</b><i></i></div>')
+ door.insertAdjacentHTML('beforeend','<div id="arrival41" role="status" hidden><div>❧</div><b>En route pour Mossyvale…</b><i><u></u></i><small></small></div>')
 })()
 
 // Groupe de test limité aux onglets invités de cette origine.
@@ -971,12 +971,15 @@ const cloud25=(()=>{
  async function boot(){
   if(started)return
   started=true;busy=true;form.reset();el('arrival41').hidden=false;form.inert=true
-  await new Promise(resolve=>setTimeout(resolve,matchMedia('(prefers-reduced-motion: reduce)').matches?20:650))
-  try{for(let page of [el('game25'),...document.querySelectorAll('link[data-suite]')])await new Promise((ok,ko)=>{let script=document.createElement('script');script.src=page.href;script.onload=ok;script.onerror=ko;document.body.append(script)})}
+  await new Promise(resolve=>setTimeout(resolve,matchMedia('(prefers-reduced-motion: reduce)').matches?20:60))
+  const etapes=['On réveille la vallée…','Les maisons s’installent…','L’herbe pousse…','La lumière se lève…','C’est prêt !'],avancer=v=>{let a=el('arrival41');if(!a)return;a.querySelector('u').style.transform='scaleX('+v+')';a.querySelector('small').textContent=etapes[Math.min(4,Math.floor(v*4.4))]},souffler=()=>new Promise(ok=>requestAnimationFrame(()=>setTimeout(ok,0)));avancer(.04);await souffler()
+  try{let pages=[el('game25'),...document.querySelectorAll('link[data-suite]')],fait=0;for(let page of pages){await new Promise((ok,ko)=>{let script=document.createElement('script');script.src=page.href;script.onload=ok;script.onerror=ko;document.body.append(script)});fait++;avancer(.3+.2*fait/pages.length);if(fait%4===1)await souffler()}}
   catch{el('arrival41').hidden=false;el('arrival41').querySelector('b').textContent='Chargement interrompu. Vérifie ta connexion, puis recharge la page.';throw Error('chargement')}
   if(typeof S==='undefined')throw Error('chargement')
   try{globalThis.bilan110=fusion110.tout();globalThis.fusion110pret=fusion110.alleger;for(let w of walkers)fusion110.alleger(w.obj);fusion110.alleger(hero);fusion110.alleger(buddy)}catch(e){console.warn(e)}
-  await lumiere110.prechauffer(R,scene,[eye,cam])
+  avancer(.55);await souffler();await lumiere110.prechauffer(R,scene,[eye,cam],v=>avancer(.55+.4*v))
+  // Les premières images se dessinent derrière l'écran de chargement.
+  for(let i=0;i<3;i++)await souffler();avancer(1);await souffler()
   walk=walk27(uid?db:null);if(uid)friends26(db);el('door25').remove()
  }
  el('guest25').onclick=()=>{if(!busy){uid='';loaded=null;boot()}}

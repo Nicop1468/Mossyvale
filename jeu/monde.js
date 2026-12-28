@@ -1903,7 +1903,7 @@ if(hit)return go(hit.x,hit.z,hit)
 if(p&&dist(pos.x,pos.z,p.x,p.z)<17)go(p.x,p.z);else if(near)near.fn()}
 
 
-let reflect89={x:NaN,z:NaN,yaw:NaN,pitch:NaN,first:null,zoom:0},mirrorTarget=new T.WebGLRenderTarget(512,320),mirrorVP=new T.Matrix4(),waterClock={value:0},reflectionOn={value:0},reflectionTime=-10,mirrorEye=eye.clone(),mirrorTop=cam.clone()
+let reflect89={x:NaN,z:NaN,yaw:NaN,pitch:NaN,first:null,zoom:0},mirrorTarget=Object.assign(new T.WebGLRenderTarget(512,320,{colorSpace:T.SRGBColorSpace}),{isXRRenderTarget:true}),mirrorVP=new T.Matrix4(),waterClock={value:0},reflectionOn={value:0},reflectionTime=-10,mirrorEye=eye.clone(),mirrorTop=cam.clone()
 const waterMat=new T.ShaderMaterial({uniforms:{mirrorVP:{value:mirrorVP},surface:{value:mirrorTarget.texture},waterClock,reflectionOn,boat50:{value:new T.Vector4()},big50:{value:0},mer110:{value:0},brightness:{value:1},ducks34:{value:[new T.Vector4(),new T.Vector4(),new T.Vector4()]},flow34:{value:0},gold34:{value:0},rain34:{value:0},fx34:{value:1}},vertexShader:`
 uniform mat4 mirrorVP;
 varying vec4 ref;
@@ -1959,7 +1959,7 @@ void main(){
  water+=vec3(.074,.10,.079)*lightWeb*(.23+rim)*fx34;
  vec2 uv=ref.xy/max(.001,ref.w)*.5+.5;
  float ok=smoothstep(.0,.04,min(min(uv.x,uv.y),min(1.-uv.x,1.-uv.y)));
- vec3 reflected=texture2D(surface,clamp(uv+vec2(.016,.034)*slope,vec2(.002),vec2(.998))).rgb;
+ vec3 reflected=pow(texture2D(surface,clamp(uv+vec2(.016,.034)*slope,vec2(.002),vec2(.998))).rgb,vec3(2.2));
  float fresnel=pow(1.-clamp(normalize(cameraPosition-wp).y,0.,1.),3.);
  reflected=mix(vec3(.46,.76,.9)*brightness,reflected,reflectionOn*ok);
  float strength=.16+.13*reflectionOn*ok+.34*fresnel+.04*a;
@@ -2008,6 +2008,7 @@ function oblique110(m){
  let q=new T.Vector4((Math.sign(c.x)+e[8])/e[0],(Math.sign(c.y)+e[9])/e[5],-1,(1+e[10])/e[14]);c.multiplyScalar(2/c.dot(q));e[2]=c.x;e[6]=c.y;e[10]=c.z+1;e[14]=c.w
 }
 function reflectWater(c,x,z){
+if(!lumiere110.etat.pret)return
 waterClock.value=performance.now()/1000;waterMat.uniforms.brightness.value=.25+sun.intensity*.35
 let active=world.visible&&!eco63()&&opts.water&&(Math.hypot(x-26,z-32)<(first?30:zoom*2+10)||Math.hypot(x-16,z-16)<(first?24:zoom*2+9)||z<14&&z> -21&&Math.abs(x-stream(z))<(first?15:zoom*1.9))
 if(performance.now()<pause76){reflectionOn.value=0;return}reflectionOn.value=active?1:0;if(!active)return
@@ -2058,7 +2059,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('sensitivity',
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.1.2 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.1.3 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
