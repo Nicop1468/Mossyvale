@@ -179,7 +179,7 @@ const hist100=(()=>{
  boucles99.push(dt=>{
   if(room>=0||battle)return
   ronde.visible=dist(pos.x,pos.z,3.04,.2)<46
-  if(ronde.visible){let y=groundY(3.04,.2)+3.55;pierres.forEach((p,i)=>{let a=tick*.32+i*Math.PI/2,on=!!S.cool['seal'+i];p.g.position.set(1.25*Math.cos(a),y+.13*Math.sin(tick*1.4+i*1.6),1.25*Math.sin(a));p.m.rotation.y=tick*.8;p.m.material=on?p.on:eteint;p.h.visible=on;p.h.scale.setScalar(1+.1*Math.sin(tick*2.2+i))})}
+  if(ronde.visible){let y=groundY(3.04,.2)+3.55;pierres.forEach((p,i)=>{let a=tick*.32+i*Math.PI/2,on=!!S.cool['seal'+i];p.g.position.set(1.25*Math.cos(a),y+.13*Math.sin(tick*1.4+i*1.6),1.25*Math.sin(a));p.m.rotation.y=tick*.8;p.g.visible=on||[0,1,2,3].some(k=>S.cool['seal'+k]);p.m.material=on?p.on:eteint;p.h.visible=on;p.h.scale.setScalar(1+.1*Math.sin(tick*2.2+i))})}
   for(let v of presents){let d=dist(pos.x,pos.z,v.x,v.z);if(d>30)continue;stride(v.m,dt,0);express35(v.m.userData.a,tick,d<3?1:0);if(d<6)turnTo(v.m,pos.x-v.x,pos.z-v.z,dt);if(v.p){express35(v.p,tick+2,0);if(d<6)turnTo(v.p,pos.x-v.x,pos.z-v.z,dt)}}
  })
  function but(){

@@ -61,7 +61,7 @@ const interieur110=(()=>{
   // Fenêtres du fond : rayons et taches de soleil
   if(![2,4,5].includes(n))for(let s of [-1,1]){for(let j=0;j<3;j++){let r=nu(a,mJour,s*(3.46-.1*j)*L0,1.32,-2.9+j*.12,2,3.1);r.rotation.x=-.88}let o=nu(a,mTache,s*3.3*L0,.072,-1.15,2.7,2.4);o.rotation.x=-Math.PI/2}
   // Guirlande de fanions sous la poutre
-  if([0,6,9].includes(n)){let l=[red,gold,leaf,blue,'#e58497',cream];for(let e=0;e<21;e++){let u=(e/20*2-1),x=u*5.3*L0,y=2.98+.24*u*u-.05*Math.abs(Math.sin(e*.9));let p=K(deco,l[e%6],x,y,1.13,.24,.3,.03);p.rotation.z=Math.PI;p.castShadow=false}}
+  if([0,6,9].includes(n)){let l=[red,gold,leaf,blue,'#e58497',cream];for(let e=-1;e<2;e++)guirlande110(deco,[(e*3.6-1.8)*L0,3.28,1.13],[(e*3.6+1.8)*L0,3.28,1.13],.26,7,l,.85)}
   // Plantes suspendues, herbes et bougies
   for(let s of [-1,1]){let x=s*5.1*L0,z=3.1;C(deco,cream,x,3.02,z,.02,.62,.02);C(deco,'#d98352',x,2.62,z,.5,.3,.5);for(let e=0;e<9;e++){let u=e*.698,v=.2+.09*(e%3);O(deco,e%2?leaf:'#7cc35a',x+v*Math.cos(u),2.74-.2*(e%3),z+v*Math.sin(u),.2,.34,.2)}}
   if([1,3,8,9,10].includes(n))for(let e=0;e<7;e++){let x=-1.5+e*.5;C(deco,cream,x,3.12,-3.1,.014,.34,.014);for(let f=0;f<3;f++)O(deco,['#76a85a','#c98bc0','#e3b34c'][(e+f)%3],x+(f-1)*.07,2.88-.04*(f%2),-3.1,.12,.3,.12)}

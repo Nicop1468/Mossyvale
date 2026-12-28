@@ -53,7 +53,7 @@ const nature110=(()=>{
  for(let j=0;j<seg-1;j++){let a=j*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}idx.push(seg*2-2,seg*2-1,seg*2)
  const geo=new T.InstancedBufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pts,3));geo.setAttribute('normal',new T.Float32BufferAttribute(pts.map((_,i)=>i%3===1?1:0),3));geo.setIndex(idx)
  const al=new Float32Array(NB*4);for(let i=0;i<NB*4;i++)al[i]=Math.random();geo.setAttribute('brin',new T.InstancedBufferAttribute(al,4));geo.instanceCount=0
- const mat=new T.MeshStandardMaterial({roughness:.95,side:T.DoubleSide})
+ const mat=new T.MeshStandardMaterial({roughness:.95,side:T.DoubleSide});mat.defines.FEUILLE110='';mat.defines.LISSE110=''
  mat.onBeforeCompile=sh=>{
   Object.assign(sh.uniforms,{givre110:givre,voile110:lumiere110.etat.voile,temps110:temps,vent110:vent,pieds110:pieds,centre110:centre,plan110:{value:plan},teinte110:{value:teinte}})
   sh.vertexShader=`attribute vec4 brin;uniform float temps110,vent110,givre110;uniform vec4 pieds110[4];uniform vec2 centre110;uniform sampler2D plan110,teinte110;varying vec3 vBrin;\n`+sh.vertexShader.replace('#include <begin_vertex>',`

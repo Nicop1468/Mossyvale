@@ -1,6 +1,6 @@
 // Décor fixe fusionné par matière : dix fois moins d'ordres d'affichage.
 const fusion110=(()=>{
- const T=THREE,vivants=new Set([leaf,'#76b941','#4ea352','#9ac743','#f59883','#539840','#72aa47','#80b54a','#adc849','#377858','#459562','#73b457','#ffdb83'].map(c=>mats[c]).filter(Boolean))
+ const T=THREE,vivants=new Set([leaf,'#76b941','#4ea352','#9ac743','#f59883','#539840','#72aa47','#80b54a','#adc849','#377858','#459562','#73b457','#ffdb83'].map(c=>mats[c]).filter(Boolean));for(let m of vivants)if(m!==mats['#ffdb83']){m.defines={...m.defines,FEUILLE110:''};m.needsUpdate=true}
  const bons=new Map(),mat4=new T.Matrix4(),nm=new T.Matrix3(),v=new T.Vector3(),c=new T.Color(),c2=new T.Color()
  const simple=m=>m?.isMeshStandardMaterial&&!Array.isArray(m)&&!m.map&&!m.transparent&&!m.userData.coat&&!m.userData.sol110&&!vivants.has(m)&&m.metalness===0&&m.emissive.getHex()===0&&!m.vertexColors&&m.colorWrite&&m.visible&&m.side===T.FrontSide&&!m.alphaTest&&m.opacity===1&&!m.flatShading
  const cle=m=>m.customProgramCacheKey().length+'§'+m.customProgramCacheKey()+'§'+m.roughness
