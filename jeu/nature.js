@@ -40,7 +40,7 @@ const nature110=(()=>{
   while(ligne<grille&&performance.now()-t<ms){
    for(let i=0;i<grille;i++){let x=((i+.5)/grille*2-1)*ETENDUE,z=((ligne+.5)/grille*2-1)*ETENDUE,k=(ligne*grille+i)*4,r=source[k],g=source[k+1],b=source[k+2],v=clamp((g-Math.max(r*1.02,b*1.08))/13,0,1)
     if(v>0&&(Math.abs(x)<24&&Math.abs(z)<24?roofs(x,z,.12)||wet(x,z):blocks.some(b=>Math.abs(x-b[0])<b[2]&&Math.abs(z-b[1])<b[3])||wet(x,z)))v=0
-    if(v>0&&dist(x,z,-17,4)<2.9)v=0
+    if(v>0&&(dist(x,z,-17,4)<2.9||dist(x,z,26,32)<8.7||dist(x,z,16,16)<4.9))v=0
     if(v>0&&typeof tour106!=='undefined'&&dist(x,z,18.5,-22.6)<2.6)v=0
     donnees[k]=groundY(x,z);donnees[k+1]=v;donnees[k+3]=1}
    ligne++}

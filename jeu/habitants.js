@@ -20,7 +20,7 @@ const habitants110=(()=>{
  }
  const base=routine;routine=(w,dt)=>{
   base(w,dt);let a=w.obj,q=a.userData,b=w.bulle110;if(!a.visible){if(b)b.visible=false;return}
-  if(b){let k=clamp((tick-w.dit110)*5,0,1)*clamp((w.fin110-tick)*4,0,1);b.visible=k>.01;if(b.visible){let e=1+.18*Math.sin(k*Math.PI);b.scale.set(2.5*k*e,.82*k*e,1);b.position.y=(2.15+.03*Math.sin(tick*2.4))/a.scale.y+.35}}
+  if(b){let k=clamp((tick-w.dit110)*5,0,1)*clamp((w.fin110-tick)*4,0,1);b.visible=k>.01;if(b.visible){let e=(1+.18*Math.sin(k*Math.PI))*clamp(eye.position.distanceTo(a.position)/7,.34,1.25);b.scale.set(2.5*k*e,.82*k*e,1);b.position.y=(2.15+.03*Math.sin(tick*2.4))/a.scale.y+.35}}
   if(S.guide||!q.limbs)return
   let d=dist(w.x,w.z,pos.x,pos.z),marche=w.activity31==='marche',parle=tick<(w.fin110||0)
   if(d>14)return
