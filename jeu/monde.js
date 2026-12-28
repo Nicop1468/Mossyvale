@@ -1134,7 +1134,7 @@ if(g==0&&i!==15)O(a,cream,s*.232,1.01,.082,.083,.38,.045).rotation.z=-s*.55
 if(g==1&&i!=7)mesh(a,oreille110,'#ffb6a0',s*.312,.913,.07,.21,.37,.12).rotation.z=-s*.33
 if(g==2)for(let j=0;j<3;j++)O(a,cream,s*(.322-j*.064),.597+.073*j,.284,.066,.047,.056)
 if(g!=2)O(a,c,s*.411,.326,.124,.216,.247,.25)
-if(i==0||i==6)O(a,accent,s*.119,.71,.378,.06,.17,.041).rotation.z=-s*.64}
+if(i==0||i==6)O(a,accent,s*.135,.715,.378,.055,.14,.041).rotation.z=s*.85}
 O(a,'#ac4751',0,.409,.461,.113,.086,.051);O(a,'#fa8d88',0,.395,.486,.072,.036,.023)
 if(g==2)for(let s of [-1,1])O(a,accent,s*.15,.54,-.587,.25,.13,.57).rotation.y=-s*.69
 else if(i==3||i==0||i==6||i==9)O(a,cream,0,.39,-.44,.394,.39,.341)
@@ -1838,12 +1838,20 @@ const canvas=R.domElement
 canvas.onpointerdown=e=>{dragged=false;if(first&&!battle&&$('veil').hidden){grab=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)}}
 canvas.onpointermove=e=>{if(!grab||!first||flight18?.dest)return;let x=e.clientX-grab[0],y=e.clientY-grab[1];if(!dragged&&Math.hypot(x,y)<3)return;dragged=true;grab=[e.clientX,e.clientY];let gain=e.pointerType==='touch'?clamp(470/Math.min(innerHeight,innerWidth),.9,1.55):1;yaw+=x*.005*gain*opts.sensitivity;pitch=clamp(pitch-y*.004*gain*opts.sensitivity,-1.23,1.04)}
 canvas.onpointercancel=canvas.onlostpointercapture=canvas.onpointerup=()=>grab=null
+// Les ombres restent calées sur une grille fixe : plus de contours qui grésillent en marchant.
+const dir110=new T.Vector3(),dro110=new T.Vector3(),hau110=new T.Vector3()
+function caler110(){
+ let p=sun.position,t=sun.target.position,c=sun.shadow.camera,pas=(c.right-c.left)/sun.shadow.mapSize.x
+ dir110.subVectors(p,t).normalize();dro110.set(0,1,0).cross(dir110).normalize();hau110.crossVectors(dir110,dro110)
+ let a=t.dot(dro110),b=t.dot(hau110),da=Math.round(a/pas)*pas-a,db=Math.round(b/pas)*pas-b
+ for(let v of [p,t])v.addScaledVector(dro110,da).addScaledVector(hau110,db)
+}
 function camera(x,z){
 let fp=first&&!battle&&!placing&&!intro,open=fp&&room<0
 hero.visible=!battle&&(!fp||tp);dome.visible=clouds.visible=open;loft.visible=fp&&!open&&!hall21&&!antre98();if(hall21)mood21()
 $('aim').hidden=!fp||tp||!$('veil').hidden;canvas.style.cursor=fp?'grab':'default'
 scene.fog=haze;if(!open)haze.density=0
-let warm34=open||room<0&&!intro?globalThis.dusk||0:0;sun.position.set(x-12+warm34*14,23-14*warm34,z+9+warm34*(lens34&&S.clock%1440<720?-27:9));sun.target.position.set(x,0,z)
+let warm34=open||room<0&&!intro?globalThis.dusk||0:0;sun.position.set(x-12+warm34*14,23-14*warm34,z+9+warm34*(lens34&&S.clock%1440<720?-27:9));sun.target.position.set(x,0,z);caler110()
 if(!fp){if(battle){stage36.camera36();lumiere110.rendre(R,scene,cam,ambiance110());return}if(intro){let r=performance.now()/12500;cam.position.set(13*Math.sin(r),20+Math.cos(r)*2,26);cam.lookAt(-1.6,.64,0)}else{cam.position.set(x+4,26,z+31);cam.lookAt(x,0,z)}reflectWater(cam,x,z);if(lens34)lens34.render(cam);else R.render(scene,cam);return}
 let light=clamp((sun.intensity-.28)/1.86,0,1)
 if(open){
@@ -2033,7 +2041,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('sensitivity',
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 1.7 · Le grand soin · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 1.7.1 · Le grand soin · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -2110,7 +2118,7 @@ function menu(i){if(rowing48)return msg('E · Accoste d’abord');handlers=[];[b
 // Une seule planche de 55 portraits peints, 8 par ligne.
 function portrait(a,size=64){
  let i=names[a.i]?a.i:0
- return '<span class="portrait" role="img" aria-label="'+names[i]+'" style="width:'+size+'px;height:'+size+'px;background-size:'+800+'% '+700+'%;background-position:'+(i%8/7*100)+'% '+(Math.floor(i/8)/6*100)+'%;'+(a.rare?'filter:hue-rotate(119deg) saturate(1.2)':'')+'"></span>'}
+ return '<span class="portrait'+(size<=86?' mini110':'')+'" role="img" aria-label="'+names[i]+'" style="width:'+size+'px;height:'+size+'px;background-size:'+800+'% '+700+'%;background-position:'+(i%8/7*100)+'% '+(Math.floor(i/8)/6*100)+'%;'+(a.rare?'filter:hue-rotate(119deg) saturate(1.2)':'')+'"></span>'}
 function meter(label,value,total,cls=''){let pct=clamp(value/total*100,0,100)
 return '<div class=meterHead><b>'+label+'</b><span>'+Math.ceil(value)+' / '+total+'</span></div><div class="track '+cls+'"><b style="width:'+pct+'%"></b></div>'}
 function badge(a){let i=arts74.type(a);return '<span class="type t'+i+'">'+arts74.noms[i]+'</span>'}
@@ -2805,18 +2813,11 @@ if(room<0)b.y=groundY(b.x,b.z)+deck(b.x,b.z)+Math.max(0,b.y)
 }
 let dummy=new T.Object3D()
 let last=performance.now(),next=0
-// Combat : l'attaquant prend son élan et bondit, la cible encaisse.
-function elan110(v,i){
- let b=battle,moi=tick-((i?b.hit:b.jump)??-9),lui=tick-((i?b.jump:b.hit)??-9),sens=i?-1:1,x=sens*-2,z=i?-.59:.59,sx=v.scale.x,sy=v.scale.y
- if(opts.fx===false){v.position.x=x;v.position.z=z;return}
- if(moi>=0&&moi<.62){let t=moi/.62,k=t<.22?-.32*Math.sin(t/.22*1.57):t<.5?-.32+1.9*((t-.22)/.28)**2:1.58*(1-(t-.5)/.5)**2;x+=sens*k*1.25;z+=(i?.3:-.3)*k;let q=t<.22?.16*Math.sin(t/.22*1.57):t<.5?-.14:0;v.scale.y=sy*(1-q);v.scale.x=v.scale.z=sx*(1+q*.6)}
- if(lui>.3&&lui<.85){let t=(lui-.3)/.55,k=Math.exp(-t*4)*Math.sin(t*9);x-=sens*Math.abs(k)*.5;v.scale.y*=1-.16*k;v.rotation.z+=sens*.16*k}
- v.position.x=x;v.position.z=z
-}
+const elan110=k=>k<.25?-.2*Math.sin(k/.25*3.14):Math.sin((k-.25)/.75*1.5708)**2
 // Caméra : distance amortie, léger élargissement en courant.
 let recul110=0,large110=0,camT110=0,foulee110=0
 function loop(now){requestAnimationFrame(loop);if(document.hidden||!lumiere110.etat.pret||eco63()&&now-last<32)return;mobile57.frame();sample63(now);if($('upgrade28')||$('conflict62'))return;let dt=Math.min(.09,(now-last)/1000);last=now;tick+=dt;valley49.sound();cloud25.walk?.frame(dt);if(ocean78.frame(dt)||mine46.frame(dt)||yard43.frame(dt)||journal39.frame(dt))return;decor44.frame();souffle90();guide93();vie96();for(let f of boucles99)f(dt);tri95(dt);scene21(dt);animate20();arrival20();skyUpdate18(dt);if(run17)return frame17(dt);breeze17()
-if(battle){companion35.reset();lens34.hide();rain.update76(dt);sun.intensity=room<0&&S.sky===2?1.26:2;sky.intensity=room<0&&S.sky===2?1.42:1.75;sky.color.set('#fffaff');duo.children.forEach((v,i)=>{v.position.y=.12+Math.sin(tick*4+i)*.053+Math.max(0,1-(tick-(i?battle.hit:battle.jump||-2)||3)*3)*.51;motion(v,i?battle.e.i:battle.a.i,tick,1.77);elan110(v,i)});stage36.frame();if(battle.capturing)podFrame();if(battle)camera(0,.31);return}
+if(battle){companion35.reset();lens34.hide();rain.update76(dt);sun.intensity=room<0&&S.sky===2?1.26:2;sky.intensity=room<0&&S.sky===2?1.42:1.75;sky.color.set('#fffaff');duo.children.forEach((v,i)=>{v.position.y=.12+Math.sin(tick*4+i)*.053+Math.max(0,1-(tick-(i?battle.hit:battle.jump||-2)||3)*3)*.51;motion(v,i?battle.e.i:battle.a.i,tick,1.77)});stage36.frame();if(battle.capturing)podFrame();if(battle)camera(0,.31);return}
 if($('veil').hidden){S.food=Math.max(0,S.food-dt*.119);S.clock+=dt*3;daily();if(rowing48)world48.row(dt);else if(flight18)fly18(dt);else if(!tools59.busy)move(dt);rig19(tick,dt);if(battle)return
 if(Math.floor(S.clock/180)!=lastWeather){lastWeather=Math.floor(S.clock/180);S.sky=(S.sky+1)%3}
 if(room<0)for(let w of walkers){if(!w.npc&&!available(w.i)){w.obj.visible=false;continue}if(w.until>tick)continue
@@ -2850,7 +2851,7 @@ sun.color.set('#ffa375').lerp(new T.Color('#ffe6bc'),light)
 sun.intensity=.32+1.84*light;sky.intensity=1.1+.65*light;sky.color.set('#737eef').lerp(new T.Color('#fffaff'),light);scene.background.set(room>=0?'#344d47':'#8fc5e9')
 lens34.light(hr,dusk,light);trail45.frame(hr,dusk);rain.update76(dt);climat77(dt,hr,dusk);lumiere82(hr,light);bourg83.frame(dt,light);bois85.frame();patine89(dt,light)
 if(tick>next){next=tick+.35;barUpdate()}
-let repos76=R.shadowMap.autoUpdate,frais110=performance.now()-(globalThis.ombre110||0)<26;if(!frais110)globalThis.ombre110=performance.now();globalThis.foule110g??=actors;if((frais110&&room<0&&!battle||performance.now()<pause76||patine89.skip)&&room<0&&sun.shadow.map)R.shadowMap.autoUpdate=false;camera(room<0?pos.x:0,room<0?pos.z:0);R.shadowMap.autoUpdate=repos76}
+let repos76=R.shadowMap.autoUpdate,frais110=performance.now()-(globalThis.ombre110||0)<26;if(!frais110)globalThis.ombre110=performance.now();globalThis.foule110g??=actors;if((frais110&&lumiere110.etat.palier<2&&room<0&&!battle||performance.now()<pause76||patine89.skip)&&room<0&&sun.shadow.map)R.shadowMap.autoUpdate=false;camera(room<0?pos.x:0,room<0?pos.z:0);R.shadowMap.autoUpdate=repos76}
 // 0.8 : ambiance
 const D=new T.Object3D(),flat=new T.CircleGeometry(.5,12).rotateX(-Math.PI/2)
 const inst=(g,c,n,o=1)=>{let m=new T.InstancedMesh(g,new T.MeshStandardMaterial({color:c,transparent:o<1,opacity:o,depthWrite:o==1,roughness:o<1?.15:.9}),n);m.frustumCulled=false;world.add(m);return m}
@@ -3192,7 +3193,7 @@ body header .pill,body header button{background:var(--parch);border:2px solid va
 body header #brand{background:var(--wood);color:#fff3d0;text-shadow:0 2px 0 #4a2712}
 body #veil#veil article{background:var(--parch);border:8px solid #a5663d;border-radius:28px;color:#4f341f;box-shadow:0 0 0 3px var(--edge),0 22px 60px #2a170977,inset 0 0 0 2px #fffaf0,inset 0 0 34px #c9955333}
 body #veil#veil article h1{font-family:Georgia,serif;color:#6b3a1f;text-align:center;text-shadow:0 2px 0 #fff}
-body #veil#veil article h1::before{content:'❧ ';color:#5b9c4c}body #veil#veil article h1::after{content:' ☙';color:#5b9c4c}
+body #veil#veil:not(.title) article h1::before{content:'❧ ';color:#5b9c4c}body #veil#veil.title article h1::before,body #veil#veil.title article h1::after{content:none!important}body #veil#veil article h1::after{content:' ☙';color:#5b9c4c}
 body #veil#veil article button:not(#close):not(.green):not(.member):not(.tile){background:linear-gradient(#fffaf0,#f6dfb0);border:2px solid #9a6038;color:#54311b;border-radius:15px;box-shadow:0 3px 0 #9a603899}
 body #veil#veil article button:hover{filter:brightness(1.06);transform:translateY(-1px)}
 body #veil#veil button.green{background:linear-gradient(#6fae55,#478a3e);border:2px solid #2f5f2b;color:#fffbe8;box-shadow:0 3px 0 #2f5f2b}
@@ -5100,10 +5101,11 @@ const stage36=(()=>{
   let side=anim?.from?1:-1,t=anim?.type||0,guard=anim?.action===3
   for(let [i,o] of duo.children.entries()){
    let s=i?1:-1,attacking=s===side
-   o.position.x=s*2-s*(attacking&&!guard?k*.56:guard?0:-.25*impact)
+   o.position.x=s*2-s*(attacking&&!guard?elan110(k)*1.75:guard?0:-.42*impact)
    o.position.z=-s*.59+(attacking||guard?0:guard?0:impact*(anim?.dodge?1.06:.33));if(!attacking&&anim?.dodge)o.position.y+=impact*.22
    o.rotation.y=-s*.85+(attacking?k*.36:guard?0:impact*(anim?.dodge?1.14:.4))*s
    o.rotation.z+=s*(attacking?.1*k:guard?0:.24*impact)
+   if(opts.fx!==false){let q=attacking&&!guard?(k<.3?.16*Math.sin(k/.3*3.14):-.1*Math.sin((k-.3)/.7*3.14)):attacking?0:.17*impact;o.scale.y*=1-q;o.scale.x*=1+q*.5;o.scale.z*=1+q*.5}
    let shadow=shade[i];shadow.visible=!hall21&&(!b.capturing||i===0);shadow.position.x=o.position.x;shadow.position.z=o.position.z
    if(guard&&attacking)o.scale.y*=1-.14*k
    if(attacking&&!guard)o.position.y+=.23*k
@@ -7350,7 +7352,7 @@ function board51(a,i){
  let m=new T.MeshBasicMaterial({map:tex,alphaTest:.45})
  let z=i===7?2.54:2.55
  B(a,wood,0,3.24,z-.19,1.89,.57,.35)
- mesh(a,new T.PlaneGeometry(1,1),m,0,3.24,z,2.38,.925,1).rotation.x=-.17
+ mesh(a,new T.PlaneGeometry(1,1),m,0,3.24,z+.075,2.38,.925,1).rotation.x=-.17
 }
 function cafe51(a){
  for(let s of [-1,1]){
@@ -10010,7 +10012,7 @@ function poser96(){
   if(k===1){for(let j=-2;j<=2;j++){let e=O(f,j%2?cream:m,j*.085,.03-.02*Math.abs(j),0,.14,.42,.13);e.rotation.z=-j*.32}O(f,m,0,-.19,0,.2,.11,.13)}
   if(k===2){for(let j=-1;j<=1;j++){let e=O(f,m,j*.13,.05-.05*Math.abs(j),0,.2,.42,.07);e.rotation.z=-j*.75}C(f,wood,0,-.25,0,.04,.26,.04)}
   if(k===3)for(let j=0;j<3;j++){let e=B(f,m,0,0,0,.08,.56,.08);e.rotation.z=j*Math.PI/3}
-  let rai=mesh(o,new T.CylinderGeometry(.16,.34,2.6,14,1,true),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.34,depthWrite:false,side:T.DoubleSide}),0,1.3,0,1,1,1);rai.castShadow=rai.receiveShadow=false
+  let rai=mesh(o,new T.CylinderGeometry(.3,.4,2.6,24,1,true),new T.MeshBasicMaterial({color:c,map:rayon110(),transparent:true,opacity:.55,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending}),0,1.3,0,1,1,1);rai.castShadow=rai.receiveShadow=false
   places96.push({x,z,o,f,id:places96.length})
  }
 }
@@ -10031,6 +10033,8 @@ function ramasser96(p){
  if(t.n[k]===BUT96){S.parure96=k;habiller96();save();fete92('Collection terminée',saison96[k][1],'<div class="vedette92 embleme96">'+embleme96(k)+'</div><em>Nouvelle parure pour ton chapeau !</em>',4200)}
  else msg('Trésor de saison · '+(t.n[k]<BUT96?t.n[k]+' / '+BUT96+' · ':'')+'+3 pièces')
 }
+// Rayon de lumière qui s'éteint en montant, sans bord visible.
+function rayon110(){if(rayon110.t)return rayon110.t;let c=document.createElement('canvas');c.width=8;c.height=128;let x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,128);g.addColorStop(0,'#000');g.addColorStop(.45,'#2c2c2c');g.addColorStop(1,'#cfcfcf');x.fillStyle=g;x.fillRect(0,0,8,128);rayon110.t=new T.CanvasTexture(c);rayon110.t.colorSpace=T.SRGBColorSpace;return rayon110.t}
 function points96(c,k){
  if(!nid96.visible)return
  let t=tresor96()

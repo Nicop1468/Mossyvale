@@ -22,7 +22,7 @@ const nature110=(()=>{
    float vert110=smoothstep(.0,.07,base110.g-max(base110.r*.98,base110.b*1.1)),neige110=smoothstep(.45,.62,min(base110.r,base110.b)),loin110=clamp(1.-length(vViewPosition)/34.,0.,1.);
    float herbe110=mix((moy110.r-.5)*.75,(moy110.r-.5)*.5+(fin110.r-.5)*.85,loin110),terre110=mix((moy110.g-.5)*.8,(moy110.g-.5)*.55+(fin110.g-.5)*.9,loin110);
    float relief110=texture2D(detail110,mat2(.8,-.6,.6,.8)*(vSol.xz+vec2(.012,-.01))*.62).g-fin110.g;
-   base110.rgb*=1.+(gros110.b-.5)*.55;
+   base110.rgb*=1.+(gros110.b-.5)*mix(.5,.22,vert110);
    base110.rgb*=1.+mix(terre110-relief110*1.3*loin110,herbe110,vert110)*mix(1.,.35,neige110);
    base110.rgb=mix(base110.rgb,base110.rgb*vec3(.93,1.03,.86),vert110*smoothstep(.45,.62,gros110.b));
    diffuseColor*=base110;`)}
@@ -66,8 +66,8 @@ const nature110=(()=>{
   for(int i=0;i<4;i++){vec2 e=p110-pieds110[i].xy;float l=length(e),f=(1.-smoothstep(0.,pieds110[i].z+.001,l))*step(.01,pieds110[i].z);pli110+=e/max(l,.05)*f*2.2;h110*=1.-.45*f;}
   float fl110=t110*t110;vec3 transformed=vec3(p110.x+position.x*.062*(-dir110.y)+pli110.x*h110*fl110,d110.x+h110*t110*(1.-.16*dot(pli110,pli110)*t110*.5),p110.y+position.x*.062*dir110.x+pli110.y*h110*fl110);
   vec3 sol110=pow(texture2D(teinte110,vec2(u110.x,1.-u110.y)).rgb,vec3(1.));
-  vBrin=sol110*mix(.86,1.3,t110)*(1.+.22*(brin.w-.5))*mix(vec3(1.),vec3(1.12,1.08,.7),t110*smoothstep(.3,1.4,raf110)*.55);`)
-  sh.fragmentShader='varying vec3 vBrin;\n'+sh.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb=vBrin;').replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);')
+  vBrin=sol110*mix(.8,1.5,t110*t110*.6+t110*.4)*(1.+.42*(fract(brin.w*7.3)-.5))*mix(vec3(1.),vec3(1.16,1.1,.72),step(.82,fract(brin.z*13.7))*t110)*mix(vec3(1.),vec3(1.12,1.08,.7),t110*smoothstep(.3,1.4,raf110)*.55);`)
+  sh.fragmentShader='varying vec3 vBrin;\n'+sh.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb=vBrin;').replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);').replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.a=.25;')
  }
  mat.customProgramCacheKey=()=>'herbe110'
  const pre=new T.Mesh(geo,mat);pre.frustumCulled=false;pre.receiveShadow=true;pre.castShadow=false;pre.visible=false;world.add(pre)
@@ -81,7 +81,7 @@ const nature110=(()=>{
   let l=pieds.value,b=buddy;l[0].set(heros().x,heros().z,ride?1:.62,0);l[1].set(b.position.x,b.position.z,b.visible?.72:0,0);let k=2
   for(let w of walkers){if(k>3)break;if(w.obj.visible&&dist(w.x,w.z,heros().x,heros().z)<6)l[k++].set(w.obj.position.x,w.obj.position.z,.65,0)}while(k<4)l[k++].z=0
  })
- return {get active(){return pre.visible},pre,detail,sol,get pret(){return pret}}
+ return {get active(){return pre.visible},pre,centre,detail,sol,get pret(){return pret}}
 })()
 // Bulles : taille confortable à toute distance, jamais collées à l'objectif.
 {const v=new THREE.Vector3();boucles99.push(()=>{for(let b of bulles110)if(b.visible){b.getWorldPosition(v);let d=first&&room<0?v.distanceTo(eye.position):9,k=clamp(d/7.5,.26,1.15);b.scale.set(3.55*k,.7*k,1);b.material.opacity=clamp((d-1.1)/.8,0,1)*clamp((19-d)/4,0,1)}})}

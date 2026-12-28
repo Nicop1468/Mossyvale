@@ -34,7 +34,7 @@ const lumiere110=(()=>{
   vec3 c=texture2D(img,v).rgb;
   if(!(c.r+c.g+c.b<99.)||c.r+c.g+c.b<.0001){vec2 px=1./vec2(textureSize(img,0));vec3 s=vec3(0.);float w=0.;for(int i=0;i<4;i++){vec3 q=texture2D(img,v+px*vec2(i<2?float(i)*4.-2.:0.,i<2?0.:float(i)*4.-10.)).rgb;if(q.r+q.g+q.b<99.){s+=q;w+=1.;}}c=w>0.?s/w:vec3(0.);}
   c=max(c,0.);
-  if(ao1>.5){float a=texture2D(omb,v).x;float l=dot(c,vec3(.3,.59,.11));c*=mix(mix(vec3(.55,.47,.58),vec3(1.),a),vec3(1.),smoothstep(.75,1.3,l)*.6);}
+  if(ao1>.5){float a=mix(1.,texture2D(omb,v).x,smoothstep(.3,1.,texture2D(img,v).a));float l=dot(c,vec3(.3,.59,.11));c*=mix(mix(vec3(.55,.47,.58),vec3(1.),a),vec3(1.),smoothstep(.75,1.3,l)*.6);}
   c+=texture2D(halo,v).rgb*(.34+.3*nuit);
   vec3 h=max(c-.82,0.);c=min(c,.82)+.2*(1.-exp(-h/.2));
   float l=dot(c,vec3(.299,.587,.114));
