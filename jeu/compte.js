@@ -992,7 +992,7 @@ const cloud25=(()=>{
  el('loginTab').onclick=()=>tabs(false);el('joinTab').onclick=()=>tabs(true)
  async function boot(){
   if(started)return
-  started=true;busy=true;form.reset();el('arrival41').hidden=false;form.inert=true
+  const depart110=performance.now();started=true;busy=true;form.reset();el('arrival41').hidden=false;form.inert=true
   await new Promise(resolve=>setTimeout(resolve,matchMedia('(prefers-reduced-motion: reduce)').matches?20:60))
   const etapes=['On réveille la vallée…','Les maisons s’installent…','L’herbe pousse…','La lumière se lève…','C’est prêt !'],avancer=v=>{let a=el('arrival41');if(!a)return;a.querySelector('u').style.transform='scaleX('+v+')';a.querySelector('small').textContent=etapes[Math.min(4,Math.floor(v*4.4))]},souffler=()=>new Promise(ok=>{let t=setTimeout(ok,70);requestAnimationFrame(()=>{clearTimeout(t);setTimeout(ok,0)})});avancer(.04);await souffler();el('arrival41').querySelector('u').style.transition='transform 2.2s cubic-bezier(.2,.6,.3,1)';avancer(.42);await souffler();await souffler()
   try{let pages=[el('game25'),...document.querySelectorAll('link[data-suite]')],fait=0;for(let page of pages){await new Promise((ok,ko)=>{let script=document.createElement('script');script.src=page.href;script.onload=ok;script.onerror=ko;document.body.append(script)});fait++;el('arrival41').querySelector('u').style.transition='';avancer(.3+.2*fait/pages.length);if(fait%4===1)await souffler()}}
@@ -1002,7 +1002,7 @@ const cloud25=(()=>{
   avancer(.55);await souffler();await lumiere110.prechauffer(R,scene,[eye,cam],v=>avancer(.55+.4*v))
   // Les premières images se dessinent derrière l'écran de chargement.
   for(let i=0,ok=0,d=performance.now();i<60&&ok<3&&performance.now()-d<4000;i++){let t=performance.now();await souffler();ok=performance.now()-t<75?ok+1:0}avancer(1);await souffler()
-  walk=walk27(uid?db:null);if(uid)friends26(db);el('door25').remove()
+  mesure110.pret(performance.now()-depart110);walk=walk27(uid?db:null);if(uid)friends26(db);el('door25').remove()
  }
  el('guest25').onclick=()=>{if(!busy){uid='';loaded=lireLocal();local=ecrit=loaded?JSON.stringify(loaded):'';boot()}}
  async function entrer90(user){
@@ -1248,7 +1248,29 @@ const cloud25=(()=>{
   let {data,error}=await db.rpc('mossyvale_tableau',{p_test:essai}).abortSignal(AbortSignal.timeout(12000))
   if(error)throw error;return data
  }
- return {tableau110,avis,copies90,parcel64,backup62,get connecting(){return !!el("door25")&&busy},duel36,duelList36,visitors33:visitors.book,check33:visitors.check,get stale(){return conflict},get walk(){return walk},get initial(){return loaded},get online(){return !!uid},get db(){return uid?db:null},garder110,get status(){return uid?status:etat110()},queue,manual,flush,logout}
+ // Mesure anonyme : un numéro tiré au hasard et les étapes franchies, jamais le nom, l'adresse ou le compte. Se coupe dans les Paramètres.
+ const mesure110=(()=>{
+  const lire=k=>{try{return localStorage.getItem(k)}catch{return null}},ecrire=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}
+  const lieu=/(^|\.)itch\.(zone|io)$/.test(location.hostname)?'itch':location.hostname==='nicop1468.github.io'?'site':globalThis.mesureEssai110?'site':''
+  let faits=1,envoyes=0,dit=0,minutes=0,charge=null,ancien=false,secours=null
+  const refus=()=>lire('mossyvale_mesure')==='non'||navigator.globalPrivacyControl===true
+  function numero(){let n=lire('mossyvale_visite');if(!n){n=secours||crypto.randomUUID();secours=n;ecrire('mossyvale_visite',n)}return n}
+  function envoyer(){
+   if(!lieu||refus())return
+   envoyes=faits;dit=Math.floor(minutes)
+   db.rpc('mossyvale_pas',{p_visiteur:numero(),p_faits:faits,p_minutes:dit,p_ancien:ancien,p_source:lieu,p_langue:langue110.lang,p_charge:charge,p_ips:typeof avis110!=='undefined'&&dit>0?Math.round(avis110.ips())||null:null}).then(()=>{},()=>{})
+  }
+  function regarder(){
+   if(typeof S==='undefined'||!S.name||typeof etape93!=='function')return
+   if(!document.hidden)minutes+=.25
+   if(!(faits&2)){if(loaded&&!lire('mossyvale_parti'))ancien=true;ecrire('mossyvale_parti','1')}
+   let h=S.histoire100||0;faits|=2|(S.tuto93?4:0)|(S.guideLise?8:0)|(S.caught?16:0)|(S.wins?32:0)|(!S.guide&&S.caught?64:0)|(h>=1?128:0)|(h>=3?256:0)|(h>=99?512:0)
+   if(faits!==envoyes||Math.floor(minutes)>=dit+3)envoyer()
+  }
+  setTimeout(envoyer,1500);setInterval(regarder,15000)
+  return {pret(ms){charge=Math.round(ms)},get actif(){return !refus()},choisir(v){ecrire('mossyvale_mesure',v?null:'non');if(!v){ecrire('mossyvale_visite',null);secours=null}else envoyer()}}
+ })()
+ return {mesure110,tableau110,avis,copies90,parcel64,backup62,get connecting(){return !!el("door25")&&busy},duel36,duelList36,visitors33:visitors.book,check33:visitors.check,get stale(){return conflict},get walk(){return walk},get initial(){return loaded},get online(){return !!uid},get db(){return uid?db:null},garder110,get status(){return uid?status:etat110()},queue,manual,flush,logout}
 })()
 
 ;(()=>{

@@ -29,7 +29,7 @@ const avis110=(()=>{
   show('Soutenir le jeu','<p>'+(DONS?'Mossyvale est gratuit, sans pub, et le restera. Un don aide à le faire grandir, mais ne donne aucun avantage dans le jeu.':'Mossyvale est gratuit, sans pub, et le restera. Un petit geste l’aide déjà beaucoup.')+'</p><div class="choix110">'+(DONS?btn('💛 Faire un don',()=>aller(PAGE+'/donate'),'green'):'')+btn('⭐ Suivre le jeu et commenter sur itch.io',()=>aller(PAGE),DONS?'':'green')+btn('🔗 Copier le lien pour un ami',copier)+btn('💬 Donner mon avis',dessiner)+'</div>','soutien110')
  }
  async function copier(){try{await navigator.clipboard.writeText(PAGE);msg('Lien copié !')}catch{prompt('Copie ce lien :',PAGE)}}
- return {ouvrir(){dessiner()},soutenir}
+ return {ouvrir(){dessiner()},soutenir,ips}
 })()
 
 // Tableau de bord du créateur : la base ne répond qu’à son compte, le bouton n’apparaît pour personne d’autre.
@@ -38,13 +38,19 @@ const tableau110=(()=>{
  const net=t=>String(t??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),quand=t=>t?new Date(t).toLocaleString(langue110.lang==='en'?'en-GB':'fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—'
  const vus={lire(){try{return +localStorage.getItem('mossyvale_inscrits')||0}catch{return 0}},ecrire(n){try{localStorage.setItem('mossyvale_inscrits',n)}catch{}}}
  async function charger(essai){d=await cloud25.tableau110(essai);return d}
+ const ETAPES=['Ont ouvert le jeu','Ont commencé une partie','Ont fait leurs premiers pas','Ont aidé Lise','Ont capturé une créature','Ont gagné un combat','Ont fini la première journée','Ont rencontré Sacha','Ont rallumé un sceau','Ont fini l’histoire']
+ function parcours(p){
+  if(!p)return ''
+  let e=p.etapes||[],base=e[0]||0,part=n=>base?Math.round(n/base*100):0,ligne=(t,v)=>'<span>'+t+' <b translate="no">'+v+'</b></span>'
+  return '<h2>Parcours des nouveaux joueurs · 30 jours</h2>'+(base?'<div class="parcours110">'+ETAPES.map((t,i)=>'<div><span>'+t+'</span><i><u style="width:'+part(e[i])+'%"></u></i><b translate="no">'+(+e[i]||0)+' · '+part(e[i])+' %</b></div>').join('')+'</div><div class="bilan110">'+ligne('Temps de jeu médian (min)',+p.minutes||0)+ligne('Revenus un autre jour',(+p.revenus||0)+' / '+(+p.anciens_nouveaux||0))+ligne('Venus d’itch.io',+p.itch||0)+ligne('En anglais',+p.anglais||0)+ligne('Chargement médian (s)',p.charge??'—')+ligne('Images par seconde',p.ips??'—')+'</div>':'<p>Encore aucun nouveau joueur mesuré. Avec ou sans compte, ils apparaîtront ici.</p>')
+ }
  async function ouvrir(){
   try{await charger(false)}catch{return msg('Tableau indisponible. Réessaie dans un instant.')}
   if(!d)return
   vus.ecrire(d.total);handlers=[]
   let chiffre=(n,t)=>'<div><b translate="no">'+(+n)+'</b><span>'+t+'</span></div>'
   show('Tableau de bord','<div class="chiffres110">'+chiffre(d.total,'Inscrits en tout')+chiffre(d.jour,'Inscrits aujourd’hui')+chiffre(d.semaine,'Inscrits cette semaine')+chiffre(d.actifs,'Ont joué depuis 24 h')+chiffre(d.actifs7,'Ont joué cette semaine')+'</div>'+
-   '<div class="cote110"><section><h2>Dernières inscriptions</h2><div class="liste110"><table><tr><th>Date</th><th>Prénom</th><th>Adresse</th><th>Jour atteint</th></tr>'+d.inscrits.map(i=>'<tr translate="no"><td>'+quand(i.cree)+'</td><td>'+net(i.nom||'—')+'</td><td>'+net(i.adresse)+'</td><td>'+net(i.nom?i.jour_jeu:'—')+'</td></tr>').join('')+'</table></div></section>'+
+   parcours(d.parcours)+'<div class="cote110"><section><h2>Dernières inscriptions</h2><div class="liste110"><table><tr><th>Date</th><th>Prénom</th><th>Adresse</th><th>Jour atteint</th></tr>'+d.inscrits.map(i=>'<tr translate="no"><td>'+quand(i.cree)+'</td><td>'+net(i.nom||'—')+'</td><td>'+net(i.adresse)+'</td><td>'+net(i.nom?i.jour_jeu:'—')+'</td></tr>').join('')+'</table></div></section>'+
    '<section><h2>Derniers avis</h2><div class="liste110">'+(d.avis.length?d.avis.map(a=>'<p translate="no"><small>'+quand(a.cree)+' '+({avis:'😊',idee:'💡',bug:'🐞'}[a.genre]||'')+' '+'★'.repeat(a.note||0)+'</small><br>'+net(a.texte)+'</p>').join(''):'<p>Aucun avis pour l’instant.</p>')+'</div></section></div>'+
    '<h2>Être prévenu à chaque inscription</h2><p>Sur ce PC : ouvre la page des alertes et accepte les notifications. Sur ton téléphone : installe l’application gratuite ntfy et abonne-toi à ce nom, qui doit rester secret :</p><p class="canal110"><code translate="no">'+net(d.canal)+'</code></p><div class="row">'+btn('🔔 Ouvrir la page des alertes',()=>window.open('https://ntfy.sh/'+d.canal,'_blank','noopener'),'green')+btn('M’envoyer un essai',essai)+btn('Actualiser',ouvrir)+'</div>','tableau110')
  }
