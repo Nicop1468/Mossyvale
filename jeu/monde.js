@@ -371,7 +371,7 @@ function mini30(c){
   c.strokeStyle='#fffbdb';c.lineWidth=7;c.stroke();c.strokeStyle='#174d4e';c.lineWidth=4;c.setLineDash([6,8]);c.stroke();c.setLineDash([])
  }
  if(flight18)for(let [x,z] of winds18)dot((x-pos.x)*k,(z-pos.z)*k,7,'#138ebc')
- if(!flight18)reperes91(c,k)
+ if(!flight18){reperes91(c,k);points96(c,k)}
  let used=[[0,0]]
  for(let [id,p] of m?.peers||[]){
   let x=(p.to.x-pos.x)*k,y=(p.to.z-pos.z)*k,a=Math.atan2(y,x),d=Math.hypot(x,y)
@@ -1935,7 +1935,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('sensitivity',
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 0.95 · La vallée accueillante · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 0.96 · Chaque jour une surprise · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -2195,7 +2195,7 @@ let d=day(),j=d%7,s=season(),offer=j==0?'<p>Marché du lundi · aux Deux Rives, 
 show(seasons[s]+' · '+(j+1)+'/7','<p>Jour '+(d+1)+' · '+S.money+' pièces. Une saison dure une semaine.</p>'+offer+'<p>Samedi · '+festivals[s]+'</p>'+(j==5?(S.fete===d?'Fête réussie !':btn('Jouer · +50 pièces',festival,'green')):'<small>Retrouve le jeu de la fête ici le sixième jour.</small>')+btn('Marché fermier',()=>farm37(2))+'<p>Amis du village</p>'+jobs.map(([name],i)=>name+' ♥ '+(S.friends[i]||0)).join('　'))}
 function festival(){let code=Array.from({length:4},()=>Math.floor(dice()*3)),n=0,icons=[['🌺','🌼','🌷'],['🐠','🦆','🐸'],['🌽','🥕','🍄'],['🌟','🌙','❄️']][season()]
 function draw(){show(festivals[season()],'<p>Reproduis la suite de gauche à droite.</p><h1>'+code.map((v,k)=>k<n?'✓':icons[v]).join(' ')+'</h1>'+icons.map((v,k)=>btn(v,()=>{if(k!=code[n]){n=0;msg('Recommence au premier symbole.')}else n++;if(n==4){S.fete=day();S.money+=50;closeUI();msg('Fête réussie · +50 pièces');return}draw()})).join(''))}draw()}
-$('time').style.cursor='pointer';$('time').onclick=calendar
+$('time').style.cursor='pointer';$('time').onclick=()=>{if($('veil').hidden&&!battle&&!intro)jour96()};$('time').title='Aujourd’hui dans la vallée'
 function gift(i){if(S.gifts[i]===day())return msg('Déjà un cadeau aujourd’hui')
 if(!use('Baies'))return;S.gifts[i]=day();S.friends[i]=Math.min(100,(S.friends[i]||0)+20);if(S.friends[i]>=40){S.bag.Cocon+=3;msg('Un cadeau en retour · +3 cocons')}save();talk(i)}
 function cook(){let recipes=[['Soupe du potager','Carotte','Baies',15],['Truite rôtie','Poisson','Carotte',35],['Bouillon du lac','Poisson','Baies',22]]
@@ -2517,7 +2517,7 @@ O(o,a.rare?'#8affdf':gold,0,.26,.464,.16,.17,.08);o.userData.big=true}
 function care(){let a=S.team[0],aff=a.aff||0
 function bond(n){a.aff=Math.min(100,(a.aff||0)+n);save();note(790,.23);companion35.start('love')}
 show(title(a),'<p>Niv. '+a.l+' · '+arts74.noms[arts74.type(a)]+' · '+a.hp+'/'+max(a)+' PV</p>♥ Affection · '+aff+'/100<div class=bar><div style="width:'+aff+'%;background:#df8092"></div></div><p>Une caresse toutes les 30 secondes de jeu. Dès 50 points, ton ami gagne 25 % d’expérience en plus.</p>'+btn('Jouer à la balle',()=>companion35.start('play'),'green')+btn('Caresser',()=>{if(a.hug>S.clock)return msg('Encore '+Math.ceil((a.hug-S.clock)/3)+' s de promenade');a.hug=S.clock+90;bond(10)})+btn('Offrir une baie · '+count27('Baies'),()=>{if(aff==100&&a.hp==max(a))return msg('Ton ami est rassasié');if(use('Baies')){a.hp=Math.min(max(a),a.hp+8);bond(15)}})+(a.evo?'<p>Forme évoluée · +8 PV et +3 de puissance.</p>':'<p>Évolution en '+evolvedNames[a.i]+' au niveau 5 avec 40 points d’affection.</p>'+btn('Faire évoluer',()=>{if(a.l<5||aff<40)return msg('Niveau 5 et 40 points d’affection requis');evolution38(a)},'green'))+'<br>'+btn('Équipe',team))}
-function available(i){let h=S.clock%1440;if(i>=25){let n=species68[i-25][7];return !n||n===1&&h>=360&&h<1140||n===2&&(h<360||h>=1140)||n===3&&S.sky===2}return i==10?h>=1140||h<360:i==11?S.sky==2:i==12?(h>=1140||h<360)&&S.champ&&S.depth==2:true}
+function available(i){if(i===vedette96id||i===S.promis96)return true;let h=S.clock%1440;if(i>=25){let n=species68[i-25][7];return !n||n===1&&h>=360&&h<1140||n===2&&(h<360||h>=1140)||n===3&&S.sky===2}return i==10?h>=1140||h<360:i==11?S.sky==2:i==12?(h>=1140||h<360)&&S.champ&&S.depth==2:true}
 function motion(o,i,t,base=1){express35(o,t);
 let u=t*(2.15+(i>=25?i%9:i)*.17)+i,wave=Math.sin(u),breathe=Math.cos(u)*.032
 o.rotation.z=wave*(.032+i%4*.022);o.rotation.x=Math.sin(u*.71)*(.028+i%3*.037)
@@ -2559,7 +2559,7 @@ function win(capture){if(room>=13&&room<=16&&battle.boss){S.cool['seal'+(room-13
 while(a.xp>=10*a.l){a.xp-=10*a.l;a.l++;a.hp=max(a);log+=' · Niveau '+a.l;let new74=arts74.liste(a).filter(m=>m.lv===a.l);if(new74.length)log+=' · Appris : '+new74.map(m=>m.nom).join(', ')}
 if(capture){e.hp=max(e);(S.team.length<5?S.team:S.box).push(e);S.seen[e.i]=Math.max(S.seen[e.i]||0,e.rare?2:1);S.caught++}
 else{S.wins++;if(boss&&room==6)S.champ=true;S.money+=boss?50:9;log+=' · +'+(boss?50:9)+' pièces'}
-finish((capture?title(e)+' rejoint tes compagnons !':'Victoire !')+log);if(capture)fete92(S.caught===1?'Première capture !':'Capture réussie',title(e),'<div class="vedette92">'+portrait(e,112)+'</div><em>Niveau '+e.l+' · '+arts74.noms[arts74.type(e)]+'</em>',3400);else if(monte92)fete92('Niveau supérieur',title(a)+' · niveau '+a.l,'<div class="vedette92">'+portrait(a,112)+'</div>',3000)}
+finish((capture?title(e)+' rejoint tes compagnons !':'Victoire !')+log);if(capture&&e.rare&&e.i===S.promis96){S.promis96=null;save()}if(capture)fete92(S.caught===1?'Première capture !':'Capture réussie',title(e),'<div class="vedette92">'+portrait(e,112)+'</div><em>Niveau '+e.l+' · '+arts74.noms[arts74.type(e)]+'</em>',3400);else if(monte92)fete92('Niveau supérieur',title(a)+' · niveau '+a.l,'<div class="vedette92">'+portrait(a,112)+'</div>',3000)}
 function turn(i){if(locked||!battle||battle.friendly)return;let b=battle,{a,e}=b
 if(i===4&&b.boss)return
 if(i==2&&b.cd)return msg('Attaque en recharge')
@@ -2671,12 +2671,12 @@ if(room<0)b.y=groundY(b.x,b.z)+deck(b.x,b.z)+Math.max(0,b.y)
 }
 let dummy=new T.Object3D()
 let last=performance.now(),next=0
-function loop(now){requestAnimationFrame(loop);if(document.hidden||eco63()&&now-last<32)return;mobile57.frame();sample63(now);if($('upgrade28')||$('conflict62'))return;let dt=Math.min(.09,(now-last)/1000);last=now;tick+=dt;valley49.sound();cloud25.walk?.frame(dt);if(ocean78.frame(dt)||mine46.frame(dt)||yard43.frame(dt)||journal39.frame(dt))return;decor44.frame();souffle90();guide93();tri95(dt);scene21(dt);animate20();arrival20();skyUpdate18(dt);if(run17)return frame17(dt);breeze17()
+function loop(now){requestAnimationFrame(loop);if(document.hidden||eco63()&&now-last<32)return;mobile57.frame();sample63(now);if($('upgrade28')||$('conflict62'))return;let dt=Math.min(.09,(now-last)/1000);last=now;tick+=dt;valley49.sound();cloud25.walk?.frame(dt);if(ocean78.frame(dt)||mine46.frame(dt)||yard43.frame(dt)||journal39.frame(dt))return;decor44.frame();souffle90();guide93();vie96();tri95(dt);scene21(dt);animate20();arrival20();skyUpdate18(dt);if(run17)return frame17(dt);breeze17()
 if(battle){companion35.reset();lens34.hide();rain.update76(dt);sun.intensity=room<0&&S.sky===2?1.26:2;sky.intensity=room<0&&S.sky===2?1.42:1.75;sky.color.set('#fffaff');duo.children.forEach((v,i)=>{v.position.y=.12+Math.sin(tick*4+i)*.053+Math.max(0,1-(tick-(i?battle.hit:battle.jump||-2)||3)*3)*.51;motion(v,i?battle.e.i:battle.a.i,tick,1.77)});stage36.frame();if(battle.capturing)podFrame();if(battle)camera(0,.31);return}
 if($('veil').hidden){S.food=Math.max(0,S.food-dt*.119);S.clock+=dt*3;daily();if(rowing48)world48.row(dt);else if(flight18)fly18(dt);else if(!tools59.busy)move(dt);rig19(tick,dt);if(battle)return
 if(Math.floor(S.clock/180)!=lastWeather){lastWeather=Math.floor(S.clock/180);S.sky=(S.sky+1)%3}
 if(room<0)for(let w of walkers){if(!w.npc&&!available(w.i)){w.obj.visible=false;continue}if(w.until>tick)continue
-let a=w.obj;if(!a.visible){a.visible=true;if(!w.npc){let rare=dice()<.025;if(rare!==!!w.shiny){actors.remove(a);w.obj=a=pet(actors,w.i,rare)}w.rare=w.shiny=rare;w.fn=()=>fight(w.i,w.rare,false,w)}}
+let a=w.obj;if(!a.visible){a.visible=true;if(!w.npc){let rare=dice()<taux96(w.i);if(rare!==!!w.shiny){actors.remove(a);w.obj=a=pet(actors,w.i,rare)}w.rare=w.shiny=rare;w.fn=()=>fight(w.i,w.rare,false,w)}}
 if(w.npc){routine(w,dt);continue}let r=tick*.54+w.phase,dx=w.X+Math.sin(r)*(w.npc?1.86:.82)-w.x,dz=w.Z+.43*Math.cos(r)-w.z
 let d38=dist(w.x,w.z,pos.x,pos.z);if(w.i>=25&&d38>(eco63()?15:30)){if(!a.userData.far70){a.userData.far70=true;for(let m of a.children)m.visible=false}continue}if(a.userData.far70){for(let m of a.children)m.visible=true;a.userData.far70=false}if(wild38(w,a,r,d38))continue
 if(habit45(w,a,d38,dt))continue;if(w.i===24&&d38<4&&d38>1.3){dx=pos.x-w.x;dz=pos.z-w.z}
@@ -2916,8 +2916,9 @@ for(let i=0;i<22;i++){let [x,z]=spot(1.1,rocks61);if(!clearLane30(x,z,.8,.58)||d
 const asks={Lise:[['Baies',4,'Ma confiture manque de fruits.'],['Carotte',2,'Je tente un gâteau aux carottes.'],['Poisson',1,'Mon chat réclame un festin.']],Noé:[['Bois',4,'Une latte du ponton a cédé.'],['Cristal',1,'Ma lanterne a perdu son éclat.'],['Bois',7,'Je construis une nouvelle barque.']],Mina:[['Poisson',2,'Je prépare la soupe du café.'],['Baies',6,'La tarte du jour attend ses fruits.']],Alba:[['Carotte',3,'Mes lapins ont un appétit fou !'],['Bois',5,'La clôture du potager penche.']],Léo:[['Cristal',2,'Je voudrais tailler un pendentif.'],['Poisson',3,'Je veux peindre des écailles.']]}
 function variants(){S.qn??={};jobs.forEach((j,i)=>{let l=asks[j[0]],v=l[(S.qn[i]||0)%l.length];[j[1],j[2],j[3]]=v})}
 const talk0=talk;talk=function(i){renewQuests();variants();talk0(i)}
-const goals=[['fished','Pêcher 2 poissons',2],['wins','Gagner 2 combats',2],['shaken','Secouer 3 arbres',3]]
-function daily(){if(S.daily?.day!==day())S.daily={day:day(),done:{},base:Object.fromEntries(goals.map(([k])=>[k,S[k]||0]))};return S.daily}
+const defis96=[['fished','Pêcher 2 poissons',2],['wins','Gagner 2 combats',2],['shaken','Secouer 3 arbres',3],['caught','Capturer 1 créature',1],['grown','Récolter 2 carottes',2],['trouves96','Trouver 3 trésors de saison',3]]
+const goals=defis96.slice(0,3)
+function daily(){let j96=day();if(goals.jour!==j96){goals.jour=j96;goals.splice(0,3,...[0,1,2].map(k=>defis96[(j96%2?[1,2,5]:[0,3,4]).map((v,n)=>(v+(Math.floor(j96/2)%2&&n===2?1:0))%6)[k]]))}if(S.daily?.day!==j96)S.daily={day:day(),done:{},base:{}};for(let [k] of goals)S.daily.base[k]??=S[k]||0;return S.daily}
 
 const tracker=document.createElement('div');tracker.id='tracker38';tracker.style.cssText='position:fixed;left:12px;top:90px;max-width:240px;background:#fff9e9e8;color:#26483a;border-radius:14px;padding:8px 12px;font-size:13px;line-height:1.6;pointer-events:none';$('hud').append(tracker)
 setInterval(()=>{if(!S.name)return;renewQuests();variants();let lines=[]
@@ -8293,7 +8294,7 @@ function journal61(tab=S.guide?0:3){
   if(S.guide)body='<p>Termine ta première journée pour ouvrir les défis. Tes progrès sont déjà comptés.</p>'
   else body=goals.map(([k,n,t],j)=>{
    let v=clamp((S[k]||0)-d.base[k],0,t)
-   return line([tools59.icon(4),portrait(S.team[0],38),supply(fruits27[0])][j],n,v+' / '+t+' · 30 pièces<progress value="'+v+'" max="'+t+'"></progress>',d.done[k]?'<strong>✓ Reçu</strong>':v<t?'':btn('Récupérer',()=>{
+   return line({fished:tools59.icon(4),wins:portrait(S.team[0],38),shaken:supply(fruits27[0]),caught:supply('Cocon'),grown:supply('Carotte'),trouves96:embleme96(season())}[k],n,v+' / '+t+' · 30 pièces<progress value="'+v+'" max="'+t+'"></progress>',d.done[k]?'<strong>✓ Reçu</strong>':v<t?'':btn('Récupérer',()=>{
     if(d.day===day()&&!d.done[k]&&S[k]-d.base[k]>=t){d.done[k]=1;S.money+=30;save();barUpdate()}
     journal61(1)
    },'go60'))
@@ -9816,3 +9817,130 @@ const climat77=(()=>{
  }
 })()
 
+// 0.96 · Chaque jour une surprise : cadeau, vedette, trésors de saison et créatures du moment.
+var vedette96id=-1
+function taux96(i){return i===S.promis96?1:i===vedette96id?.125:.025}
+const date96=()=>new Date().toLocaleDateString('sv')
+const natif96=new Set(items.filter(q=>q.obj?!walkers.includes(q):true)),bases96=[...natif96].filter(q=>Math.abs(q.x)<20.5&&Math.abs(q.z)<19.5)
+const proches96=[...new Set(walkers.filter(w=>!w.npc&&Math.abs(w.X)<22&&Math.abs(w.Z)<21&&![7,8,12,16].includes(w.i)).map(w=>w.i))].sort((a,b)=>a-b)
+const cond96=i=>i===10?2:i===11?3:i>=25?species68[i-25][7]:0
+const groupes96=[2,3,1].map(c=>[c,names.map((_,i)=>i).filter(i=>cond96(i)===c)])
+const cadeaux96=[[{Cocon:3},0],[{Potion:2,Graine:2},0],[{},60],[{Graine:5,Carotte:2},0],[{Cristal:2},0],[{Cocon:5},40],[{},0]]
+const saison96=[['fleurs de printemps','Couronne de fleurs'],['coquillages d’été','Ruban de plage'],['feuilles d’automne','Feuilles dorées'],['flocons d’hiver','Cristaux de neige']]
+const BUT96=12,PARJOUR96=5
+function embleme96(k){
+ let t=(d,f,x='')=>'<path fill="'+f+'" d="'+d+'" '+x+'/>',g=[
+  [0,72,144,216,288].map(a=>'<ellipse cx="32" cy="17" rx="9" ry="12" fill="#ff9ec4" transform="rotate('+a+' 32 32)"/>').join('')+'<circle cx="32" cy="32" r="8" fill="#ffd24a"/>',
+  t('M32 56L8 28Q12 10 32 9Q52 10 56 28Z','#ffc9a3')+t('M32 55L20 13M32 55V10M32 55L44 13','none','stroke-width="2"')+t('M23 53h18l-3 6H26Z','#ef9a78'),
+  t('M32 5L38 18L50 12L47 26L59 29L48 38L51 47L36 45L32 50L28 45L13 47L16 38L5 29L17 26L14 12L26 18Z','#ee8434')+t('M32 22V60','none','stroke-width="3"'),
+  [0,60,120].map(a=>'<g transform="rotate('+a+' 32 32)"><path fill="none" stroke="#4d8fb8" stroke-width="8" d="M32 6V58"/><path fill="none" stroke="#dff6ff" stroke-width="4" d="M32 6V58M25 12L32 19L39 12M25 52L32 45L39 52"/></g>').join('')
+ ][k]
+ return '<svg viewBox="0 0 64 64" aria-hidden="true" style="stroke:none"><g stroke="#4b2a28" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">'+g+'</g></svg>'
+}
+function tresor96(){let t=S.tresor96;if(!t||!Array.isArray(t.n))t=S.tresor96={jour:-1,pris:[],n:[0,0,0,0]};if(t.jour!==day()){t.jour=day();t.pris=[]}return t}
+// Objets lumineux posés près des chemins, à ramasser en marchant dessus.
+const nid96=new T.Group();nid96.visible=false;scene.add(nid96)
+let places96=[],jourPose96=-1
+function poser96(){
+ let d=day(),k=season(),g=d*7919+17,al=()=>((g=(g*16807+11)%2147483647)/2147483647);for(let n=0;n<5;n++)al()
+ jourPose96=d;places96=[];nid96.clear()
+ for(let n=0;n<240&&places96.length<PARJOUR96;n++){
+  let q=bases96[Math.floor(al()*bases96.length)],a=al()*7,x=q.x+Math.cos(a)*2.1,z=q.z+Math.sin(a)*2.1
+  if(!free(x,z)||!free(x+.45,z)||!free(x-.45,z)||!free(x,z+.45)||!free(x,z-.45)||dist(x,z,0,0)<4||places96.some(p=>dist(p.x,p.z,x,z)<6))continue
+  let o=group(nid96,x,groundY(x,z),z),f=group(o,0,.62,0),c=['#ff5fa2','#ff9a5c','#f0701c','#7fd2ff'][k];f.scale.setScalar(1.55)
+  let m=new T.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.5,roughness:.5})
+  if(k===0){for(let j=0;j<5;j++)O(f,m,.17*Math.sin(j*1.257),.17*Math.cos(j*1.257),0,.25,.25,.1);O(f,gold,0,0,.03,.19,.19,.12)}
+  if(k===1){for(let j=-2;j<=2;j++){let e=O(f,j%2?cream:m,j*.085,.03-.02*Math.abs(j),0,.14,.42,.13);e.rotation.z=-j*.32}O(f,m,0,-.19,0,.2,.11,.13)}
+  if(k===2){for(let j=-1;j<=1;j++){let e=O(f,m,j*.13,.05-.05*Math.abs(j),0,.2,.42,.07);e.rotation.z=-j*.75}C(f,wood,0,-.25,0,.04,.26,.04)}
+  if(k===3)for(let j=0;j<3;j++){let e=B(f,m,0,0,0,.08,.56,.08);e.rotation.z=j*Math.PI/3}
+  let rai=mesh(o,new T.CylinderGeometry(.16,.34,2.6,14,1,true),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.34,depthWrite:false,side:T.DoubleSide}),0,1.3,0,1,1,1);rai.castShadow=rai.receiveShadow=false
+  places96.push({x,z,o,f,id:places96.length})
+ }
+}
+function vie96(){
+ let ok=S.name&&!intro&&room<0&&!battle&&!hall21&&!run17
+ nid96.visible=!!ok;if(!ok)return
+ if(jourPose96!==day())poser96()
+ let t=tresor96()
+ for(let p of places96){
+  let pris=t.pris.includes(p.id);p.o.visible=!pris;if(pris)continue
+  p.f.rotation.y=tick*1.5+p.id;p.f.position.y=.78+.09*Math.sin(tick*2.4+p.id)
+  if(!flight18&&!cast&&dist(p.x,p.z,pos.x,pos.z)<1.05)ramasser96(p)
+ }
+}
+function ramasser96(p){
+ let t=tresor96(),k=season();if(t.pris.includes(p.id))return
+ t.pris.push(p.id);t.n[k]++;S.trouves96=(S.trouves96||0)+1;S.money+=3;note(880,.12,.05,1320);save();barUpdate()
+ if(t.n[k]===BUT96){S.parure96=k;habiller96();save();fete92('Collection terminée',saison96[k][1],'<div class="vedette92 embleme96">'+embleme96(k)+'</div><em>Nouvelle parure pour ton chapeau !</em>',4200)}
+ else msg('Trésor de saison · '+(t.n[k]<BUT96?t.n[k]+' / '+BUT96+' · ':'')+'+3 pièces')
+}
+function points96(c,k){
+ if(!nid96.visible)return
+ let t=tresor96()
+ for(let p of places96){if(t.pris.includes(p.id))continue
+  let x=(p.x-pos.x)*k,y=(p.z-pos.z)*k;if(Math.hypot(x,y)>146)continue
+  c.save();c.translate(x,y);c.rotate(Math.PI/4);c.fillStyle='#fff';c.fillRect(-7,-7,14,14);c.fillStyle=['#ef5f9a','#f08a55','#d9691c','#4aa6d6'][season()];c.fillRect(-4.500,-4.500,9,9);c.restore()}
+}
+// Parures : décorations posées sur le chapeau.
+const parure96=group(hero.userData.a);let mise96=null
+function habiller96(){
+ let k=S.parure96??null;if(k===mise96)return
+ mise96=k;parure96.clear();if(k===null||!saison96[k])return
+ let tour=(n,f,a0=0)=>{for(let j=0;j<n;j++){let a=a0+j*Math.PI*2/n;f(.46*Math.sin(a),.46*Math.cos(a),a,j)}}
+ if(k===0)tour(9,(x,z,a,j)=>{let c=['#ff9ec4','#fff3d6','#b28ce8'][j%3];for(let n=0;n<4;n++)O(parure96,c,x+.06*Math.cos(n*1.57),1.43,z+.06*Math.sin(n*1.57),.1,.07,.1);O(parure96,gold,x,1.465,z,.07,.06,.07)})
+ if(k===1){C(parure96,'#5cb9d3',0,1.43,0,.875,.11,.855);tour(7,(x,z,a,j)=>{for(let n=-1;n<=1;n++)O(parure96,j%2?'#ffb98a':'#fff3e0',x*1.02+Math.cos(a)*n*.04,1.45,z*1.02-Math.sin(a)*n*.04,.07,.13,.07)})}
+ if(k===2)tour(11,(x,z,a,j)=>{let e=O(parure96,['#e2622d','#f2a53a','#b5432e'][j%3],x,1.43,z,.2,.07,.13);e.rotation.y=a+.6})
+ if(k===3)tour(8,(x,z,a,j)=>{let e=mesh(parure96,gem90,j%2?'#dff6ff':'#8fd0f0',x,1.46,z,.1,j%2?.22:.3,.1);e.rotation.set(Math.cos(a)*.35,0,-Math.sin(a)*.35)})
+}
+const duree96=u=>{let m=Math.max(1,Math.round(u/180));return 'dans '+m+' min'}
+function quand96(c){
+ let m=S.clock%1440,nuit=m<360||m>=1140
+ if(c===2)return nuit?[true,'Dehors jusqu’au lever du jour']:[false,'À la tombée de la nuit, '+duree96(1140-m)]
+ if(c===1)return !nuit?[true,'Dehors jusqu’à la nuit']:[false,'Au lever du jour, '+duree96((1800-m)%1440)]
+ return S.sky===2?[true,season()===3?'Dehors tant qu’il neige':'Dehors tant qu’il pleut']:[false,season()===3?'À la prochaine neige':'À la prochaine pluie']
+}
+function carnet96(){
+ return '<div class="moment96">'+groupes96.map(([c,ids])=>{let [ici,txt]=quand96(c);return '<section class="'+(ici?'ici96':'')+'"><b>'+['','☀️ Créatures du jour','🌙 Créatures de la nuit',season()===3?'❄️ Créatures de la neige':'🌧️ Créatures de la pluie'][c]+'</b><small>'+(ici?'● ':'')+txt+'</small><div>'+ids.map(i=>'<span class="'+(S.seen[i]?'':'mystery39')+'" title="'+(S.seen[i]?names[i]+' · ':'Espèce à découvrir · ')+spots[i].split(' · ')[0]+'">'+portrait({i,rare:S.seen[i]===2},46)+'</span>').join('')+'</div></section>'}).join('')+'</div>'
+}
+function jour96(){
+ let t=tresor96(),k=season(),j=day()%7,v=vedette96id,lieu=v>=0?spots[v].split(' · ')[0]:'',d=daily(),faits=goals.filter(([q])=>d.done[q]).length,cad=S.cadeau96
+ let parures=saison96.map((p,i)=>t.n[i]>=BUT96?btn(embleme96(i)+'<span>'+p[1]+'</span>',()=>{S.parure96=S.parure96===i?null:i;habiller96();save();jour96()},'parure96 '+(S.parure96===i?'mise96':'')):'').join('')
+ lieu94('Aujourd’hui dans la vallée',seasons[k].toUpperCase()+' · JOUR '+(j+1)+' SUR 7','',[
+  v>=0?[portrait({i:v,rare:S.promis96===v},46),'La vedette : '+(S.seen[v]?names[v]:'une espèce à découvrir'),S.promis96===v?'Elle t’attend dans sa robe brillante !':lieu+' · 5 fois plus de chances d’être brillante',()=>{closeUI();if(room>=0)leave();let w=walkers.find(w=>!w.npc&&w.i===v&&!(w.until>tick));w?go(w.x,w.z,w):msg('Elle revient dans un instant.')},'fort94']:null,
+  [embleme96(k),'Trésors : '+saison96[k][0],Math.min(t.n[k],BUT96)+' / '+BUT96+' pour la parure · '+(PARJOUR96-t.pris.length?'encore '+(PARJOUR96-t.pris.length)+' à trouver aujourd’hui':'tous trouvés aujourd’hui'),()=>{closeUI();msg('Cherche les losanges colorés sur la minicarte.')}],
+  ['menu3','Défis du jour',S.guide?'Après ta première journée':faits+' sur 3 terminés · 30 pièces chacun',()=>journal61(1)],
+  j===0?['menu0','Marché du lundi','Il est ouvert aux Deux Rives',calendar,'fort94']:j===5?['Baie Lune',festivals[k],S.fete===day()?'Fête réussie !':'C’est aujourd’hui · 50 pièces à gagner',calendar,S.fete===day()?'':'fort94']:['menu4','Calendrier',j<5?festivals[k]+' dans '+(5-j)+' jour'+(5-j>1?'s':''):'Marché dans '+(7-j)+' jour',calendar],
+  cad?.date===date96()?['Potion','Cadeau du jour','Déjà reçu. Le prochain t’attend demain.',cadeau96]:null
+ ],carnet96()+(parures?'<p class="dit90">Tes parures de chapeau</p><div class="parures96">'+parures+'</div>':''),['#b4527c','#2a8a94','#a8562a','#47719c'][k])
+}
+// Cadeau quotidien : une journée manquée ne fait rien perdre.
+const pret96=()=>!S.guide&&date96()>(S.cadeau96?.date||'')
+function cadeau96(){
+ let n=(S.cadeau96?.n||0),libre=pret96(),pos7=libre?n%7:(n+6)%7
+ show('','<div class="tete90 tete94" style="--fond:#b4527c"><div><small>CADEAU DU JOUR</small><h2>'+(libre?'Un cadeau pour toi !':'À demain !')+'</h2></div></div><p class="dit90">'+(libre?'Un cadeau par jour. Si tu manques une journée, ta place est gardée.':'Le prochain cadeau t’attend demain.')+'</p><div class="semaine96">'+cadeaux96.map(([o,p],i)=>'<div class="'+(i<pos7||!libre&&i===pos7?'fait96':libre&&i===pos7?'auj96':'')+'"><small>'+(i===6?'Le grand jour':'Jour '+(i+1))+'</small>'+(i===6?portrait({i:vedette96id<0?0:vedette96id,rare:true},50)+'<b>Rencontre brillante</b>':(Object.keys(o).map(k=>supply(k)).join('')||icones91.piece)+'<b>'+[...Object.entries(o).map(([k,v])=>'+'+v),...(p?['+'+p+(Object.keys(o).length?' pièces':'')]:[])].join(' · ')+'</b>')+'</div>').join('')+'</div><div class="bas94">'+(libre?btn('Ouvrir mon cadeau',ouvrir96,'green'):btn('Fermer',closeUI))+'</div>','boutique90 lieu94')
+}
+function ouvrir96(){
+ if(!pret96())return closeUI()
+ let n=S.cadeau96?.n||0,[o,p]=cadeaux96[n%7]
+ S.cadeau96={date:date96(),n:n+1};S.money+=p;for(let [k,v] of Object.entries(o))S.bag[k]=(S.bag[k]||0)+v
+ let grand=n%7===6&&vedette96id>=0
+ if(grand){S.promis96=vedette96id;relance96()}
+ save();barUpdate();closeUI()
+ fete92('Cadeau du jour',grand?'Une rencontre brillante':'Bonne journée !',grand?'<div class="vedette92">'+portrait({i:vedette96id,rare:true},112)+'</div><em>Elle t’attend : '+spots[vedette96id].split(' · ')[0]+'</em>':'<div class="butin92">'+(p?icones91.piece+'<b>+'+p+'</b>':'')+Object.entries(o).map(([k,v])=>supply(k)+'<b>× '+v+'</b>').join('')+'</div>',4000)
+}
+function relance96(){for(let w of walkers)if(!w.npc&&(w.i===vedette96id||w.i===S.promis96)&&!(w.until>tick))w.obj.visible=false}
+let dateVue96='',calme96=0,moment96=''
+setInterval(()=>{
+ if(!S.name||intro)return
+ habiller96()
+ let libre=$('veil').hidden&&!battle&&!cast&&!flight18&&!run17&&!hall21&&!$('fete92')?.classList.contains('va92')|| $('veil').hidden&&!battle&&!cast&&!flight18&&!run17&&!hall21&&$('fete92')?.hidden
+ calme96=libre?calme96+1:0
+ if(!battle&&dateVue96!==date96()){
+  dateVue96=date96();let n=Math.floor(Date.parse(dateVue96+'T12:00:00Z')/864e5);vedette96id=proches96.length?proches96[n*7%proches96.length]:-1;relance96()
+ }
+ $('time').classList.toggle('neuf96',pret96())
+ if(calme96>=3&&pret96()&&room<0){calme96=0;return cadeau96()}
+ if(S.guide||calme96<2||room>=0)return
+ let m=S.clock%1440,etat=m<360||m>=1140?'nuit':S.sky===2?'pluie':''
+ if(etat!==moment96){moment96=etat;if(etat)astuce(etat+'96',etat==='nuit'?'La nuit, d’autres créatures se montrent. Clique sur la date, en haut, pour voir lesquelles.':'Certaines créatures n’aiment que la '+(season()===3?'neige':'pluie')+'. Clique sur la date, en haut, pour les découvrir.')}
+},1000)
