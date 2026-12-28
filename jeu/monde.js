@@ -1935,7 +1935,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('sensitivity',
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 0.94 · La vallée accueillante · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 0.95 · La vallée accueillante · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -2671,7 +2671,7 @@ if(room<0)b.y=groundY(b.x,b.z)+deck(b.x,b.z)+Math.max(0,b.y)
 }
 let dummy=new T.Object3D()
 let last=performance.now(),next=0
-function loop(now){requestAnimationFrame(loop);if(document.hidden||eco63()&&now-last<32)return;mobile57.frame();sample63(now);if($('upgrade28')||$('conflict62'))return;let dt=Math.min(.09,(now-last)/1000);last=now;tick+=dt;valley49.sound();cloud25.walk?.frame(dt);if(ocean78.frame(dt)||mine46.frame(dt)||yard43.frame(dt)||journal39.frame(dt))return;decor44.frame();souffle90();guide93();scene21(dt);animate20();arrival20();skyUpdate18(dt);if(run17)return frame17(dt);breeze17()
+function loop(now){requestAnimationFrame(loop);if(document.hidden||eco63()&&now-last<32)return;mobile57.frame();sample63(now);if($('upgrade28')||$('conflict62'))return;let dt=Math.min(.09,(now-last)/1000);last=now;tick+=dt;valley49.sound();cloud25.walk?.frame(dt);if(ocean78.frame(dt)||mine46.frame(dt)||yard43.frame(dt)||journal39.frame(dt))return;decor44.frame();souffle90();guide93();tri95(dt);scene21(dt);animate20();arrival20();skyUpdate18(dt);if(run17)return frame17(dt);breeze17()
 if(battle){companion35.reset();lens34.hide();rain.update76(dt);sun.intensity=room<0&&S.sky===2?1.26:2;sky.intensity=room<0&&S.sky===2?1.42:1.75;sky.color.set('#fffaff');duo.children.forEach((v,i)=>{v.position.y=.12+Math.sin(tick*4+i)*.053+Math.max(0,1-(tick-(i?battle.hit:battle.jump||-2)||3)*3)*.51;motion(v,i?battle.e.i:battle.a.i,tick,1.77)});stage36.frame();if(battle.capturing)podFrame();if(battle)camera(0,.31);return}
 if($('veil').hidden){S.food=Math.max(0,S.food-dt*.119);S.clock+=dt*3;daily();if(rowing48)world48.row(dt);else if(flight18)fly18(dt);else if(!tools59.busy)move(dt);rig19(tick,dt);if(battle)return
 if(Math.floor(S.clock/180)!=lastWeather){lastWeather=Math.floor(S.clock/180);S.sky=(S.sky+1)%3}
@@ -4029,6 +4029,37 @@ let q=near_(n==3?'Ponton':n==1?'Cueillir':jobs[0][0]);if(!q)return msg('Les buis
 const card23=document.createElement('div');card23.id='guide38';card23.style.cssText='position:fixed;left:12px;top:90px;max-width:min(230px,calc(100vw - 148px));background:#fff9e9f2;color:#26483a;border:2px solid #d9994e;border-radius:14px;padding:9px 12px;font-size:13px;line-height:1.5;display:none';$('hud').append(card23)
 let shown23=''
 card23.style.display='none'
+// 0.95 · N'afficher que ce qui se voit : la brume cache le lointain, et un détail de quelques pixels n'apporte rien.
+let vus95=null,pause95=0,tout95=true
+function recense95(){
+ vus95=[];let evite=new Set([actors,...animals.map(m=>m.root)]),M=new T.Matrix4(),sp=new T.Sphere(),e=new T.Vector3()
+ let va=o=>{
+  if(evite.has(o))return
+  if(o.isMesh){
+   if(o.isInstancedMesh){
+    if(o.castShadow){let g=0;for(let i=0;i<o.count&&g<.24;i++){o.getMatrixAt(i,M);let m=M.elements;g=Math.max(g,Math.hypot(m[0],m[1],m[2]),Math.hypot(m[4],m[5],m[6]),Math.hypot(m[8],m[9],m[10]))}if(g<.24)o.castShadow=false}
+   }
+   if(o.frustumCulled){
+    if(o.isInstancedMesh){if(!o.boundingSphere)o.computeBoundingSphere();sp.copy(o.boundingSphere)}else{if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();sp.copy(o.geometry.boundingSphere)}
+    sp.applyMatrix4(o.matrixWorld);if(Number.isFinite(sp.radius)&&sp.radius<30)vus95.push({o,x:sp.center.x,y:sp.center.y,z:sp.center.z,r:sp.radius,on:true})
+   }
+  }
+  for(let c of o.children)va(c)
+ }
+ world.updateMatrixWorld(true);va(world)
+}
+function tri95(dt){
+ if((pause95-=dt)>0||intro||!S.name)return
+ pause95=.22
+ let actif=first&&room<0&&!battle&&!flight18&&!run17&&!hall21&&!document.body.classList.contains('taking39')
+ if(!actif){if(!tout95){tout95=true;for(let v of vus95)if(!v.on){v.on=true;v.o.layers.enable(0)}}return}
+ if(!vus95)recense95()
+ tout95=false;let {x,y,z}=eye.position,loin=eco63()?40:54,seuil=eco63()?.013:.0075
+ for(let v of vus95){
+  let d=Math.max(.1,Math.hypot(v.x-x,v.y-y,v.z-z)),on=d-v.r<loin&&(v.r>d||v.r/d>seuil)
+  if(on!==v.on){v.on=on;on?v.o.layers.enable(0):v.o.layers.disable(0)}
+ }
+}
 // 0.93 · Un seul objectif à la fois, du tutoriel jusqu'au dernier chapitre.
 let aussi93=[],depart93=null,vuBut93='',plie93=false
 const etapes93=[
