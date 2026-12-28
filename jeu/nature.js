@@ -54,7 +54,7 @@ const nature110=(()=>{
  const al=new Float32Array(NB*4);for(let i=0;i<NB*4;i++)al[i]=Math.random();geo.setAttribute('brin',new T.InstancedBufferAttribute(al,4));geo.instanceCount=0
  const mat=new T.MeshStandardMaterial({roughness:.95,side:T.DoubleSide})
  mat.onBeforeCompile=sh=>{
-  Object.assign(sh.uniforms,{temps110:temps,vent110:vent,pieds110:pieds,centre110:centre,plan110:{value:plan},teinte110:{value:teinte}})
+  Object.assign(sh.uniforms,{voile110:lumiere110.etat.voile,temps110:temps,vent110:vent,pieds110:pieds,centre110:centre,plan110:{value:plan},teinte110:{value:teinte}})
   sh.vertexShader=`attribute vec4 brin;uniform float temps110,vent110;uniform vec4 pieds110[4];uniform vec2 centre110;uniform sampler2D plan110,teinte110;varying vec3 vBrin;\n`+sh.vertexShader.replace('#include <begin_vertex>',`
   vec2 p110=brin.xy*${COTE}.;p110+=floor((centre110-p110)/${COTE}.+.5)*${COTE}.;
   vec2 u110=(p110+50.)/100.;vec4 d110=texture2D(plan110,u110);float t110=position.y,a110=brin.z*6.2831;
@@ -67,7 +67,7 @@ const nature110=(()=>{
   float fl110=t110*t110;vec3 transformed=vec3(p110.x+position.x*.062*(-dir110.y)+pli110.x*h110*fl110,d110.x+h110*t110*(1.-.16*dot(pli110,pli110)*t110*.5),p110.y+position.x*.062*dir110.x+pli110.y*h110*fl110);
   vec3 sol110=pow(texture2D(teinte110,vec2(u110.x,1.-u110.y)).rgb,vec3(1.));
   vBrin=sol110*mix(mix(.8,1.5,t110*t110*.6+t110*.4),1.04,.85*smoothstep(11.,27.,distance(cameraPosition,vec3(p110.x,d110.x,p110.y))))*(1.+.42*(fract(brin.w*7.3)-.5))*mix(vec3(1.),vec3(1.16,1.1,.72),step(.82,fract(brin.z*13.7))*t110)*mix(vec3(1.),vec3(1.12,1.08,.7),t110*smoothstep(.3,1.4,raf110)*.55);`)
-  sh.fragmentShader='varying vec3 vBrin;\n'+sh.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb=vBrin;').replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);').replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.a=.25;')
+  sh.fragmentShader='varying vec3 vBrin;uniform float voile110;\n'+sh.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb=vBrin;').replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);').replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.a=voile110;')
  }
  mat.customProgramCacheKey=()=>'herbe110'
  const pre=new T.Mesh(geo,mat);pre.frustumCulled=false;pre.receiveShadow=true;pre.castShadow=false;pre.visible=false;world.add(pre)

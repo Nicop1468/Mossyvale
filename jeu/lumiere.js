@@ -1,6 +1,6 @@
 // Rendu final : occlusion douce, halo, étalonnage, et préparation des effets au démarrage.
 const lumiere110=(()=>{
- const T=THREE,etat={pret:false,palier:2}
+ const T=THREE,etat={pret:false,palier:2,voile:{value:1}}
  // Tout ce qui passe trop près de l'objectif se dissout au lieu de boucher la vue.
  T.ShaderLib.physical.fragmentShader=T.ShaderLib.physical.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
  if(vViewPosition.z<1.35&&dot(cameraPosition,cameraPosition)>.0001){
@@ -45,9 +45,19 @@ const lumiere110=(()=>{
   c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;
   gl_FragColor=vec4(c,1.);
  }`)
+ // Flou d'objectif du mode photo : net sur le sujet, disques doux devant et derrière.
+ const objectif=passe({img:null,prof:null,pas:new T.Vector2(),bords:new T.Vector2(),net:5,force:0},`uniform sampler2D img,prof;uniform vec2 pas,bords;uniform float net,force;
+ float loin(vec2 u){float d=texture2D(prof,u).x;return bords.x*bords.y/(bords.y-d*(bords.y-bords.x));}
+ float disque(float z){return clamp((abs(z-net)-.35)/max(z,.2)*force,0.,1.);}
+ void main(){
+  float z=loin(v),c=disque(z),w=1.;vec4 base=texture2D(img,v);vec3 s=min(base.rgb,vec3(6.));if(!(s.r+s.g+s.b<99.))s=vec3(0.);
+  for(int i=1;i<72;i++){float r=sqrt(float(i)/72.),a=float(i)*2.39996;vec2 u=v+vec2(cos(a),sin(a))*r*pas;float q=loin(u),k=disque(q);if(q>z)k=min(k,c*2.);vec3 p=min(texture2D(img,u).rgb,vec3(6.));if(!(p.r+p.g+p.b<99.))p=s/w;s+=mix(s/w,p,smoothstep(r-.12,r+.12,k));w+=1.;}
+  gl_FragColor=vec4(s/w,base.a);
+ }`)
+ let net=null
  let rt=null,demi=[],niveaux=[],taille=new T.Vector2(),fond=new T.Color(),lentes=0,mes=0,t0=0
  const cible=(w,h,t)=>new T.WebGLRenderTarget(Math.max(1,w),Math.max(1,h),{depthBuffer:false,type:t,minFilter:T.LinearFilter,magFilter:T.LinearFilter})
- function vider(){rt?.dispose();rt=null;for(let c of [...demi,...niveaux])c.dispose();demi=[];niveaux=[]}
+ function vider(){rt?.dispose();rt=null;net?.dispose();net=null;for(let c of [...demi,...niveaux])c.dispose();demi=[];niveaux=[]}
  function preparer(R,p){
   R.getDrawingBufferSize(taille);let {x:w,y:h}=taille
   if(rt&&rt.width===w&&rt.height===h&&rt.palier===p)return
@@ -70,14 +80,16 @@ const lumiere110=(()=>{
   if(!p||!R.capabilities.isWebGL2){if(rt)vider();return R.render(scene,camera)}
   preparer(R,p);let b=scene.background,auto=R.autoClear
   if(b?.isColor)scene.background=fond.copy(b).convertLinearToSRGB()
-  R.setRenderTarget(rt);R.render(scene,camera);if(b)scene.background=b
+  R.setRenderTarget(rt);etat.voile.value=.25;R.render(scene,camera);etat.voile.value=1;if(b)scene.background=b
   let sm=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false
   if(p>1){let u=ao.uniforms,w=demi[0].width,h=demi[0].height;u.prof.value=rt.depthTexture;u.inv.value.copy(camera.projectionMatrixInverse);u.proj.value.copy(camera.projectionMatrix);u.pas.value.set(1/w,1/h);u.rayon.value=o.rayon||.6;tirer(R,ao,demi[0])
    let f=flouAo.uniforms;f.prof.value=rt.depthTexture;f.img.value=demi[0].texture;f.pas.value.set(1/w,0);tirer(R,flouAo,demi[1]);f.img.value=demi[1].texture;f.pas.value.set(0,1/h);tirer(R,flouAo,demi[0]);fin.uniforms.omb.value=demi[0].texture}
-  vif.uniforms.img.value=rt.texture;vif.uniforms.pas.value.set(.5/rt.width,.5/rt.height);tirer(R,vif,niveaux[0])
+  let nette=rt.texture
+  if(o.flou>0){net??=cible(rt.width,rt.height,T.HalfFloatType);let u=objectif.uniforms;u.img.value=rt.texture;u.prof.value=rt.depthTexture;u.bords.value.set(camera.near,camera.far);u.net.value=o.net;u.force.value=o.flou*1.9;let t=.022*Math.min(1.6,Math.max(.7,o.zoom||1));u.pas.value.set(t*rt.height/rt.width,t);tirer(R,objectif,net);nette=net.texture}
+  vif.uniforms.img.value=nette;vif.uniforms.pas.value.set(.5/rt.width,.5/rt.height);tirer(R,vif,niveaux[0])
   for(let i=1;i<niveaux.length;i++){bas.uniforms.img.value=niveaux[i-1].texture;bas.uniforms.pas.value.set(1/niveaux[i-1].width,1/niveaux[i-1].height);tirer(R,bas,niveaux[i])}
   R.autoClear=false;for(let i=niveaux.length-1;i>0;i--){haut.uniforms.img.value=niveaux[i].texture;haut.uniforms.pas.value.set(1/niveaux[i].width,1/niveaux[i].height);haut.uniforms.force.value=.85;tirer(R,haut,niveaux[i-1])}R.autoClear=auto
-  let u=fin.uniforms;u.img.value=rt.texture;u.halo.value=niveaux[0].texture;u.ao1.value=p>1?1:0;u.nuit.value=o.nuit||0;u.pluie.value=o.pluie||0;tirer(R,fin,null);R.shadowMap.autoUpdate=sm
+  let u=fin.uniforms;u.img.value=nette;u.halo.value=niveaux[0].texture;u.ao1.value=p>1?1:0;u.nuit.value=o.nuit||0;u.pluie.value=o.pluie||0;tirer(R,fin,null);R.shadowMap.autoUpdate=sm
  }
  // Un objet à matière manquante bloquerait la préparation : on l'écarte le temps de préparer.
  function preparables(s){let l=[];s.traverse(o=>{let m=o.material;if(m!==undefined&&(!m||typeof m!=='object'||Array.isArray(m)&&m.some(v=>!v))){l.push([o,m]);o.material=new T.MeshBasicMaterial()}});return l}

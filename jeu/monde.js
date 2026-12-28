@@ -1852,7 +1852,7 @@ hero.visible=!battle&&(!fp||tp);dome.visible=clouds.visible=open;loft.visible=fp
 $('aim').hidden=!fp||tp||!$('veil').hidden;canvas.style.cursor=fp?'grab':'default'
 scene.fog=haze;if(!open)haze.density=0
 let warm34=open||room<0&&!intro?globalThis.dusk||0:0;sun.position.set(x-12+warm34*14,23-14*warm34,z+9+warm34*(lens34&&S.clock%1440<720?-27:9));sun.target.position.set(x,0,z);caler110()
-if(!fp){if(battle){stage36.camera36();lumiere110.rendre(R,scene,cam,ambiance110());return}if(intro){let r=performance.now()/12500;cam.position.set(13*Math.sin(r),20+Math.cos(r)*2,26);cam.lookAt(-1.6,.64,0)}else{cam.position.set(x+4,26,z+31);cam.lookAt(x,0,z)}reflectWater(cam,x,z);if(lens34)lens34.render(cam);else R.render(scene,cam);return}
+if(!fp){if(battle){stage36.camera36();lumiere110.rendre(R,scene,cam,ambiance110());return}if(intro){let r=performance.now()/12500;cam.position.set(13*Math.sin(r),20+Math.cos(r)*2,26);cam.lookAt(-1.6,.64,0)}else{cam.position.set(x+4,26,z+31);cam.lookAt(x,0,z)}reflectWater(cam,x,z);if(intro)lumiere110.rendre(R,scene,cam,ambiance110());else if(lens34)lens34.render(cam);else R.render(scene,cam);return}
 let light=clamp((sun.intensity-.28)/1.86,0,1)
 if(open){
 haze.color.set('#202942').lerp(new T.Color('#e0f2ff'),light);haze.density=.021+.031*pluieMix76
@@ -2041,7 +2041,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('sensitivity',
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 1.7.2 · Le grand soin · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 1.8 · Le studio photo · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -2816,6 +2816,15 @@ let last=performance.now(),next=0
 const elan110=k=>k<.25?-.2*Math.sin(k/.25*3.14):Math.sin((k-.25)/.75*1.5708)**2
 // Caméra : distance amortie, léger élargissement en courant.
 let recul110=0,large110=0,camT110=0,foulee110=0
+function eclairage110(dt){
+let light=room>=0?1:clamp(.65-.88*Math.cos(S.clock/720*Math.PI),0,1)*(1-couverture76*.19)
+let hr=S.clock%1440/60,dusk=room<0?Math.max(0,1-Math.abs(hr-6.5)/1.6,1-Math.abs(hr-18.7)/1.6)*(S.sky?.35:1):0;globalThis.dusk=dusk
+
+for(let a of lamps)a.visible=light<.52;mats['#ffdb83'].emissive.set('#ff9b27').multiplyScalar((1-light)*1.7)
+sun.color.set('#ffa375').lerp(new T.Color('#ffe6bc'),light)
+sun.intensity=.32+1.84*light;sky.intensity=1.1+.65*light;sky.color.set('#737eef').lerp(new T.Color('#fffaff'),light);scene.background.set(room>=0?'#344d47':'#8fc5e9')
+lens34.light(hr,dusk,light);trail45.frame(hr,dusk);rain.update76(dt);climat77(dt,hr,dusk);lumiere82(hr,light);bourg83.frame(dt,light);bois85.frame();patine89(dt,light)
+}
 function loop(now){requestAnimationFrame(loop);if(document.hidden||!lumiere110.etat.pret||eco63()&&now-last<32)return;mobile57.frame();sample63(now);if($('upgrade28')||$('conflict62'))return;let dt=Math.min(.09,(now-last)/1000);last=now;tick+=dt;valley49.sound();cloud25.walk?.frame(dt);if(ocean78.frame(dt)||mine46.frame(dt)||yard43.frame(dt)||journal39.frame(dt))return;decor44.frame();souffle90();guide93();vie96();for(let f of boucles99)f(dt);tri95(dt);scene21(dt);animate20();arrival20();skyUpdate18(dt);if(run17)return frame17(dt);breeze17()
 if(battle){companion35.reset();lens34.hide();rain.update76(dt);sun.intensity=room<0&&S.sky===2?1.26:2;sky.intensity=room<0&&S.sky===2?1.42:1.75;sky.color.set('#fffaff');duo.children.forEach((v,i)=>{v.position.y=.12+Math.sin(tick*4+i)*.053+Math.max(0,1-(tick-(i?battle.hit:battle.jump||-2)||3)*3)*.51;motion(v,i?battle.e.i:battle.a.i,tick,1.77)});stage36.frame();if(battle.capturing)podFrame();if(battle)camera(0,.31);return}
 if($('veil').hidden){S.food=Math.max(0,S.food-dt*.119);S.clock+=dt*3;daily();if(rowing48)world48.row(dt);else if(flight18)fly18(dt);else if(!tools59.busy)move(dt);rig19(tick,dt);if(battle)return
@@ -2843,13 +2852,7 @@ for(let a of fronts){let dx=a.position.x-pos.x,dz=a.position.z-pos.z;let behind=
 
 }
 companion35.frame(dt);houseFrame33();cloud25.walk?.social.frame(dt);fx08(dt);farmTick37();world48.frame();landscape50.frame();valley66.frame();valley49.frame(dt);street51.frame(dt);trail52.frame();guide55.frame();village56.frame();tools59.frame(dt);weather57.frame();ciel70.frame();monde72.frame();poche73.frame()
-let light=room>=0?1:clamp(.65-.88*Math.cos(S.clock/720*Math.PI),0,1)*(1-couverture76*.19)
-let hr=S.clock%1440/60,dusk=room<0?Math.max(0,1-Math.abs(hr-6.5)/1.6,1-Math.abs(hr-18.7)/1.6)*(S.sky?.35:1):0;globalThis.dusk=dusk
-
-for(let a of lamps)a.visible=light<.52;mats['#ffdb83'].emissive.set('#ff9b27').multiplyScalar((1-light)*1.7)
-sun.color.set('#ffa375').lerp(new T.Color('#ffe6bc'),light)
-sun.intensity=.32+1.84*light;sky.intensity=1.1+.65*light;sky.color.set('#737eef').lerp(new T.Color('#fffaff'),light);scene.background.set(room>=0?'#344d47':'#8fc5e9')
-lens34.light(hr,dusk,light);trail45.frame(hr,dusk);rain.update76(dt);climat77(dt,hr,dusk);lumiere82(hr,light);bourg83.frame(dt,light);bois85.frame();patine89(dt,light)
+eclairage110(dt)
 if(tick>next){next=tick+.35;barUpdate()}
 let repos76=R.shadowMap.autoUpdate,frais110=performance.now()-(globalThis.ombre110||0)<26;if(!frais110)globalThis.ombre110=performance.now();globalThis.foule110g??=actors;if((frais110&&lumiere110.etat.palier<2&&room<0&&!battle||performance.now()<pause76||patine89.skip)&&room<0&&sun.shadow.map)R.shadowMap.autoUpdate=false;camera(room<0?pos.x:0,room<0?pos.z:0);R.shadowMap.autoUpdate=repos76}
 // 0.8 : ambiance
@@ -5681,11 +5684,11 @@ const journal39=(()=>{
    ;[hero.visible,dome.visible,clouds.visible,scene.fog]=previous
    keys={};capture=false
   }
-  photo=!photo;ui.hidden=!photo;document.body.classList.toggle('taking39',photo)
+  photo=!photo;ui.hidden=!photo;document.body.classList.toggle('taking39',photo);if(typeof photo110!=='undefined')photo?photo110.entrer():photo110.sortir()
  }
- function download(){
-  capture=false
-  R.domElement.toBlob(blob=>{
+ function download(toile110){
+  capture=false;note(1400,.05,.05);setTimeout(()=>note(900,.06,.05),70)
+  toile110.toBlob(blob=>{
    if(!blob)return
    const url=URL.createObjectURL(blob),link=document.createElement('a')
    link.href=url;link.download='Mossyvale-'+Date.now()+'.png';link.click()
@@ -5708,7 +5711,7 @@ const journal39=(()=>{
  ui.onpointerdown=e=>{if(e.target!==ui)return;ui.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]}
  ui.onpointermove=e=>{if(!drag)return;a-=(e.clientX-drag[0])*.007;h=clamp(h+(e.clientY-drag[1])*.006,-.08,1.48);drag=[e.clientX,e.clientY]}
  ui.onlostpointercapture=ui.onpointercancel=ui.onpointerup=()=>drag=null
- ui.onwheel=e=>{e.preventDefault();r=clamp(r*Math.exp(clamp(e.deltaY*.001,-.5,.5)),1.25,18)}
+ ui.onwheel=e=>{if(!e.target.closest('#studio110'))e.preventDefault();if(e.target.closest('#studio110'))return;r=clamp(r*Math.exp(clamp(e.deltaY*.001,-.5,.5)),1.25,18)}
  function frame(dt){
   if(photo){
    let u=(+held.has('d')-held.has('q'))*dt*4,v=(+held.has('s')-held.has('z'))*dt*4
@@ -5717,8 +5720,8 @@ const journal39=(()=>{
    aim.y=groundY(aim.x,aim.z)+.9
    eye39.aspect=innerWidth/innerHeight;eye39.updateProjectionMatrix()
    eye39.position.set(aim.x+Math.sin(a)*r*Math.cos(h),Math.max(.55,aim.y+Math.sin(h)*r),aim.z+Math.cos(a)*r*Math.cos(h))
-   eye39.lookAt(aim);hero.visible=dome.visible=clouds.visible=true;scene.fog=haze
-   R.render(scene,eye39);if(capture)download()
+   eye39.lookAt(aim);dome.visible=clouds.visible=true;scene.fog=haze
+   let img110=null;if(typeof photo110!=='undefined')img110=photo110.rendre(eye39,dt,capture);else R.render(scene,eye39);if(capture)download(img110||R.domElement)
    return true
   }
   if(dist(pos.x,pos.z,x,z)>.003)moved=tick
