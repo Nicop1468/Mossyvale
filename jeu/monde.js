@@ -896,32 +896,41 @@ const arts74=(()=>{
  ['Brume','Nuit noire','Griffe lunaire','Venin nocturne','Croc obscur','Crépuscule','Éclipse'],
  ['Rayon','Halo','Aube rose','Berceuse','Comète','Aurore boréale','Supernova']]
  const commun=['Charge','Élan','Coup de tête','Ruée']
+ // 0.97 · Une technique signature par espèce : nom, force, effet.
+ const dons={vol:'soigne',brise:'perce les défenses',fin:'+6 si PV ≤ ½',ecran:'bouclier',baume:'+6 PV',sort:'altération sûre',peur:'affaiblit',eveil:'critique fréquent',pur:'purifie',vif:'recharge rapide'}
+ const signature=[
+  ['Étreinte de ronces',12,'vol'],['Queue de comète',15,'eveil'],['Perle rebondie',12,'vif'],['Câlin éclatant',11,'baume'],['Mèche folle',13,'sort'],['Sieste de mousse',11,'sort'],['Trèfle chanceux',12,'eveil'],['Zénith',16,'brise'],['Écrin de nacre',12,'ecran'],['Mille épines',13,'fin'],
+  ['Feu de lune',13,'peur'],['Averse surprise',12,'vif'],['Vœu d’étoile',12,'baume'],['Tapis de braises',12,'sort'],['Boule de neige',14,'fin'],['Spores rêveuses',12,'sort'],['Ambre foudroyant',15,'brise'],['Ressac',13,'vol'],['Plume de sève',12,'vif'],['Piqué ardent',15,'fin'],
+  ['Aile de givre',12,'sort'],['Pollen doré',12,'pur'],['Feu follet',13,''],['Perle de soin',13,''],['Ronce douce',13,''],['Tison vengeur',14,'fin'],['Reflet d’opale',12,'ecran'],['Panache de fougère',12,'vif'],['Caramel brûlant',14,'peur'],['Bulle de brume',12,'pur'],
+  ['Pluie de coques',14,'brise'],['Battement solaire',14,'eveil'],['Frisson pur',12,'sort'],['Patte feutrée',13,'peur'],['Éclat de rubis',15,'eveil'],['Coup d’orage',14,'brise'],['Berceuse lunaire',11,'sort'],['Tourbillon de sable',13,'peur'],['Onde bleue',13,'vif'],['Rosée de minuit',12,'vol'],
+  ['Vague farceuse',12,'vif'],['Lanterne des flots',12,'baume'],['Coquille d’acier',12,'ecran'],['Huit bras',14,'eveil'],['Lait de coco',11,'baume'],['Nuage d’épices',13,'sort'],['Étoile du large',13,'pur'],['Dard électrique',13,'sort'],['Filet d’algues',12,'peur'],['Écume gelée',13,'brise'],
+  ['Morsure des fonds',14,'vol'],['Galop marin',13,'vif'],['Cœur de quartz',13,'ecran'],['Chant des abysses',13,'peur'],['Présage doré',14,'eveil']]
  const type=a=>ids[a.i]??0
  function coef(a,b){let x=type(a),y=type(b);return fort[x].includes(y)?1.5:fort[y].includes(x)?.65:1}
  function liste(a){
   const t=type(a)
-  return [...commun.map((nom,i)=>({nom,n:i+56,slot:0,lv:1+i*3,p:7+i,fx:-1})),...listes[t].map((nom,i)=>({nom,n:t*7+i,slot:i%2||i===6?2:1,lv:[1,1,3,4,6,8,11][i],p:[7,13,6,11,10,16,19][i],fx:[2,3,6].includes(i)?eff[t]:-1}))]
+  return [...commun.map((nom,i)=>({nom,n:i+56,slot:0,lv:1+i*3,p:7+i,fx:-1})),...listes[t].map((nom,i)=>({nom,n:t*7+i,slot:i%2||i===6?2:1,lv:[1,1,3,4,6,8,11][i],p:[7,13,6,11,10,16,19][i],fx:[2,3,6].includes(i)?eff[t]:-1})),...(signature[a.i]?[{nom:signature[a.i][0],n:100+a.i,slot:2,lv:1,p:signature[a.i][1],fx:signature[a.i][2]==='sort'?eff[t]:-1,don:signature[a.i][2],signe:true}]:[])]
  }
  function choisi(a,j){
-  let all=liste(a).filter(m=>m.slot===j&&a.l>=m.lv),m=all.find(m=>m.n===a.tech74?.[j])||all[0]
-  if(j===2&&m.n%7===1&&[22,23,24].includes(a.i))m.nom=['Feu follet','Perle de soin','Ronce douce'][a.i-22]
+  let all=liste(a).filter(m=>m.slot===j&&a.l>=m.lv),m=all.find(m=>m.n===a.tech74?.[j])||all.find(m=>m.signe)||all[0]
+  if(j===2&&m.n<56&&m.n%7===1&&[22,23,24].includes(a.i))m.nom=['Feu follet','Perle de soin','Ronce douce'][a.i-22]
   return m
  }
  function stage(a,retour){
   handlers=[];let t=type(a)
-  let cards=[0,1,2].map(j=>'<h3>'+['Frappe neutre','Technique rapide','Technique puissante'][j]+'</h3><div class="choix74">'+liste(a).filter(m=>m.slot===j).map(m=>btn(m.nom+'<small>'+(a.l<m.lv?'Niv. '+m.lv:'Force '+m.p+(m.fx>=0?' · '+mal[m.fx]:''))+'</small>',()=>{
+  let cards=[0,1,2].map(j=>'<h3>'+['Frappe neutre','Technique rapide','Technique puissante'][j]+'</h3><div class="choix74">'+liste(a).filter(m=>m.slot===j).map(m=>btn((m.signe?'★ ':'')+m.nom+'<small>'+(a.l<m.lv?'Niv. '+m.lv:'Force '+m.p+(m.fx>=0?' · '+mal[m.fx]:'')+(m.don?' · '+dons[m.don]:''))+'</small>',()=>{
    if(a.l<m.lv)return msg('Disponible au niveau '+m.lv)
    ;(a.tech74??=[])[j]=m.n;save();stage(a,retour)
   },a.l<m.lv?'gris74':choisi(a,j).n===m.n?'green':'')).join('')+'</div>').join('')
-  show(title(a)+' · '+noms[t],'<p>'+pass[t]+'<br>Fort contre '+fort[t].map(i=>noms[i]).join(' et ')+' · Faible contre '+fort.flatMap((v,i)=>v.includes(t)?[noms[i]]:[]).join(', ')+'</p><small>Une technique par ligne. Garde reste disponible. Les altérations ont 45 % de chances de toucher, 25 % contre un gardien. Critique ×1,5.</small>'+cards+btn('Retour à l’équipe',retour,'green'),'arts74')
+  show(title(a)+' · '+noms[t],'<p>'+pass[t]+'<br>Fort contre '+fort[t].map(i=>noms[i]).join(' et ')+' · Faible contre '+fort.flatMap((v,i)=>v.includes(t)?[noms[i]]:[]).join(', ')+'</p><small>Une technique par ligne. ★ Technique signature, propre à l’espèce. Garde reste disponible. Les altérations ont 45 % de chances de toucher, 25 % contre un gardien. Critique ×1,5.</small>'+cards+btn('Retour à l’équipe',retour,'green'),'arts74')
  }
  function degats(a,e,j){
   const m=choisi(a,j)
-  return Math.max(1,Math.round(j?(m.p+a.l*.8)*coef(a,e):m.p)+(a.evo?3:0)+(type(a)===1&&a.hp*2<max(a)?3:0)-(type(e)===5?2:0))
+  return Math.max(1,Math.round(j?(m.p+a.l*.8)*(m.don==='brise'?Math.max(1,coef(a,e)):coef(a,e)):m.p)+(m.don==='fin'&&e.hp*2<=max(e)?6:0)+(a.evo?3:0)+(type(a)===1&&a.hp*2<max(a)?3:0)-(type(e)===5?2:0))
  }
  function statut(b,a){return b.etats?.get(a)}
- function applique(b,a,m){
-  if(m.fx<0||statut(b,a)||!a.hp||type(a)===3&&m.fx===3||type(a)===6&&m.fx===0||dice()>(b.boss&&a===b.e?.25:.45))return ''
+ function applique(b,a,m,chance){
+  if(m.fx<0||statut(b,a)||!a.hp||type(a)===3&&m.fx===3||type(a)===6&&m.fx===0||dice()>(chance??(b.boss&&a===b.e?.25:.45)))return ''
   ;(b.etats??=new Map()).set(a,{id:m.fx,duree:[3,3,1,1,3][m.fx]})
   return ' · '+mal[m.fx]
  }
@@ -934,22 +943,28 @@ const arts74=(()=>{
   return skip||!a.hp
  }
  function coup(b,a,e,j){
-  let m=choisi(a,j),crit=dice()<(type(a)===4?.2:.09),n=degats(a,e,j)+(j===2?bonus38(b):0)
+  let m=choisi(a,j),crit=dice()<(m.don==='eveil'?.45:type(a)===4?.2:.09),n=degats(a,e,j)+(j===2?bonus38(b):0)
   if(statut(b,a)?.id===1)n=Math.max(1,n-2)
   if(type(a)===7)a.hp=Math.min(max(a),a.hp+1)
-  b.nom74=m.nom+(crit?' · Critique !':'')+applique(b,e,m)
-  return Math.round(n*(crit?1.5:1))
+  let def=defense97(b,a,e,m,j),total=Math.max(1,Math.round(n*(crit?1.5:1)*def.k)),bonus=''
+  if(m.don==='vol'){let v=Math.min(max(a)-a.hp,Math.round(Math.min(total,e.hp)*.4));a.hp+=v;if(v)bonus=' · +'+v+' PV'}
+  if(m.don==='baume'){let v=Math.min(max(a)-a.hp,6);a.hp+=v;if(v)bonus=' · +'+v+' PV'}
+  if(m.don==='pur'&&statut(b,a)){b.etats.delete(a);bonus=' · Purifié'}
+  if(m.don==='ecran'){b.petal38=true;bonus=' · Bouclier'}
+  if(m.don==='peur'){b.mou97=true;bonus=' · Affaibli'}
+  b.nom74=m.nom+(crit?' · Critique !':'')+bonus+def.txt+applique(b,e,m,m.don==='sort'?(b.boss?.55:.9):undefined)
+  return total
  }
  function skills(b){
   let {a,e,cd}=b,t=type(a)
-  return [0,1,2].map(j=>{let m=choisi(a,j);return [j?signes[t]:'✦',m.nom,j===2&&cd?'Recharge · '+cd:degats(a,e,j)+' PV'+(j&&coef(a,e)!==1?(coef(a,e)>1?' · fort':' · faible'):'')+(m.fx>=0?' · '+mal[m.fx]:''),j?'type36-'+t:'neutral36']}).concat([['♢','Garde','+'+(t===0?8:5)+' PV · bouclier','guard36']])
+  return [0,1,2].map(j=>{let m=choisi(a,j);return [j?signes[t]:'✦',m.nom,j===2&&cd?'Recharge · '+cd:degats(a,e,j)+' PV'+(j&&coef(a,e)!==1?(coef(a,e)>1?' · fort':' · faible'):'')+(m.don==='sort'?' · '+mal[m.fx]+' sûr':m.fx>=0?' · '+mal[m.fx]:m.don?' · '+dons[m.don]:''),j?'type36-'+t:'neutral36']}).concat([['♢','Garde','+'+(t===0?8:5)+' PV · bouclier','guard36']])
  }
  function tour(b,a,e,i){
-  if(b.boss&&!b.phase74&&e.hp*2<=max(e)){b.phase74=true;b.etats?.delete(e);b.charging=true;b.log='Phase 2 · '+title(e)+' se libère. Utilise Garde !';return true}
+  if(b.boss&&!b.phase74&&e.hp*2<=max(e)){b.phase74=true;b.etats?.delete(e);b.charging=true;if(e.i===14)b.armure97=true;b.log='Phase 2 · '+title(e)+' se libère. Utilise Garde !';return true}
   let skip=avant(b,e);if(b.boss&&!b.phase74&&e.hp*2<=max(e)){e.hp=Math.max(1,e.hp);return tour(b,a,e,i)}return skip
  }
  function tag(a,b){let s=statut(b,a);return noms[type(a)]+(s?' · '+mal[s.id]+' '+s.duree:'')}
- return {fort,noms,signes,type,liste,choisi,coef,stage,coup,skills,tour,avant,applique,tag,pass}
+ return {dons,mal,statut,fort,noms,signes,type,liste,choisi,coef,stage,coup,skills,tour,avant,applique,tag,pass}
 })()
 
 function pluie76(){
@@ -1935,7 +1950,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('sensitivity',
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 0.96 · Chaque jour une surprise · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 0.97 · Lire l’adversaire · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -2566,7 +2581,7 @@ if(i==2&&b.cd)return msg('Attaque en recharge')
 if(i<4&&arts74.avant(b,a)){locked=true;b.cd=Math.max(0,b.cd-1);if(!a.hp){locked=false;return S.team.some(v=>v.hp)?combat(true):finish('Défaite · centre de soins gratuit')}return enemyResponse(i,b,a,e)}
 if(i==4&&!use('Cocon')||i==5&&!use('Potion'))return
 b.cd=Math.max(0,b.cd-1);locked=true;note(430,.18);b.jump=tick
-if(i<3){let damage=arts74.coup(b,a,e,i);if(b.boss&&!b.phase74)damage=Math.min(damage,Math.max(0,e.hp-Math.floor(max(e)*.5)));if(i===2){if(special38(b)===1)a.hp=Math.min(max(a),a.hp+4);if(special38(b)===2)b.petal38=true}anim36(b,0,i,Math.min(e.hp,damage));e.hp=Math.max(0,e.hp-damage);b.log=b.nom74+' · −'+damage+' PV';if(i==2)b.cd=2}
+if(i<3){let damage=arts74.coup(b,a,e,i);if(b.boss&&!b.phase74)damage=Math.min(damage,Math.max(0,e.hp-Math.floor(max(e)*.5)));if(i===2){if(special38(b)===1)a.hp=Math.min(max(a),a.hp+4);if(special38(b)===2)b.petal38=true}anim36(b,0,i,Math.min(e.hp,damage));e.hp=Math.max(0,e.hp-damage);b.log=b.nom74+' · −'+damage+' PV';if(i==2)b.cd=arts74.choisi(a,2).don==='vif'?1:2}
 if(i==3||i==5){let regen=arts74.type(a)===0?8:5;if(i===3&&arts74.type(a)===2)b.etats?.delete(a);anim36(b,0,3,-Math.min(max(a)-a.hp,i==3?regen:20));a.hp=Math.min(max(a),a.hp+(i==3?regen:20));b.log=i==3?'Garde !':'Potion !'}
 if(i==6)b.log=title(a)+' prend le relais.'
 if(i==4)return capture(dice()<chance37(e))
@@ -4987,7 +5002,8 @@ function combat(switching=false){
  let b=battle,{a,e,boss,cd}=b,t=a.i%3
  handlers=[]
  const friendly=b.friendly,wait=locked||friendly&&!b.ready
- let html='<div class="row36">'+stat36(a,true)+'<div class="badge36">'+b.zone+'<small>'+(b.coop41?'BOSS EN DUO':friendly?'DUEL AMICAL':boss?(b.phase74?'PHASE 2':'PHASE 1'):'RENCONTRE')+' · '+(b.round||1)+'</small></div>'+stat36(e,false)+'</div>'
+ let html='<div class="row36">'+stat36(a,true)+'<div class="badge36">'+b.zone+'<small>'+(b.coop41?'BOSS EN DUO':friendly?'DUEL AMICAL':boss?(b.phase74?'PHASE 2':'PHASE 1'):'RENCONTRE')+' · '+(b.round||1)+'</small></div>'+stat36(e,false)+'</div>'+annonce97(b)
+ html+=conseil97(b)
  html+='<div class="log36" role="status">'+b.log+'</div>'
  if(S.guide&&!friendly&&!boss&&!locked)html+='<div class="aide93">'+(!S.bag.Cocon?'Plus de cocon ! Tu peux fuir et en acheter à la boutique.':e.hp>max(e)*.6?'Choisis une attaque pour faire baisser ses PV.':'Il est fatigué : lance un cocon maintenant !')+'</div>'
  if(!friendly&&!locked&&(switching||!a.hp)){
@@ -5003,20 +5019,91 @@ function combat(switching=false){
  show('',html,'fight battle36',true)
 }
 function anim36(b,side,move,loss){
- let unit=side?b.e:b.a;stage36.fx(side,unit.i%3,move);if(!b.friendly&&move<3){let m=arts74.choisi(unit,move);b.anim.art74=m.n;b.anim.element74=arts74.type(unit)}
+ let unit=side?b.e:b.a;stage36.fx(side,unit.i%3,move);if(!b.friendly&&move<3){let m=arts74.choisi(unit,move);b.anim.art74=m.n>=100?arts74.type(unit)*7+[1,3,5,6][unit.i%4]:m.n;b.anim.element74=arts74.type(unit)}
  if(loss)setTimeout(()=>{if(b===battle)pop((loss>0?'−':'+')+Math.abs(loss),loss<0?(side?66:34):(side?34:66),loss<0?'#99ec89':'#fff3ba',43)},345)
+}
+// 0.97 · L'adversaire annonce ce qu'il va faire. À toi de choisir la bonne réponse.
+const tactiques97={
+ 7:{nom:'Plein soleil',txt:'Il s’abrite, puis libère toute sa lumière. Garde-toi quand il se concentre.',cycle:['frappe','fort','abri','fort','charge']},
+ 15:{nom:'Jardin de spores',txt:'Ses sorts épuisent et il se soigne. Frappe fort pour couper ses soins.',cycle:['sort','fort','soin','fort','charge']},
+ 14:{nom:'Armure de givre',txt:'L’armure divise les dégâts par deux. Ta technique puissante la brise.',cycle:['frappe','fort','frappe','charge']},
+ 17:{nom:'Jeu des marées',txt:'Marée haute : il cogne. Marée basse : il craint tes coups.',cycle:['fort','fort','frappe','frappe']},
+ 16:{nom:'Accumulateur',txt:'À 3 charges, il foudroie. Ta technique puissante en retire une.',cycle:['frappe']},
+ 0:{nom:'Gardien',txt:'Il alterne coups et concentration. Garde-toi à temps.',cycle:['frappe','fort','charge']}
+}
+const tact97=b=>b.boss?tactiques97[b.e.i]||tactiques97[0]:null
+const haute97=b=>(b.turns||0)%4<2
+function plan97(b){
+ let {e}=b,des=dice(),elem=dice()<.75,force=dice(),t='frappe'
+ if(b.charging)t='devaste'
+ else if(b.boss){
+  if(e.i===14&&b.armure97===undefined)b.armure97=true
+  let c=tact97(b).cycle;t=c[(b.turns||0)%c.length]
+  if(e.i===16){b.volts97=Math.min(3,(b.volts97||0)+1);if(b.volts97>=3)t='devaste'}
+  if(t==='soin'&&e.hp>max(e)*.9)t='frappe'
+ }else if(!S.guide&&(b.turns||0)>0){
+  // Trois caractères : fonceur, prudent, malin.
+  let [f,g,m]=[[.3,.05,.12],[.14,.2,.1],[.16,.08,.3]][e.i%3]
+  if(des<f)t='fort';else if(des<f+g)t='garde';else if(des<f+g+m)t='sort';else if(des>.88&&e.hp<max(e)*.6)t='soin'
+  if(t===b.dernier97&&t!=='frappe')t='frappe'
+ }
+ if(t==='abri')t='garde'
+ b.dernier97=t
+ return b.plan97={t,elem,force}
+}
+function degats97(b,a,e,p,guard=false){
+ if(p.t==='devaste')return Math.max(1,Math.round(max(a)*(guard?.1:.6)*(b.mou97?.6:1)*(b.petal38?.6:1)))
+ let d=(4+p.force*3+e.l*.68)*(p.elem?arts74.coef(e,a):1)*({fort:1.55,sort:b.boss?.9:.6}[p.t]||1)*(guard?.26:1)*(b.phase74?1.18:1)
+ if(b.boss&&e.i===17)d*=haute97(b)?1.3:.9;if(b.boss&&e.i===16)d*=.8
+ return Math.max(1,Math.round((Math.round(d)-(arts74.type(a)===5?2:0))*(b.petal38?.6:1)*(b.mou97?.6:1)))
+}
+function defense97(b,a,e,m,j){
+ let k=1,txt='',perce=m.don==='brise'
+ if(b.friendly||a!==b.a)return {k,txt}
+ if(b.plan97?.t==='garde'&&!perce){k*=.5;txt+=' · Paré'}
+ if(b.boss&&e.i===14&&b.armure97){if(j===2||perce){b.armure97=false;txt+=' · Armure brisée !'}else{k*=.5;txt+=' · Armure'}}
+ if(b.boss&&e.i===17&&!haute97(b)){k*=1.25;txt+=' · Marée basse'}
+ if(b.boss&&e.i===16&&j===2&&b.volts97>0){b.volts97--;if(b.plan97?.t==='devaste'&&!b.charging)b.plan97={...b.plan97,t:'frappe'};txt+=' · −1 charge'}
+ if(b.plan97?.t==='soin'&&(j===2||perce))b.coupe97=true
+ return {k,txt}
+}
+const infos97={frappe:['⚔','Attaque'],fort:['✸','Coup puissant'],sort:['☄','Prépare un sort'],garde:['⛨','Se protège'],soin:['✚','Va se soigner'],charge:['◎','Se concentre'],devaste:['⚠','Coup dévastateur']}
+function annonce97(b){
+ let {a,e}=b;if(b.friendly||!a.hp||!e.hp)return ''
+ let p=b.plan97||(locked?null:plan97(b)),q=arts74.statut(b,e),t=tact97(b),html=''
+ if(p){
+  let [ic,nom]=infos97[p.t],d=['frappe','fort','sort','devaste'].includes(p.t)?'−'+degats97(b,a,e,p)+' PV':'',det=p.t==='garde'?'dégâts reçus ÷ 2':p.t==='soin'?'technique puissante = interrompu':p.t==='charge'?'gros coup au tour suivant':d
+  if(p.t==='sort'){let m=arts74.liste(e).filter(m=>m.fx>=0&&m.lv<=e.l).at(-1);if(m)det+=' · '+arts74.mal[m.fx]}
+  if(q&&(q.id===2||q.id===3)){ic='☾';nom=arts74.mal[q.id];det='perd son tour'}
+  html='<div class="plan97 p97-'+p.t+'"><i>'+ic+'</i><div><small>VA FAIRE</small><b>'+nom+'</b><span>'+det+'</span></div></div>'
+ }
+ if(t){let etat=e.i===14?(b.armure97?'Armure active':'Armure brisée'):e.i===17?(haute97(b)?'Marée haute':'Marée basse'):e.i===16?'Charges '+'ϟ'.repeat(b.volts97||0)+'○'.repeat(3-(b.volts97||0)):'';html+='<div class="tact97"><b>'+t.nom+(etat?' · '+etat:'')+'</b><span>'+t.txt+'</span></div>'}
+ return '<div class="cote97">'+html+'</div>'
+}
+function conseil97(b){
+ if(locked||b.friendly||S.guide||(!b.boss&&S.wins+S.caught>7))return ''
+ let p=b.plan97;if(!p)return ''
+ let t={fort:'Gros coup annoncé : Garde l’amortit et te rend des PV.',devaste:'Coup dévastateur ! Utilise Garde maintenant.',garde:'Il se protège : profites-en pour te soigner ou lancer un cocon.',soin:'Il va se soigner : ta technique puissante peut l’en empêcher.',charge:'Il se concentre et n’attaque pas : frappe !'}[p.t]
+ return t?'<div class="aide93">'+t+'</div>':''
 }
 function counter36(i,b,a,e){
  locked=true;combat()
  setTimeout(()=>{
   if(battle!==b)return
   if(!e.hp)return win(false);if(arts74.tour(b,a,e,i)){if(!e.hp)return win(false);locked=false;b.round=(b.round||1)+1;return combat()}
-  b.turns=(b.turns||0)+1
-  if(b.boss&&!b.charging&&b.turns%3===2){b.charging=true;b.log='⚠ '+title(e)+' prépare un coup dévastateur. Utilise Garde !';note(90,.6,.1,220);locked=false;b.round=(b.round||1)+1;return combat()}
-  let charged=b.charging,guard=i===3
-  b.charging=false
-  let crit74=!charged&&dice()<(arts74.type(e)===4?.20:.09);let d=charged?Math.max(1,Math.round(max(a)*(guard?.1:.6))):Math.max(1,Math.round((4+dice()*3+e.l*.68)*(dice()<.75?arts74.coef(e,a):1)*(guard?.26:1)))
-  d=Math.max(1,Math.round(d*(b.phase74?1.18:1)*(crit74?1.5:1))-(arts74.type(a)===5?2:0));let move74=arts74.liste(e).filter(m=>m.fx>=0&&m.lv<=e.l).at(-1);let impact74=(!guard&&!charged&&move74&&dice()<.6)?arts74.applique(b,a,move74):'';if(b.petal38){d=Math.max(1,Math.round(d*.6));b.petal38=false}
+  let p=b.plan97||plan97(b),guard=i===3,coupe=b.coupe97;b.turns=(b.turns||0)+1;b.plan97=null;b.coupe97=false
+  let passe=t=>{b.log=t;locked=false;b.round=(b.round||1)+1;combat()}
+  if(p.t==='charge'){b.charging=true;note(90,.6,.1,220);return passe('⚠ '+title(e)+' concentre toute son énergie. Utilise Garde au prochain tour !')}
+  if(p.t==='garde')return passe(b.log+' · '+title(e)+' reste sur ses gardes.')
+  if(p.t==='soin'){
+   if(coupe)return passe('Bien joué ! Ton coup a interrompu ses soins.')
+   let v=Math.min(max(e)-e.hp,Math.round(max(e)*(b.boss?.1:.16)));if(b.boss&&!b.phase74)v=Math.min(v,max(e)-e.hp);e.hp+=v;anim36(b,1,3,-v);return passe(title(e)+' reprend '+v+' PV.')
+  }
+  let charged=p.t==='devaste';b.charging=false;if(e.i===16&&b.boss&&charged)b.volts97=0
+  let crit74=!charged&&dice()<(arts74.type(e)===4?.20:.09),d=degats97(b,a,e,p,guard)
+  d=Math.max(1,Math.round(d*(crit74?1.5:1)))
+  let sort=p.t==='sort'?arts74.liste(e).filter(m=>m.fx>=0&&m.lv<=e.l).at(-1):null,impact74=sort&&!guard?arts74.applique(b,a,sort,.75):''
+  b.petal38=false;b.mou97=false
   let loss=Math.min(a.hp,d)
   a.hp-=loss;b.log=(crit74?'Critique ! ':'')+(guard?'Coup amorti ! ':charged?'Coup dévastateur ! ':'')+title(a)+' perd '+loss+' PV.'+impact74
   anim36(b,1,1,loss);b.hit=tick;combat()
@@ -5591,7 +5678,7 @@ function atlas(index,filter=-1){
  function face(i,size){return '<div class="'+(!S.seen[i]?'mystery39':'')+'">'+portrait({i,rare:S.seen[i]===2},size)+'</div>'}
  let grid=ids.map(i=>btn('<small>№ '+String(i+1).padStart(2,'0')+'</small>'+face(i,61)+'<strong>'+(S.seen[i]?(S.seen[i]===2?'★ ':'')+names[i]:'? ? ?')+'</strong>',()=>atlas(i,filter),'square39 '+(index===i?'sel39':''))).join('')
  let left='<div class="chips39">'+chips+'</div><div class="grid39 atlasGrid39">'+grid+'</div>'
- let i=index,known=S.seen[i],sig=['Feu follet','Perle de soin','Ronce douce'][i-22]||arts74.liste({i})[5].nom
+ let i=index,known=S.seen[i],sig='★ '+arts74.liste({i}).at(-1).nom
  let right='<div class="eyebrow39">Planche '+String(i+1).padStart(2,'0')+'　·　'+(known===2?'★ Variante rare':known?'Capturé':'À découvrir')+'</div>'+vignette39('<canvas id="portrait39" width="360" height="360" class="'+(known?'':'mystery39')+'"></canvas>',i%3)+'<h2>'+(known?names[i]:'Espèce inconnue')+'</h2>'+badge({i})+'<div class="note39"><small>Où chercher</small>'+spots[i]+'</div>'+(known?'<p>'+arts74.liste({i})[4].nom+'　·　'+sig+'<br>Évolution en <b>'+evolvedNames[i]+'</b></p>':'<p>Capture cette espèce pour compléter sa fiche.</p>')+'<div class="actions39">'+[-1,1].map(n=>btn(n<0?'‹ Précédente':'Suivante ›',()=>atlas(ids[(ids.indexOf(i)+n+ids.length)%ids.length],filter))).join('')+'</div>'
  page39(2,'Mon atlas',left,right,Object.keys(S.seen).length+' / '+names.length)
  draw39({i,rare:known===2});let tile=$('panel').querySelector('.sel39'),sc=$('panel').querySelector('.scroll39')
