@@ -1243,7 +1243,12 @@ const cloud25=(()=>{
   let {data,error}=await db.rpc('mossyvale_donner_avis',{p_genre:genre,p_note:note||null,p_texte:texte,p_contexte:contexte}).abortSignal(AbortSignal.timeout(12000))
   if(error)throw error;return data
  }
- return {avis,copies90,parcel64,backup62,get connecting(){return !!el("door25")&&busy},duel36,duelList36,visitors33:visitors.book,check33:visitors.check,get stale(){return conflict},get walk(){return walk},get initial(){return loaded},get online(){return !!uid},get db(){return uid?db:null},garder110,get status(){return uid?status:etat110()},queue,manual,flush,logout}
+ async function tableau110(essai=false){
+  if(!uid)return null
+  let {data,error}=await db.rpc('mossyvale_tableau',{p_test:essai}).abortSignal(AbortSignal.timeout(12000))
+  if(error)throw error;return data
+ }
+ return {tableau110,avis,copies90,parcel64,backup62,get connecting(){return !!el("door25")&&busy},duel36,duelList36,visitors33:visitors.book,check33:visitors.check,get stale(){return conflict},get walk(){return walk},get initial(){return loaded},get online(){return !!uid},get db(){return uid?db:null},garder110,get status(){return uid?status:etat110()},queue,manual,flush,logout}
 })()
 
 ;(()=>{

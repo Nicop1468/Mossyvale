@@ -31,3 +31,24 @@ const avis110=(()=>{
  async function copier(){try{await navigator.clipboard.writeText(PAGE);msg('Lien copié !')}catch{prompt('Copie ce lien :',PAGE)}}
  return {ouvrir(){dessiner()},soutenir}
 })()
+
+// Tableau de bord du créateur : la base ne répond qu’à son compte, le bouton n’apparaît pour personne d’autre.
+const tableau110=(()=>{
+ let d=null
+ const net=t=>String(t??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),quand=t=>t?new Date(t).toLocaleString(langue110.lang==='en'?'en-GB':'fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—'
+ const vus={lire(){try{return +localStorage.getItem('mossyvale_inscrits')||0}catch{return 0}},ecrire(n){try{localStorage.setItem('mossyvale_inscrits',n)}catch{}}}
+ async function charger(essai){d=await cloud25.tableau110(essai);return d}
+ async function ouvrir(){
+  try{await charger(false)}catch{return msg('Tableau indisponible. Réessaie dans un instant.')}
+  if(!d)return
+  vus.ecrire(d.total);handlers=[]
+  let chiffre=(n,t)=>'<div><b translate="no">'+(+n)+'</b><span>'+t+'</span></div>'
+  show('Tableau de bord','<div class="chiffres110">'+chiffre(d.total,'Inscrits en tout')+chiffre(d.jour,'Inscrits aujourd’hui')+chiffre(d.semaine,'Inscrits cette semaine')+chiffre(d.actifs,'Ont joué depuis 24 h')+chiffre(d.actifs7,'Ont joué cette semaine')+'</div>'+
+   '<div class="cote110"><section><h2>Dernières inscriptions</h2><div class="liste110"><table><tr><th>Date</th><th>Prénom</th><th>Adresse</th><th>Jour atteint</th></tr>'+d.inscrits.map(i=>'<tr translate="no"><td>'+quand(i.cree)+'</td><td>'+net(i.nom||'—')+'</td><td>'+net(i.adresse)+'</td><td>'+net(i.nom?i.jour_jeu:'—')+'</td></tr>').join('')+'</table></div></section>'+
+   '<section><h2>Derniers avis</h2><div class="liste110">'+(d.avis.length?d.avis.map(a=>'<p translate="no"><small>'+quand(a.cree)+' '+({avis:'😊',idee:'💡',bug:'🐞'}[a.genre]||'')+' '+'★'.repeat(a.note||0)+'</small><br>'+net(a.texte)+'</p>').join(''):'<p>Aucun avis pour l’instant.</p>')+'</div></section></div>'+
+   '<h2>Être prévenu à chaque inscription</h2><p>Sur ce PC : ouvre la page des alertes et accepte les notifications. Sur ton téléphone : installe l’application gratuite ntfy et abonne-toi à ce nom, qui doit rester secret :</p><p class="canal110"><code translate="no">'+net(d.canal)+'</code></p><div class="row">'+btn('🔔 Ouvrir la page des alertes',()=>window.open('https://ntfy.sh/'+d.canal,'_blank','noopener'),'green')+btn('M’envoyer un essai',essai)+btn('Actualiser',ouvrir)+'</div>','tableau110')
+ }
+ async function essai(){try{await charger(true);msg('Essai envoyé. Il arrive en quelques secondes.')}catch{msg('Envoi impossible. Réessaie dans un instant.')}}
+ if(cloud25.online)setTimeout(async()=>{try{if(await charger(false)){let n=d.total-vus.lire();if(vus.lire()&&n>0)msg('Nouvelles inscriptions : '+n);vus.ecrire(d.total)}}catch{}},9000)
+ return {get createur(){return !!d},ouvrir}
+})()

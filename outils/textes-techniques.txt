@@ -68,6 +68,7 @@ bytes=#-#
 choix# ¤
 dig#:¤
 emptyItem#
+en-GB
 farmTile ¤
 fight battle#
 float h#(
