@@ -2041,7 +2041,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('sensitivity',
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 1.8 · Le studio photo · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 1.8.1 · La carte en relief · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -3752,7 +3752,7 @@ function radar18(){
  let i=isle18(pos.x,pos.z),p=landing18(pos.x,pos.z)
  info18.innerHTML=f.rope?'Corniche secrète':f.dest?'🎈 '+f.dest[2]+'　·　Échap pour revenir':f.drop?'Atterrissage…':(f.wind?'↑ Courant ascendant':'Altitude '+Math.round(pos.y)+' m')+'　·　'+(p?'F · Se poser '+(i>=0?'sur '+isles18[i][2]:''):'Vise une île')+'<br><small>Q / D · tourner　 Z / S · vitesse　 Échap · retour</small>'
  }
- let c=$('radar18').getContext('2d');if(!f)return mini30(c)
+ let c=$('radar18').getContext('2d');if(!f||typeof carte110!=='undefined')return mini30(c)
  c.setTransform(1,0,0,1,180,180);c.clearRect(-180,-180,360,360)
  function dot(x,z,r,k){c.beginPath();c.arc(x,z,r,0,Math.PI*2);c.fillStyle=k;c.fill()}
  function label(x,z,t,k,size){c.fillStyle=k;c.font='bold '+size+'px Georgia';c.textAlign='center';c.textBaseline='middle';c.fillText(t,x,z)}
