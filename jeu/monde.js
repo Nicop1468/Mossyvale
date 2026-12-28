@@ -327,6 +327,7 @@ function objectif91(){
  let pnj=i=>walkers.find(w=>w.npc&&w.i===i),proche=f=>items.filter(f).sort((a,b)=>dist(a.x,a.z,pos.x,pos.z)-dist(b.x,b.z,pos.x,pos.z))[0]
  let sauvage=()=>walkers.filter(w=>!w.npc&&w.obj.visible&&!(w.until>tick)).map(w=>w.obj.position).sort((a,b)=>dist(a.x,a.z,pos.x,pos.z)-dist(b.x,b.z,pos.x,pos.z))[0]
  if(S.guide){let n=etape93();return n===2?proche(q=>q.label.startsWith('Cueillir')&&!(q.rid&&S.cool[q.rid]>S.clock)):n===4?sauvage():n===1||n===3?pnj(0)?.obj.position:null}
+ if(typeof hist100!=='undefined'&&!chapitre92()?.pret){let h=hist100.cible();if(h)return h}
  {let q=chapitre92();if(q&&!q.pret){if(q.i===1)return sauvage();if(q.c[5]!=null)return items[q.c[5]]}}
  for(let i=0;i<jobs.length;i++)if(S.quests[i]===1&&count27(jobs[i][1])>=jobs[i][2])return pnj(i)?.obj.position
  return null
@@ -1950,7 +1951,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('sensitivity',
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 1.1 · À ton image · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 1.2 · Le rêve de la vallée · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -2253,7 +2254,7 @@ case 0:if(visit33)return show('Visite privée','<p>Tu peux explorer la maison et
 case 1:return lieu94('Centre de soins','SOINS GRATUITS','Installe-toi, on s’occupe de toute l’équipe.',S.team.map(a=>[portrait(a,44),title(a)+' · niveau '+a.l,'<span class="pv94"><i style="width:'+100*a.hp/max(a)+'%"></i></span>'+a.hp+' / '+max(a)+' PV',()=>profil94(a)]).concat([['Potion','Soigner tout le monde','Gratuit, y compris les compagnons en réserve',()=>{rest();closeUI()},'fort94']]),'','#2a8577')
 case 2:return shop()
 case 3:return lieu94('Café du pré','LE COMPTOIR DE MINA','Ça sent bon le fruit chaud. Que puis-je te servir ?',[['Brochette','Cuisiner','Utiliser les fourneaux avec tes ingrédients',cook],['Baie Tise','Goûter maison','Contre une baie · rend 20 PV à '+title(S.team[0]),()=>{if(use('Baies')){S.team[0].hp=Math.min(max(S.team[0]),S.team[0].hp+20);save();barUpdate();closeUI();msg('Miam ! +20 PV')}},'fort94',S.team[0].hp>=max(S.team[0])?title(S.team[0])+' est déjà en pleine forme':!count27('Baies')?'Il te faut une baie':''],['menu1','Parler à Mina','Prendre des nouvelles et l’aider',()=>talk(2)]],'','#a5522f')
-case 4:return elements94()
+case 4:return lieu94('Bibliothèque','LIVRES ET CARNETS','',[['menu2','Le guide des éléments','Forces et faiblesses de chaque élément',elements94],['menu3','Le carnet d’Églantine','L’histoire des quatre sceaux',()=>hist100.carnet(),'fort94']],'','#4a5a96')
 case 5:return lieu94('Laboratoire','LES NOTES DE LÉO','Une créature brillante apparaît environ une fois sur quarante. Les cocons marchent mieux quand les PV sont bas.',[['menu2','Consulter l’Atlas',Object.keys(S.seen).length+' espèces observées sur '+names.length,atlas],['Cristal','Parler à Léo','Il cherche toujours de beaux cristaux',()=>talk(4)]],'','#3f6f9b')
 case 6:return fight(7,false,true)
 case 7:return rest(5,360)
@@ -2595,14 +2596,16 @@ arena.visible=false
 C(arena,'#81bc61',0,-.17,0,45,.32,45)
 for(let s of [-1,1]){C(arena,'#bfdb79',s*2,.03,-s*.59,3.8,.11,2.81);for(let j=0;j<12;j++){let x=s*(1+j*.68);L(arena,j%2?'#519551':'#77b957',x,.57,-4-rand(),2.4,1.6+rand(),2.11);for(let k=0;k<4;k++)O(arena,pick([white,gold,'#fd7295']),x+rand(),.12,-2.8+rand(),.17,.23,.17)}}
 batch(arena)
+let prep100=null
 function fight(i,rare=dice()<.025,boss=false,w=null,copy36=false){companion35.reset();$('toast').hidden=true;
 let a=copy36?creature(S.team[0].i,5):S.team.find(a=>a.hp>0);if(!a)return msg('Équipe épuisée · va au centre de soins')
 battle={a,e:creature(i,boss?a.l+1:Math.max(1,a.l-1+Math.floor(dice()*3)),rare),boss,w,log:boss?(hall21?'Défi de '+names[i]+' !':'Défi de l’arène !'):'Un '+names[i]+' sauvage apparaît !',cd:0}
+if(prep100){let p=prep100;prep100=null;battle.suite=p.suite;battle.ombre=p.ombre;Object.assign(battle.e,p.e);battle.e.hp=max(battle.e);battle.log=p.log}
 $('hud').hidden=true;hero.visible=buddy.visible=world.visible=false;if(indoor)indoor.visible=!!hall21;arena.visible=!hall21;zoom=3.78;stage36.prepare(battle);resize();lineup();combat();if(!copy36){sons99.cri(battle.e,false,.35);sons99.cri(battle.a,false,1)}}
-function lineup(){duo.clear();for(let s of [-1,1]){let a=s<0?battle.a:battle.e,o=pet(duo,a.i,a.rare);grow(o,a);o.scale.setScalar(2.16);o.position.set(s*2,.11,-s*.59);o.rotation.y=-s*.85}}
+function lineup(){duo.clear();for(let s of [-1,1]){let a=s<0?battle.a:battle.e,o=pet(duo,a.i,a.rare);grow(o,a);o.scale.setScalar(2.16);o.position.set(s*2,.11,-s*.59);o.rotation.y=-s*.85;if(s>0&&battle.ombre)o.traverse(m=>{if(!m.isMesh)return;m.material=m.material.clone();m.material.color?.lerp(new T.Color('#2e1c5c'),.78);if(m.material.emissive){m.material.emissive.set('#5a2fb0');m.material.emissiveIntensity=.32}})}}
 function stat(a,side){return '<div class="stat pill" style="'+side+':9%">'+title(a)+' · Niv. '+a.l+'<div class=bar><div style="width:'+100*a.hp/max(a)+'%"></div></div><small>'+arts74.noms[arts74.type(a)]+'　'+a.hp+' / '+max(a)+' PV</small></div>'}
-function finish(t){if(!battle||locked&&t=='Tu prends la fuite.')return;stage36.end(battle);let w=battle.w;if(w){w.until=tick+(w.i==9?95:16);w.obj.visible=false}battle=null;sparks.visible=false;locked=false;arena.visible=false;duo.clear();world.visible=room<0;if(room>=0)indoor.visible=true;hero.visible=true;$('hud').hidden=false;zoom=room<0?8:hall21?6.75:5.8;resize();follow();closeUI();if(hall21)sync21();msg(t);award();ocean78.resume(t)}
-function win(capture){if(room>=13&&room<=16&&battle.boss){S.cool['seal'+(room-13)]=1;S.bag.Cristal+=2;actions[room]='Insigne obtenu · Rencontrer le gardien'}if(room==12&&battle.e.i==6){S.depth=1;actions[12]='Lire l’inscription'}let {a,e,boss}=battle;let xp=Math.ceil((9+e.l*2)*(a.aff>=50?1.25:1));a.xp+=xp;let monte92=a.xp>=10*a.l,log=' +'+xp+' XP'
+function finish(t){if(!battle||locked&&t=='Tu prends la fuite.')return;stage36.end(battle);let w=battle.w,suite100=battle.suite,gagne100=battle.gagne;if(w){w.until=tick+(w.i==9?95:16);w.obj.visible=false}battle=null;sparks.visible=false;locked=false;arena.visible=false;duo.clear();world.visible=room<0;if(room>=0)indoor.visible=true;hero.visible=true;$('hud').hidden=false;zoom=room<0?8:hall21?6.75:5.8;resize();follow();closeUI();if(hall21)sync21();msg(t);award();ocean78.resume(t);if(suite100)setTimeout(()=>suite100(!!gagne100),900)}
+function win(capture){battle.gagne=true;if(room>=13&&room<=16&&battle.boss){S.cool['seal'+(room-13)]=1;S.bag.Cristal+=2;actions[room]='Insigne obtenu · Rencontrer le gardien'}if(room==12&&battle.e.i==6){S.depth=1;actions[12]='Lire l’inscription'}let {a,e,boss}=battle;let xp=Math.ceil((9+e.l*2)*(a.aff>=50?1.25:1));a.xp+=xp;let monte92=a.xp>=10*a.l,log=' +'+xp+' XP'
 while(a.xp>=10*a.l){a.xp-=10*a.l;a.l++;a.hp=max(a);log+=' · Niveau '+a.l;let new74=arts74.liste(a).filter(m=>m.lv===a.l);if(new74.length)log+=' · Appris : '+new74.map(m=>m.nom).join(', ')}
 if(capture){e.hp=max(e);(S.team.length<5?S.team:S.box).push(e);S.seen[e.i]=Math.max(S.seen[e.i]||0,e.rare?2:1);S.caught++}
 else{S.wins++;if(boss&&room==6)S.champ=true;S.money+=boss?50:9;log+=' · +'+(boss?50:9)+' pièces'}
@@ -4132,6 +4135,7 @@ function but93(){
    if(n===4){if(!S.bag.Cocon){let e=items[2];return go(e.x,e.z,e)}let w=walkers.filter(w=>!w.npc&&w.obj.visible&&!(w.until>tick)).sort((a,b)=>dist(a.x,a.z,pos.x,pos.z)-dist(b.x,b.z,pos.x,pos.z))[0];return w?go(w.x,w.z,w):msg('Les créatures reviennent bientôt.')}
    go23(n-1)}}
  }
+ let h=typeof hist100==='undefined'?null:hist100.but();if(h&&!chapitre92()?.pret)return h
  let q=chapitre92();if(!q)return null
  return {petit:'CHAPITRE '+(q.i+1)+' / '+chapitres92.length,titre:q.c[0],texte:q.pret?'Bravo, c’est réussi !':q.c[1],v:q.v,t:q.t,pret:q.pret,bouton:q.pret?'Recevoir ma récompense':q.c[5]!=null?'M’y emmener':'',action:()=>{if(q.pret)return recompense92();if(room>=0)leave();let e=items[q.c[5]];go(e.x,e.z,e)}}
 }
