@@ -1114,14 +1114,14 @@ if(i%3==2)for(let s of [-1,1])O(a,accent,s*.15,.54,-.587,.25,.13,.57).rotation.y
 else if(i==3||i==0||i==6||i==9)O(a,cream,0,.39,-.44,.394,.39,.341)
 }
 function outfit(a,c,q={}){
-B(a,'#79422e',0,.686,-.418,.52,.201,.057);B(a,gold,0,.61,-.459,.124,.13,.057)
+if(q.sac!==0){B(a,'#79422e',0,.686,-.418,.52,.201,.057);B(a,gold,0,.61,-.459,.124,.13,.057)}
 C(a,'#ffd77c',0,.697,0,.565,.104,.503);O(a,red,.091,.66,.243,.149,.124,.094)
 for(let s of [-1,1]){B(a,wood,.21*s,.566,.162,.065,.356,.072).rotation.x=-.28
 O(a,white,.15*s+.01,1.03,.389,.023,.023,.021);O(a,dark,.161*s,1.105,.366,.113,.026,.031)
 O(a,q.meche||'#714328',s*.124,1.256,.263,.31,.225,.224)}
 O(a,'#b55d55',0,.906,.377,.08,.04,.027)
-if(!q.coiffe)for(let k=0;k<5;k++)O(a,white,.333+.069*Math.sin(k*1.257),1.472+.069*Math.cos(k*1.257),.295,.098,.097,.097)
-if(!q.coiffe)O(a,gold,.333,1.47,.36,.076,.076,.059)}
+if(!q.coiffe||q.coiffe==='classique')for(let k=0;k<5;k++)O(a,white,.333+.069*Math.sin(k*1.257),1.472+.069*Math.cos(k*1.257),.295,.098,.097,.097)
+if(!q.coiffe||q.coiffe==='classique')O(a,gold,.333,1.47,.36,.076,.076,.059)}
 
 
 function pet(p,i,rare=false){let a=group(p),c=rare?'#ef80ee':colors[i],accent=rare?'#7df6ee':[leaf,red,blue,'#d66e8f',gold,'#23779c','#7f6fc0','#eb7729','#5953a4','#ea6282','#ffac38','#426eaa','#a775de','#be5544','#8cb2ee','#de6086','#cd5b29','#3956a7','#368e68','#cc4339','#4769bc','#9658cd','#c45536','#5366bb','#38856a',"#943e41","#5b55a5","#47754c","#a25228","#40799f","#576934","#af4543","#657fd3","#296453","#97375b","#464884","#68568c","#bd5835","#355f9c","#48755c"][i]||species68[i-25][3]
@@ -1186,15 +1186,15 @@ function coiffer91(a,c,hat,q){
  if(q.tablier){B(a,q.tablier,0,.55,.27,.38,.38,.06).rotation.x=-.24;B(a,q.tablier,0,.73,.215,.28,.12,.06).rotation.x=-.2;B(a,c,0,.5,.335,.2,.1,.03).rotation.x=-.24;for(let s of [-1,1])O(a,gold,s*.12,.76,.245,.05,.05,.04)}
 }
 const rond91=new T.TorusGeometry(.098,.016,6,16)
-function person(p,c,hat,nom){let root=group(p),a=group(root),q=allures91[nom]||{},peau=q.peau||'#ffca99',k=q.cheveux||dark
-outfit(a,c,q);for(let s of [-1,1]){O(a,white,s*.15-.012,1.03,.389,.036,.04,.024);O(a,cream,s*.174,.515,.249,.062,.062,.051);if(!nom)B(a,wood,s*.232,.636,-.257,.065,.37,.09);if(!nom)O(a,gold,s*.23,.68,-.31,.068,.07,.044)};if(!nom)O(a,gold,.36,1.462,.337,.084,.085,.064);K(a,c,0,.56,0,.76,.76,.57);O(a,peau,0,1,0,.82,.79,.78);O(a,k,0,1.12,-.08,.88,.79,.78);if(!nom)B(a,wood,0,.65,-.27,.52,.52,.26)
+function person(p,c,hat,nom){let root=group(p),a=group(root),q=typeof nom==='object'?nom:allures91[nom]||{},sac=!nom||nom.sac,paille=!q.coiffe||q.coiffe==='classique',peau=q.peau||'#ffca99',k=q.cheveux||dark
+outfit(a,c,q);for(let s of [-1,1]){O(a,white,s*.15-.012,1.03,.389,.036,.04,.024);O(a,cream,s*.174,.515,.249,.062,.062,.051);if(sac)B(a,wood,s*.232,.636,-.257,.065,.37,.09);if(sac)O(a,gold,s*.23,.68,-.31,.068,.07,.044)};if(paille&&!allures91[nom])O(a,gold,.36,1.462,.337,.084,.085,.064);K(a,c,0,.56,0,.76,.76,.57);O(a,peau,0,1,0,.82,.79,.78);O(a,k,0,1.12,-.08,.88,.79,.78);if(sac)B(a,wood,0,.65,-.27,.52,.52,.26)
 for(let s of [-1,1]){O(a,dark,s*.15,1,.36,.076,.118,.061);O(a,'#f18977',s*.23,.91,.31,.112,.064,.06);O(a,k,s*.32,1.15,.187,.21,.33,.23)}
-if(q.coiffe)coiffer91(a,c,hat,q);else{C(a,hat,0,1.345,0,1.15,.071,1.11);O(a,hat,0,1.4,0,.84,.48,.82);C(a,c,0,1.422,0,.861,.101,.84);O(a,white,.36,1.45,.254,.19,.18,.18)}batch(a)
+if(q.coiffe)coiffer91(a,c,hat,q);if(paille){C(a,hat,0,1.345,0,1.15,.071,1.11);O(a,hat,0,1.4,0,.84,.48,.82);C(a,c,0,1.422,0,.861,.101,.84);O(a,white,.36,1.45,.254,.19,.18,.18)}q.plus?.(a);batch(a)
 rig35(a,true);let ribbon35=scarf35(a);let limbs=[]
 for(let s of [-1,1]){
 let arm=group(root,s*.311,.735,0),leg=group(root,s*.15,.35,0)
-O(arm,c,0,-.087,0,.225,.245,.224);O(arm,peau,0,-.241,.026,.186,.213,.197)
-C(leg,'#54445b',0,-.115,0,.18,.234,.18);O(leg,dark,0,-.235,.046,.242,.226,.35);B(leg,'#c88a50',0,-.307,.053,.19,.051,.28)
+O(arm,q.manches||c,0,-.087,0,.225,.245,.224);O(arm,q.gants||peau,0,-.241,.026,.186,.213,.197)
+C(leg,q.pantalon||'#54445b',0,-.115,0,.18,.234,.18);O(leg,q.bottes||dark,0,-.235,.046,.242,.226,.35);B(leg,'#c88a50',0,-.307,.053,.19,.051,.28)
 limbs.push({s,arm,leg})}
 root.userData={a,limbs,ribbon35,phase:0};return root}
 function turnTo(a,x,z,dt){let r=Math.atan2(x,z)-a.rotation.y;a.rotation.y+=Math.atan2(Math.sin(r),Math.cos(r))*Math.min(1,dt*14)}
@@ -1938,7 +1938,7 @@ $('coins').innerHTML=icones91.piece+Number(S.money);statusBars(a);$('zone').text
 }
 function follow(){scene.remove(buddy);buddy=pet(scene,S.team[0].i,S.team[0].rare);grow(buddy,S.team[0]);buddy.position.copy(pos);for(let [x,z] of [[-1,0],[1,0],[0,1],[0,-1]])if(free(pos.x+x,pos.z+z)){buddy.position.set(pos.x+x,room<0?groundY(pos.x+x,pos.z+z):0,pos.z+z);break}buddy.visible=!battle}
 follow()
-function start(i){let n=$('name').value.trim();if(!n)return msg('Choisis ton prénom pour commencer');intro=false;$('hud').hidden=false;S.name=n;S.team=[creature(i)];S.seen={[i]:1};S.guide=true;daily();follow();closeUI();audioStart();barUpdate();fete92('Bienvenue dans la vallée',$('name')?.value||S.name,'<div class="vedette92">'+portrait(S.team[0],112)+'</div><em>'+title(S.team[0])+' t’accompagne !</em>',3600)}
+function start(i){let n=$('name').value.trim();if(!n)return msg('Choisis ton prénom pour commencer');intro=false;$('hud').hidden=false;S.name=n;S.team=[creature(i)];S.seen={[i]:1};S.guide=true;daily();follow();closeUI();audioStart();barUpdate();garde99.ouvrir(()=>fete92('Bienvenue dans la vallée',$('name')?.value||S.name,'<div class="vedette92">'+portrait(S.team[0],112)+'</div><em>'+title(S.team[0])+' t’accompagne !</em>',3600))}
 function preference(k,v){opts[k]=v;try{localStorage.setItem('mossy-pref',JSON.stringify(opts))}catch{}
 R.shadowMap.enabled=opts.shadows&&!eco63()
 if(k==='profile63'){scale63=1;frames63=since63=slow63=fast63=0}
@@ -1950,7 +1950,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('sensitivity',
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 1.0 · Compagnons de route · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 1.1 · À ton image · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -2240,6 +2240,7 @@ previous33=null;S.money-=90;S.large=true;S.decor.forEach(v=>v[1]*=1.45);save();l
 
 function service(){if(haut76)return catalog33();if(host48&&room===10)return show(host48[2],"<p>"+host48[4]+"</p>"+btn("Merci !",closeUI));if(closed31(room))return hours31(room);if(in21())return door21();if(room==17)return shop();if(room==18)return cook();if(room==19)return rest();switch(room){
 case 0:if(visit33)return show('Visite privée','<p>Tu peux explorer la maison et admirer la décoration.</p>'+btn('Quitter la maison',()=>{closeUI();leave()}));return lieu94('Chez moi','MA MAISON','Tes meubles, ton coffre et tes couleurs restent chez toi.',[
+['menu4','Garde-robe','Coiffure, tenues et chapeaux · touche H',()=>garde99.ouvrir()],
  ['Menthe','Mon jardin','Décorer l’extérieur et relever le courrier',()=>yard43.open()],
  ['Planche','Meubles et décoration','Acheter, placer et déplacer tes meubles',()=>layout()],
  ['outil1',S.etage76?'Monter aux combles':'Construire un étage',S.etage76?'Ta pièce sous les toits':'Agrandis ta maison vers le haut',chantier76],
@@ -3196,7 +3197,7 @@ function stage17(i){
  }
  pads.push({x,y,z,g,w})
  }
- let actor=person(scene,'#24977e','#ffcc64')
+ let actor=typeof garde99==='undefined'?person(scene,'#24977e','#ffcc64'):garde99.batir(scene)
  let shadow=C(scene,new T.MeshBasicMaterial({color:'#66372b',transparent:true,opacity:.43,depthWrite:false}),0,.01,0,.81,.023,.55)
  return {scene,eye,actor,shadow,pads,fog}
 }
@@ -5718,7 +5719,7 @@ function atlas(index,filter=-1){
 function profile39(){
  handlers=[]
  const a=S.team[0],found=Object.keys(S.seen).length
- const left=vignette39('<canvas id="portrait39" width="360" height="360"></canvas>')+'<h2 id="myName39"></h2><div class="eyebrow39">'+(S.champ?'Champion de la vallée':'Exploration de la vallée')+'</div><div class="note39">'+seasons[season()]+'　·　Jour '+(day()+1)+'　·　'+S.money+' pièces</div>'+meter('Faim',S.food,100,'hunger')+'<div class="actions39">'+btn('Mon sac',()=>bag(),'primary39')+btn('Mes quêtes',journal)+btn('Mon jardin',()=>yard43.open())+'</div>'
+ const left=vignette39('<canvas id="portrait39" width="360" height="360"></canvas>')+'<h2 id="myName39"></h2><div class="eyebrow39">'+(S.champ?'Champion de la vallée':'Exploration de la vallée')+'</div><div class="note39">'+seasons[season()]+'　·　Jour '+(day()+1)+'　·　'+S.money+' pièces</div>'+meter('Faim',S.food,100,'hunger')+'<div class="actions39">'+btn('Mon sac',()=>bag(),'primary39')+btn('Mes quêtes',journal)+btn('Me changer',()=>garde99.ouvrir())+btn('Mon jardin',()=>yard43.open())+'</div>'
  const right='<div class="eyebrow39">Souvenirs de voyage</div><div class="counts39">'+[['Espèces',found+' / '+names.length],['Victoires',S.wins],['Captures',S.caught],['Pêches',S.fished],['Récoltes de carottes',S.grown],['Espèces rares',Object.values(S.seen).filter(x=>x===2).length]].map(([n,v])=>'<div><b>'+(v||0)+'</b><small>'+n+'</small></div>').join('')+'</div><div class="subtitle39">Compagnon de route</div>'+btn(portrait(a,55)+'<strong>'+title(a)+'</strong><small>Niv. '+a.l+'</small>',()=>team(),'row39')
  page39(3,'Mon profil',left,right,'Mossyvale')
  $('myName39').textContent=S.name
@@ -5729,7 +5730,7 @@ function draw39(a){
  if(!cache.has(key)){
   const studio=new T.Scene(),eye=new T.OrthographicCamera(-1.04,1.04,1.04,-1.04,.1,15),sun=new T.DirectionalLight('#fff0d6',2.2)
   sun.position.set(-2,4,3);studio.add(sun,new T.HemisphereLight('#fffaff','#e9cfc5',2))
-  if(a){let model=pet(studio,a.i,a.rare);grow(model,a);model.scale.setScalar(1.09)}else person(studio,'#24977e','#ffcc64');eye.position.set(1,1.65,4);eye.lookAt(0,a?.72:.78,0)
+  if(a){let model=pet(studio,a.i,a.rare);grow(model,a);model.scale.setScalar(1.09)}else garde99.batir(studio);eye.position.set(1,1.65,4);eye.lookAt(0,a?.72:.78,0)
   let rt=new T.WebGLRenderTarget(360,360),pixels=new Uint8Array(360*360*4),prev=R.getRenderTarget(),alpha=R.getClearAlpha(),col=R.getClearColor(new T.Color())
   rt.texture.colorSpace=T.SRGBColorSpace
   try{R.setRenderTarget(rt);R.setClearColor(0,0);R.render(studio,eye);R.readRenderTargetPixels(rt,0,0,360,360,pixels);cache.set(key,new ImageData(new Uint8ClampedArray(pixels.buffer),360,360))}
@@ -9204,7 +9205,7 @@ const ocean78=(()=>{
   for(let i=0;i<18;i++)O(cork,white78,.41*Math.sin(i*.35),.014,.41*Math.cos(i*.35),.12,.025,.09)
   bubbles=group(sea)
   for(let i=0;i<24;i++)O(bubbles,'#9bfff2',0,0,0,.1,.11,.1)
-  walker=person(sea,'#298273','#ffb43e')
+  walker=typeof garde99==='undefined'?(setTimeout(()=>typeof garde99!=='undefined'&&garde99.suivre(walker),4000),person(sea,'#24977e','#ffcc64')):garde99.suivre(garde99.batir(sea))
   inside=group(sea);inside.visible=false
  }
 

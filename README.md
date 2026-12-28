@@ -7,6 +7,7 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `index.html` | Page, écran de connexion et petits styles |
 | `jeu/monde.js` | Le jeu : monde 3D, créatures, combats, quêtes, menus |
 | `jeu/compte.js` | Connexion, sauvegarde en ligne, amis, visites, mises à jour |
+| `jeu/garderobe.js` | Apparence du héros, tenues et chapeaux |
 | `jeu/compagnon.js` | Vie avec le compagnon : trouvailles, jeux, monture |
 | `jeu/sons.js` | Musiques, cris et jingles |
 | `jeu/illustrations.js` | Images de paysage intégrées |
