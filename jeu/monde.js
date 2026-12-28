@@ -1532,7 +1532,7 @@ C(spring,'#988478',0,.23,0,2.57,.48,2.57);C(spring,'#74dadd',0,.51,0,2.38,.11,2.
 for(let j=0;j<16;j++){let t=j*Math.PI/8;B(spring,j%2?'#e7c696':'#f3d9b3',1.22*Math.sin(t),.51,1.22*Math.cos(t),.476,.27,.25).rotation.y=t}
 C(spring,'#f8deb4',0,.87,0,.34,.81,.34);C(spring,'#fff0c9',0,1.26,0,1.19,.24,1.19);O(spring,'#87e2ea',0,1.42,0,1.03,.28,1.03)
 const water23=new T.MeshStandardMaterial({color:'#bfefff',transparent:true,opacity:.5,roughness:.3,depthWrite:false})
-for(let j=0;j<24;j++)O(spray,water23,0,0,0,.042,.082,.042)
+const gouttes110=new T.InstancedMesh(ball,water23,24),goutte110=new T.Object3D();gouttes110.castShadow=gouttes110.receiveShadow=true;gouttes110.frustumCulled=false;goutte110.scale.set(.042,.082,.042);spray.add(gouttes110)
 let signs=[[-2.65,1.5],[-11,1.31],[9.77,9.43],[2.65,-9.12]].map(([x,z])=>verge30(x,z,.78,.12,(u,v)=>dist(u,v,-4.95,3.15)>2.08&&dist(u,v,3,4.3)>2.1)).filter(Boolean)
 for(let [x,z] of signs){block(x,z,.24,.21);B(fixed,wood,x,.7,z,.14,1.52,.14);for(let s of [-1,1]){B(fixed,s==1?'#508375':'#b76945',x+s*.16,1.12+s*.2,z,1.33,.36,.15);for(let k of [-1,1])B(fixed,cream,x+s*.54,1.12+s*.2+k*.054,z+.085,.178,.057,.032).rotation.z=-k*s*.68}}
 let smoke=group(world),puff=new T.MeshBasicMaterial({color:'#fffbed',transparent:true,opacity:.39,depthWrite:false})
@@ -2084,7 +2084,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('sensitivity',
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.3.0 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.3.1 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -2889,7 +2889,7 @@ a.rotation.y=pair68?pair68[2]:Math.cos(r)*1.12;motion(a,w.i,tick)}
 if(room>=0&&indoor?.userData.clerk31)indoor.userData.clerk31.visible=!closed31(room);if(!flight18)nearby();if(!sitting&&!flight18)motion(buddy,S.team[0].i,tick,S.team[0].evo?1.13:1)}
 if(room<0){
 couverture76+=(S.sky-couverture76)*(1-Math.exp(-dt*3));seasonView();village31(dt);seaglass.position.x=.33*Math.sin(tick);windTime.value=tick;riverTime(tick);livestock(tick);rotor.rotation.z=tick*.31
-spray.children.forEach((v,j)=>{let t=(tick*1.1+j/24)%1,r=.42+.53*t;v.position.set(r*Math.cos(j*2.4),1.42+.69*t-1.54*t*t,r*Math.sin(j*2.4))})
+for(let j=0;j<24;j++){let t=(tick*1.1+j/24)%1,r=.42+.53*t;goutte110.position.set(r*Math.cos(j*2.4),1.42+.69*t-1.54*t*t,r*Math.sin(j*2.4));goutte110.updateMatrix();gouttes110.setMatrixAt(j,goutte110.matrix)}gouttes110.instanceMatrix.needsUpdate=true
 smoke.visible=false
 motes.visible=opts.fx!==false&&S.sky!==2&&season()!==3&&(S.clock%1440>1110||S.clock%1440<360)
 life40.frame(dt)

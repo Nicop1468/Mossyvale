@@ -29,7 +29,7 @@ function visite(n){
 for(let f of fs.readdirSync(D).filter(f=>f.endsWith('.js')&&!SAUF.has(f)).sort()){F=f;visite(A.parse(fs.readFileSync(D+f,'utf8'),{ecmaVersion:'latest',locations:true}))}
 for(let b of bruts)ajouter(...b)
 ajouter(fs.readFileSync(R+'/index.html','utf8').replace(/<style[^]*?<\/style>/g,'').replace(/<script[^]*?<\/script>/g,''),'index.html',0)
-const technique=s=>!/[a-zà-ÿ][’][a-zà-ÿ]|[a-zà-ÿ] [;:!?](?: [a-zà-ÿ]|$)|[a-zA-Z]*[àéèêçùœî][a-z]* [a-z]/.test(s)&&(/[{};]|=>|gl_|vec[234]|void |uniform|varying|#include|px\b|rgba?\(|translate|scale\(|rotate\(|::|:root|@media|!important|https?:|sans-serif|Georgia|Segoe|querySelector|gradient|^#[\w]/.test(s)||/^[a-z0-9_\-#¤.:]+$/.test(s)||/^[a-zA-Z]+(Down|Up|Start|End|Left|Right)$/.test(s)||/^[MmLlHhVvCcSsQqTtAaZz0-9#¤ .,\-]+$/.test(s)&&/#.*#/.test(s)||/^[a-z]+[A-Z]\w*$/.test(s))
+const technique=s=>!/[a-zà-ÿ][’][a-zà-ÿ]|[a-zà-ÿ] [;:!?](?: [a-zà-ÿ]|$)|[a-zA-Z]*[àéèêçùœî][a-z]* [a-z]/.test(s)&&(/[{};]|=>|gl_|vec[234]|void |uniform|varying|#include|px\b|rgba?\(|translate|scale\(|rotate\(|::|:root|@media|!important|https?:|sans-serif|Georgia|Segoe|querySelector|§|vec#\(|getShadow|gradient|^#[\w]/.test(s)||/^[a-z0-9_\-#¤.:]+$/.test(s)||/^[a-zA-Z]+(Down|Up|Start|End|Left|Right)$/.test(s)||/^[MmLlHhVvCcSsQqTtAaZz0-9#¤ .,\-]+$/.test(s)&&/#.*#/.test(s)||/^[a-z]+[A-Z]\w*$/.test(s))
 if(require.main===module){
  let g={};new Function('globalThis',fs.readFileSync(D+'anglais.js','utf8'))(g)
  let {textes,noms}=g.ANGLAIS110,sauf=new Set(fs.readFileSync(__dirname+'/textes-techniques.txt','utf8').split('\n')),n=new Set(noms),trous=s=>(s.match(/[#¤]/g)||[]).length

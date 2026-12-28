@@ -1,4 +1,14 @@
 // Rendu final : occlusion douce, halo, étalonnage, et préparation des effets au démarrage.
+// Positions : un objet immobile n'est plus recalculé à chaque image, un lieu caché n'est plus parcouru.
+THREE.Object3D.prototype.updateMatrixWorld=function(force){
+ let c=this.pose110
+ if(c&&!this.visible&&this.parent?.sommet110)return
+ if(this.matrixAutoUpdate){let p=this.position,q=this.quaternion,e=this.scale
+  if(!c||c[0]!==p.x||c[1]!==p.y||c[2]!==p.z||c[3]!==q._x||c[4]!==q._y||c[5]!==q._z||c[6]!==q._w||c[7]!==e.x||c[8]!==e.y||c[9]!==e.z||this.parent110!==this.parent){
+   if(!c)c=this.pose110=new Float64Array(10);c[0]=p.x;c[1]=p.y;c[2]=p.z;c[3]=q._x;c[4]=q._y;c[5]=q._z;c[6]=q._w;c[7]=e.x;c[8]=e.y;c[9]=e.z;this.parent110=this.parent;this.updateMatrix()}}
+ if(this.matrixWorldNeedsUpdate||force){this.parent===null?this.matrixWorld.copy(this.matrix):this.matrixWorld.multiplyMatrices(this.parent.matrixWorld,this.matrix);this.matrixWorldNeedsUpdate=false;force=true}
+ let l=this.children;for(let i=0,n=l.length;i<n;i++){let o=l[i];if(o.matrixWorldAutoUpdate===true||force===true)o.updateMatrixWorld(force)}
+}
 const lumiere110=(()=>{
  const T=THREE,etat={pret:false,palier:2,voile:{value:1}},trou={value:new Float32Array(4)},trouB={value:new Float32Array(4)}
  // Ce qui cache le héros s'ouvre en rond, avec un bord tramé, au lieu de disparaître ou de s'aplatir.
