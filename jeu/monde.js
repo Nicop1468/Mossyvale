@@ -2085,7 +2085,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('sensitivity',
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.4.1 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.5.0 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -9647,7 +9647,7 @@ async function changerLangue110(l){
  if(l===langue110.lang)return
  if(S.name){
   if(cloud25.online){save();if(!await cloud25.flush())return msg('Enregistrement impossible pour le moment. La langue n’a pas été changée.')}
-  else if(!confirm('La démo va recommencer du début. Changer de langue ?'))return
+  else{save();if(!cloud25.garder110())return msg('Ton navigateur bloque la sauvegarde. La langue n’a pas été changée.')}
  }
  langue110.changer(l);location.reload()
 }
@@ -9660,10 +9660,10 @@ function settingsPC82(line,toggle){
  toggle('contact34','Ombres de contact')+'</details></section><section><h2>Son et commandes</h2>'+
  line('volume','Volume général',0,1,.05)+line('musique99','Musique',0,1,.05)+line('sensitivity','Sensibilité de la caméra',.2,2,.1)+
  '<div class=row>Effets d’ambiance'+btn(opts.fx===false?'Désactivés':'Activés',()=>{preference('fx',opts.fx===false);settings()})+'</div>'+
- '<div class="keys82"><kbd>F8</kbd> Alléger l’interface<br><kbd>V</kbd> Changer de vue<br><kbd>M</kbd> Prendre la montgolfière</div>'+btn('💬 Donner mon avis',()=>avis110.ouvrir(),'avis110')+
+ '<div class="keys82"><kbd>F8</kbd> Alléger l’interface<br><kbd>V</kbd> Changer de vue<br><kbd>M</kbd> Prendre la montgolfière</div>'+btn('💬 Donner mon avis',()=>avis110.ouvrir(),'avis110')+btn('💛 Soutenir le jeu',()=>avis110.soutenir(),'avis110')+
  '<div class=row>Langue<span translate="no">'+[['fr','Français'],['en','English']].map(([l,n])=>btn(n,()=>changerLangue110(l),langue110.lang===l?'green':'')).join('')+'</span></div>'+
  '<h2>Ma partie</h2><p id="cloudLabel">'+cloud25.status+'</p>'+
- (cloud25.online&&S.name?btn('Enregistrer',cloud25.manual,'green'):'')+(cloud25.online&&S.name?btn('Copies de secours',cloud25.copies90):'')+btn(cloud25.online?'Se déconnecter':'Retour à la connexion',cloud25.logout)+
+ (cloud25.online&&S.name?btn('Enregistrer',cloud25.manual,'green'):'')+(cloud25.online&&S.name?btn('Copies de secours',cloud25.copies90):'')+btn(cloud25.online?'Se déconnecter':'Créer un compte ou me connecter',cloud25.logout)+
  '</section></div><div class="back82">'+btn(back,()=>intro?welcome():closeUI(),'green')+'</div>','settings desktop82',intro)
 }
 window.addEventListener('keydown',e=>{

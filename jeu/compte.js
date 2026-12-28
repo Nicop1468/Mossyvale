@@ -959,6 +959,28 @@ const cloud25=(()=>{
  const el=id=>document.getElementById(id),form=el('login25'),hint=el('note25')
  let walk=null,register=false,busy=false,started=false,uid='',rev=0,loaded=null,last='',pending='',sending=null,conflict=false,retry=null,delay=null,closing=false
  const table=()=>db.from('mossyvale_saves')
+ // Partie sans compte : gardée dans ce navigateur, puis reprise par le compte s'il est créé plus tard.
+ const CLE='mossyvale_partie';let local='',ecrit='',minuterie=null,ecritureOk=true
+ const saine=s=>!!(s?.name&&s.team?.length&&s.bag&&Number.isFinite(s.clock)&&!(s.saveFormat>89))
+ function lireLocal(){try{let s=JSON.parse(localStorage.getItem(CLE));return saine(s)?s:null}catch{return null}}
+ function garder110(){
+  clearTimeout(minuterie);minuterie=null
+  if(uid||closing||!local||local===ecrit)return ecritureOk
+  try{localStorage.setItem(CLE,local);ecrit=local;ecritureOk=true}catch{ecritureOk=false}
+  for(let id of ['cloudLabel','cloudTitle'])if(el(id))el(id).textContent=etat110()
+  return ecritureOk
+ }
+ const etat110=()=>ecritureOk?'Partie gardée sur cet ordinateur':'Sauvegarde bloquée par le navigateur · crée un compte'
+ function question110(texte,oui,non){return new Promise(ok=>{
+  let d=document.createElement('dialog');d.id='question110';let p=document.createElement('p');p.textContent=texte;d.append(p)
+  for(let [t,v] of [[oui,true],[non,false]]){let b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{d.close();d.remove();ok(v)};d.append(b)}
+  d.oncancel=e=>e.preventDefault();d.addEventListener('keydown',e=>e.stopPropagation());document.body.append(d);d.showModal()
+ })}
+ function montrerCompte(v=true){el('compte110').hidden=!v;el('ouvrir110').setAttribute('aria-expanded',v)}
+ el('ouvrir110').onclick=()=>{let v=el('compte110').hidden;montrerCompte(v);if(v){el('email25').focus();el('compte110').scrollIntoView({block:'nearest'})}}
+ function titre110(){let s=lireLocal();el('guest25').textContent=s?'Reprendre ma partie':'Jouer tout de suite';el('neuf110').hidden=!s}
+ el('neuf110').onclick=async()=>{if(busy||await question110('Recommencer à zéro ? Ta partie sans compte sur cet ordinateur sera effacée.','Garder ma partie','Recommencer')||busy)return;try{localStorage.removeItem(CLE)}catch{}titre110();el('guest25').click()}
+ titre110();try{if(sessionStorage.getItem('mossyvale_inscription')){sessionStorage.removeItem('mossyvale_inscription');montrerCompte();tabs(true)}else if(localStorage.getItem('mossyvale_compte'))montrerCompte()}catch{}
  function tabs(join){
   register=join
   el('loginTab').setAttribute('aria-pressed',!join);el('joinTab').setAttribute('aria-pressed',join)
@@ -982,17 +1004,21 @@ const cloud25=(()=>{
   for(let i=0,ok=0,d=performance.now();i<60&&ok<3&&performance.now()-d<4000;i++){let t=performance.now();await souffler();ok=performance.now()-t<75?ok+1:0}avancer(1);await souffler()
   walk=walk27(uid?db:null);if(uid)friends26(db);el('door25').remove()
  }
- el('guest25').onclick=()=>{if(!busy){uid='';loaded=null;boot()}}
+ el('guest25').onclick=()=>{if(!busy){uid='';loaded=lireLocal();local=ecrit=loaded?JSON.stringify(loaded):'';boot()}}
  async function entrer90(user){
   let result=await table().select('revision,state').eq('player',user.id).maybeSingle()
   if(result.error)throw result.error
   let row=result.data
   if(row&&(!row.state?.name||!row.state.team?.length||!row.state.bag||!Number.isFinite(row.state.clock)))throw Error('save')
   if(row?.state?.saveFormat>89){hint.textContent='Partie plus récente. Actualise le jeu avant de continuer.';return}
-  uid=user.id;rev=row?.revision||0;loaded=row?.state||null;last=loaded?JSON.stringify(loaded):''
+  let invite=row?null:lireLocal()
+  if(invite&&!await question110('Continuer dans ton compte la partie déjà commencée sur cet ordinateur ?','Oui, la continuer','Non, repartir de zéro'))invite=null
+  uid=user.id;rev=row?.revision||0;loaded=row?.state||invite;last=row?.state?JSON.stringify(loaded):'';reprise110=!!invite
+  try{localStorage.setItem('mossyvale_compte','1')}catch{}
   if(rev)status25('Enregistrée · révision '+rev)
   await boot()
  }
+ let reprise110=false
  const site90='https://nicop1468.github.io/Mossyvale/'
  let recup90=false
  function occupe90(v){busy=v;el('arrival41').hidden=!v;form.inert=v;form.querySelectorAll('button').forEach(b=>b.disabled=v)}
@@ -1008,9 +1034,9 @@ const cloud25=(()=>{
   finally{busy=false}
  }
  function recuperer90(){
-  recup90=true;tabs(false)
+  recup90=true;tabs(false);montrerCompte();el('jouer110').hidden=true
   form.querySelector('strong').textContent='Nouveau mot de passe'
-  el('loginTab').parentElement.hidden=el('email25').parentElement.hidden=el('oubli90').hidden=el('guest25').hidden=true
+  el('loginTab').parentElement.hidden=el('email25').parentElement.hidden=el('oubli90').hidden=true
   el('email25').required=false;el('confirm25').hidden=false;el('again25').required=true;el('pass25').autocomplete='new-password'
   el('submit25').textContent='Enregistrer et jouer';hint.textContent='Choisis ton nouveau mot de passe.'
  }
@@ -1019,13 +1045,13 @@ const cloud25=(()=>{
  const lien90=location.hash
  ;(async()=>{
   try{
-   if(/error_code=/.test(lien90)){hint.textContent='Ce lien n’est plus valable. Demande-en un nouveau.';history.replaceState(null,'',location.pathname+location.search);return}
+   if(/error_code=/.test(lien90)){montrerCompte();hint.textContent='Ce lien n’est plus valable. Demande-en un nouveau.';history.replaceState(null,'',location.pathname+location.search);return}
    const {data}=await db.auth.getSession()
    if(!data?.session||started||busy||recup90||/type=recovery/.test(lien90))return
    occupe90(true)
    hint.textContent='Bon retour ! Ouverture de ta partie…'
    await entrer90(data.session.user)
-  }catch{hint.textContent='Reprise impossible pour le moment. Connecte-toi pour réessayer.'}
+  }catch{montrerCompte();hint.textContent='Reprise impossible pour le moment. Connecte-toi pour réessayer.'}
   finally{if(!started&&busy)occupe90(false)}
  })()
  form.onsubmit=async e=>{
@@ -1063,7 +1089,8 @@ const cloud25=(()=>{
   if(warn&&typeof msg==='function')msg(t)
  }
  function queue(state){
-  if(!uid||!state.name||conflict||closing)return
+  if(!uid){if(state.name&&!closing){local=JSON.stringify({...state,saveFormat:89});if(!minuterie)minuterie=setTimeout(garder110,ecrit?2500:100)}return}
+  if(!state.name||conflict||closing)return
   let value=JSON.stringify({...state,saveFormat:89})
   if(value===pending||!pending&&value===last)return
   pending=value
@@ -1089,6 +1116,7 @@ const cloud25=(()=>{
      if(check.data?.save_id!==id){conflict=true;status25('Conflit · modification sur un autre appareil',true);resolve62(check.data?.revision);return false}
     }
     rev++;last=raw;retry=null;if(pending===raw)pending=''
+    if(reprise110){reprise110=false;try{localStorage.removeItem(CLE)}catch{}}
     if(!pending)status25('Enregistrée · révision '+rev)
    }catch{
     const wait=Math.min(60000,(retry?.wait||2500)*2)
@@ -1139,12 +1167,15 @@ const cloud25=(()=>{
  }
  async function logout(){
   if(closing||conflict)return
-  if(!uid&&S.name&&!confirm('Quitter la démo ? La progression sera perdue.'))return
+  if(!uid&&S.name){save();if(!garder110()&&!await question110('Ton navigateur bloque la sauvegarde. Si tu quittes, ta progression sera perdue.','Quitter quand même','Rester'))return}
   if(uid&&!conflict&&S.name){save();if(!await flush())return}
 
+  if(!uid&&S.name)try{sessionStorage.setItem('mossyvale_inscription','1')}catch{}
   walk?.leave();closing=true
   try{await db.auth.signOut({scope:'local'})}finally{location.reload()}
  }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&!uid&&typeof S!=='undefined'&&!battle&&!intro){save();garder110()}})
+ window.addEventListener('pagehide',()=>{if(started&&!uid)garder110()})
  document.addEventListener('visibilitychange',()=>{if(!sending64&&document.hidden&&started&&uid&&!battle){save();flush()}})
  window.addEventListener('offline',()=>{if(uid&&!conflict)status25('Hors ligne · garde cet onglet ouvert')})
  window.addEventListener('online',()=>{if(!uid||conflict)return;if(pending)flush();else status25('Connecté · révision '+rev)})
@@ -1212,7 +1243,7 @@ const cloud25=(()=>{
   let {data,error}=await db.rpc('mossyvale_donner_avis',{p_genre:genre,p_note:note||null,p_texte:texte,p_contexte:contexte}).abortSignal(AbortSignal.timeout(12000))
   if(error)throw error;return data
  }
- return {avis,copies90,parcel64,backup62,get connecting(){return !!el("door25")&&busy},duel36,duelList36,visitors33:visitors.book,check33:visitors.check,get stale(){return conflict},get walk(){return walk},get initial(){return loaded},get online(){return !!uid},get db(){return uid?db:null},get status(){return uid?status:'Démo · Aucune sauvegarde'},queue,manual,flush,logout}
+ return {avis,copies90,parcel64,backup62,get connecting(){return !!el("door25")&&busy},duel36,duelList36,visitors33:visitors.book,check33:visitors.check,get stale(){return conflict},get walk(){return walk},get initial(){return loaded},get online(){return !!uid},get db(){return uid?db:null},garder110,get status(){return uid?status:etat110()},queue,manual,flush,logout}
 })()
 
 ;(()=>{
@@ -1257,7 +1288,7 @@ const cloud25=(()=>{
     if(cloud25.stale){modal.remove();return}
     backup.remove()
     label.textContent='Partie enregistrée. Reconnecte-toi après le chargement.'
-   }else if(!cloud25.online)label.textContent='La démo va redémarrer sans sauvegarde.'
+   }else if(!cloud25.online){if(S.name&&!intro)save();cloud25.garder110();label.textContent='Ta partie est gardée sur cet ordinateur.'}
   }
   await sleep(3500)
   let url=new URL(location.href)
