@@ -42,6 +42,7 @@ globalThis.langue110=(()=>{
    let sur=true,l=t.split(sep).map(x=>{let q=bord(x,prof+1);if(!q[1])sur=false;return q[0]})
    if(sur||!repli&&l.join(sep===PHRASE?' ':sep)!==t){let s=l.join(sep===PHRASE?' ':sep===' et '?' and ':sep===' : '?': ':sep);if(sur)return [s,true];repli=[s,false]}
   }
+  let touche=/^([A-Z]) (\S.*)$/.exec(t);if(touche){let q=coeur(touche[2],prof+1);if(q[1]||!repli)return [touche[1]+' '+q[0],q[1]]}
   let b=/^([^a-zà-ÿœ0-9]*)(.*?)([^a-zà-ÿœ0-9]*)$/i.exec(t)
   if(b&&(b[1]||b[3])&&b[2]){let q=coeur(b[2],prof+1);if(q[1]||!repli)return [b[1]+q[0]+b[3],q[1]]}
   return repli||[t,false]
