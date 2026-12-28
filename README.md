@@ -20,6 +20,9 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `jeu/sons.js` | Musiques, cris et jingles |
 | `jeu/illustrations.js` | Images de paysage intégrées |
 | `style/theme.css` | Thème principal, polices et portraits |
+| `jeu/film.js` | Ouverture filmée et plans de la vidéo de présentation |
+| `jeu/avis.js` | Bouton « Donner mon avis » (table `mossyvale_avis`) |
+| `.github/workflows/itch.yml` | Envoi automatique vers itch.io à chaque mise à jour |
 | `jeu/langue.js` | Choix de la langue et traduction des textes à l’affichage |
 | `jeu/anglais.js` | Tous les textes anglais. **Tout nouveau texte français doit y être ajouté** |
 | `outils/textes.cjs` | Signale les textes sans version anglaise (`npm i acorn`, puis `node outils/textes.cjs`) |

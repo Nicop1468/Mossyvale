@@ -8,7 +8,7 @@ const decouverte110=(()=>{
   ['tour',()=>chap()>=5&&Math.max(...S.team.map(a=>a.l))>=5,()=>dessin94('Cristal'),'La tour de l’horizon','Au nord-est du village : des étages de plus en plus durs et une bénédiction après chaque victoire.','',()=>tour106.aller(),'','Y aller']
  ],chap=()=>S.chap92||0
  const d=document.createElement('aside');d.id='nouveau110';d.hidden=true;d.setAttribute('role','status');document.body.append(d)
- let montre=null,duree=0,attente=12
+ let montre=null,duree=0,attente=45
  const libre=()=>S.name&&!intro&&!S.guide&&room<0&&!battle&&!cast&&!placing&&!flight18&&!rowing48&&!run17&&$('veil').hidden&&!document.body.classList.contains('taking39')&&($('fete92')?.hidden??true)
  function vu(){if(!montre)return;(S.decouvert??={})[montre[0]]=1;montre=null;d.hidden=true;attente=75;save()}
  function ouvre(v){

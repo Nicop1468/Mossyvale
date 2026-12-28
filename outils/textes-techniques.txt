@@ -109,14 +109,37 @@ svg,.picto#,[contenteditable]
 svg,.picto#
 theme ¤ ¤
 boutique# lieu# pause#
-.tete# span
-.scene# .choix# button
+( directLight.visible && receiveShadow && dot( geometryNormal, directLight.direction ) > #. ) ? getShadow( directionalShadowMap
+( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap
+.coups# i
 .postLaunch
+.scene# .choix# button
+.tete# span
 .track b
 End
-.coups# i
-Français
 English
+Français
+body.film# #hud
+interieur ¤
 langue#
-( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap
+perso
 ( directLight.visible && receiveShadow && dot( geometryNormal, directLight.direction ) > #. ) ? getShadow( directionalShadowMap
+( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap
+.coups# i
+.notes# button
+.postLaunch
+.scene# .choix# button
+.tete# span
+.track b
+Alt
+Control
+End
+English
+Français
+Meta
+Shift
+body.film# #hud
+interieur ¤
+langue#
+perso
+¤ sur #

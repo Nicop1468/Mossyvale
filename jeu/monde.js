@@ -1899,7 +1899,7 @@ let [cx,cz]=at(d);if(grotte98){cx=clamp(cx,room===12?-2.75:-4.3,room===12?2.75:4
 if(hall21){cx=clamp(cx,-5.43,5.43);cz=clamp(cz,-3.93,5.13);if(dist(cx,cz,pos.x,pos.z)<1.02)hero.visible=false}
 let cy=pos.y+(in_?2.6:1.18+.322*d)-Math.sin(pitch)*d*.8;cy=grotte98?clamp(cy+.75,.8,4.1):maison110?clamp(2.75-Math.sin(pitch)*3.2,.7,3.7):in_?clamp(cy,.6,3.2):Math.max(cy,groundY(cx,cz)+.45)
 eye.position.set(cx,cy,cz);globalThis.clearCam?.();if(maison110&&typeof interieur110!=='undefined')interieur110.facade.visible=cz<4.2;let avant98=grotte98?1.5:maison110?1.7:0;if(grotte98)sorties98[cle98()].visible=cz<4;eye.lookAt(pos.x+Math.sin(yaw)*avant98,pos.y+1.15+Math.sin(pitch)*1.5,pos.z-Math.cos(yaw)*avant98)}
-eye.aspect=innerWidth/innerHeight;eye.fov=(tp?66:72)+tall24()*14+large110*5;eye.updateProjectionMatrix();reflectWater(eye,pos.x,pos.z);lumiere110.rendre(R,scene,eye,ambiance110())}
+eye.aspect=innerWidth/innerHeight;eye.fov=(tp?66:72)+tall24()*14+large110*5;globalThis.camFilm110?.();eye.updateProjectionMatrix();reflectWater(eye,pos.x,pos.z);lumiere110.rendre(R,scene,eye,ambiance110())}
 const couleur110=new T.Color(),couleur111=new T.Color()
 // Le ciel HDR suit l'heure, la météo et le lieu.
 globalThis.ciel110=()=>{
@@ -2073,7 +2073,7 @@ $('coins').innerHTML=icones91.piece+Number(S.money);statusBars(a);$('zone').text
 }
 function follow(){scene.remove(buddy);buddy=pet(scene,S.team[0].i,S.team[0].rare);grow(buddy,S.team[0]);buddy.position.copy(pos);for(let [x,z] of [[-1,0],[1,0],[0,1],[0,-1]])if(free(pos.x+x,pos.z+z)){buddy.position.set(pos.x+x,room<0?groundY(pos.x+x,pos.z+z):0,pos.z+z);break}buddy.visible=!battle}
 follow()
-function start(i){let n=$('name').value.trim();if(!n)return msg('Choisis ton prénom pour commencer');intro=false;$('hud').hidden=false;S.name=n;S.team=[creature(i)];S.seen={[i]:1};S.guide=true;daily();follow();closeUI();audioStart();barUpdate();garde99.ouvrir(()=>fete92('Bienvenue dans la vallée',$('name')?.value||S.name,'<div class="vedette92">'+portrait(S.team[0],112)+'</div><em>'+title(S.team[0])+' t’accompagne !</em>',3600))}
+function start(i){let n=$('name').value.trim();if(!n)return msg('Choisis ton prénom pour commencer');intro=false;$('hud').hidden=false;S.name=n;S.team=[creature(i)];S.seen={[i]:1};S.guide=true;daily();follow();closeUI();audioStart();barUpdate();garde99.ouvrir(()=>{let f=()=>fete92('Bienvenue dans la vallée',$('name')?.value||S.name,'<div class="vedette92">'+portrait(S.team[0],112)+'</div><em>'+title(S.team[0])+' t’accompagne !</em>',3600);typeof film110==='undefined'?f():film110.ouverture(f)})}
 function preference(k,v){opts[k]=v;try{localStorage.setItem('mossy-pref',JSON.stringify(opts))}catch{}
 R.shadowMap.enabled=opts.shadows&&!eco63()
 if(k==='profile63'){scale63=1;frames63=since63=slow63=fast63=0}
@@ -2085,7 +2085,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('sensitivity',
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.3.3 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.4.0 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -4302,7 +4302,7 @@ setInterval(()=>{
  if(S.guide&&!S.tuto93&&dist(...depart93,pos.x,pos.z)>2.5){S.tuto93=1;save()}
  if(S.guide&&etape93()>4&&!battle&&!cast&&$('veil').hidden){
   S.guide=false;S.chap92=0;recompense92()
-  setTimeout(()=>astuce('hud','De nouveaux boutons sont là : accès rapide, <kbd>O</kbd> pour les outils, <kbd>F</kbd> pour le planeur et <kbd>M</kbd> pour la montgolfière.'),4800)
+  setTimeout(()=>astuce('hud','De nouveaux boutons sont là : accès rapide, <kbd>O</kbd> pour les outils, <kbd>F</kbd> pour le planeur et <kbd>M</kbd> pour la montgolfière.'),26000)
  }
  objet91=room<0&&!battle?objectif91():null
  let q=but93();carte93.hidden=!q||!!hall21||!!run17||!!flight18
@@ -5134,7 +5134,7 @@ const stage36=(()=>{
  function prepare(b){
   let regionId=region(pos.x,pos.z)
   let id=ocean78.active?3:b.friendly||room===6?6:room>=11&&room<=16?5:regionId>=0?regionId+1:season()===3?2:pos.x>10&&pos.z>6?3:pos.x< -10?1:0
-  b.zone=hall21?sanctuaries[hall21.i]||'Sanctuaire':palettes[id][0]
+  b.zone=hall21?sanctuaries[hall21.i]||'Sanctuaire':id===1&&regionId<0?'Lisière du village':palettes[id][0]
   if(room<0&&!ocean78.active)b.zone+=' · '+weather[S.sky];arena.visible=false
   if(!hall21){b.stage=cache.get(id)||build(id);b.stage.visible=true}
  }
@@ -8604,7 +8604,7 @@ function guide61(){
  [2,'Les créatures','Approche une créature, affaiblis-la et lance un cocon. Au centre de soins, tu peux remettre ton équipe sur pied.'],
  [5,'Partir plus loin',touch?'Ouvre Menu pour accéder au sac, à la carte et au planeur. Touche la mini-carte pour choisir une destination.':'Les touches 1 à 6 ouvrent les raccourcis. F pour le planeur, M pour la montgolfière et R pour les amis. Échap ferme les menus.']
  ]
- show('','<div class="banner60"><small>GUIDE DE LA VALLÉE</small><h2 id="hello"></h2></div>'+tips.map(([i,t,l],j)=>'<details class="tip61" '+(j===0?'open':'')+'><summary>'+art61(i)+t+'</summary><p>'+l+'</p></details>').join('')+'<div class="explore61">'+btn('Explorer',closeUI,'green')+'</div>','atelier60 guide61')
+ show('','<div class="banner60"><small>GUIDE DE LA VALLÉE</small><h2 id="hello"></h2></div>'+tips.map(([i,t,l],j)=>'<details class="tip61" '+(j===0?'open':'')+'><summary>'+art61(i)+t+'</summary><p>'+l+'</p></details>').join('')+'<div class="explore61">'+btn('Explorer',closeUI,'green')+btn('💬 Donner mon avis',()=>avis110.ouvrir())+'</div>','atelier60 guide61')
  $('hello').textContent='Bienvenue, '+S.name+' !'
 }
 
@@ -9660,7 +9660,7 @@ function settingsPC82(line,toggle){
  toggle('contact34','Ombres de contact')+'</details></section><section><h2>Son et commandes</h2>'+
  line('volume','Volume général',0,1,.05)+line('musique99','Musique',0,1,.05)+line('sensitivity','Sensibilité de la caméra',.2,2,.1)+
  '<div class=row>Effets d’ambiance'+btn(opts.fx===false?'Désactivés':'Activés',()=>{preference('fx',opts.fx===false);settings()})+'</div>'+
- '<div class="keys82"><kbd>F8</kbd> Alléger l’interface<br><kbd>V</kbd> Changer de vue<br><kbd>M</kbd> Prendre la montgolfière</div>'+
+ '<div class="keys82"><kbd>F8</kbd> Alléger l’interface<br><kbd>V</kbd> Changer de vue<br><kbd>M</kbd> Prendre la montgolfière</div>'+btn('💬 Donner mon avis',()=>avis110.ouvrir(),'avis110')+
  '<div class=row>Langue<span translate="no">'+[['fr','Français'],['en','English']].map(([l,n])=>btn(n,()=>changerLangue110(l),langue110.lang===l?'green':'')).join('')+'</span></div>'+
  '<h2>Ma partie</h2><p id="cloudLabel">'+cloud25.status+'</p>'+
  (cloud25.online&&S.name?btn('Enregistrer',cloud25.manual,'green'):'')+(cloud25.online&&S.name?btn('Copies de secours',cloud25.copies90):'')+btn(cloud25.online?'Se déconnecter':'Retour à la connexion',cloud25.logout)+
@@ -10174,7 +10174,7 @@ setInterval(()=>{
   dateVue96=date96();let n=Math.floor(Date.parse(dateVue96+'T12:00:00Z')/864e5);vedette96id=proches96.length?proches96[n*7%proches96.length]:-1;relance96()
  }
  $('time').classList.toggle('neuf96',pret96())
- if(calme96>=3&&pret96()&&room<0){calme96=0;return cadeau96()}
+ if(calme96>=(S.cadeau96?3:12)&&(S.cadeau96||S.histoire100>0||(S.chap92||0)>2)&&pret96()&&room<0){calme96=0;return cadeau96()}
  if(S.guide||calme96<2||room>=0)return
  let m=S.clock%1440,etat=m<360||m>=1140?'nuit':S.sky===2?'pluie':''
  if(etat!==moment96){moment96=etat;if(etat)astuce(etat+'96',etat==='nuit'?'La nuit, d’autres créatures se montrent. Clique sur la date, en haut, pour voir lesquelles.':'Certaines créatures n’aiment que la '+(season()===3?'neige':'pluie')+'. Clique sur la date, en haut, pour les découvrir.')}
