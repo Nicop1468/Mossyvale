@@ -172,7 +172,7 @@ const lumiere110=(()=>{
  // Démarrage : la carte graphique prépare tous les effets en parallèle, derrière l'écran d'accueil.
  async function prechauffer(R,scene,cameras,avance){
   R.debug.checkShaderErrors=!!globalThis.verif110
-  try{let g=R.getContext(),e=g.getExtension('WEBGL_debug_renderer_info'),n=e?String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)):'';if(/intel(?!.*arc)|iris|uhd|mali|adreno|swiftshader|basic render|llvmpipe|radeon\(tm\) (graphics|vega|r[2-7])/i.test(n)&&!globalThis.fort110)regler(1);else{ombresDouces();ciel.activer();mirrorTarget.setSize(1024,640);globalThis.ciel110?.()}}catch(e){console.warn(e)}
+  try{let g=R.getContext(),e=g.getExtension('WEBGL_debug_renderer_info'),n=e?String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)):'';if(/intel(?!.*arc)|iris|uhd|mali|adreno|swiftshader|basic render|llvmpipe|radeon\(tm\) (graphics|vega|r[2-7])/i.test(n)&&!globalThis.fort110){regler(1);/* Petites cartes graphiques : pas de relief calculé. */let P=T.ShaderLib.physical;P.fragmentShader=P.fragmentShader.replace(/#ifndef LISSE110\s+\{mat3 M110/,'#if 0\n {mat3 M110')}else{ombresDouces();ciel.activer();mirrorTarget.setSize(1024,640);globalThis.ciel110?.()}}catch(e){console.warn(e)}
   // Par petits lots, pour que la page reste vivante ; un seul exemplaire de chaque matière suffit.
   const pause=()=>new Promise(ok=>{let c=new MessageChannel();c.port1.onmessage=ok;c.port2.postMessage(0)}),lots=preparables(scene),vus=new Set(),uniques=[]
   try{
