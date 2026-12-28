@@ -118,3 +118,5 @@ End
 Français
 English
 langue#
+( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap
+( directLight.visible && receiveShadow && dot( geometryNormal, directLight.direction ) > #. ) ? getShadow( directionalShadowMap

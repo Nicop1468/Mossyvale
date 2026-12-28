@@ -50,6 +50,9 @@ const lumiere110=(()=>{
  #endif
  }
  #endif`)}
+ // Une lampe éteinte ou une face à l'ombre n'apporte rien : inutile de la calculer. L'image reste identique.
+ {let c=T.ShaderChunk.lights_fragment_begin,r='RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );',o='( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap'
+  if(c.split(r).length>3&&c.includes(o)){c=c.replace(r,'if(directLight.visible){'+r+'}').replace(o,'( directLight.visible && receiveShadow && dot( geometryNormal, directLight.direction ) > 0. ) ? getShadow( directionalShadowMap');T.ShaderChunk.lights_fragment_begin=c}}
  // Ombres douces : nettes au contact, plus floues à mesure que l'objet s'éloigne du sol.
  function ombresDouces(){let c=T.ShaderChunk.shadowmap_pars_fragment,a='#if defined( SHADOWMAP_TYPE_PCF )';if(!c.includes(a)||c.includes('ign110'))return;T.ShaderChunk.shadowmap_pars_fragment=c.replace(a,`#if defined( SHADOWMAP_TYPE_PCF )
    {vec2 px110=1./shadowMapSize;float ign110=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832,s110=0.,n110=0.;
@@ -137,8 +140,8 @@ const lumiere110=(()=>{
   if(p>1)demi=[0,1,2,3].map(()=>cible(w>>1,h>>1,T.UnsignedByteType));for(let i=0,a=w>>1,b=h>>1;i<5&&Math.min(a,b)>8;i++,a>>=1,b>>=1)niveaux.push(cible(a,b,T.HalfFloatType))
  }
  function tirer(R,m,c){quad.material=m;R.setRenderTarget(c);R.render(plan,oeil)}
- const choisi=()=>eco63()||opts.fx===false||opts.finition===0?0:opts.finition===1?1:Math.min(2,etat.palier)
- function regler(p){etat.palier=p;lentes=0;if(typeof fusion110!=='undefined')fusion110.densite(p>1?1:p?.5:.25)}
+ const choisi=()=>eco63()||opts.fx===false||opts.finition===0?0:opts.finition===1?1:opts.finition===2?2:Math.min(2,etat.palier)
+ function regler(p){etat.palier=p;lentes=0;if(typeof fusion110!=='undefined')fusion110.densite([.25,.5,1][choisi()])}
  // Qualité automatique : on descend d'un cran si l'image ne suit pas.
  function mesurer(){
   let n=performance.now();if(!t0||n-t0>400||!$('veil').hidden){t0=n;mes=0;return}
@@ -172,7 +175,7 @@ const lumiere110=(()=>{
  // Démarrage : la carte graphique prépare tous les effets en parallèle, derrière l'écran d'accueil.
  async function prechauffer(R,scene,cameras,avance){
   R.debug.checkShaderErrors=!!globalThis.verif110
-  try{let g=R.getContext(),e=g.getExtension('WEBGL_debug_renderer_info'),n=e?String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)):'';if(/intel(?!.*arc)|iris|uhd|mali|adreno|swiftshader|basic render|llvmpipe|radeon\(tm\) (graphics|vega|r[2-7])/i.test(n)&&!globalThis.fort110){regler(1);/* Petites cartes graphiques : pas de relief calculé. */let P=T.ShaderLib.physical;P.fragmentShader=P.fragmentShader.replace(/#ifndef LISSE110\s+\{mat3 M110/,'#if 0\n {mat3 M110')}else{ombresDouces();ciel.activer();mirrorTarget.setSize(1024,640);globalThis.ciel110?.()}}catch(e){console.warn(e)}
+  try{let g=R.getContext(),e=g.getExtension('WEBGL_debug_renderer_info'),n=e?String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)):'';if(/intel(?!.*arc)|iris|uhd|mali|adreno|swiftshader|basic render|llvmpipe|radeon\(tm\) (graphics|vega|r[2-7])/i.test(n)&&!globalThis.fort110){regler(1);globalThis.modeste110=true;/* Petites cartes graphiques : pas de relief calculé. */let P=T.ShaderLib.physical;P.fragmentShader=P.fragmentShader.replace(/#ifndef LISSE110\s+\{mat3 M110/,'#if 0\n {mat3 M110')}else{ombresDouces();ciel.activer();mirrorTarget.setSize(1024,640);globalThis.ciel110?.()}}catch(e){console.warn(e)}
   // Par petits lots, pour que la page reste vivante ; un seul exemplaire de chaque matière suffit.
   const pause=()=>new Promise(ok=>{let c=new MessageChannel();c.port1.onmessage=ok;c.port2.postMessage(0)}),lots=preparables(scene),vus=new Set(),uniques=[]
   try{

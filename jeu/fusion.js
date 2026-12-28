@@ -5,6 +5,8 @@ const fusion110=(()=>{
  const simple=m=>m?.isMeshStandardMaterial&&!Array.isArray(m)&&!m.map&&!m.transparent&&!m.userData.coat&&!m.userData.sol110&&!vivants.has(m)&&m.metalness===0&&m.emissive.getHex()===0&&!m.vertexColors&&m.colorWrite&&m.visible&&m.side===T.FrontSide&&!m.alphaTest&&m.opacity===1&&!m.flatShading
  const cle=m=>m.customProgramCacheKey().length+'§'+m.customProgramCacheKey()+'§'+m.roughness
  function matiere(m){let k=cle(m);if(!bons.has(k)){let n=m.clone();n.color.set('#fff');n.vertexColors=true;n.onBeforeCompile=(sh,r)=>{m.onBeforeCompile.call(m,sh,r);sh.vertexShader=sh.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\nvColor.rgb*=vColor.rgb;')};let d=m.customProgramCacheKey();n.customProgramCacheKey=()=>d+'§f';bons.set(k,n)}return bons.get(k)}
+ // Le décor est découpé en carrés : ce qui est hors champ n'est plus calculé, sans rien changer à l'image.
+ const CARRE=15,carre=(x,z)=>Math.floor(x/CARRE)+','+Math.floor(z/CARRE)
  function fondre(g,liste){
   let lots=new Map();for(let o of liste){let k=cle(o.material)+o.castShadow+o.receiveShadow;(lots.get(k)||lots.set(k,[]).get(k)).push(o)}
   let gain=0
@@ -12,9 +14,15 @@ const fusion110=(()=>{
    if(l.length<2)continue
    let nv=0,ni=0;for(let o of l){let a=o.geometry,k=o.isInstancedMesh?o.count:1;nv+=a.attributes.position.count*k;ni+=(a.index?a.index.count:a.attributes.position.count)*k}
    if(nv>900000)continue
+   let zones=new Map()
+   for(let o of l){o.updateMatrix();let nb=o.geometry.attributes.position.count,ni0=o.geometry.index?o.geometry.index.count:nb;for(let j=0;j<(o.isInstancedMesh?o.count:1);j++){
+    if(o.isInstancedMesh){o.getMatrixAt(j,mat4);mat4.premultiply(o.matrix)}else mat4.copy(o.matrix)
+    let k=nv>9000?carre(mat4.elements[12],mat4.elements[14]):'';let q=zones.get(k);if(!q)zones.set(k,q={l:[],nv:0,ni:0});q.l.push([o,j]);q.nv+=nb;q.ni+=ni0}}
+   if(zones.size>1){let grands=[...zones.values()].sort((a,b)=>b.nv-a.nv),garde=grands.filter(q=>q.nv>2500),petits=grands.filter(q=>q.nv<=2500);if(petits.length){let r={l:[],nv:0,ni:0};for(let q of petits){r.l.push(...q.l);r.nv+=q.nv;r.ni+=q.ni}garde.push(r)}zones=garde}else zones=[...zones.values()]
+   for(let {l:morceaux,nv,ni} of zones){
    let P=new Float32Array(nv*3),N=new Float32Array(nv*3),K=new Uint8Array(nv*3),I=new Uint32Array(ni),p=0,q=0
-   for(let o of l){let a=o.geometry,ap=a.attributes.position,an=a.attributes.normal,n=ap.count,ix=a.index;o.updateMatrix()
-    for(let j=0;j<(o.isInstancedMesh?o.count:1);j++){
+   for(let [o,j] of morceaux){let a=o.geometry,ap=a.attributes.position,an=a.attributes.normal,n=ap.count,ix=a.index
+    {
      if(o.isInstancedMesh){o.getMatrixAt(j,mat4);mat4.premultiply(o.matrix)}else mat4.copy(o.matrix)
      nm.getNormalMatrix(mat4);c.copy(o.material.color);if(o.instanceColor){o.getColorAt(j,c2);c.multiply(c2)}
      let r=Math.round(Math.sqrt(Math.min(1,c.r))*255),ve=Math.round(Math.sqrt(Math.min(1,c.g))*255),b=Math.round(Math.sqrt(Math.min(1,c.b))*255),retourne=mat4.determinant()<0
@@ -23,7 +31,8 @@ const fusion110=(()=>{
      p+=n}}
    let geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(P,3));geo.setAttribute('normal',new T.BufferAttribute(N,3));geo.setAttribute('color',new T.BufferAttribute(K,3,true));geo.setIndex(new T.BufferAttribute(I,1));geo.computeBoundingSphere()
    let f=new T.Mesh(geo,matiere(l[0].material));f.castShadow=l[0].castShadow;f.receiveShadow=l[0].receiveShadow;f.userData.fusion110=true
-   for(let o of l)g.remove(o);g.add(f);gain+=l.length-1
+   g.add(f)}
+   for(let o of l)g.remove(o);gain+=l.length-1
   }
   return gain
  }
@@ -55,9 +64,10 @@ const fusion110=(()=>{
    let bon=[],reste=[],pine=o.geometry===cone,grand=0
    for(let j=0;j<o.count;j++){o.getMatrixAt(j,mat4);let e=mat4.elements,x=Math.hypot(e[0],e[1],e[2]),y=Math.hypot(e[4],e[5],e[6]);c.copy(o.material.color);if(o.instanceColor){o.getColorAt(j,c2);c.multiply(c2)};if(!pine)grand=Math.max(grand,x);(((pine&&c.getHex()===givre&&x<4)||vegetal(c))&&(pine?x>.42&&y>.42&&y<x*2.6:x>.42&&y>.26)?bon:reste).push(j)}
    if(!bon.length)continue;faits+=bon.length
-   let geo=pine?T2:grand>.95?T1:T3;if(!reste.length){o.geometry=geo;o.computeBoundingSphere?.();continue}
+   let geo=pine?T2:grand>.95?T1:T3;let decoupe=bon.length*geo.attributes.position.count>12000;if(!reste.length&&!decoupe){o.geometry=geo;o.computeBoundingSphere?.();continue}
    let extrait=(ids,g)=>{let m=new T.InstancedMesh(g,o.material,ids.length);ids.forEach((j,i)=>{o.getMatrixAt(j,mat4);m.setMatrixAt(i,mat4);if(o.instanceColor){o.getColorAt(j,c2);m.setColorAt(i,c2)}let arbre=o.tree72?.[j];if(arbre){(m.tree72??=[])[i]=arbre;let q=arbre.parts.find(q=>q[0]===o&&q[1]===j);if(q){q[0]=m;q[1]=i}}});m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow;m.position.copy(o.position);m.quaternion.copy(o.quaternion);m.scale.copy(o.scale);m.computeBoundingSphere();o.parent.add(m)}
-   extrait(bon,geo);extrait(reste,o.geometry);o.parent.remove(o)
+   if(decoupe){let z=new Map();for(let j of bon){o.getMatrixAt(j,mat4);let k=carre(mat4.elements[12],mat4.elements[14]);(z.get(k)||z.set(k,[]).get(k)).push(j)}let petits=[];for(let ids of z.values())if(ids.length*geo.attributes.position.count>2500)extrait(ids,geo);else petits.push(...ids);if(petits.length)extrait(petits,geo)}else extrait(bon,geo)
+   if(reste.length)extrait(reste,o.geometry);o.parent.remove(o)
   }
   world.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.geometry===low&&o.material.isMeshStandardMaterial&&!o.material.userData.coat&&o.scale.x>.42&&vegetal(c.copy(o.material.color))){o.geometry=o.scale.x>.95?T1:T3;faits++}})
   return faits
@@ -70,7 +80,14 @@ const fusion110=(()=>{
    if(l.length>2)gain+=fondre(g,l)
    for(let o of [...g.children])if(o.children.length)visite(o)
   }
-  visite(world);return {gain,feuilles,ms:Math.round(performance.now()-t)}
+  visite(world)
+  // Montagnes de l'horizon : seules celles qu'on regarde sont calculées.
+  let loin=[];world.traverse(o=>{if(o.isInstancedMesh&&!o.tree72&&!o.castShadow&&!o.children.length&&!o.material.transparent&&o.parent!==world&&!o.userData.dyn&&o.parent!==actors&&!o.parent.userData.rig35&&o.count>40&&o.count*(o.geometry.index?.count||0)/3>9000)loin.push(o)})
+  for(let o of loin){o.computeBoundingSphere();if(o.boundingSphere.radius<45)continue
+   let z=new Map();for(let j=0;j<o.count;j++){o.getMatrixAt(j,mat4);let e=mat4.elements,k=Math.floor((Math.atan2(e[14],e[12])+Math.PI)/Math.PI*5);(z.get(k)||z.set(k,[]).get(k)).push(j)}
+   for(let ids of z.values()){let m=new T.InstancedMesh(o.geometry,o.material,ids.length);ids.forEach((j,i)=>{o.getMatrixAt(j,mat4);m.setMatrixAt(i,mat4);if(o.instanceColor){o.getColorAt(j,c2);m.setColorAt(i,c2)}});m.receiveShadow=o.receiveShadow;m.renderOrder=o.renderOrder;m.visible=o.visible;m.layers.mask=o.layers.mask;m.position.copy(o.position);m.quaternion.copy(o.quaternion);m.scale.copy(o.scale);m.computeBoundingSphere();o.parent.add(m)}
+   o.parent.remove(o)}
+  return {gain,feuilles,ms:Math.round(performance.now()-t)}
  }
  // Ombres des personnages : seules les grosses formes en portent une.
  function alleger(root){

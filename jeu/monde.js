@@ -1034,8 +1034,33 @@ function sample63(now){
  slow63=fps<24?slow63+1:0;fast63=fps>49?fast63+1:0
  frames63=0;since63=now
  let next=slow63>=2?Math.max(.7,scale63-.15):fast63>=4?Math.min(1,scale63+.15):scale63
- if(slow63>=3&&scale63<=.7&&!lent90){lent90=true;msg('Le jeu rame ? Essaie Paramètres → Éco')}
+ if(slow63>=3&&scale63<=.7&&!lent90){lent90=true;msg('Le jeu rame ? Essaie Paramètres → Graphismes → Léger')}
  if(next!==scale63){scale63=next;fast63=slow63=0;resize()}
+}
+// Limite d'images par seconde (calme et silence du PC) et compteur facultatif.
+let proche110=0,compte110=0,debut110=0
+const limite110=()=>opts.limite110??(eco63()?30:0)
+function trop110(now){let l=limite110();if(!l)return false;let p=1000/l;if(now<proche110-1.5)return true;proche110=Math.max(proche110+p,now-p);if(proche110<now)proche110=now+p*.5;return false}
+function compteur110(now){let d=document.getElementById('ips110');if(!opts.ips110){if(d)d.remove();return}
+ if(!d){d=document.createElement('div');d.id='ips110';d.style.cssText='position:fixed;left:168px;top:24px;z-index:3;background:#0f2a25c4;color:#fff4cf;font:700 12px system-ui;padding:3px 10px;border-radius:12px;pointer-events:none';document.body.append(d);debut110=now;compte110=0}
+ compte110++;if(now-debut110>=500){d.textContent=Math.round(compte110*1000/(now-debut110))+' images/s';debut110=now;compte110=0}}
+// Cinq niveaux de graphismes tout prêts.
+const NIVEAUX110={
+ auto:['Automatique','S’adapte à ton PC. Le meilleur choix pour commencer.',{profile63:'auto',finition:null,quality:1,shadows:true,water:true,mouvement:true,contact34:true,fx:true}],
+ ultra:['Ultra','Tous les effets, tout le temps. Pour une bonne carte graphique.',{profile63:'detail',finition:2,quality:1,shadows:true,water:true,mouvement:true,contact34:true,fx:true}],
+ haut:['Élevé','Presque la même image, un peu moins fine et sans flou de mouvement.',{profile63:'detail',finition:2,quality:.8,shadows:true,water:true,mouvement:false,contact34:true,fx:true}],
+ moyen:['Moyen','Herbe et lumière allégées, sans reflets dans l’eau.',{profile63:'detail',finition:1,quality:.75,shadows:true,water:false,mouvement:false,contact34:true,fx:true}],
+ leger:['Léger','Pour les vieux PC : sans ombres ni reflets, 30 images par seconde.',{profile63:'eco',finition:null,quality:.85,shadows:true,water:true,mouvement:false,contact34:true,fx:true}]}
+const niveau110=()=>Object.keys(NIVEAUX110).find(k=>Object.entries(NIVEAUX110[k][2]).every(([a,b])=>(opts[a]??({mouvement:true,fx:true,profile63:'auto'})[a]??null)===b))
+function choisirNiveau110(k){
+ let n=NIVEAUX110[k][2];msg('Réglage des graphismes…')
+ setTimeout(()=>{Object.assign(opts,n);delete opts.limite110;preference('profile63',n.profile63);if(k==='auto')lumiere110.etat.palier=globalThis.modeste110?1:2;fusion110.densite([.25,.5,1][lumiere110.choisi()]);resize();settings();msg('Graphismes : '+NIVEAUX110[k][0])},60)
+}
+function graph110(){
+ let a=niveau110()
+ return '<section id="profiles63" class="graph110"><b>Graphismes</b><div role="group" aria-label="Graphismes">'+Object.entries(NIVEAUX110).map(([k,[n]])=>btn(n,()=>choisirNiveau110(k),a===k?'green active63':'').replace('<button ','<button aria-pressed="'+(a===k)+'" ')).join('')+'</div><small>'+(a?NIVEAUX110[a][1]:'Réglages personnalisés.')+'</small></section>'+
+ '<div class="row fin110">Images par seconde'+[[0,'Libre'],[60,'60'],[30,'30']].map(([v,n])=>btn(n,()=>{preference('limite110',v);settings()},limite110()===v?'green':'')).join('')+'</div>'+
+ '<div class="row fin110">Compteur d’images'+['Non','Oui'].map((n,i)=>btn(n,()=>{preference('ips110',!!i);settings()},!!opts.ips110===!!i?'green':'')).join('')+'</div>'
 }
 function panel63(){
  const active=mode63()
@@ -2059,7 +2084,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('sensitivity',
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.2.1 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.3.0 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -2845,7 +2870,7 @@ sun.intensity=.32+1.84*light;sky.intensity=1.1+.65*light;sky.color.set('#737eef'
 lens34.light(hr,dusk,light);trail45.frame(hr,dusk);rain.update76(dt);climat77(dt,hr,dusk);lumiere82(hr,light);bourg83.frame(dt,light);bois85.frame();patine89(dt,light)
 if(lumiere110.ciel.actif){ciel110();sky.intensity*=.62;lumiere110.trouB.value[2]+=((room<0&&S.sky===2&&season()!==3?1:0)-lumiere110.trouB.value[2])*(dt?1-Math.exp(-dt*.5):0)}
 }
-function loop(now){requestAnimationFrame(loop);if(document.hidden||!lumiere110.etat.pret||eco63()&&now-last<32)return;mobile57.frame();sample63(now);if($('upgrade28')||$('conflict62'))return;let dt=Math.min(.09,(now-last)/1000);last=now;tick+=dt;valley49.sound();cloud25.walk?.frame(dt);if(ocean78.frame(dt)||mine46.frame(dt)||yard43.frame(dt)||journal39.frame(dt))return;decor44.frame();souffle90();guide93();vie96();for(let f of boucles99)f(dt);tri95(dt);scene21(dt);animate20();arrival20();skyUpdate18(dt);if(run17)return frame17(dt);breeze17()
+function loop(now){requestAnimationFrame(loop);if(document.hidden||!lumiere110.etat.pret||trop110(now))return;compteur110(now);mobile57.frame();sample63(now);if($('upgrade28')||$('conflict62'))return;let dt=Math.min(.09,(now-last)/1000);last=now;tick+=dt;valley49.sound();cloud25.walk?.frame(dt);if(ocean78.frame(dt)||mine46.frame(dt)||yard43.frame(dt)||journal39.frame(dt))return;decor44.frame();souffle90();guide93();vie96();for(let f of boucles99)f(dt);tri95(dt);scene21(dt);animate20();arrival20();skyUpdate18(dt);if(run17)return frame17(dt);breeze17()
 if(battle){companion35.reset();lens34.hide();rain.update76(dt);sun.intensity=room<0&&S.sky===2?1.26:2;sky.intensity=room<0&&S.sky===2?1.42:1.75;sky.color.set('#fffaff');duo.children.forEach((v,i)=>{v.position.y=.12+Math.sin(tick*4+i)*.053+Math.max(0,1-(tick-(i?battle.hit:battle.jump||-2)||3)*3)*.51;motion(v,i?battle.e.i:battle.a.i,tick,1.77)});stage36.frame();if(battle.capturing)podFrame();if(battle)camera(0,.31);return}
 if($('veil').hidden){S.food=Math.max(0,S.food-dt*.119);S.clock+=dt*3;daily();if(rowing48)world48.row(dt);else if(flight18)fly18(dt);else if(!tools59.busy)move(dt);rig19(tick,dt);if(battle)return
 if(Math.floor(S.clock/180)!=lastWeather){lastWeather=Math.floor(S.clock/180);S.sky=(S.sky+1)%3}
@@ -9624,10 +9649,10 @@ async function changerLangue110(l){
 function settingsPC82(line,toggle){
  let back=intro?'Retour au titre':'Reprendre'
  handlers=[]
- show('Paramètres',`<div class="prefs82"><section><h2>Image</h2>`+panel63()+line('quality','Résolution',.5,1,.1)+(eco63()?'':'<div class="row fin110">Lumière et herbe'+['Auto','Légère','Complète'].map((n,i)=>btn(n,()=>{preference('finition',[null,1,2][i]);if(!i)lumiere110.etat.palier=2;fusion110.densite(i===1?.5:1);settings()},(opts.finition??null)===[null,1,2][i]?'green':'')).join('')+'</div>')+'<div class="row fin110">Flou de mouvement'+['Non','Oui'].map((n,i)=>btn(n,()=>{preference('mouvement',!!i);settings()},(opts.mouvement!==false)===!!i?'green':'')).join('')+'</div><div class="row fin110">Caméra qui suit le héros'+['Libre','Automatique'].map((n,i)=>btn(n,()=>{preference('camAuto',!!i);settings()},(opts.camAuto!==false)===!!i?'green':'')).join('')+'</div>'+
+ show('Paramètres',`<div class="prefs82"><section><h2>Graphismes</h2>`+graph110()+'<details class="plus110"'+(globalThis.plus110?' open':'')+' ontoggle="plus110=this.open"><summary>Réglages détaillés</summary>'+line('quality','Résolution',.5,1,.1)+(eco63()?'':'<div class="row fin110">Lumière et herbe'+['Auto','Légère','Complète'].map((n,i)=>btn(n,()=>{preference('finition',[null,1,2][i]);if(!i)lumiere110.etat.palier=2;fusion110.densite(i===1?.5:1);settings()},(opts.finition??null)===[null,1,2][i]?'green':'')).join('')+'</div>')+'<div class="row fin110">Flou de mouvement'+['Non','Oui'].map((n,i)=>btn(n,()=>{preference('mouvement',!!i);settings()},(opts.mouvement!==false)===!!i?'green':'')).join('')+'</div><div class="row fin110">Caméra qui suit le héros'+['Libre','Automatique'].map((n,i)=>btn(n,()=>{preference('camAuto',!!i);settings()},(opts.camAuto!==false)===!!i?'green':'')).join('')+'</div>'+
  (eco63()?'':line('focus34','Flou miniature',0,1.4,.05)+toggle('water','Reflets de l’eau')+
  '<div class=row>Ombres douces'+btn(opts.shadows?'Activées':'Désactivées',()=>{preference('shadows',!opts.shadows);settings()})+'</div>')+
- toggle('contact34','Ombres de contact')+'</section><section><h2>Son et commandes</h2>'+
+ toggle('contact34','Ombres de contact')+'</details></section><section><h2>Son et commandes</h2>'+
  line('volume','Volume général',0,1,.05)+line('musique99','Musique',0,1,.05)+line('sensitivity','Sensibilité de la caméra',.2,2,.1)+
  '<div class=row>Effets d’ambiance'+btn(opts.fx===false?'Désactivés':'Activés',()=>{preference('fx',opts.fx===false);settings()})+'</div>'+
  '<div class="keys82"><kbd>F8</kbd> Alléger l’interface<br><kbd>V</kbd> Changer de vue<br><kbd>M</kbd> Prendre la montgolfière</div>'+
