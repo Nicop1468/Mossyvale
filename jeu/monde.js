@@ -2008,7 +2008,7 @@ function bar(){ $('time').textContent='☀️  09 h 20  ·  Soleil';$('coins').t
 const icons=['M3 19V9a9 9 0 0 1 18 0v10q0 3-3 3H6q-3 0-3-3M7 21v-8h10v8M9 8h6','M12 12c-3 0-11 9-5 9l5-1 5 1c6 0-2-9-5-9M4 8a2 2 0 1 0 .1 0M10 3a2 2 0 1 0 .1 0M16 3a2 2 0 1 0 .1 0M21 8a2 2 0 1 0 .1 0','M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15','M5 4h14v18H5zM9 2h6v4H9zM8 13l3 3 5-6','M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17','M6 12a5 5 0 1 0 .1 0M18 12a5 5 0 1 0 .1 0M6 17l4-9 4 9H6M18 17l-3-13h4M8 8h4']
 $('nav').innerHTML=['Sac','Équipe','Atlas','Quêtes','Carte','Vélo'].map((n,i)=>'<button onclick="menu('+i+')"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg>'+n+'</button>').join('')
 bar();buddy=pet(scene,0);buddy.position.set(-1.04,0,.62);hero.position.z=.42;camera(0,0)
-const creature=(i,l=3,rare=false)=>({i,l,rare,hp:18+l*5,xp:0}),max=a=>18+5*a.l+(a.evo?8:0),propre99=t=>String(t||'').replace(/[^\p{L}\p{N} '’-]/gu,'').trim().slice(0,14),title=a=>(a.rare?'✨ ':'')+(a.nom&&propre99(a.nom)||(a.evo?evolvedNames[a.i]:names[a.i])),jobs=[['Lise','Baies',4,'Ma confiture manque de fruits.'],['Noé','Bois',4,'Une latte du ponton a cédé.'],['Mina','Poisson',2,'Je prépare la soupe du café.'],['Alba','Carotte',3,'Mes lapins ont un appétit fou !'],['Léo','Cristal',2,'Je voudrais tailler un pendentif.']]
+const creature=(i,l=3,rare=false)=>({i,l,rare,hp:18+l*5,xp:0}),max=a=>Math.round((18+5*a.l+(a.evo?8:0))*(a.vig||1)),propre99=t=>String(t||'').replace(/[^\p{L}\p{N} '’-]/gu,'').trim().slice(0,14),title=a=>(a.rare?'✨ ':'')+(a.nom&&propre99(a.nom)||(a.evo?evolvedNames[a.i]:names[a.i])),jobs=[['Lise','Baies',4,'Ma confiture manque de fruits.'],['Noé','Bois',4,'Une latte du ponton a cédé.'],['Mina','Poisson',2,'Je prépare la soupe du café.'],['Alba','Carotte',3,'Mes lapins ont un appétit fou !'],['Léo','Cristal',2,'Je voudrais tailler un pendentif.']]
 let S={food:100,name:'',team:[creature(0)],box:[],seen:{0:1},money:60,bag:{Cocon:6,Baies:3,Bois:1,Graine:3,Potion:2,Poisson:0,Carotte:0,Cristal:0},quests:{},wins:0,caught:0,grown:0,fished:0,medals:[],paint:0,rug:0,bike:false,clock:550,sky:0,plant:0,cool:{},x:0,z:.42}
 if(cloud25.initial){const defaults65=S.bag;Object.assign(S,cloud25.initial);for(let k of Object.keys(defaults65))if(!Number.isFinite(S.bag[k])||S.bag[k]<0)S.bag[k]=0}
 let flight18=null
@@ -2041,7 +2041,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('sensitivity',
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 1.7.1 · Le grand soin · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 1.7.2 · Le grand soin · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -10012,7 +10012,7 @@ function poser96(){
   if(k===1){for(let j=-2;j<=2;j++){let e=O(f,j%2?cream:m,j*.085,.03-.02*Math.abs(j),0,.14,.42,.13);e.rotation.z=-j*.32}O(f,m,0,-.19,0,.2,.11,.13)}
   if(k===2){for(let j=-1;j<=1;j++){let e=O(f,m,j*.13,.05-.05*Math.abs(j),0,.2,.42,.07);e.rotation.z=-j*.75}C(f,wood,0,-.25,0,.04,.26,.04)}
   if(k===3)for(let j=0;j<3;j++){let e=B(f,m,0,0,0,.08,.56,.08);e.rotation.z=j*Math.PI/3}
-  let rai=mesh(o,new T.CylinderGeometry(.3,.4,2.6,24,1,true),new T.MeshBasicMaterial({color:c,map:rayon110(),transparent:true,opacity:.55,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending}),0,1.3,0,1,1,1);rai.castShadow=rai.receiveShadow=false
+  let rai=mesh(o,new T.CylinderGeometry(.3,.4,2.6,24,1,true),new T.MeshBasicMaterial({color:c,map:rayon110(),transparent:true,opacity:.2,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending}),0,1.3,0,1,1,1);rai.castShadow=rai.receiveShadow=false
   places96.push({x,z,o,f,id:places96.length})
  }
 }

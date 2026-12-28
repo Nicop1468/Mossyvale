@@ -8,11 +8,13 @@ const tour106=(()=>{
  function adversaire(f){
   let chef=f%5===0,l=Math.round(2+f*.85)+(chef?1:0),i
   if(chef)i=CHEFS[(f/5-1+Math.floor(hasard(0)*5))%5];else{let l=names.map((_,i)=>i).filter(i=>!CHEFS.includes(i)&&i!==12);i=l[Math.floor(hasard(f)*l.length)]}
-  return {i,chef,l,evo:f>=20}
+  return {i,chef,l,evo:f>=20,vig:vigueur(f)}
  }
+ // Passé les premiers étages, chaque adversaire est plus robuste et frappe plus fort que le précédent.
+ function vigueur(f){return Math.pow(1.045,Math.max(0,f-3))}
  const dons=[
-  ['griffe','Griffes affûtées','Tes attaques font 15 % de dégâts en plus','outil0',r=>r.atk*=1.15],
-  ['ecorce','Peau d’écorce','Tu reçois 12 % de dégâts en moins','Bois',r=>r.def*=.88],
+  ['griffe','Griffes affûtées','Tes attaques gagnent 12 % de force','outil0',r=>r.atk+=.12],
+  ['ecorce','Peau d’écorce','Tu résistes 10 % mieux aux coups','Bois',r=>r.def=1/(1/r.def+.1)],
   ['festin','Festin','Toute l’équipe récupère 45 % de ses PV','Brochette',r=>S.team.forEach(a=>{if(a.hp)a.hp=Math.min(max(a),Math.round(a.hp+max(a)*.45))})],
   ['souffle','Second souffle','Un compagnon épuisé revient avec la moitié de ses PV','Potion',r=>{let a=S.team.find(a=>!a.hp);if(a)a.hp=Math.round(max(a)/2)},()=>S.team.some(a=>!a.hp)],
   ['embuche','Embuscade','Le prochain adversaire commence avec 30 % de PV en moins','outil3',r=>r.piege=1],
@@ -32,7 +34,7 @@ const tour106=(()=>{
  function monter(){
   let a=adversaire(run.f),r=run
   if(!S.team.some(a=>a.hp>0))return fin('Ton équipe est épuisée')
-  prep100={asc:{atk:r.atk,def:r.def,f:r.f},e:{l:a.l,evo:a.evo||undefined},piege:r.piege,log:(a.chef?'Gardien de l’étage '+r.f+' : ':'Étage '+r.f+' : ')+names[a.i]+' te barre la route !',suite:g=>{if(run!==r)return;g?gagne(a):fin('Tu t’arrêtes à l’étage '+r.f)}}
+  prep100={asc:{atk:r.atk,def:r.def*a.vig,f:r.f},e:{l:a.l,vig:a.vig,evo:a.evo||undefined},piege:r.piege,log:(a.chef?'Gardien de l’étage '+r.f+' : ':'Étage '+r.f+' : ')+names[a.i]+' te barre la route !',suite:g=>{if(run!==r)return;g?gagne(a):fin('Tu t’arrêtes à l’étage '+r.f)}}
   r.piege=0;r.combat=true;fight(a.i,false,a.chef)
  }
  function gagne(a){
@@ -87,5 +89,5 @@ const tour106=(()=>{
  const entree=item(X,Z+2.75,'La tour de l’horizon',()=>{if(S.guide)return msg('Termine d’abord ta première journée.');hall()},null,1.9)
  entree.site48=true;entree.at48=[X,Z]
  boucles99.push(()=>{if(room>=0||battle||dist(pos.x,pos.z,X,Z)>60)return;coeur.rotation.y=tick*.7;coeur.position.y=.08*Math.sin(tick*1.6);halo.scale.setScalar(1.5+.1*Math.sin(tick*2.1));anneau.rotation.set(1.35+.12*Math.sin(tick*.6),.12*Math.cos(tick*.6),0)})
- return {hall,debut,classement,adversaire,semaine,entree,paliers,aller(){closeUI();if(room>=0)leave();go(entree.x,entree.z,entree)},get run(){return run}}
+ return {hall,debut,dons,classement,adversaire,semaine,entree,paliers,aller(){closeUI();if(room>=0)leave();go(entree.x,entree.z,entree)},get run(){return run}}
 })()

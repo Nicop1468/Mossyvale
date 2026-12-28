@@ -66,7 +66,7 @@ const nature110=(()=>{
   for(int i=0;i<4;i++){vec2 e=p110-pieds110[i].xy;float l=length(e),f=(1.-smoothstep(0.,pieds110[i].z+.001,l))*step(.01,pieds110[i].z);pli110+=e/max(l,.05)*f*2.2;h110*=1.-.45*f;}
   float fl110=t110*t110;vec3 transformed=vec3(p110.x+position.x*.062*(-dir110.y)+pli110.x*h110*fl110,d110.x+h110*t110*(1.-.16*dot(pli110,pli110)*t110*.5),p110.y+position.x*.062*dir110.x+pli110.y*h110*fl110);
   vec3 sol110=pow(texture2D(teinte110,vec2(u110.x,1.-u110.y)).rgb,vec3(1.));
-  vBrin=sol110*mix(.8,1.5,t110*t110*.6+t110*.4)*(1.+.42*(fract(brin.w*7.3)-.5))*mix(vec3(1.),vec3(1.16,1.1,.72),step(.82,fract(brin.z*13.7))*t110)*mix(vec3(1.),vec3(1.12,1.08,.7),t110*smoothstep(.3,1.4,raf110)*.55);`)
+  vBrin=sol110*mix(mix(.8,1.5,t110*t110*.6+t110*.4),1.04,.85*smoothstep(11.,27.,distance(cameraPosition,vec3(p110.x,d110.x,p110.y))))*(1.+.42*(fract(brin.w*7.3)-.5))*mix(vec3(1.),vec3(1.16,1.1,.72),step(.82,fract(brin.z*13.7))*t110)*mix(vec3(1.),vec3(1.12,1.08,.7),t110*smoothstep(.3,1.4,raf110)*.55);`)
   sh.fragmentShader='varying vec3 vBrin;\n'+sh.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb=vBrin;').replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);').replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.a=.25;')
  }
  mat.customProgramCacheKey=()=>'herbe110'
