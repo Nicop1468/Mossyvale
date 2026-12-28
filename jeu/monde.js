@@ -344,6 +344,7 @@ function reperes91(c,k){
   if(signe==='etoile')for(let n=0;n<10;n++){let t=n*Math.PI/5-Math.PI/2,r=n%2?3.500:8;c[n?'lineTo':'moveTo'](x+r*Math.cos(t),y+r*Math.sin(t))}
   c.fill()
  }
+ if(typeof tour106!=='undefined'){let [x,y]=ici(...tour106.entree.at48);if(Math.hypot(x,y)<150){y-=8;rond(x,y,14.5,'#fff8e2');rond(x,y,12,'#3d4f94');c.fillStyle='#fff';c.beginPath();c.rect(x-3.5,y-3,7,10);c.moveTo(x-6,y-3);c.lineTo(x,y-9);c.lineTo(x+6,y-3);c.fill()}}
  let noms=['lise','noe','mina','iris','leo'],habits=[red,blue,'#a579db',leaf,gold]
  for(let w of walkers){
   if(!w.npc||!w.obj.visible)continue
@@ -2002,7 +2003,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('sensitivity',
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 1.5 · La tour de l’horizon · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 1.5.1 · La tour de l’horizon · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -5530,13 +5531,9 @@ function source38(g,x){
 }
 function plots38(c,x,y,unit,mini){
  if(!S?.bag)return
- let plots=field37().plots,sz=mini?15:Math.max(4,unit*1.03)
+ let plots=field37().plots,sz=Math.max(4,unit*1.03)
+ if(mini&&Math.hypot(x,y)>190)return
  c.save();c.translate(x,y)
- if(mini){
-  let d=Math.hypot(x,y),k=Math.min(1,117/Math.max(1,d))
-  if(d<54)c.translate(-54-x,5-y)
-  else c.translate(x*(k-1),y*(k-1))
- }
  c.scale(sz,sz)
  function rect(x,y,w,h,k){c.fillStyle=k;c.fillRect(x,y,w,h)}
  rect(-1.67,-1.67,3.34,3.34,'#48382c');rect(-1.57,-1.57,3.14,3.14,'#ffe7aa')

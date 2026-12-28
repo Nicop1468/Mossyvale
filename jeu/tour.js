@@ -85,6 +85,7 @@ const tour106=(()=>{
  const anneau=mesh(phare,new T.TorusGeometry(1.75,.045,8,60),new T.MeshBasicMaterial({color:'#ffe9a8',transparent:true,opacity:.75}),0,-.2,0,1,1,1);anneau.castShadow=false
  block(X,Z,4.1,4.1);gridCache.clear();links.clear()
  const entree=item(X,Z+2.75,'La tour de l’horizon',()=>{if(S.guide)return msg('Termine d’abord ta première journée.');hall()},null,1.9)
+ entree.site48=true;entree.at48=[X,Z]
  boucles99.push(()=>{if(room>=0||battle||dist(pos.x,pos.z,X,Z)>60)return;coeur.rotation.y=tick*.7;coeur.position.y=.08*Math.sin(tick*1.6);halo.scale.setScalar(1.5+.1*Math.sin(tick*2.1));anneau.rotation.set(1.35+.12*Math.sin(tick*.6),.12*Math.cos(tick*.6),0)})
  return {hall,debut,classement,adversaire,semaine,entree,paliers,aller(){closeUI();if(room>=0)leave();go(entree.x,entree.z,entree)},get run(){return run}}
 })()
