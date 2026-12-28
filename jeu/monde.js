@@ -1381,12 +1381,13 @@ const peaks=[[-17,-14,1.28,8.2],[-7,-16,1.58,6.7],[-13,11,1.42,6.5],[1,-17,1.22,
 const ease=v=>{v=clamp(v,0,1);return v*v*(3-2*v)}
 function rolling(x,z){
 let h=0
-for(let [u,v,r,d] of peaks){let f=((x-u)**2+(z-v)**2)/(d*d);if(f<1.6)h+=r*ease(1-f/1.6)}
+for(let i=0;i<peaks.length;i++){let P=peaks[i],d=P[3],f=((x-P[0])**2+(z-P[1])**2)/(d*d);if(f<1.6)h+=P[2]*ease(1-f/1.6)}
 return h*ease((22.32-Math.abs(x))/3.42)*ease((21.96-Math.abs(z))/3.5)}
 let pads=coords.map(([x,z],i)=>[x,z,Math.cos(turns[i]),Math.sin(turns[i]),rolling(x,z)])
 function groundY(x,z){if(Math.abs(x)>22.4||Math.abs(z)>22)return 0
 let y=rolling(x,z)
-for(let [u,v,c,s,h] of pads){let dx=x-u,dz=z-v;if(Math.abs(dx)>6||Math.abs(dz)>6)continue
+for(let i=0,n=pads.length;i<n;i++){let P=pads[i],dx=x-P[0],dz=z-P[1];if(Math.abs(dx)>6||Math.abs(dz)>6)continue
+let c=P[2],s=P[3],h=P[4]
 let d=Math.max(Math.abs(dx*c-dz*s)-2.69,Math.abs(dz*c+dx*s)-2.48)
 if(d<2.1)y+=(h-y)*(1-ease(d/2.1))}
 return level47(x,z,y)}
@@ -2084,7 +2085,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('sensitivity',
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.3.1 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.3.2 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -4778,12 +4779,14 @@ var lens34=(()=>{
  discs.frustumCulled=false;discs.renderOrder=-2;scene.add(discs)
  const transform=new T.Object3D()
  let count=0
+ const appuis110=[]
  function foot(x,z,w,d,angle=0,y=null){
   if(count>=248)return
   let terrain=room<0&&y==null
-  let h=terrain?high(x,z):y??.013
+  let h=terrain?high(x,z):y??.013,A=null
+  if(terrain){A=appuis110[count]??=[NaN,0,0,0];if(A[0]!==x||A[1]!==z){A[0]=x;A[1]=z;A[2]=Math.atan((groundY(x,z-.15)-groundY(x,z+.15))/.3);A[3]=Math.atan((groundY(x+.15,z)-groundY(x-.15,z))/.3)}}
   transform.position.set(x,h+.014,z)
-  transform.rotation.set(terrain?Math.atan((groundY(x,z-.15)-groundY(x,z+.15))/.3):0,angle,terrain?Math.atan((groundY(x+.15,z)-groundY(x-.15,z))/.3):0,'ZXY')
+  transform.rotation.set(A?A[2]:0,angle,A?A[3]:0,'ZXY')
   transform.scale.set(w,1,d);transform.updateMatrix();discs.setMatrixAt(count++,transform.matrix)
  }
  function feet(){
@@ -6711,11 +6714,13 @@ return {frame,open}
 
 function reserve47(x,z,r=0,d=r){
 return [[-15.65,-14.88,6.21,4.75],[quarry47.x,quarry47.z,2.88,2.14],[-15.04,-6.2,1.27,4.36],[-17,4,2.55,1.22],[-17.8,16,3.3,2.76],[-5.65,16.3,2.65,2.68],[6,17,1.54,1.54],[3.04,.2,1.34,1.34]].some(([u,v,w,h])=>Math.abs(x-u)<w+r&&Math.abs(z-v)<h+d)}
+var zones47
 function level47(x,z,y){
-for(let [u,v,w,h,k,s] of [[-15.65,-14.88,6.35,4.9,.86,2.04],[quarry47.x,quarry47.z,2.86,2.21,.23,1.48],[-17,4,2.59,1.32,.12,1.17]]){
+zones47??=[[-15.65,-14.88,6.35,4.9,.86,2.04],[quarry47.x,quarry47.z,2.86,2.21,.23,1.48],[-17,4,2.59,1.32,.12,1.17]]
+for(let i=0;i<3;i++){let Z=zones47[i],u=Z[0],v=Z[1],w=Z[2],h=Z[3],k=Z[4],s=Z[5]
 let d=Math.max(Math.abs(x-u)-w,Math.abs(z-v)-h)
 if(d<s)y+=(k-y)*(1-ease(d/s))}
-if(x< -2&&z<0)for(let i of [7,9]){let [u,v,c,s,h]=pads[i],dx=x-u,dz=z-v,d=Math.max(Math.abs(dx*c-dz*s)-2.65,Math.abs(dz*c+dx*s)-2.1);if(d<.74)y+=(h-y)*(1-ease(d/.74))}
+if(x< -2&&z<0)for(let i=7;i<10;i+=2){let P=pads[i],u=P[0],v=P[1],c=P[2],s=P[3],h=P[4],dx=x-u,dz=z-v,d=Math.max(Math.abs(dx*c-dz*s)-2.65,Math.abs(dz*c+dx*s)-2.1);if(d<.74)y+=(h-y)*(1-ease(d/.74))}
 return y}
 function entrance47(){
 let {x,z}=quarry47,g=group(world,x,groundY(x,z),z)
@@ -10079,7 +10084,7 @@ function poser96(){
   if(k===1){for(let j=-2;j<=2;j++){let e=O(f,j%2?cream:m,j*.085,.03-.02*Math.abs(j),0,.14,.42,.13);e.rotation.z=-j*.32}O(f,m,0,-.19,0,.2,.11,.13)}
   if(k===2){for(let j=-1;j<=1;j++){let e=O(f,m,j*.13,.05-.05*Math.abs(j),0,.2,.42,.07);e.rotation.z=-j*.75}C(f,wood,0,-.25,0,.04,.26,.04)}
   if(k===3)for(let j=0;j<3;j++){let e=B(f,m,0,0,0,.08,.56,.08);e.rotation.z=j*Math.PI/3}
-  let rai=mesh(o,new T.CylinderGeometry(.3,.4,2.6,24,1,true),new T.MeshBasicMaterial({color:c,map:rayon110(),transparent:true,opacity:.2,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending}),0,1.3,0,1,1,1);rai.castShadow=rai.receiveShadow=false
+  let rai=mesh(o,new T.CylinderGeometry(.3,.4,2.6,24,1,true),new T.MeshBasicMaterial({color:c,map:rayon110(),forceSinglePass:true,transparent:true,opacity:.2,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending}),0,1.3,0,1,1,1);rai.castShadow=rai.receiveShadow=false
   places96.push({x,z,o,f,id:places96.length})
  }
 }

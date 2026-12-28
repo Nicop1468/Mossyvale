@@ -104,6 +104,16 @@ const fusion110=(()=>{
    for(let q of gardes){let m=new T.InstancedMesh(a.geometry,a.material,q.length);q.forEach(([o,j],i)=>{o.getMatrixAt(j,mat4);m.setMatrixAt(i,mat4);if(couleurs){o.instanceColor?o.getColorAt(j,c2):c2.set('#fff');m.setColorAt(i,c2)}});m.castShadow=a.castShadow;m.receiveShadow=a.receiveShadow;m.renderOrder=a.renderOrder;m.computeBoundingSphere();g.add(m)}
    for(let o of l)g.remove(o)}
  }
+ // Une matière partagée entre objets seuls et objets groupés changerait de programme à chaque objet :
+ // chaque usage reçoit son double, qui suit en direct toutes les valeurs de l'original.
+ let nDoubles=0;const doubles=new WeakMap(),usages=new WeakMap()
+ function dedoubler(racine){racine.traverse(o=>{let m=o.material;if(!o.isMesh||!m?.isMaterial)return
+  // Halos et plans transparents : une seule passe suffit, le résultat est le même.
+  if(m.transparent&&m.side===T.DoubleSide&&!m.forceSinglePass&&(m.blending===T.AdditiveBlending||/Plane|Circle|Ring/.test(o.geometry?.type)))m.forceSinglePass=true
+  if(m.isShaderMaterial)return
+  let k=(o.isInstancedMesh?1:0)+(o.instanceColor?2:0),r=m.double110||m;if(r.double110)return
+  let u=usages.get(r);if(!u)usages.set(r,u=k+1);if(u===k+1){if(m!==r)o.material=r;return}
+  let d=doubles.get(r);if(!d)doubles.set(r,d={});if(!d[k]){let n=Object.create(r,{id:{value:1e7+ ++nDoubles},uuid:{value:T.MathUtils.generateUUID(),writable:true},_listeners:{value:undefined,writable:true},double110:{value:r}});d[k]=n}o.material=d[k]})}
  function tout(){
   let t=performance.now(),gain=0,feuilles=eco63()?0:feuillages(),exclus=new Set([fronts[0],actors,hero,buddy])
   let visite=g=>{
@@ -127,5 +137,5 @@ const fusion110=(()=>{
   let l=[];root.traverse(o=>{if(o.isInstancedMesh&&o.castShadow){let r=0;for(let j=0;j<o.count;j++){o.getMatrixAt(j,mat4);let e=mat4.elements;r=Math.max(r,Math.hypot(e[0],e[1],e[2])*Math.hypot(e[4],e[5],e[6]))}l.push([r,o])}else if(o.isMesh&&o.castShadow&&!o.isInstancedMesh){let s=o.scale;l.push([s.x*s.y*.6,o])}})
   l.sort((a,b)=>b[0]-a[0]);l.slice(4).forEach(([,o])=>o.castShadow=false)
  }
- return {tout,alleger,densite}
+ return {tout,alleger,densite,dedoubler}
 })()

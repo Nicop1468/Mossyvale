@@ -976,7 +976,7 @@ const cloud25=(()=>{
   try{let pages=[el('game25'),...document.querySelectorAll('link[data-suite]')],fait=0;for(let page of pages){await new Promise((ok,ko)=>{let script=document.createElement('script');script.src=page.href;script.onload=ok;script.onerror=ko;document.body.append(script)});fait++;el('arrival41').querySelector('u').style.transition='';avancer(.3+.2*fait/pages.length);if(fait%4===1)await souffler()}}
   catch{el('arrival41').hidden=false;el('arrival41').querySelector('b').textContent='Chargement interrompu. Vérifie ta connexion, puis recharge la page.';throw Error('chargement')}
   if(typeof S==='undefined')throw Error('chargement')
-  try{globalThis.bilan110=fusion110.tout();globalThis.fusion110pret=fusion110.alleger;for(let w of walkers)fusion110.alleger(w.obj);fusion110.alleger(hero);fusion110.alleger(buddy)}catch(e){console.warn(e)}
+  try{globalThis.bilan110=fusion110.tout();globalThis.fusion110pret=a=>{fusion110.alleger(a);fusion110.dedoubler(a)};for(let w of walkers)fusion110.alleger(w.obj);fusion110.alleger(hero);fusion110.alleger(buddy);fusion110.dedoubler(scene)}catch(e){console.warn(e)}
   avancer(.55);await souffler();await lumiere110.prechauffer(R,scene,[eye,cam],v=>avancer(.55+.4*v))
   // Les premières images se dessinent derrière l'écran de chargement.
   for(let i=0,ok=0,d=performance.now();i<60&&ok<3&&performance.now()-d<4000;i++){let t=performance.now();await souffler();ok=performance.now()-t<75?ok+1:0}avancer(1);await souffler()
