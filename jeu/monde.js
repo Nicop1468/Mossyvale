@@ -1143,7 +1143,7 @@ function outfit(a,c,q={}){
 if(q.sac!==0){B(a,'#79422e',0,.686,-.418,.52,.201,.057);B(a,gold,0,.61,-.459,.124,.13,.057)}
 C(a,'#ffd77c',0,.697,0,.565,.104,.503);O(a,red,.091,.66,.243,.149,.124,.094)
 for(let s of [-1,1]){B(a,wood,.21*s,.566,.162,.065,.356,.072).rotation.x=-.28
-O(a,white,.15*s+.01,1.03,.389,.023,.023,.021);O(a,dark,.165*s,1.105,.366,.105,.024,.031).rotation.z=-s*.3
+O(a,white,.15*s+.01,1.03,.389,.023,.023,.021);O(a,q.cheveux&&q.cheveux!=='#b9b4ad'?q.cheveux:dark,.16*s,1.105,.368,.115,.03,.032).rotation.z=-s*.07;O(a,'#ffe7c9',.15*s-.021,1,.391,.02,.024,.016)
 O(a,q.meche||'#714328',s*.124,1.256,.263,.31,.225,.224)}
 mesh(a,sourire110,'#a04a44',0,.906,.388,1,1,1)
 if(!q.coiffe||q.coiffe==='classique')for(let k=0;k<5;k++)O(a,white,.333+.069*Math.sin(k*1.257),1.472+.069*Math.cos(k*1.257),.295,.098,.097,.097)
@@ -1230,15 +1230,15 @@ if(i==7)for(let k=0;k<12;k++)O(a,accent,.49*Math.sin(k*.524),.55+.49*Math.cos(k*
 lisser110(a);assembler110(a);rig35(a,false);return a}
 // 0.91 · Une allure par habitant : teint, coiffure, couvre-chef et accessoires.
 const allures91={
- lise:{peau:'#ffcfa3',cheveux:'#c4632f',meche:'#d9783a',coiffe:'paille',nattes:1,tablier:'#fff3d6',fleur:'#e8574a'},
- noe:{peau:'#dfa071',cheveux:'#4a3128',meche:'#5b3c2e',coiffe:'casquette',barbe:1,tablier:'#8a5a35'},
- mina:{peau:'#f6bd8d',cheveux:'#5a2f3e',meche:'#70394b',coiffe:'toque',chignon:1,tablier:'#ffffff'},
- iris:{peau:'#b97a52',cheveux:'#3d2a35',meche:'#523746',coiffe:'couronne',longs:1,tablier:'#cfe6b0'},
- leo:{peau:'#ffd4ac',cheveux:'#b9b4ad',meche:'#d0cbc3',coiffe:'lunettes',moustache:1,tablier:'#6c5a8e'},
- soin:{peau:'#ffd0a6',cheveux:'#e0a04a',meche:'#efb75f',coiffe:'soin',chignon:1,tablier:'#ffffff'},
- livre:{peau:'#e2a679',cheveux:'#6d3f2c',meche:'#824c34',coiffe:'nu',binocles:1,chignon:1,tablier:'#e9d9b0'},
- labo:{peau:'#f3c298',cheveux:'#39506b',meche:'#48658a',coiffe:'lunettes',tablier:'#f4fbff'},
- hote:{peau:'#c98a5e',cheveux:'#2f2430',meche:'#43333f',coiffe:'nu',barbe:1,tablier:'#d8b06f'},
+ lise:{taille:[.93,.9],peau:'#ffcfa3',cheveux:'#c4632f',meche:'#d9783a',coiffe:'paille',nattes:1,tablier:'#fff3d6',fleur:'#e8574a'},
+ noe:{taille:[1.1,1.07],peau:'#dfa071',cheveux:'#4a3128',meche:'#5b3c2e',coiffe:'casquette',barbe:1,tablier:'#8a5a35'},
+ mina:{taille:[1.07,.98],peau:'#f6bd8d',cheveux:'#5a2f3e',meche:'#70394b',coiffe:'toque',chignon:1,tablier:'#ffffff'},
+ iris:{taille:[.98,1.05],peau:'#b97a52',cheveux:'#3d2a35',meche:'#523746',coiffe:'couronne',longs:1,tablier:'#cfe6b0'},
+ leo:{taille:[.95,.88],peau:'#ffd4ac',cheveux:'#b9b4ad',meche:'#d0cbc3',coiffe:'lunettes',moustache:1,tablier:'#6c5a8e'},
+ soin:{taille:[.98,1],peau:'#ffd0a6',cheveux:'#e0a04a',meche:'#efb75f',coiffe:'soin',chignon:1,tablier:'#ffffff'},
+ livre:{taille:[.97,.96],peau:'#e2a679',cheveux:'#6d3f2c',meche:'#824c34',coiffe:'nu',binocles:1,chignon:1,tablier:'#e9d9b0'},
+ labo:{taille:[.94,1.03],peau:'#f3c298',cheveux:'#39506b',meche:'#48658a',coiffe:'lunettes',tablier:'#f4fbff'},
+ hote:{taille:[1.13,1.06],peau:'#c98a5e',cheveux:'#2f2430',meche:'#43333f',coiffe:'nu',barbe:1,tablier:'#d8b06f'},
  mode1:{peau:'#ffd0a6',cheveux:'#8a4b9a',meche:'#a05fb2',coiffe:'beret',nattes:1},
  mode2:{peau:'#a86d49',cheveux:'#2d2226',meche:'#3f2f33',coiffe:'bonnet'},
  mode3:{peau:'#ffdbb8',cheveux:'#d9a441',meche:'#ecbd5d',coiffe:'nu',longs:1}
@@ -1264,16 +1264,16 @@ function coiffer91(a,c,hat,q){
 }
 const rond91=new T.TorusGeometry(.098,.016,6,16)
 function person(p,c,hat,nom){let root=group(p),a=group(root),q=typeof nom==='object'?nom:allures91[nom]||{},sac=!nom||nom.sac,paille=!q.coiffe||q.coiffe==='classique',peau=q.peau||'#ffca99',k=q.cheveux||dark
-outfit(a,c,q);for(let s of [-1,1]){O(a,white,s*.15-.012,1.03,.389,.036,.04,.024);O(a,cream,s*.174,.515,.249,.062,.062,.051);if(sac)B(a,wood,s*.232,.636,-.257,.065,.37,.09);if(sac)O(a,gold,s*.23,.68,-.31,.068,.07,.044)};if(paille&&!allures91[nom])O(a,gold,.36,1.462,.337,.084,.085,.064);K(a,c,0,.56,0,.76,.76,.57);O(a,peau,0,1,0,.82,.79,.78);O(a,k,0,1.12,-.08,.88,.79,.78);if(sac)B(a,wood,0,.65,-.27,.52,.52,.26)
-for(let s of [-1,1]){O(a,dark,s*.15,1,.36,.076,.118,.061);O(a,'#f18977',s*.23,.91,.31,.112,.064,.06);O(a,k,s*.32,1.15,.187,.21,.33,.23)}
+outfit(a,c,q);for(let s of [-1,1]){O(a,white,s*.15-.012,1.03,.389,.036,.04,.024);O(a,cream,s*.174,.515,.249,.062,.062,.051);if(sac)B(a,wood,s*.232,.636,-.257,.065,.37,.09);if(sac)O(a,gold,s*.23,.68,-.31,.068,.07,.044)};if(paille&&!allures91[nom])O(a,gold,.36,1.462,.337,.084,.085,.064);K(a,c,0,.56,0,.76,.76,.57);if(q.ourlet!==0){let c2='#'+new T.Color(c).lerp(new T.Color(q.ourlet||'#fff3d6'),q.ourlet?1:.55).getHexString();C(a,c2,0,.215,0,.735,.05,.552);C(a,c2,0,.3,0,.655,.022,.492)}O(a,peau,0,1,0,.82,.79,.78);O(a,k,0,1.12,-.08,.88,.79,.78);if(sac)B(a,wood,0,.65,-.27,.52,.52,.26)
+for(let s of [-1,1]){O(a,dark,s*.15,1,.36,.088,.134,.062);O(a,'#f18977',s*.23,.91,.31,.112,.064,.06);O(a,k,s*.32,1.15,.187,.21,.33,.23)}
 if(q.coiffe)coiffer91(a,c,hat,q);if(paille){C(a,hat,0,1.345,0,1.15,.071,1.11);O(a,hat,0,1.4,0,.84,.48,.82);C(a,c,0,1.422,0,.861,.101,.84);O(a,white,.36,1.45,.254,.19,.18,.18)}q.plus?.(a);lisser110(a);assembler110(a)
 rig35(a,true);let ribbon35=scarf35(a);let limbs=[]
 for(let s of [-1,1]){
 let arm=group(root,s*.311,.735,0),leg=group(root,s*.15,.35,0)
-O(arm,q.manches||c,0,-.087,0,.225,.245,.224);O(arm,q.gants||peau,0,-.241,.026,.186,.213,.197)
+O(arm,q.manches||c,0,-.087,0,.225,.245,.224);O(arm,q.gants||peau,0,-.241,.026,.186,.213,.197);C(arm,'#fff3d6',0,-.168,.006,.205,.052,.205)
 C(leg,q.pantalon||'#54445b',0,-.115,0,.18,.234,.18);O(leg,q.bottes||dark,0,-.235,.046,.242,.226,.35);B(leg,'#c88a50',0,-.307,.053,.19,.051,.28)
 limbs.push({s,arm,leg})}
-root.userData={a,limbs,ribbon35,phase:0};for(let l of limbs){lisser110(l.arm);lisser110(l.leg);membre110(l.arm);membre110(l.leg)}return root}
+root.userData={a,limbs,ribbon35,phase:0};for(let l of limbs){lisser110(l.arm);lisser110(l.leg);membre110(l.arm);membre110(l.leg)}if(q.taille)root.scale.set(q.taille[0],q.taille[1],q.taille[0]);return root}
 function turnTo(a,x,z,dt){let r=Math.atan2(x,z)-a.rotation.y;a.rotation.y+=Math.atan2(Math.sin(r),Math.cos(r))*Math.min(1,dt*14)}
 function stride(root,dt,speed,cycle=false){step35(root,dt,speed,cycle)}
 
@@ -1851,7 +1851,7 @@ let fp=first&&!battle&&!placing&&!intro,open=fp&&room<0
 hero.visible=!battle&&(!fp||tp);dome.visible=clouds.visible=open;loft.visible=fp&&!open&&!hall21&&!antre98();if(hall21)mood21()
 $('aim').hidden=!fp||tp||!$('veil').hidden;canvas.style.cursor=fp?'grab':'default'
 scene.fog=haze;if(!open)haze.density=0
-let warm34=open||room<0&&!intro?globalThis.dusk||0:0;sun.position.set(x-12+warm34*14,23-14*warm34,z+9+warm34*(lens34&&S.clock%1440<720?-27:9));sun.target.position.set(x,0,z);caler110()
+let warm34=open||room<0&&!intro?globalThis.dusk||0:0;sun.position.set(x-12+warm34*14,23-14*warm34,z+9+warm34*(lens34&&S.clock%1440<720?-27:9));if(room>=0&&!hall21&&(room<11||room>=17))sun.position.set(x-6,13,z+6.5);sun.target.position.set(x,0,z);caler110()
 if(!fp){if(battle){stage36.camera36();lumiere110.rendre(R,scene,cam,ambiance110());return}if(intro){let r=performance.now()/12500;cam.position.set(13*Math.sin(r),20+Math.cos(r)*2,26);cam.lookAt(-1.6,.64,0)}else{cam.position.set(x+4,26,z+31);cam.lookAt(x,0,z)}reflectWater(cam,x,z);if(intro)lumiere110.rendre(R,scene,cam,ambiance110());else if(lens34)lens34.render(cam);else R.render(scene,cam);return}
 let light=clamp((sun.intensity-.28)/1.86,0,1)
 if(open){
@@ -1862,13 +1862,13 @@ else loft.scale.x=room==0&&home33().large?1.45:1
 eyeHeight+=((sitting?.97:ride?1.61:1.36)-eyeHeight)*.22
 eye.position.set(pos.x,eyeHeight+(sitting?0:pos.y)+hero.userData.a.position.y*(tp?.17:.052),pos.z)
 eye.rotation.set(pitch,-yaw,0,'YXZ')
-if(flight18){airCam18()}else if(hall21&&tp){camera21()}else if(tp){let in_=room>=0,tall=tall24(),grotte98=antre98(),d=grotte98?4.7+tall*.5:in_?2.8+tall*.5:tpDist*(1+tall*.4),at=k=>[pos.x-Math.sin(yaw)*k,pos.z+Math.cos(yaw)*k]
+if(flight18){airCam18()}else if(hall21&&tp){camera21()}else if(tp){let in_=room>=0,tall=tall24(),grotte98=antre98(),maison110=in_&&!grotte98&&!hall21,d=grotte98?4.7+tall*.5:maison110?4.7:in_?2.8+tall*.5:tpDist*(1+tall*.4),at=k=>[pos.x-Math.sin(yaw)*k,pos.z+Math.cos(yaw)*k]
 while(!in_&&d>1.2&&roofs(...at(d),.25))d-=.2
 {let n=performance.now(),e=Math.min(.1,(n-camT110)/1000);camT110=n;if(!recul110||e>=.1)recul110=d;recul110+=(d-recul110)*(1-Math.exp(-e*(d<recul110?16:3.2)));if(!in_)d=recul110;else recul110=d;let v=pas110>5?1:0;large110+=(v-large110)*(1-Math.exp(-e*4))}
-let [cx,cz]=at(d);if(grotte98){cx=clamp(cx,room===12?-2.75:-4.3,room===12?2.75:4.3);cz=clamp(cz,-3,5.9)}else if(in_){cx=clamp(cx,-5.5,5.5);cz=Math.min(cz,4.1)}
+let [cx,cz]=at(d);if(grotte98){cx=clamp(cx,room===12?-2.75:-4.3,room===12?2.75:4.3);cz=clamp(cz,-3,5.9)}else if(maison110){let lx=room===0&&home33().large?8.1:5.55;cx=clamp(cx,-lx,lx);cz=clamp(cz,-3.9,6.9)}else if(in_){cx=clamp(cx,-5.5,5.5);cz=Math.min(cz,4.1)}
 if(hall21){cx=clamp(cx,-5.43,5.43);cz=clamp(cz,-3.93,5.13);if(dist(cx,cz,pos.x,pos.z)<1.02)hero.visible=false}
-let cy=pos.y+2.6-Math.sin(pitch)*d*.8;cy=grotte98?clamp(cy+.75,.8,4.1):in_?clamp(cy,.6,3.2):Math.max(cy,groundY(cx,cz)+.45)
-eye.position.set(cx,cy,cz);globalThis.clearCam?.();let avant98=grotte98?1.5:0;if(grotte98)sorties98[cle98()].visible=cz<4;eye.lookAt(pos.x+Math.sin(yaw)*avant98,pos.y+1.15+Math.sin(pitch)*1.5,pos.z-Math.cos(yaw)*avant98)}
+let cy=pos.y+2.6-Math.sin(pitch)*d*.8;cy=grotte98?clamp(cy+.75,.8,4.1):maison110?clamp(2.75-Math.sin(pitch)*3.2,.7,3.7):in_?clamp(cy,.6,3.2):Math.max(cy,groundY(cx,cz)+.45)
+eye.position.set(cx,cy,cz);globalThis.clearCam?.();if(maison110&&typeof interieur110!=='undefined')interieur110.facade.visible=cz<4.2;let avant98=grotte98?1.5:maison110?1.7:0;if(grotte98)sorties98[cle98()].visible=cz<4;eye.lookAt(pos.x+Math.sin(yaw)*avant98,pos.y+1.15+Math.sin(pitch)*1.5,pos.z-Math.cos(yaw)*avant98)}
 eye.aspect=innerWidth/innerHeight;eye.fov=(tp?66:72)+tall24()*14+large110*5;eye.updateProjectionMatrix();reflectWater(eye,pos.x,pos.z);lumiere110.rendre(R,scene,eye,ambiance110())}
 function ambiance110(){let m=S.clock%1440;return {nuit:room<0&&!battle?clamp((.55-sun.intensity/2.1)*2,0,1):0,pluie:room<0&&S.sky===2?1:0}}
 function aimAt(ray,p){
@@ -2041,7 +2041,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('sensitivity',
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 1.8.1 · La carte en relief · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 1.9 · La vallée s’anime · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
