@@ -971,7 +971,7 @@ const cloud25=(()=>{
   if(started)return
   started=true;busy=true;form.reset();el('arrival41').hidden=false;form.inert=true
   await new Promise(resolve=>setTimeout(resolve,matchMedia('(prefers-reduced-motion: reduce)').matches?20:650))
-  try{await new Promise((ok,ko)=>{let script=document.createElement('script');script.src=el('game25').href;script.onload=ok;script.onerror=ko;document.body.append(script)})}
+  try{for(let page of [el('game25'),...document.querySelectorAll('link[data-suite]')])await new Promise((ok,ko)=>{let script=document.createElement('script');script.src=page.href;script.onload=ok;script.onerror=ko;document.body.append(script)})}
   catch{el('arrival41').hidden=false;el('arrival41').querySelector('b').textContent='Chargement interrompu. Vérifie ta connexion, puis recharge la page.';throw Error('chargement')}
   if(typeof S==='undefined')throw Error('chargement')
   walk=walk27(uid?db:null);if(uid)friends26(db);el('door25').remove()

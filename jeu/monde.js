@@ -1917,7 +1917,7 @@ function bar(){ $('time').textContent='☀️  09 h 20  ·  Soleil';$('coins').t
 const icons=['M3 19V9a9 9 0 0 1 18 0v10q0 3-3 3H6q-3 0-3-3M7 21v-8h10v8M9 8h6','M12 12c-3 0-11 9-5 9l5-1 5 1c6 0-2-9-5-9M4 8a2 2 0 1 0 .1 0M10 3a2 2 0 1 0 .1 0M16 3a2 2 0 1 0 .1 0M21 8a2 2 0 1 0 .1 0','M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15','M5 4h14v18H5zM9 2h6v4H9zM8 13l3 3 5-6','M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17','M6 12a5 5 0 1 0 .1 0M18 12a5 5 0 1 0 .1 0M6 17l4-9 4 9H6M18 17l-3-13h4M8 8h4']
 $('nav').innerHTML=['Sac','Équipe','Atlas','Quêtes','Carte','Vélo'].map((n,i)=>'<button onclick="menu('+i+')"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg>'+n+'</button>').join('')
 bar();buddy=pet(scene,0);buddy.position.set(-1.04,0,.62);hero.position.z=.42;camera(0,0)
-const creature=(i,l=3,rare=false)=>({i,l,rare,hp:18+l*5,xp:0}),max=a=>18+5*a.l+(a.evo?8:0),title=a=>(a.rare?'✨ ':'')+(a.evo?evolvedNames[a.i]:names[a.i]),jobs=[['Lise','Baies',4,'Ma confiture manque de fruits.'],['Noé','Bois',4,'Une latte du ponton a cédé.'],['Mina','Poisson',2,'Je prépare la soupe du café.'],['Alba','Carotte',3,'Mes lapins ont un appétit fou !'],['Léo','Cristal',2,'Je voudrais tailler un pendentif.']]
+const creature=(i,l=3,rare=false)=>({i,l,rare,hp:18+l*5,xp:0}),max=a=>18+5*a.l+(a.evo?8:0),propre99=t=>String(t||'').replace(/[^\p{L}\p{N} '’-]/gu,'').trim().slice(0,14),title=a=>(a.rare?'✨ ':'')+(a.nom&&propre99(a.nom)||(a.evo?evolvedNames[a.i]:names[a.i])),jobs=[['Lise','Baies',4,'Ma confiture manque de fruits.'],['Noé','Bois',4,'Une latte du ponton a cédé.'],['Mina','Poisson',2,'Je prépare la soupe du café.'],['Alba','Carotte',3,'Mes lapins ont un appétit fou !'],['Léo','Cristal',2,'Je voudrais tailler un pendentif.']]
 let S={food:100,name:'',team:[creature(0)],box:[],seen:{0:1},money:60,bag:{Cocon:6,Baies:3,Bois:1,Graine:3,Potion:2,Poisson:0,Carotte:0,Cristal:0},quests:{},wins:0,caught:0,grown:0,fished:0,medals:[],paint:0,rug:0,bike:false,clock:550,sky:0,plant:0,cool:{},x:0,z:.42}
 if(cloud25.initial){const defaults65=S.bag;Object.assign(S,cloud25.initial);for(let k of Object.keys(defaults65))if(!Number.isFinite(S.bag[k])||S.bag[k]<0)S.bag[k]=0}
 let flight18=null
@@ -1950,7 +1950,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('sensitivity',
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 0.99 · La vallée chante · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 1.0 · Compagnons de route · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -2141,6 +2141,7 @@ function parler93(i,texte,milieu,actions){
  let c=S.friends[i]||0
  show('','<div class="buste93" style="--ton:'+['#f2b49f','#9fcfd8','#cdb4ea','#b5d99a','#f6d58c'][i]+'">'+buste93(i)+'</div><div class="dit93"><div class="tete93"><h2>'+jobs[i][0]+'</h2><span>'+metiers93[i]+'</span><span class="coeur93" title="Amitié"><i style="width:'+c+'%"></i><b>♥ '+c+'</b></span></div><p class="mots93">'+texte+'</p>'+milieu+'<div class="choix93">'+actions+'</div></div>','parle93')
 }
+const boucles99=[]
 function talk(i){
  renewQuests();let [n,k,v,t]=jobs[i],q=S.quests[i],a=count27(k),pret=a>=v,gain=reward23(k,v)
  let accepter=()=>{S.quests[i]=1;note(660,.16,.05,880);msg('Demande acceptée · '+pluriel93(k,v)+' pour '+n);closeUI()}
@@ -2716,7 +2717,7 @@ if(room<0)b.y=groundY(b.x,b.z)+deck(b.x,b.z)+Math.max(0,b.y)
 }
 let dummy=new T.Object3D()
 let last=performance.now(),next=0
-function loop(now){requestAnimationFrame(loop);if(document.hidden||eco63()&&now-last<32)return;mobile57.frame();sample63(now);if($('upgrade28')||$('conflict62'))return;let dt=Math.min(.09,(now-last)/1000);last=now;tick+=dt;valley49.sound();cloud25.walk?.frame(dt);if(ocean78.frame(dt)||mine46.frame(dt)||yard43.frame(dt)||journal39.frame(dt))return;decor44.frame();souffle90();guide93();vie96();tri95(dt);scene21(dt);animate20();arrival20();skyUpdate18(dt);if(run17)return frame17(dt);breeze17()
+function loop(now){requestAnimationFrame(loop);if(document.hidden||eco63()&&now-last<32)return;mobile57.frame();sample63(now);if($('upgrade28')||$('conflict62'))return;let dt=Math.min(.09,(now-last)/1000);last=now;tick+=dt;valley49.sound();cloud25.walk?.frame(dt);if(ocean78.frame(dt)||mine46.frame(dt)||yard43.frame(dt)||journal39.frame(dt))return;decor44.frame();souffle90();guide93();vie96();for(let f of boucles99)f(dt);tri95(dt);scene21(dt);animate20();arrival20();skyUpdate18(dt);if(run17)return frame17(dt);breeze17()
 if(battle){companion35.reset();lens34.hide();rain.update76(dt);sun.intensity=room<0&&S.sky===2?1.26:2;sky.intensity=room<0&&S.sky===2?1.42:1.75;sky.color.set('#fffaff');duo.children.forEach((v,i)=>{v.position.y=.12+Math.sin(tick*4+i)*.053+Math.max(0,1-(tick-(i?battle.hit:battle.jump||-2)||3)*3)*.51;motion(v,i?battle.e.i:battle.a.i,tick,1.77)});stage36.frame();if(battle.capturing)podFrame();if(battle)camera(0,.31);return}
 if($('veil').hidden){S.food=Math.max(0,S.food-dt*.119);S.clock+=dt*3;daily();if(rowing48)world48.row(dt);else if(flight18)fly18(dt);else if(!tools59.busy)move(dt);rig19(tick,dt);if(battle)return
 if(Math.floor(S.clock/180)!=lastWeather){lastWeather=Math.floor(S.clock/180);S.sky=(S.sky+1)%3}
