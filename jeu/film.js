@@ -52,5 +52,5 @@ const film110=(()=>{
   ],apres)
  }
  const heure0=()=>S.clock%1440
- return {jouer,stop,ouverture,saut(i,u=.5){if(!plan)return;k=i;coupe();t=plan[i].duree*u},bloque:false,get actif(){return !!plan},d}
+ return {jouer,stop,ouverture,regler(u){if(plan)t=plan[k].duree*u},saut(i,u=.5){if(!plan)return;k=i;coupe();t=plan[i].duree*u},bloque:false,get actif(){return !!plan},d}
 })()
