@@ -1002,7 +1002,7 @@ const cloud25=(()=>{
   avancer(.55);await souffler();await lumiere110.prechauffer(R,scene,[eye,cam],v=>avancer(.55+.4*v))
   // Les premières images se dessinent derrière l'écran de chargement.
   for(let i=0,ok=0,d=performance.now();i<60&&ok<3&&performance.now()-d<4000;i++){let t=performance.now();await souffler();ok=performance.now()-t<75?ok+1:0}avancer(1);await souffler()
-  mesure110.pret(performance.now()-depart110);walk=walk27(uid?db:null);if(uid)friends26(db);el('door25').remove()
+  mesure110.pret(performance.now()-depart110);walk=walk27(uid?db:null);if(uid)friends26(db);el('door25').remove();el('name')?.focus()
  }
  el('guest25').onclick=()=>{if(!busy){uid='';loaded=lireLocal();local=ecrit=loaded?JSON.stringify(loaded):'';boot()}}
  async function entrer90(user){
