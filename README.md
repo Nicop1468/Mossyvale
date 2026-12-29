@@ -43,5 +43,6 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `serveur/` | Copie des tables, fonctions et droits de la base en ligne (voir `serveur/LISEZMOI.md`) |
 | `outils/textes-techniques.txt` | Textes techniques, sans traduction, que `outils/textes.cjs` ignore |
 | `outils/syntaxe.cjs` | Signale les scripts cassés (`node outils/syntaxe.cjs`). Avec `textes.cjs`, bloque la publication en cas d’erreur |
+| `outils/essai.cjs` | Lance le vrai jeu dans Chrome et joue un moment : nouvelle partie, menus, intérieurs, combat, reprise (`npm i --no-save playwright-core`, puis `node outils/essai.cjs`). Une erreur bloque la publication |
 | `lib/` | Three.js et Supabase |
 | `outils/preparer.py` | À lancer avant chaque envoi : numéro de version et empreintes des fichiers |
