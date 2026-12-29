@@ -1,0 +1,99 @@
+/* Interface sur PC. Les :not(#_) donnent la priorité sur les styles plus anciens de index.html. */
+body.pc120:not(#_#_#_#_#_#_#_#_#_){
+ /* Haut droite : date, pièces, menu */
+ & #brand,& #zone,& #view,& #camera39,& #sound,& #focus82,& header [onclick="settings()"],& header [onclick="help()"],& #airBtns18,& #mood32{display:none!important}
+ & #hud header{justify-content:flex-end;pointer-events:none}
+ & #hud header>*{pointer-events:auto}
+ & #menu120{display:flex!important;flex-direction:row;gap:8px;padding:6px 8px 6px 12px!important;background:#143c36f2!important;color:#ffefc6!important;border-color:#fff3c788!important}
+ & #menu120:hover{background:#28634f!important}
+ & #menu120 svg{width:18px;height:18px;margin:0;stroke-width:2.6}
+ & #map57{top:62px!important;right:16px!important}
+
+ /* Haut gauche : l’objectif, seul */
+ & #but93{top:16px}
+
+ /* Bas gauche : faim, outil et objets rapides */
+ & #bloc120{position:fixed;left:16px;bottom:15px;display:grid;gap:7px;padding:8px;border-radius:20px;background:#143e37ed;border:1px solid #ffdfa58c;box-shadow:0 3px 12px #38281938}
+ & #bloc120>div:last-child{display:flex;gap:6px}
+ & #bloc120>div:last-child:not(:has(>:not([hidden]))){display:none}
+ & #bloc120 :is(#fuel,#kit59,#poche73){position:static!important;inset:auto!important;transform:none!important;scale:1!important;margin:0;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;min-width:0;height:auto;min-height:0}
+ & #bloc120 #fuel{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;min-width:150px;padding:0 4px!important;color:#ffefc6!important;font:700 12px system-ui!important;border-radius:8px!important}
+ & #fuel .heroLine,& #fuel .meterHead{display:contents}
+ & #fuel .heroLine strong{display:none}
+ & #fuel .manger91{order:0;font-size:0!important;opacity:1;display:block}
+ & #fuel .manger91 svg{width:18px;height:18px;margin:0}
+ & #fuel .meterHead b{display:none}
+ & #fuel .track{order:1;margin:0;height:8px;background:#ffffff26}
+ & #fuel .meterHead span{order:2;font:700 12px system-ui}
+ & #bloc120 #poche73{gap:6px}
+ & #bloc120 #kit59:not([hidden]){display:grid;place-items:center;position:relative!important;width:46px;height:46px;font-size:0!important;border-radius:14px!important;background:#ffcd7d!important}
+ & #bloc120 #kit59 svg{width:32px;height:32px;padding:0;background:none;border-radius:0}
+ & #bloc120 #kit59::after{content:'O';position:absolute;left:-3px;top:-4px;width:17px;height:17px;border-radius:6px;background:#fff2cf;color:#684327;font:800 11px/17px system-ui;text-align:center}
+ & #bloc120 #kit59:hover{filter:brightness(1.08)}
+
+ /* Bas droite : le compagnon et ses œufs */
+ & #place{right:16px!important;bottom:15px!important;scale:1!important;min-width:204px!important;max-width:230px!important;padding:8px 12px 9px 8px!important}
+ & #place .meterHead:has(+.xp){display:none}
+ & #place .track.xp{height:4px;margin-top:5px}
+ & #pastille103{left:auto;right:16px;bottom:104px}
+ & #nouveau110{bottom:154px}
+
+ /* Bas centre : les menus, et les moyens de se déplacer */
+ & #hud #nav{z-index:8}
+ & #hud #nav button span{transform:none!important}
+ & #hud #nav button:nth-child(6){margin-left:13px!important;overflow:visible}
+ & #hud #nav button:nth-child(6)::before{content:'';position:absolute;left:-9px;top:12px;bottom:12px;width:2px;border-radius:2px;background:#c99a535c}
+ & #hud #nav button:is([aria-current],[aria-expanded=true]){background:#143e36!important}
+ & #hud #nav button:is([aria-current],[aria-expanded=true]) span{color:#ffefc6!important}
+ @media(max-width:1010px){& #hud #nav button{width:50px!important}}
+ & #hud #prompt{bottom:112px!important}
+ & #voyage120:not([hidden]){position:fixed;z-index:12;left:50%;bottom:106px;translate:-50%;display:flex;gap:6px;padding:7px;border-radius:22px;background:#143c36f5;border:1px solid #ffdfa58c;box-shadow:0 8px 24px #10251f55}
+ & #voyage120 button{display:flex;align-items:center;gap:9px;margin:0;padding:7px 12px 7px 9px;border:0;border-radius:16px;background:#fff8e7;color:#133f38;box-shadow:none;font:700 14px system-ui;white-space:nowrap}
+ & #voyage120 button:is(:hover,.actif120){background:#ffde9a;transform:none}
+ & #voyage120 svg{width:32px;height:32px;margin:0;stroke:none}
+ & #voyage120+*{z-index:auto}
+ &:has(#voyage120:not([hidden])) #prompt{visibility:hidden}
+
+ & :is(#menu120,#voyage120,.pause120) kbd{padding:2px 7px;border-radius:7px;background:#f1dfb8;color:#684327;font:800 11px/16px system-ui;white-space:nowrap}
+
+ /* Un menu ouvert : le reste s’efface, la barre reste là pour changer de menu */
+ &.ouvert120 :is(#but93,#bloc120,#place,#pastille103,#menu120,#time,#prompt,#nouveau110,#astuce93,#trail28,.postLaunch){visibility:hidden}
+ &.ouvert120:not(.onglet120) #nav{visibility:hidden}
+ &.onglet120 #veil{padding-bottom:98px;background:#102e2a72;backdrop-filter:blur(5px)}
+ &.onglet120 #panel{max-height:calc(100vh - 122px)!important}
+ &.onglet120 #veil.carnet39 .tabs39{display:none}
+ &.onglet120 #veil.carnet39 #panel{position:relative}
+ &.onglet120 #veil.carnet39 #close{position:absolute!important;float:none;z-index:5}
+ &.onglet120 #veil.atlas30 #chart30{height:calc(100vh - 130px)!important;min-height:0!important;max-height:680px}
+ /* Écrans bas, comme un portable 1366 × 768 : barre plus fine et carnets légèrement réduits pour tout voir sans défiler. */
+ @media(max-height:740px){
+  & #hud #nav button{height:54px!important}
+  & #hud #nav button svg{width:28px!important;height:28px!important}
+  & #voyage120{bottom:95px}
+  &.onglet120 #veil{padding-bottom:86px}
+  &.onglet120 #veil.carnet39 #panel{zoom:.86;max-height:calc((100vh - 98px)/.86)!important}
+  &.onglet120 #veil:not(.carnet39) #panel{max-height:calc(100vh - 102px)!important}
+  &.onglet120 #veil.atlas30 #chart30{height:calc(100vh - 110px)!important}
+ }
+
+ /* Interface masquée : il ne reste qu’un bouton discret pour revenir */
+ &.zen82 :is(#but93,#bloc120,#map57,#pastille103,.postLaunch){display:none!important}
+ &.zen82 #menu120{opacity:.45}
+ &.zen82 #menu120:is(:hover,:focus-visible){opacity:1}
+
+ /* Panneau Menu */
+ & #veil.pause120{background:#102e2a72;backdrop-filter:blur(5px)}
+ & #veil.pause120 #panel{width:min(620px,94vw);text-align:center}
+ & .tuiles120{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 10px}
+ & .reglages120{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding-top:12px;border-top:1px solid #dcbe91}
+ & .pause120 :is(.tuiles120,.reglages120) button{position:relative;margin:0;display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 14px;font:700 15px system-ui}
+ & .pause120 .tuiles120 button{flex-direction:column;justify-content:center;gap:6px;min-height:92px;padding:12px 8px}
+ & .pause120 .tuiles120 svg{width:30px;height:30px;margin:0}
+ & .pause120 .reglages120 svg{width:22px;height:22px;margin:0;flex:none}
+ & .pause120 .tuiles120 kbd{position:absolute;right:8px;top:8px}
+ & .pause120 .reglages120 kbd{margin-left:auto}
+ & .touches120{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 18px;margin:14px 0 12px;font:600 13px system-ui;color:#6f5d40}
+}
+body:not(.pc120) :is(#menu120,#voyage120){display:none!important}
+/* Ailleurs que sur PC, le bloc n’existe pas : ses éléments gardent leur place d’origine. */
+body:not(.pc120) #bloc120,body:not(.pc120) #bloc120>div:last-child{display:contents}

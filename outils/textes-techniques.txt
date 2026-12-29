@@ -131,3 +131,5 @@ wood#:¤:¤
 ¤ opacity=".#"
 ¤ sur #
 ¤/donate
+dialog[open]
+input,textarea,select,[contenteditable]
