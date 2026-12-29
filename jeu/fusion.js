@@ -5,32 +5,51 @@ const fusion110=(()=>{
  const simple=m=>m?.isMeshStandardMaterial&&!Array.isArray(m)&&!m.map&&!m.transparent&&!m.userData.coat&&!m.userData.sol110&&!vivants.has(m)&&m.metalness===0&&m.emissive.getHex()===0&&!m.vertexColors&&m.colorWrite&&m.visible&&m.side===T.FrontSide&&!m.alphaTest&&m.opacity===1&&!m.flatShading
  const cle=m=>m.customProgramCacheKey().length+'§'+m.customProgramCacheKey()+'§'+m.roughness
  function matiere(m){let k=cle(m);if(!bons.has(k)){let n=m.clone();n.color.set('#fff');n.vertexColors=true;n.onBeforeCompile=(sh,r)=>{m.onBeforeCompile.call(m,sh,r);sh.vertexShader=sh.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\nvColor.rgb*=vColor.rgb;')};let d=m.customProgramCacheKey();n.customProgramCacheKey=()=>d+'§f';bons.set(k,n)}return bons.get(k)}
+ // Une perle de trois centimètres n'a pas besoin de quatre cents facettes : chaque forme en reçoit selon sa taille.
+ const S1=new T.SphereGeometry(.5,6,4),S3=new T.SphereGeometry(.5,12,8),T1b=new T.CylinderGeometry(.5,.5,1,6),T2b=new T.CylinderGeometry(.5,.5,1,10),T3b=new T.CylinderGeometry(.5,.5,1,16),C1b=new T.CylinderGeometry(.09,.5,1,8)
+ function mesuree(g,m,parent){
+  if(g!==ball&&g!==mini91&&g!==tube&&g!==cone)return g
+  let e=m.elements,k=(parent?.matrixWorld.getMaxScaleOnAxis()||1)/2,x=Math.hypot(e[0],e[1],e[2])*k,y=Math.hypot(e[4],e[5],e[6])*k,z=Math.hypot(e[8],e[9],e[10])*k,r=Math.max(x,z)
+  if(g===tube)return r<.035?T1b:r<.11?T2b:r<.2?T3b:g
+  if(g===cone)return r<.06?C1b:g
+  r=Math.max(r,y);return r<.04?S1:g===mini91?g:r<.1?mini91:r<.3?S3:g
+ }
+ function affiner(){
+  world.updateMatrixWorld();world.traverse(o=>{
+   if(!o.isMesh||!o.frustumCulled||o.userData.dyn||o.userData.coat||o.userData.fusion110)return
+   if(!o.isInstancedMesh){if(Math.min(o.scale.x,o.scale.y,o.scale.z)<.004)return;o.updateMatrix();o.geometry=mesuree(o.geometry,o.matrix,o.parent);return}
+   let grand=null,r=0;for(let j=0;j<o.count;j++){o.getMatrixAt(j,mat4);let e=mat4.elements,q=Math.max(Math.hypot(e[0],e[1],e[2]),Math.hypot(e[8],e[9],e[10]),o.geometry===ball||o.geometry===mini91?Math.hypot(e[4],e[5],e[6]):0);if(q>r){r=q;grand=mat4.clone()}}
+   if(r>.008)o.geometry=mesuree(o.geometry,grand,o)
+  })
+ }
  // Le décor est découpé en carrés : ce qui est hors champ n'est plus calculé, sans rien changer à l'image.
  const CARRE=20,carre=(x,z)=>Math.floor(x/CARRE)+','+Math.floor(z/CARRE)
  function fondre(g,liste){
-  let lots=new Map();for(let o of liste){let k=cle(o.material)+o.castShadow+o.receiveShadow;(lots.get(k)||lots.set(k,[]).get(k)).push(o)}
+  let lots=new Map(),g0=g;g.updateWorldMatrix(true,false);for(let o of liste){let k=cle(o.material)+o.castShadow+o.receiveShadow;(lots.get(k)||lots.set(k,[]).get(k)).push(o)}
   let gain=0
   for(let l of lots.values()){
    if(l.length<2)continue
    let nv=0,ni=0;for(let o of l){let a=o.geometry,k=o.isInstancedMesh?o.count:1;nv+=a.attributes.position.count*k;ni+=(a.index?a.index.count:a.attributes.position.count)*k}
    if(nv>900000)continue
    let zones=new Map()
-   for(let o of l){o.updateMatrix();let nb=o.geometry.attributes.position.count,ni0=o.geometry.index?o.geometry.index.count:nb;for(let j=0;j<(o.isInstancedMesh?o.count:1);j++){
+   for(let o of l){o.updateMatrix();for(let j=0;j<(o.isInstancedMesh?o.count:1);j++){
     if(o.isInstancedMesh){o.getMatrixAt(j,mat4);mat4.premultiply(o.matrix)}else mat4.copy(o.matrix)
-    let k=nv>18000?carre(mat4.elements[12],mat4.elements[14]):'';let q=zones.get(k);if(!q)zones.set(k,q={l:[],nv:0,ni:0});q.l.push([o,j]);q.nv+=nb;q.ni+=ni0}}
+    let k=nv>18000?carre(mat4.elements[12],mat4.elements[14]):'';let q=zones.get(k);if(!q)zones.set(k,q={l:[],nv:0,ni:0});let g=mesuree(o.geometry,mat4,g0);q.l.push([o,j,g]);q.nv+=g.attributes.position.count;q.ni+=(g.index||g.attributes.position).count}}
    if(zones.size>1){let grands=[...zones.values()].sort((a,b)=>b.nv-a.nv),garde=grands.filter(q=>q.nv>7000),petits=grands.filter(q=>q.nv<=7000);if(petits.length){let r={l:[],nv:0,ni:0};for(let q of petits){r.l.push(...q.l);r.nv+=q.nv;r.ni+=q.ni}garde.push(r)}zones=garde}else zones=[...zones.values()]
    for(let {l:morceaux,nv,ni} of zones){
-   let P=new Float32Array(nv*3),N=new Float32Array(nv*3),K=new Uint8Array(nv*3),I=new Uint32Array(ni),p=0,q=0
-   for(let [o,j] of morceaux){let a=o.geometry,ap=a.attributes.position,an=a.attributes.normal,n=ap.count,ix=a.index
+   let P=new Float32Array(nv*3),N=new Float32Array(nv*3),K=new Uint8Array(nv*3),I=new Uint32Array(ni),p=0,q=0,brins=[]
+   for(let [o,j,a] of morceaux){let ap=a.attributes.position,an=a.attributes.normal,n=ap.count,ix=a.index
     {
      if(o.isInstancedMesh){o.getMatrixAt(j,mat4);mat4.premultiply(o.matrix)}else mat4.copy(o.matrix)
      nm.getNormalMatrix(mat4);c.copy(o.material.color);if(o.instanceColor){o.getColorAt(j,c2);c.multiply(c2)}
      let r=Math.round(Math.sqrt(Math.min(1,c.r))*255),ve=Math.round(Math.sqrt(Math.min(1,c.g))*255),b=Math.round(Math.sqrt(Math.min(1,c.b))*255),retourne=mat4.determinant()<0
      for(let i=0;i<n;i++){let t=(p+i)*3;v.fromBufferAttribute(ap,i).applyMatrix4(mat4);P[t]=v.x;P[t+1]=v.y;P[t+2]=v.z;v.fromBufferAttribute(an,i).applyMatrix3(nm).normalize();N[t]=v.x;N[t+1]=v.y;N[t+2]=v.z;K[t]=r;K[t+1]=ve;K[t+2]=b}
-     let m=ix?ix.count:n;for(let i=0;i<m;i+=3){let x=ix?ix.getX(i):i,y=ix?ix.getX(i+1):i+1,z=ix?ix.getX(i+2):i+2;I[q]=p+x;I[q+1]=p+(retourne?z:y);I[q+2]=p+(retourne?y:z);q+=3}
+     let m=ix?ix.count:n,coeur=a.userData.noyau;if(coeur){for(let i=coeur;i<m;i+=12)(brins[(i-coeur)/12]??=[]).push(p+i);m=coeur}for(let i=0;i<m;i+=3){let x=ix?ix.getX(i):i,y=ix?ix.getX(i+1):i+1,z=ix?ix.getX(i+2):i+2;I[q]=p+x;I[q+1]=p+(retourne?z:y);I[q+2]=p+(retourne?y:z);q+=3}
      p+=n}}
-   let geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(P,3));geo.setAttribute('normal',new T.BufferAttribute(N,3));geo.setAttribute('color',new T.BufferAttribute(K,3,true));geo.setIndex(new T.BufferAttribute(I,1));geo.computeBoundingSphere()
-   let f=new T.Mesh(geo,matiere(l[0].material));f.castShadow=l[0].castShadow;f.receiveShadow=l[0].receiveShadow;f.userData.fusion110=true
+   // Les feuilles passent en dernier, une par arbre à tour de rôle : on peut en dessiner moins sans dégarnir un arbre.
+   let coeur=q;for(let rang of brins)for(let d of rang)for(let i=0;i<12;i++)I[q++]=d+i
+   let geo=new T.BufferGeometry();if(brins.length){geo.userData={noyau:coeur,total:q};touffes.push(geo)}geo.setAttribute('position',new T.BufferAttribute(P,3));geo.setAttribute('normal',new T.BufferAttribute(N,3));geo.setAttribute('color',new T.BufferAttribute(K,3,true));geo.setIndex(new T.BufferAttribute(I,1));geo.computeBoundingSphere()
+   let f=new T.Mesh(geo,matiere(l[0].material));f.castShadow=l[0].castShadow;f.receiveShadow=l[0].receiveShadow;f.userData.fusion110=true;doser(f)
    g.add(f)}
    for(let o of l)g.remove(o);gain+=l.length-1
   }
@@ -39,12 +58,20 @@ const fusion110=(()=>{
  // Feuillages : boules de vraies feuilles ; sapins : jupes en étages.
  const touffes=[]
  // Machines modestes : on garde le volume et la moitié des feuilles.
- function densite(k){for(let e of touffes){let {noyau:a,total:b}=e.userData;e.setDrawRange(0,k>=1?Infinity:a+Math.floor((b-a)/12*k)*12)}}
+ let dense=1
+ const garnir=(e,k)=>{let {noyau:a,total:b}=e.userData;e.setDrawRange(0,k>=1?Infinity:a+Math.floor((b-a)/12*k)*12)}
+ function densite(k){dense=k;for(let e of touffes)garnir(e,k)}
+ // De loin, les arbres perdent peu à peu les feuilles qu'on ne distingue plus ; leur ombre se contente du volume.
+ function doser(o){
+  if(!o.geometry.userData.noyau)return
+  o.onBeforeRender=(r,s,cam,g)=>{let k=1;if(cam.isPerspectiveCamera){let b=o.boundingSphere||g.boundingSphere;if(b){v.copy(b.center).applyMatrix4(o.matrixWorld);k=clamp(1.5-(v.distanceTo(cam.position)-b.radius)/32,.35,1)}}garnir(g,dense*k)}
+  o.onBeforeShadow=(r,ob,cam,sh,g)=>garnir(g,dense*.4)
+ }
  function touffe(nb=112,taille=1){
   let g=new T.IcosahedronGeometry(.42,1),p=g.attributes.position,P=[],N=[],s=9,r=(a=1,b)=>{s=s*48271%2147483647;let q=s/2147483647;return b===undefined?q*a:a+q*(b-a)}
   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);let q=1+.07*Math.sin(v.x*13+1)*Math.sin(v.y*11)*Math.sin(v.z*12+2);P.push(v.x*q,v.y*q*.94,v.z*q);v.normalize();N.push(v.x,v.y,v.z)}
   let n=new T.Vector3(),t=new T.Vector3(),d=new T.Vector3(),w=new T.Vector3()
-  for(let i=0;i<nb;i++){let y=1-(i+.5)/nb*2,a=i*2.39996,q=Math.sqrt(1-y*y);n.set(q*Math.cos(a),y,q*Math.sin(a));t.set(r(-1,1),r(-1,.35),r(-1,1)).cross(n).normalize();d.copy(n).multiplyScalar(.55).add(t).normalize();w.crossVectors(d,n).normalize()
+  let saut=nb===112?43:23;for(let j=0;j<nb;j++){let i=j*saut%nb,y=1-(i+.5)/nb*2,a=i*2.39996,q=Math.sqrt(1-y*y);n.set(q*Math.cos(a),y,q*Math.sin(a));t.set(r(-1,1),r(-1,.35),r(-1,1)).cross(n).normalize();d.copy(n).multiplyScalar(.55).add(t).normalize();w.crossVectors(d,n).normalize()
    let L=r(.15,.23)*taille,W=L*.36,o=n.clone().multiplyScalar(r(.37,.43)),k=[o,o.clone().addScaledVector(d,L*.5).addScaledVector(w,W),o.clone().addScaledVector(d,L),o.clone().addScaledVector(d,L*.5).addScaledVector(w,-W)]
    n.addScaledVector(d,.35).normalize();for(let z of [0,1,2,0,2,3,0,2,1,0,3,2]){P.push(k[z].x,k[z].y,k[z].z);N.push(n.x,n.y,n.z)}}
   let e=new T.BufferGeometry();e.setAttribute('position',new T.Float32BufferAttribute(P,3));e.setAttribute('normal',new T.Float32BufferAttribute(N,3));e.userData={noyau:p.count,total:P.length/3};touffes.push(e);return e
@@ -56,20 +83,21 @@ const fusion110=(()=>{
   let e=new T.BufferGeometry();e.setAttribute('position',new T.Float32BufferAttribute(P,3));e.setAttribute('normal',new T.Float32BufferAttribute(N,3));return e
  }
  const hsl={},rose=new T.Color('#f59883').getHex(),givre=new T.Color('#e4faff').getHex(),vegetal=c=>{c.getHSL(hsl);return hsl.h>.17&&hsl.h<.52&&hsl.s>.12&&hsl.l<.62||c.getHex()===rose}
- function feuillages(){
-  let T1=touffe(),T3=touffe(54,1.35),T2=sapin(),faits=0,l=[]
-  world.traverse(o=>{if(o.isInstancedMesh&&(o.geometry===low||o.geometry===cone)&&o.material.isMeshStandardMaterial&&!o.material.userData.coat&&!o.material.transparent)l.push(o)})
+ let modeles=null
+ function feuillages(racine=world){
+  let [T1,T3,T2]=modeles??=[touffe(),touffe(54,1.35),sapin()],faits=0,l=[]
+  racine.traverse(o=>{if(o.isInstancedMesh&&(o.geometry===low||o.geometry===cone)&&o.material.isMeshStandardMaterial&&!o.material.userData.coat&&!o.material.transparent)l.push(o)})
   for(let o of l){
    if(o.parent===actors||o.parent.userData.rig35)continue
    let bon=[],reste=[],pine=o.geometry===cone,grand=0
-   for(let j=0;j<o.count;j++){o.getMatrixAt(j,mat4);let e=mat4.elements,x=Math.hypot(e[0],e[1],e[2]),y=Math.hypot(e[4],e[5],e[6]);c.copy(o.material.color);if(o.instanceColor){o.getColorAt(j,c2);c.multiply(c2)};if(!pine)grand=Math.max(grand,x);(((pine&&c.getHex()===givre&&x<4)||vegetal(c))&&(pine?x>.42&&y>.42&&y<x*2.6:x>.42&&y>.26)?bon:reste).push(j)}
+   for(let j=0;j<o.count;j++){o.getMatrixAt(j,mat4);let e=mat4.elements,x=Math.hypot(e[0],e[1],e[2]),y=Math.hypot(e[4],e[5],e[6]);c.copy(o.material.color);if(o.instanceColor){o.getColorAt(j,c2);c.multiply(c2)};if(!pine)grand=Math.max(grand,x);(((pine&&c.getHex()===givre&&x<4)||vegetal(c))&&(pine?x>.42&&y>(racine===world?.42:1)&&y<x*2.6:x>.42&&y>.26)?bon:reste).push(j)}
    if(!bon.length)continue;faits+=bon.length
-   let geo=pine?T2:grand>.95?T1:T3;let decoupe=bon.length*geo.attributes.position.count>40000;if(!reste.length&&!decoupe){o.geometry=geo;o.computeBoundingSphere?.();continue}
-   let extrait=(ids,g)=>{let m=new T.InstancedMesh(g,o.material,ids.length);ids.forEach((j,i)=>{o.getMatrixAt(j,mat4);m.setMatrixAt(i,mat4);if(o.instanceColor){o.getColorAt(j,c2);m.setColorAt(i,c2)}let arbre=o.tree72?.[j];if(arbre){(m.tree72??=[])[i]=arbre;let q=arbre.parts.find(q=>q[0]===o&&q[1]===j);if(q){q[0]=m;q[1]=i}}});m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow;m.position.copy(o.position);m.quaternion.copy(o.quaternion);m.scale.copy(o.scale);m.computeBoundingSphere();o.parent.add(m)}
+   let geo=pine?T2:grand>.95?T1:T3;let decoupe=bon.length*geo.attributes.position.count>40000;if(!reste.length&&!decoupe){o.geometry=geo;o.computeBoundingSphere?.();doser(o);continue}
+   let extrait=(ids,g)=>{let m=new T.InstancedMesh(g,o.material,ids.length);ids.forEach((j,i)=>{o.getMatrixAt(j,mat4);m.setMatrixAt(i,mat4);if(o.instanceColor){o.getColorAt(j,c2);m.setColorAt(i,c2)}let arbre=o.tree72?.[j];if(arbre){(m.tree72??=[])[i]=arbre;let q=arbre.parts.find(q=>q[0]===o&&q[1]===j);if(q){q[0]=m;q[1]=i}}});m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow;m.position.copy(o.position);m.quaternion.copy(o.quaternion);m.scale.copy(o.scale);m.computeBoundingSphere();doser(m);o.parent.add(m)}
    if(decoupe){let z=new Map();for(let j of bon){o.getMatrixAt(j,mat4);let k=carre(mat4.elements[12],mat4.elements[14]);(z.get(k)||z.set(k,[]).get(k)).push(j)}let petits=[];for(let ids of z.values())if(ids.length*geo.attributes.position.count>12000)extrait(ids,geo);else petits.push(...ids);if(petits.length)extrait(petits,geo)}else extrait(bon,geo)
    if(reste.length)extrait(reste,o.geometry);o.parent.remove(o)
   }
-  world.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.geometry===low&&o.material.isMeshStandardMaterial&&!o.material.userData.coat&&o.scale.x>.42&&vegetal(c.copy(o.material.color))){o.geometry=o.scale.x>.95?T1:T3;faits++}})
+  racine.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.geometry===low&&o.material.isMeshStandardMaterial&&!o.material.userData.coat&&o.scale.x>.42&&vegetal(c.copy(o.material.color))){o.geometry=o.scale.x>.95?T1:T3;doser(o);faits++}})
   return faits
  }
  // Petits animaux : les morceaux qui bougent ensemble ne font plus qu'un, avec les mêmes couleurs et le même plumage.
@@ -130,6 +158,7 @@ const fusion110=(()=>{
    let z=new Map();for(let j=0;j<o.count;j++){o.getMatrixAt(j,mat4);let e=mat4.elements,k=Math.floor((Math.atan2(e[14],e[12])+Math.PI)/Math.PI*5);(z.get(k)||z.set(k,[]).get(k)).push(j)}
    for(let ids of z.values()){let m=new T.InstancedMesh(o.geometry,o.material,ids.length);ids.forEach((j,i)=>{o.getMatrixAt(j,mat4);m.setMatrixAt(i,mat4);if(o.instanceColor){o.getColorAt(j,c2);m.setColorAt(i,c2)}});m.receiveShadow=o.receiveShadow;m.renderOrder=o.renderOrder;m.visible=o.visible;m.layers.mask=o.layers.mask;m.position.copy(o.position);m.quaternion.copy(o.quaternion);m.scale.copy(o.scale);m.computeBoundingSphere();o.parent.add(m)}
    o.parent.remove(o)}
+  affiner();if(dense<1)densite(dense)
   return {gain,feuilles,ms:Math.round(performance.now()-t)}
  }
  // Ombres des personnages : seules les grosses formes en portent une.
@@ -137,5 +166,5 @@ const fusion110=(()=>{
   let l=[];root.traverse(o=>{if(o.isInstancedMesh&&o.castShadow){let r=0;for(let j=0;j<o.count;j++){o.getMatrixAt(j,mat4);let e=mat4.elements;r=Math.max(r,Math.hypot(e[0],e[1],e[2])*Math.hypot(e[4],e[5],e[6]))}l.push([r,o])}else if(o.isMesh&&o.castShadow&&!o.isInstancedMesh){let s=o.scale;l.push([s.x*s.y*.6,o])}})
   l.sort((a,b)=>b[0]-a[0]);l.slice(4).forEach(([,o])=>o.castShadow=false)
  }
- return {tout,alleger,densite,dedoubler}
+ return {tout,alleger,densite,dedoubler,feuillages}
 })()
