@@ -73,6 +73,25 @@ async function jouer(origine){
   await attendre(()=>!locked);await images()
   await page.evaluate(()=>{if(battle)finish('Tu prends la fuite.')});await libre()
  })
+ // À la souris, en première puis en 3e personne : entrer, gagner un étage, choisir une bénédiction, combattre au suivant, s’arrêter.
+ for(let vue of [1,3])await faire('ascension de la tour, vue '+vue,async()=>{
+  await page.evaluate(vue=>{closeUI();first=true;tp=vue===3;S.guide=false;S.tour={best:0};S.team[0].l=30;S.team[0].hp=max(S.team[0]);let e=tour106.entree;pos.set(e.x,groundY(e.x,e.z+.6),e.z+.6)},vue)
+  await libre();await attendre(()=>near===tour106.entree);await images()
+  // Un vrai clic sur la porte en première personne, la touche E en troisième.
+  if(vue===1){await page.evaluate(()=>{yaw=pitch=0});await images();await page.mouse.click(480,300)}else await page.keyboard.press('e')
+  await page.click('#panel button:has-text("Commencer l’ascension")')
+  // Toute la traversée se joue sans rien dessiner : l’essai laisse au jeu le temps de se tromper.
+  let combat=async f=>{
+   await attendre(()=>battle||!tour106.run);let n=await page.evaluate(()=>battle?.asc?.f);if(n!==f)throw Error('étage '+f+' : le combat ne commence pas ('+await page.evaluate(()=>document.getElementById('panel').innerText.slice(0,80))+')')
+  }
+  await combat(1);await images()
+  await page.evaluate(()=>{battle.e.hp=1});await attendre(()=>!locked);await page.click('.moves36 button >> nth=0')
+  await attendre(()=>document.querySelector('.dons106'));await page.click('.dons106 button >> nth=0')
+  await combat(2);await images()
+  if(await page.evaluate(()=>S.tour.best)!==1)throw Error('étage franchi mal compté')
+  await attendre(()=>!locked);await page.click('.kit36 button:has-text("Fuir")')
+  await attendre(()=>!tour106.run&&!battle&&document.querySelector('.hall106'));await page.evaluate(()=>{closeUI();first=true;tp=true;S.guide=true;delete S.tour});await libre()
+ })
  await faire('pass quotidien : les sept ouvertures',async()=>{
   for(let j=0;j<7;j++){
    await page.evaluate(j=>{S.guide=false;S.cadeau96={date:'2020-01-01',n:j};cadeau96()},j);await page.click('.pied124 button')

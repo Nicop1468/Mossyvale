@@ -69,8 +69,8 @@ const tour106=(()=>{
   let l=Array.isArray(r.top)?r.top:[],txt=v=>String(v??'').replace(/[&<>"']/g,'')
   page((l.length?'<ol class="rangs106">'+l.map(v=>'<li class="'+(v.moi?'moi106':'')+'"><b class="r'+Math.min(4,Number(v.rang)||4)+'">'+(Number(v.rang)||'')+'</b>'+portrait({i:Number.isInteger(v.pet)?v.pet:0},38)+'<span>'+txt(v.nom)+'</span><em>Étage '+(Number(v.etage)||0)+'</em></li>').join('')+'</ol>':'<p class="dit90">Personne pour l’instant. La première place est libre !</p>')+'<p class="dit90">'+(r.me?'Tu es '+(r.me.rang===1?'premier du classement':'à la '+Number(r.me.rang)+'e place')+' sur '+Number(r.total)+'.':t.public?'Franchis un étage'+(sem?' cette semaine':'')+' pour entrer au classement.':'Si tu participes, les autres joueurs verront ton prénom de jeu, ton meilleur étage et ton compagnon.')+'</p>')
  }
- // Quitter l'écran en pleine ascension y met fin proprement.
- setInterval(()=>{if(run&&!run.combat&&$('veil').hidden&&!battle)fin('Tu redescends de l’étage '+(run.f-1))},700)
+ // Quitter l'écran en pleine ascension y met fin proprement. La traversée du portail, elle, mène au premier combat.
+ setInterval(()=>{if(run&&!run.combat&&!portails130.actif&&$('veil').hidden&&!battle)fin('Tu redescends de l’étage '+(run.f-1))},700)
  // --- Le bâtiment
  const g=group(world,X,groundY(X,Z),Z),pierre='#e9dcc3',ombre='#c9b596',bleu='#4b67ad'
  for(let k=0;k<3;k++)C(g,k%2?ombre:pierre,0,.09+k*.17,0,4.5-k*.4,.18,4.5-k*.4)
@@ -86,7 +86,9 @@ const tour106=(()=>{
  const phare=group(world,X,groundY(X,Z)+8.25,Z),coeur=mesh(phare,gem90,new T.MeshStandardMaterial({color:'#fff3b8',emissive:'#ffcf55',emissiveIntensity:1.1,roughness:.25}),0,0,0,.42,.85,.42),halo=mesh(phare,new T.SphereGeometry(.5,18,14),new T.MeshBasicMaterial({color:'#ffe08a',transparent:true,opacity:.24,depthWrite:false}),0,0,0,1.5,1.7,1.5);halo.castShadow=halo.receiveShadow=false
  const anneau=mesh(phare,new T.TorusGeometry(1.75,.045,8,60),new T.MeshBasicMaterial({color:'#ffe9a8',transparent:true,opacity:.75}),0,-.2,0,1,1,1);anneau.castShadow=false
  block(X,Z,4.1,4.1);gridCache.clear();links.clear()
- const entree=item(X,Z+2.75,'La tour de l’horizon',()=>{if(S.guide)return msg('Termine d’abord ta première journée.');hall()},null,1.9)
+ // Volume invisible, pour qu’un clic sur la tour mène à sa porte au lieu de viser ce qu’il y a derrière.
+ const volume=mesh(world,new T.CylinderGeometry(1.9,2.1,11,12),new T.MeshBasicMaterial({visible:false}),X,groundY(X,Z)+5.5,Z,1,1,1);volume.castShadow=volume.receiveShadow=false
+ const entree=item(X,Z+2.75,'La tour de l’horizon',()=>{if(S.guide)return msg('Termine d’abord ta première journée.');hall()},volume,1.9)
  entree.site48=true;entree.at48=[X,Z]
  boucles99.push(()=>{if(room>=0||battle||dist(pos.x,pos.z,X,Z)>60)return;coeur.rotation.y=tick*.7;coeur.position.y=.08*Math.sin(tick*1.6);halo.scale.setScalar(1.5+.1*Math.sin(tick*2.1));anneau.rotation.set(1.35+.12*Math.sin(tick*.6),.12*Math.cos(tick*.6),0)})
  return {hall,debut,dons,classement,adversaire,semaine,entree,paliers,aller(){closeUI();if(room>=0)leave();go(entree.x,entree.z,entree)},get run(){return run}}
