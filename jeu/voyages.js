@@ -132,7 +132,7 @@ const voyages136=(()=>{
  // ---------- Barque du canal et du départ en mer
  const barque=(()=>{let A=atelier(),n=16,R=9,c=['#a8653a','#8d4f2c'],pr=u=>.62*Math.pow(Math.sin(PI*clamp(.5+u*.46,0,1)),.55);for(let r=0;r<R;r++){let a=-PI/2+PI*(r+.5)/R,pts=[];for(let k=0;k<=n;k++){let u=2*k/n-1,w=pr(u);pts.push(V(w*Math.sin(a),.16-.36*Math.cos(a)+.26*u*u*(1-Math.cos(a)*.4),u*1.35))}A.pose(tube(pts,.115,[c[r%2],r%2?'#b9763f':'#a8653a'],18,6),null,ID)}
   for(let s of [-1,1]){let pts=[];for(let k=0;k<=n;k++){let u=2*k/n-1;pts.push(V(s*(pr(u)+.05),.24+.28*u*u,u*1.4))}A.pose(tube(pts,.07,['#ffe2a0','#fff3d0','#ffe2a0'],18,6),null,ID)}
-  A.pose(fut,'#8d4f2c',M(0,.3,1.27,PI/2,0,0,.72,.1,.72));A.pose(boite,'#fff3d0',M(0,.62,1.27,0,0,0,.66,.09,.16));A.pose(boule,'#a8653a',M(0,.36,-1.28,0,0,0,.42,.62,.3))
+  A.pose(fut,'#8d4f2c',M(0,.3,1.4,PI/2,0,0,.84,.1,.84));A.pose(boite,'#fff3d0',M(0,.62,1.4,0,0,0,.66,.09,.16));A.pose(boule,'#a8653a',M(0,.36,-1.28,0,0,0,.42,.62,.3))
   for(let k=0;k<13;k++){let z=-1.2+k*.2;A.pose(boite,k%2?'#c98d50':'#b97b42',M(0,.1,z,0,0,0,2*pr(z/1.35)-.08,.05,.19))}
   for(let z of [-.65,.7])A.pose(boite,'#e2b06a',M(0,.24,z,0,0,0,1,.08,.3));A.pose(fut,'#6d4526',M(0,.75,-1.28,0,0,0,.07,.85,.07));A.pose(boite,'#ffd76a',M(0,1.2,-1.28,0,0,0,.2,.28,.2));A.pose(pointe,'#a8442f',M(0,1.42,-1.28,0,0,0,.36,.2,.36))
   let m=new T.Mesh(A.fin(),matiere),g=new T.Group();g.add(m);g.visible=false;m.renderOrder=61;m.castShadow=true;scene.add(g);return g})()
