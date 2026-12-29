@@ -133,3 +133,11 @@ wood#:¤:¤
 ¤/donate
 dialog[open]
 input,textarea,select,[contenteditable]
+cubic-bezier(.#,.#,#)
+cubic-bezier(.#.#,.#)
+button,#place,#time,#fuel,#prompt,#radar#
+.tabs#>button
+.detail# h#
+button[aria-current],button[aria-expanded=true]
+opacity .#s
+.track>b

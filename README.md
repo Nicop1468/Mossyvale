@@ -35,6 +35,8 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `jeu/pictos.js` | Icônes dessinées qui remplacent les emojis |
 | `jeu/interface.js` | Interface sur PC : menu Échap, bouton Voyager, bloc en bas à gauche et barre commune aux cinq menus |
 | `style/interface.css` | Place et aspect de cette interface |
+| `jeu/transitions.js` | Mouvement de l’interface sur PC : ouverture et fermeture des fenêtres, onglets, jauges, messages |
+| `style/transitions.css` | Boutons souples et décor qui s’écarte |
 | `style/theme.css` | Viseur et place de la jauge de faim |
 | `jeu/film.js` | Ouverture filmée et plans de la vidéo de présentation |
 | `jeu/avis.js` | Bouton « Donner mon avis » (table `mossyvale_avis`), bouton « Soutenir le jeu » et tableau de bord du créateur |
