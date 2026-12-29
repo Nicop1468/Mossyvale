@@ -37,5 +37,12 @@ Ces fichiers sont une sauvegarde : les modifier ne change pas le jeu en ligne. C
 4. Dans `jeu/compte.js`, remplacer l’adresse du projet et sa clé publique.
 5. Refaire les réglages de connexion (adresse du site, e-mails), qui ne sont pas dans ces fichiers.
 
+## Ajouter une table ou une fonction
+
+Tout ce qui est créé dans `public` est fermé aux joueurs tant qu’on n’a pas ouvert l’accès exprès, avec un `grant` comme dans `04-acces.sql`.
+Une nouvelle table a aussi besoin de `enable row level security` et de ses règles.
+
+## Ce qui n’est pas ici
+
 Ces fichiers ne contiennent pas les parties des joueurs : elles demandent une sauvegarde à part, à ne jamais mettre dans ce dépôt public.
 Ne jamais envoyer ici le vrai nom du canal, une adresse e-mail ou une clé d’administration.
