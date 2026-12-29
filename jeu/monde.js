@@ -325,10 +325,10 @@ g.save();g.translate(quarry47.x,quarry47.z);oval(0,0,2.7,1.96,'#736875');oval(0,
 function objectif91(){
  if(!S.name)return null
  let pnj=i=>walkers.find(w=>w.npc&&w.i===i),proche=f=>items.filter(f).sort((a,b)=>dist(a.x,a.z,pos.x,pos.z)-dist(b.x,b.z,pos.x,pos.z))[0]
- let sauvage=()=>walkers.filter(w=>!w.npc&&w.obj.visible&&!(w.until>tick)).map(w=>w.obj.position).sort((a,b)=>dist(a.x,a.z,pos.x,pos.z)-dist(b.x,b.z,pos.x,pos.z))[0]
+ let sauvage=()=>sauvage93()?.obj.position
  if(S.guide){let n=etape93();return n===2?proche(q=>q.label.startsWith('Cueillir')&&!(q.rid&&S.cool[q.rid]>S.clock)):n===4?sauvage():n===1||n===3?pnj(0)?.obj.position:null}
  if(typeof hist100!=='undefined'&&!chapitre92()?.pret){let h=hist100.cible();if(h)return h}
- {let q=chapitre92();if(q&&!q.pret){if(q.i===1)return sauvage();if(q.c[5]!=null)return items[q.c[5]]}}
+ {let q=chapitre92();if(q&&!q.pret){if(q.i===1)return sauvage();let l=lieu93(q.c);if(l)return l}}
  for(let i=0;i<jobs.length;i++)if(S.quests[i]===1&&count27(jobs[i][1])>=jobs[i][2])return pnj(i)?.obj.position
  return null
 }
@@ -942,7 +942,7 @@ const arts74=(()=>{
  function avant(b,a){
   let q=statut(b,a);if(!q)return false
   let i=q.id,skip=i===2||i===3||i===4&&dice()<.4
-  if(i<2)a.hp=Math.max(0,a.hp-(i===0?3:2))
+  if(i<2)a.hp=Math.max(premiere93(b)&&a===b.e?1:0,a.hp-(i===0?3:2))
   if(!--q.duree)b.etats.delete(a)
   if(skip||!a.hp)b.log=title(a)+' · '+mal[i]+(!a.hp?' · K.O.':' · tour perdu')
   return skip||!a.hp
@@ -2087,7 +2087,7 @@ $('coins').innerHTML=icones91.piece+Number(S.money);statusBars(a);$('zone').text
 }
 function follow(){scene.remove(buddy);buddy=pet(scene,S.team[0].i,S.team[0].rare);grow(buddy,S.team[0]);buddy.position.copy(pos);for(let [x,z] of [[-1,0],[1,0],[0,1],[0,-1]])if(free(pos.x+x,pos.z+z)){buddy.position.set(pos.x+x,room<0?groundY(pos.x+x,pos.z+z):0,pos.z+z);break}buddy.visible=!battle}
 follow()
-function start(i){let n=$('name').value.trim();if(!n)return msg('Choisis ton prénom pour commencer');intro=false;$('hud').hidden=false;S.name=n;S.team=[creature(i)];S.seen={[i]:1};S.guide=true;daily();follow();closeUI();audioStart();barUpdate();garde99.ouvrir(()=>{let f=()=>fete92('Bienvenue dans la vallée',$('name')?.value||S.name,'<div class="vedette92">'+portrait(S.team[0],112)+'</div><em>'+title(S.team[0])+' t’accompagne !</em>',3600);typeof film110==='undefined'?f():film110.ouverture(f)})}
+function start(i){let champ=$('name'),n=champ.value.trim();if(!n){champ.focus();champ.animate?.([0,-7,6,-4,3,0].map(x=>({transform:'translateX('+x+'px)'})),360);return msg('Choisis ton prénom pour commencer')}intro=false;$('hud').hidden=false;S.name=n;S.team=[creature(i)];S.seen={[i]:1};S.guide=true;daily();follow();closeUI();audioStart();barUpdate();garde99.ouvrir(()=>{let f=()=>fete92('Bienvenue dans la vallée',$('name')?.value||S.name,'<div class="vedette92">'+portrait(S.team[0],112)+'</div><em>'+title(S.team[0])+' t’accompagne !</em>',3600);typeof film110==='undefined'?f():film110.ouverture(f)})}
 function preference(k,v){opts[k]=v;try{localStorage.setItem('mossy-pref',JSON.stringify(opts))}catch{}
 R.shadowMap.enabled=opts.shadows&&!eco63()
 if(k==='profile63'){scale63=1;frames63=since63=slow63=fast63=0}
@@ -2129,8 +2129,8 @@ const tous92=()=>[...S.team,...S.box],sceaux92=()=>[0,1,2,3].filter(i=>S.cool['s
 const chapitres92=[
  ['Premiers pas','Termine ta première journée au village.',()=>[S.guide?0:1,1],{Cocon:3},20],
  ['Une petite équipe','Capture 2 créatures. Fais baisser leurs PV, puis lance un cocon.',()=>[S.caught,2],{Potion:3},30],
- ['La main verte','Récolte 3 carottes dans le potager, à l’ouest du village.',()=>[S.grown,3],{Graine:6},30,9],
- ['On compte sur toi','Livre 3 commandes à l’atelier de la vallée.',()=>[S.atelier60?.rep||0,3],{Bois:6},50],
+ ['La main verte','Au potager, sème et arrose 3 graines de carotte. Ferme le menu, attends quelques secondes, puis récolte-les.',()=>[S.grown,3],{Graine:6},30,'Potager'],
+ ['On compte sur toi','Livre 3 commandes à l’atelier des Deux Rives, au sud-est du village.',()=>[S.atelier60?.rep||0,3],{Bois:6},50,'Atelier des Deux Rives'],
  ['Le défi de l’arène','Bats le gardien de l’arène. Garde-toi quand il se charge !',()=>[S.champ?1:0,1],{Potion:3,Cocon:4},80,6],
  ['Carnet de naturaliste','Observe 12 espèces différentes.',()=>[Object.keys(S.seen).length,12],{Cocon:6},80],
  ['Le premier sceau','Ouvre un sanctuaire au bout d’un portail et bats son gardien.',()=>[sceaux92(),1],{Cristal:4},120],
@@ -2292,14 +2292,19 @@ function parler93(i,texte,milieu,actions){
  show('','<div class="buste93" style="--ton:'+['#f2b49f','#9fcfd8','#cdb4ea','#b5d99a','#f6d58c'][i]+'">'+buste93(i)+'</div><div class="dit93"><div class="tete93"><h2>'+jobs[i][0]+'</h2><span>'+metiers93[i]+'</span><span class="coeur93" title="Amitié"><i style="width:'+c+'%"></i><b>♥ '+c+'</b></span></div><p class="mots93">'+texte+'</p>'+milieu+'<div class="choix93">'+actions+'</div></div>','parle93')
 }
 const boucles99=[]
+// E ou Entrée choisit la réponse principale d'un habitant. Les scènes de l'histoire ont déjà les leurs.
+window.addEventListener('keydown',e=>{
+ let v=$('veil'),k=e.key.toLowerCase();if(e.repeat||v.hidden||!v.classList.contains('parle93')||v.classList.contains('scene100')||k!=='e'&&k!=='enter'||k==='enter'&&document.activeElement?.closest?.('#panel button'))return
+ let b=$('panel').querySelector('.choix93 .green');if(b){e.preventDefault();e.stopImmediatePropagation();b.click()}
+},true)
 function talk(i){
  renewQuests();let [n,k,v,t]=jobs[i],q=S.quests[i],a=count27(k),pret=a>=v,gain=reward23(k,v)
  let accepter=()=>{S.quests[i]=1;note(660,.16,.05,880);msg('Demande acceptée · '+pluriel93(k,v)+' pour '+n);closeUI()}
  let donner=()=>{if(S.quests[i]!==1||!use(k,v))return;S.money+=gain;S.quests[i]=2;(S.qday??={})[i]=day();S.friends[i]=Math.min(100,(S.friends[i]||0)+25);barUpdate();closeUI();fete92('Demande accomplie',n+' te remercie !','<div class="butin92">'+icones91.piece+'<b>+'+gain+'</b><b>♥ +25</b></div>',2800)}
  let parle=S.bourg83?.jour?.[i]===day()
- parler93(i,q===2?(guild65.rep(n)?'Merci aussi pour tes livraisons aux Deux Rives ! ':'')+'Merci pour ton aide ! Repasse demain, j’aurai sûrement besoin de toi.':q===1?(pret?'Oh, tu as tout trouvé ! C’est pour moi ?':'Alors, ces recherches ? '+t):t+' Tu pourrais m’apporter '+pluriel93(k,v)+' ?',
+ parler93(i,q===2?(guild65.rep(n)?'Merci aussi pour tes livraisons aux Deux Rives ! ':'')+'Merci pour ton aide ! Repasse demain, j’aurai sûrement besoin de toi.':q===1?(pret?'Oh, tu as tout trouvé ! C’est pour moi ?':'Alors, ces recherches ? '+t):(S.friends[i]?'':'<span>Bonjour ! Moi, c’est '+n+'.</span> ')+t+' Tu pourrais m’apporter '+pluriel93(k,v)+' ?',
  q===2?'':'<div class="voeu93 '+(pret?'pret93b':'')+'"><span>'+supply(k==='Baies'?fruits27[0]:k)+'</span><div><b>'+pluriel93(k,v)+'</b><small>Dans ton sac : '+a+(pret?' ✓':' · '+pistes61[k])+'</small></div><em>'+icones91.piece+gain+'</em></div>',
- (q===2?'':q===1?(pret?btn('Donner '+pluriel93(k,v),donner,'green'):btn('J’y retourne',closeUI,'green')):btn('Avec plaisir !',accepter,'green'))+btn(parle?'Bavarder encore':'Bavarder · ♥',()=>bourg83.discuter(i),q===2?'green':'')+btn('Offrir une baie',()=>gift(i))+btn('Ses horaires',()=>timetable(i))+btn('À plus tard',closeUI))
+ (q===2?'':q===1?(pret?btn('Donner '+pluriel93(k,v),donner,'green'):btn('J’y retourne',closeUI,'green')):btn('Avec plaisir !',accepter,'green'))+btn(parle?'Bavarder encore':'Bavarder · ♥',()=>bourg83.discuter(i),q===2?'green':'')+(S.guide?'':btn('Offrir une baie',()=>gift(i))+btn('Ses horaires',()=>timetable(i)))+btn('À plus tard',closeUI))
 }
 const bike=group(hero)
 for(let z of [-.49,.49]){let tire=mesh(bike,new T.TorusGeometry(.31,.059,8,20),dark,0,.33,z,1,1,1);tire.rotation.y=1.57;B(bike,red,0,.51,z/2,.095,.1,.76).rotation.x=z}
@@ -2749,7 +2754,7 @@ batch(arena)
 let prep100=null
 function fight(i,rare=dice()<.025,boss=false,w=null,copy36=false){companion35.reset();$('toast').hidden=true;
 let a=copy36?creature(S.team[0].i,5):S.team.find(a=>a.hp>0);if(!a)return msg('Équipe épuisée · va au centre de soins')
-battle={a,e:creature(i,boss?a.l+1:Math.max(1,a.l-1+Math.floor(dice()*3)),rare),boss,w,log:boss?(hall21?'Défi de '+names[i]+' !':'Défi de l’arène !'):'Un '+names[i]+' sauvage apparaît !',cd:0}
+battle={a,e:creature(i,boss?a.l+1:Math.max(1,a.l-1+(S.guide&&!S.caught?0:Math.floor(dice()*3))),rare),boss,w,log:boss?(hall21?'Défi de '+names[i]+' !':'Défi de l’arène !'):'Un '+names[i]+' sauvage apparaît !',cd:0}
 if(prep100){let p=prep100;prep100=null;battle.suite=p.suite;battle.ombre=p.ombre;battle.asc=p.asc;battle.force=p.force;battle.tact=p.tact;Object.assign(battle.e,p.e);battle.e.hp=Math.round(max(battle.e)*(p.piege?.7:1));battle.log=p.log}
 $('hud').hidden=true;hero.visible=buddy.visible=world.visible=false;if(indoor)indoor.visible=!!hall21;arena.visible=!hall21;zoom=3.78;stage36.prepare(battle);if(battle.asc)battle.zone='Tour · étage '+battle.asc.f;resize();lineup();combat();if(!copy36){sons99.cri(battle.e,false,.35);sons99.cri(battle.a,false,1)}}
 function lineup(){duo.clear();for(let s of [-1,1]){let a=s<0?battle.a:battle.e,o=pet(duo,a.i,a.rare);grow(o,a);o.scale.setScalar(2.16);o.position.set(s*2,.11,-s*.59);o.rotation.y=-s*.85;if(s>0&&battle.ombre)o.traverse(m=>{if(!m.isMesh)return;m.material=m.material.clone();m.material.color?.lerp(new T.Color('#2e1c5c'),.78);if(m.material.emissive){m.material.emissive.set('#5a2fb0');m.material.emissiveIntensity=.32}})}}
@@ -2766,7 +2771,7 @@ if(i==2&&b.cd)return msg('Attaque en recharge')
 if(i<4&&arts74.avant(b,a)){locked=true;b.cd=Math.max(0,b.cd-1);if(!a.hp){locked=false;return S.team.some(v=>v.hp)?combat(true):finish('Défaite · centre de soins gratuit')}return enemyResponse(i,b,a,e)}
 if(i==4&&!use('Cocon')||i==5&&!use('Potion'))return
 b.cd=Math.max(0,b.cd-1);locked=true;note(430,.18);b.jump=tick
-if(i<3){let damage=Math.round(arts74.coup(b,a,e,i)*(b.asc?.atk||1));if(b.boss&&!b.phase74)damage=Math.min(damage,Math.max(0,e.hp-Math.floor(max(e)*.5)));if(i===2){if(special38(b)===1)a.hp=Math.min(max(a),a.hp+4);if(special38(b)===2)b.petal38=true}anim36(b,0,i,Math.min(e.hp,damage));e.hp=Math.max(0,e.hp-damage);b.log=b.nom74+' · −'+damage+' PV';if(i==2)b.cd=arts74.choisi(a,2).don==='vif'?1:2}
+if(i<3){let damage=Math.round(arts74.coup(b,a,e,i)*(b.asc?.atk||1));if(b.boss&&!b.phase74)damage=Math.min(damage,Math.max(0,e.hp-Math.floor(max(e)*.5)));if(premiere93(b))damage=Math.min(damage,e.hp-1);if(i===2){if(special38(b)===1)a.hp=Math.min(max(a),a.hp+4);if(special38(b)===2)b.petal38=true}anim36(b,0,i,Math.min(e.hp,damage));e.hp=Math.max(0,e.hp-damage);b.log=b.nom74+' · −'+damage+' PV';if(i==2)b.cd=arts74.choisi(a,2).don==='vif'?1:2}
 if(i==3||i==5){let regen=arts74.type(a)===0?8:5;if(i===3&&arts74.type(a)===2)b.etats?.delete(a);anim36(b,0,3,-Math.min(max(a)-a.hp,i==3?regen:20));a.hp=Math.min(max(a),a.hp+(i==3?regen:20));b.log=i==3?'Garde !':'Potion !'}
 if(i==6)b.log=title(a)+' prend le relais.'
 if(i==4)return capture(dice()<chance37(e))
@@ -2798,7 +2803,14 @@ return true}
 const links=new Map()
 function edgeOK(x,z,u,v){if(hall21)return clearLine(x/2,z/2,u/2,v/2);if(room>=0)return true
 let id=(x*256+z)*1e5+u*256+v;if(!links.has(id))links.set(id,clearLine(x*.5,z*.5,u*.5,v*.5));return links.get(id)}
-const gridCache=new Map();function* trajet76(x,z,radius,px,pz){let debut=performance.now();function pass(u,v){if(room>=0)return free(u,v);let id=u*8000+v;if(!gridCache.has(id))gridCache.set(id,free(u,v));return gridCache.get(id)}let step=.5,sx=Math.round(px*2),sz=Math.round(pz*2),queue=[[sx,sz,null]],seen=new Set(),best,score=Infinity
+const gridCache=new Map()
+// Le point de grille le plus proche peut tomber dans un mur quand on le longe : on part alors des voisins vraiment accessibles.
+function depart76(px,pz,sx,sz){
+ let ok=(u,v)=>free(u/2,v/2)&&clearLine(px,pz,u/2,v/2),l=[];if(ok(sx,sz))return [[sx,sz,null]]
+ for(let i=-2;i<3;i++)for(let j=-2;j<3;j++)if(ok(sx+i,sz+j))l.push([sx+i,sz+j,null])
+ return l.length?l.sort((a,b)=>dist(a[0]/2,a[1]/2,px,pz)-dist(b[0]/2,b[1]/2,px,pz)):[[sx,sz,null]]
+}
+function* trajet76(x,z,radius,px,pz){let debut=performance.now();function pass(u,v){if(room>=0)return free(u,v);let id=u*8000+v;if(!gridCache.has(id))gridCache.set(id,free(u,v));return gridCache.get(id)}let step=.5,sx=Math.round(px*2),sz=Math.round(pz*2),queue=depart76(px,pz,sx,sz),seen=new Set(),best,score=Infinity
 for(let k=0;k<queue.length;k++){if(k%16===0&&performance.now()-debut>.65){yield;debut=performance.now()}let v=queue[k],[u,h]=v,id=u*256+h;if(seen.has(id))continue;seen.add(id);let d=dist(u/2,h/2,x,z);if(d<score){score=d;best=v}if(d<radius*.78)break
 for(let [i,j] of [[0,1],[0,-1],[1,0],[-1,0]])if(!seen.has((u+i)*256+h+j)&&pass((u+i)/2,(h+j)/2)&&pass((u+i*.5)/2,(h+j*.5)/2)&&pass((u+i*.25)/2,(h+j*.25)/2)&&pass((u+i*.75)/2,(h+j*.75)/2)&&edgeOK(u,h,u+i,h+j))queue.push([u+i,h+j,v])}
 let route=[];while(best){route.push([best[0]*step,best[1]*step]);best=best[2]}let x0=px,z0=pz,smooth=[]
@@ -2810,11 +2822,12 @@ return smooth}
 function pathTo(...args){let g=trajet76(...args),n=g.next();while(!n.done)n=g.next();return n.value}
 function nearby(){if(rowing48){near={fn:world48.dock};$("prompt").hidden=false;$("prompt").textContent=rowing48.back?"Retour au ponton…":"ZQSD ou clic · E pour accoster";return}if(sitting){near={fn:stand};$("prompt").hidden=false;$("prompt").textContent="E　 Se lever";return}let d=Infinity;near=null;let list=hall21?hall21.points:room<0?items:[itemIn(0,3.8,haut76?'Redescendre':'Sortir',haut76?()=>changer76(false):leave,1.35),itemIn(0,-1.23,haut76?'Aménager les combles':visit33?'Visite privée':actions[room],service,2.38)]
 for(let q of list){let n=dist(q.x,q.z,pos.x,pos.z);if(q.obj&&!q.obj.visible&&q.obj!==crops)continue;if(n<q.r&&n<d&&!(q.until>tick)){near=q;d=n}}
-if(room<0)near=tools59.pick(near);let el=$('prompt');el.hidden=!near;if(near)el.textContent='E　 '+near.label}
+if(room<0)near=tools59.pick(near);let el=$('prompt');el.hidden=!near;if(near)invite93(near.npc&&jobs.some(j=>j[0]===near.label)?'Parler à '+near.label:near.label)}
+function invite93(t){let el=$('prompt');if(invite93.t===t&&el.firstChild?.tagName==='KBD')return;invite93.t=t;let k=document.createElement('kbd');k.textContent='E';el.replaceChildren(k,' '+t)}
 function itemIn(x,z,label,fn,r){return {x,z,label,fn,r}}
 $('prompt').style.cursor='pointer';$('prompt').onclick=()=>near?.fn()
 function zqsd110(k){k=k.toLowerCase();return k==='w'?'z':k==='a'?'q':k} // claviers QWERTY : WASD = ZQSD
-onkeydown=e=>{let k=zqsd110(e.key);if(rowing48&&$('veil').hidden){keys[k]=true;if(k==='e'||k==='escape')world48.dock();return}if(target?.friend28&&k==='escape'){target=null;msg('Marche interrompue');return}if(run17){keys[k]=true;e.preventDefault();if(!e.repeat){if(k=='escape')end17(false);if(k==' ')jump17()}return}if(!$('veil').hidden){if(k=='escape'){if(intro)welcome();else closeUI()}if(k=='enter'&&intro&&$('veil').className=='title'){if(S.name)resume();else start(0)}return}
+onkeydown=e=>{let k=zqsd110(e.key);if(rowing48&&$('veil').hidden){keys[k]=true;if(k==='e'||k==='escape')world48.dock();return}if(target?.friend28&&k==='escape'){target=null;msg('Marche interrompue');return}if(run17){keys[k]=true;e.preventDefault();if(!e.repeat){if(k=='escape')end17(false);if(k==' ')jump17()}return}if(!$('veil').hidden){if(k=='escape'){if(intro)welcome();else closeUI()}if(k=='enter'&&intro&&$('veil').className=='title'){if(S.name)resume();else if(document.activeElement===$('name')){e.preventDefault();if($('name').value.trim()){$('panel').querySelector('.starters button').focus();msg('Et maintenant, choisis ton compagnon')}else msg('Choisis ton prénom pour commencer')}}return}
 if(flight18){keys[k]=true;e.preventDefault();if(!e.repeat){if(k=='f')land18();if(k=='escape')return18()}return}
 if(tools59.busy)return;if(k=='f'||k=='m'){if(!e.repeat)(k=='f'?launch18:travel18)();return}
 if(k=='v'&&!e.repeat&&!placing){toggleView();return}if(placing&&k=='escape'){placing=null;msg('Placement annulé');return}keys[k]=true;if(k==' '){e.preventDefault();if(!e.repeat&&!jy&&!sitting&&!ride&&!battle)vy=4.6}let n=/^(Digit|Numpad)([1-6])$/.exec(e.code);if(n&&!e.repeat&&!battle){menu(n[2]-1);return}if(k=='e'&&!e.repeat)near?.fn();if(k=='b'&&!e.repeat)bicycle();if(k=='i')menu(0)}
@@ -3170,7 +3183,7 @@ function chest(){S.chest??={};let move=(k,from,to,n)=>()=>{let q=Math.min(n,from
 show('Mon coffre',Object.keys(S.bag).map(k=>'<div class=row>'+k+' · sac '+S.bag[k]+' · coffre '+(S.chest[k]||0)+'<span>'+(S.bag[k]?btn('Ranger',move(k,S.bag,S.chest,1e6)):'')+(S.chest[k]?btn('Prendre',move(k,S.chest,S.bag,1e6)):'')+'</span></div>').join(''))}
 const uses={6:['Dormir dans le lit',()=>{fade('Bonne nuit…');setTimeout(()=>rest(0,480),900)}],14:['Ouvrir le coffre',coffre76],0:['S’asseoir',0],5:['S’asseoir sur le canapé',0],8:['S’asseoir',0]}
 const nearby0=nearby;nearby=function(){nearby0();if(room!=0||sitting||visit33||placing)return;let q=decor76().map(v=>[v,dist(v[1],v[2],pos.x,pos.z)]).filter(([v,d])=>uses[v[0]]&&d<1.9).sort((a,b)=>a[1]-b[1])[0];if(!q)return
-let [id,x,z,r=0]=q[0],[label,fn]=uses[id];near={label,fn:fn||(()=>sit(x,z,r))};$('prompt').hidden=false;$('prompt').textContent='E　 '+label}
+let [id,x,z,r=0]=q[0],[label,fn]=uses[id];near={label,fn:fn||(()=>sit(x,z,r))};$('prompt').hidden=false;invite93(label)}
 // boss : attaque annoncée
 const warn=document.createElement('div');warn.style.cssText='position:fixed;inset:0;z-index:17;pointer-events:none;box-shadow:inset 0 0 90px 25px #e3342f;display:none';document.body.append(warn)
 setInterval(()=>{let on=!!battle?.charging;warn.style.display=on?'block':'none';if(on)warn.style.opacity=.4+.4*Math.abs(Math.sin(tick*5))},60)
@@ -4232,7 +4245,7 @@ const talk1=talk;talk=function(i){S.bond??={};let f=S.friends[i]||0,lvl=S.bond[i
 if(lvl<2&&f>=(lvl?100:50)){let v=bonds23[i];S.bond[i]=lvl+1;save();note(880,.6)
 return show(jobs[i][0]+' · ♥ '+f,(lvl?v.b:v.a).map(t=>'<p>'+t+'</p>').join('')+'<p><b>'+(lvl?'Meuble reçu : '+v.piece+'</b><br><small>À installer depuis l’aménagement de ta maison.':'Recette apprise : '+v.recipe[0]+'</b><br><small>Disponible quand tu cuisines.')+'</small></p>'+btn('Merci !',()=>talk(i),'green'))}
 talk1(i)
-$('panel').insertAdjacentHTML('beforeend','<p><small>'+(lvl>1?'Vous êtes inséparables.':'À ♥ '+(lvl?'100 : un meuble unique':'50 : une recette')+'. Quête : +25 ♥ · baie offerte : +20 ♥.')+'</small></p>')}
+if(!S.guide)$('panel').insertAdjacentHTML('beforeend','<p><small>'+(lvl>1?'Vous êtes inséparables.':'À ♥ '+(lvl?'100 : un meuble unique':'50 : une recette')+'. Quête : +25 ♥ · baie offerte : +20 ♥.')+'</small></p>')}
 // première journée
 const guide23=['Va parler à Lise et accepte sa demande.','Cueille des baies dans les buissons à fruits rouges.','Rapporte les baies à Lise.','Va pêcher un poisson au ponton.']
 function step23(){if(S.quests[0]==2)S.guideLise=true;if(!S.guideLise)return !S.quests[0]?0:count27(jobs[0][1])<jobs[0][2]?1:2;return S.fished?4:3}
@@ -4275,9 +4288,9 @@ function tri95(dt){
 // 0.93 · Un seul objectif à la fois, du tutoriel jusqu'au dernier chapitre.
 let aussi93=[],depart93=null,vuBut93='',plie93=false
 const etapes93=[
- ['Fais tes premiers pas','Avance avec <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou clique au sol. Maintiens <kbd>Maj</kbd> pour courir.'],
- ['Rencontre Lise','Suis la flèche dorée, puis appuie sur <kbd>E</kbd> pour lui parler et accepter sa demande.'],
- ['Cueille des baies','Approche un buisson chargé de fruits et appuie sur <kbd>E</kbd>.'],
+ ['Fais tes premiers pas','Avance avec <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou clique au sol. Clique et fais glisser pour tourner la vue.'],
+ ['Rencontre Lise','Elle a besoin d’un coup de main. Suis la flèche dorée, puis appuie sur <kbd>E</kbd> pour lui parler.'],
+ ['Cueille des baies','Il t’en faut quelques-unes de plus. Approche un buisson chargé de fruits et appuie sur <kbd>E</kbd>.'],
  ['Retourne voir Lise','Appuie sur <kbd>E</kbd> devant elle pour lui donner les baies.'],
  ['Capture une créature','Approche une créature sauvage et appuie sur <kbd>E</kbd>. Fatigue-la, puis lance un cocon.']
 ]
@@ -4287,31 +4300,42 @@ function etape93(){
  if(!S.guideLise)return !S.quests[0]?1:count27(jobs[0][1])<jobs[0][2]?2:3
  return S.caught?5:4
 }
+// Première capture : la créature ne peut pas être mise K.O. par accident tant qu'il reste un cocon.
+const premiere93=b=>S.guide&&!S.caught&&!b.boss&&!b.friendly&&S.bag.Cocon>0
+// Pour les deux premières captures, une créature qui n'a pas l'avantage sur le compagnon passe devant.
+function sauvage93(){
+ let a=S.team[0],loin=w=>dist(w.x,w.z,pos.x,pos.z)+(S.caught<2&&mult(w,a)>1?15:0)
+ return walkers.filter(w=>!w.npc&&w.obj.visible&&!(w.until>tick)).sort((u,v)=>loin(u)-loin(v))[0]
+}
+function vers93(){let w=sauvage93();return w?go(w.x,w.z,w):msg('Les créatures reviennent bientôt.')}
+const lieu93=c=>typeof c[5]==='string'?items.find(q=>q.label===c[5]):items[c[5]]
 function but93(){
  if(S.guide){
   let n=etape93();if(n>4)return null
   let [titre,texte]=etapes93[n]
   if(n===4&&!S.bag.Cocon){titre='Refais le plein de cocons';texte='La boutique du village en vend. Suis le bouton ci-dessous.'}
   return {petit:'PREMIÈRE JOURNÉE · '+(n+1)+' / 5',titre,texte,v:n===2?count27(jobs[0][1]):0,t:n===2?jobs[0][2]:0,bouton:n?'M’y emmener':'',action:()=>{
-   if(n===4){if(!S.bag.Cocon){let e=items[2];return go(e.x,e.z,e)}let w=walkers.filter(w=>!w.npc&&w.obj.visible&&!(w.until>tick)).sort((a,b)=>dist(a.x,a.z,pos.x,pos.z)-dist(b.x,b.z,pos.x,pos.z))[0];return w?go(w.x,w.z,w):msg('Les créatures reviennent bientôt.')}
+   if(n===4){if(!S.bag.Cocon){let e=items[2];return go(e.x,e.z,e)}return vers93()}
    go23(n-1)}}
  }
  let h=typeof hist100==='undefined'?null:hist100.but();if(h&&!chapitre92()?.pret)return h
  let q=chapitre92();if(!q)return null
- return {petit:'CHAPITRE '+(q.i+1)+' / '+chapitres92.length,titre:q.c[0],texte:q.pret?'Bravo, c’est réussi !':q.c[1],v:q.v,t:q.t,pret:q.pret,bouton:q.pret?'Recevoir ma récompense':q.c[5]!=null?'M’y emmener':'',action:()=>{if(q.pret)return recompense92();if(room>=0)leave();let e=items[q.c[5]];go(e.x,e.z,e)}}
+ return {petit:'CHAPITRE '+(q.i+1)+' / '+chapitres92.length,titre:q.c[0],texte:q.pret?'Bravo, c’est réussi !':q.c[1],v:q.v,t:q.t,pret:q.pret,bouton:q.pret?'Recevoir ma récompense':q.i===1||lieu93(q.c)?'M’y emmener':'',action:()=>{if(q.pret)return recompense92();if(room>=0)leave();if(q.i===1)return vers93();let e=lieu93(q.c);go(e.x,e.z,e)}}
 }
 const carte93=document.createElement('section');carte93.id='but93';carte93.setAttribute('aria-live','polite');carte93.hidden=true;$('hud').append(carte93)
 const astuce93=document.createElement('div');astuce93.id='astuce93';astuce93.hidden=true;astuce93.setAttribute('role','status');document.body.append(astuce93)
 let finAstuce93
 function astuce(cle,texte){
- S.vus93??={};if(S.vus93[cle])return;S.vus93[cle]=1
+ S.vus93??={};if(S.vus93[cle])return
+ // Une astuce à la fois : la suivante attend que la première soit partie.
+ if(!astuce93.hidden)return void setTimeout(()=>astuce(cle,texte),1500)
+ S.vus93[cle]=1
  astuce93.innerHTML='<b>Astuce</b><span>'+texte+'</span>';astuce93.hidden=false;clearTimeout(finAstuce93);finAstuce93=setTimeout(()=>astuce93.hidden=true,8500)
 }
 const conseils93=[
  [/^Ponton/,'peche','Lance ta ligne avec <kbd>E</kbd>, puis appuie encore sur <kbd>E</kbd> dès que le bouchon plonge.'],
  [/[Pp]otager|Planter|Semis/,'potager','Sème une graine, arrose-la et reviens la récolter. La pluie arrose à ta place.'],
  [/^Coffre/,'coffre','Chaque région cache un coffre. Il ne s’ouvre qu’une seule fois.'],
- [/^S’asseoir/,'banc','Une petite pause ? Asseoir ton personnage ne fait pas perdre de temps.'],
  [/Centre de soins/,'soins','Les soins sont gratuits. Passe ici quand ton équipe est fatiguée.'],
  [/Crypte|Mine de glace|Caverne|Temple/,'sanctuaire','Réussis le parcours de poteaux pour ouvrir le sanctuaire. Son gardien est coriace !'],
  [/^Abattre/,'arbre','Équipe la hache avec <kbd>O</kbd>. L’arbre repoussera dans quelques jours.']
@@ -4321,11 +4345,16 @@ setInterval(()=>{
  document.body.classList.toggle('debut93',!!S.guide)
  depart93??=[pos.x,pos.z]
  if(S.guide&&!S.tuto93&&dist(...depart93,pos.x,pos.z)>2.5){S.tuto93=1;save()}
- if(S.guide&&etape93()>4&&!battle&&!cast&&$('veil').hidden){
+ if(S.guide&&etape93()>4&&!battle&&!cast&&$('veil').hidden&&($('fete92')?.hidden??true)){
   S.guide=false;S.chap92=0;recompense92()
   setTimeout(()=>astuce('hud','De nouveaux boutons sont là : en bas à gauche, tes outils et tes objets. Au bout de la barre, Voyager. <kbd>Échap</kbd> ouvre le menu.'),26000)
  }
  objet91=room<0&&!battle?objectif91():null
+ if(astuce93.hidden&&room<0&&!battle&&$('veil').hidden&&($('fete92')?.hidden??true)){
+  let a=S.team[0]
+  if(S.guide&&S.tuto93&&!S.guideLise&&keys.z)astuce('courir','Maintiens <kbd>Maj</kbd> pour courir.')
+  else if(!S.guide&&a.hp<max(a)*.5)astuce('fatigue','Ton compagnon est fatigué. Donne-lui une potion avec <kbd>7</kbd> ou passe au centre de soins, c’est gratuit.')
+ }
  let q=but93();carte93.hidden=!q||!!hall21||!!run17||!!flight18
  if(near?.label&&!S.guide)for(let [m,k,t] of conseils93)if(m.test(near.label)){astuce(k,t);break}
  if(!q)return
