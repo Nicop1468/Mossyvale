@@ -422,11 +422,20 @@ const portails130=(()=>{
   if(!s.sens){s.t+=dt;let k=clamp((s.t-s.retard)/s.duree,0,1);u.f.value=k*k*(3-2*k);u.sens.value=0
    if(s.rec){stride(hero,dt,4);if(s.deplace){hero.position.copy(place);s.deplace=false}}
    if(k>=1&&!s.lance){s.lance=true;setTimeout(()=>agir(s),0)}
-  }else{if(s.images>3)s.t+=dt;let k=clamp(s.t/s.duree,0,1);u.f.value=1-(1-Math.pow(1-k,2.2));u.sens.value=1;if(k>=1){scene_=null;return}}
+  }else{if(tenue)s.images=0;if(s.images>3)s.t+=dt;let k=clamp(s.t/s.duree,0,1);u.f.value=1-(1-Math.pow(1-k,2.2));u.sens.value=1;if(k>=1){scene_=null;return}}
   if(u.f.value<=0)return
   let auto=R.autoClear,om=R.shadowMap.autoUpdate;R.autoClear=false;R.shadowMap.autoUpdate=false;R.setRenderTarget(null);R.render(ecran,oeil);R.autoClear=auto;R.shadowMap.autoUpdate=om
  }
- const rendre0=lumiere110.rendre;lumiere110.rendre=function(...a){rendre0.apply(this,a);dessiner()}
+ // Première visite d'un lieu : l'écran reste fermé, mais animé, le temps que la carte graphique prépare le décor.
+ const prets=new WeakSet([world]);let tenue=null
+ function retenir(R,sc,cam){
+  let racine=sc===scene?room>=0?indoor:world:sc,d=$('fondu110');if(!racine||prets.has(racine)||!lumiere110.etat.pret){if(tenue){tenue=null;if(d)d.style.animationPlayState=''}return false}
+  if(tenue?.racine!==racine)tenue={racine,pret:lumiere110.preparerLieu(R,racine,sc,cam)}
+  let pret=tenue.pret();if(d)d.style.animationPlayState=pret?'':'paused'
+  if(pret){prets.add(racine);tenue=null;return false}
+  return true
+ }
+ const rendre0=lumiere110.rendre;lumiere110.rendre=function(...a){if(!retenir(...a))rendre0.apply(this,a);dessiner()}
  // Pendant la fermeture, les commandes attendent.
  for(let e of ['keydown','pointerdown','click'])window.addEventListener(e,v=>{if(scene_&&!scene_.fait&&!/^F\d+$/.test(v.key||'')){v.stopImmediatePropagation();v.preventDefault()}},true)
  try{R.compile(ecran,oeil)}catch(e){console.warn(e)}
@@ -443,9 +452,11 @@ const portails130=(()=>{
  for(let a of monde72.arches)entrer(a.item,a.portail130)
  entrer(items.find(q=>q.label==='Carrière des lucioles'),parPorte.mine)
  boucles99.push(vivre)
- return {habiller,petit,dessiner,traverser,fermer,ouvrir,liste,parPorte,palettes,
+ return {habiller,petit,dessiner,retenir,get tenue(){return !!tenue},traverser,fermer,ouvrir,liste,parPorte,palettes,
   sanctuaire(i,action){let r=parPorte[i];r&&room<0&&dist(pos.x,pos.z,r.p.x,r.p.z)<9?traverser(r,action):fermer(i,action)},
   // Lieu quitté ou rejoint, d'après le numéro de la pièce.
   lieu(n){ouvrir(n>=13?n-13:n===12?5:n===11&&monde72.porte?6+monde72.porte.i:4)},
+  // En sortant, la caméra se place face au passage : dans l'autre sens, elle finirait derrière le voile et cacherait le héros.
+  devant(k){let r=parPorte[k];if(!r)return;r.g.getWorldPosition(r.p);let x=pos.x-r.p.x,z=pos.z-r.p.z;if(Math.hypot(x,z)<9)yaw=Math.atan2(x,z)},
   film:film.uniforms,get scene(){return scene_},get actif(){return !!scene_}}
 })()
