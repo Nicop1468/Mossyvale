@@ -1,4 +1,4 @@
-# Envoie le jeu sur itch.io à chaque mise à jour.
+# Envoie le jeu sur itch.io à chaque mise à jour, seulement si les vérifications passent.
 # À régler une seule fois dans GitHub (Settings > Secrets and variables > Actions) :
 #   secret BUTLER_API_KEY : la clé créée sur https://itch.io/user/settings/api-keys
 #   variable ITCH_JEU     : compte/jeu, par exemple mossyvale/mossyvale
@@ -13,7 +13,18 @@ concurrency:
   group: itch
   cancel-in-progress: true
 jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntaxe des scripts
+        run: node outils/syntaxe.cjs
+      - name: Textes sans version anglaise
+        run: |
+          npm install --no-save --ignore-scripts acorn@8.19.2
+          node outils/textes.cjs
   envoyer:
+    needs: verifier
     runs-on: ubuntu-latest
     if: ${{ vars.ITCH_JEU != '' }}
     env:
