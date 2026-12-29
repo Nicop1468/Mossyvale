@@ -4302,7 +4302,7 @@ setInterval(()=>{
  if(S.guide&&!S.tuto93&&dist(...depart93,pos.x,pos.z)>2.5){S.tuto93=1;save()}
  if(S.guide&&etape93()>4&&!battle&&!cast&&$('veil').hidden){
   S.guide=false;S.chap92=0;recompense92()
-  setTimeout(()=>astuce('hud','De nouveaux boutons sont là : accès rapide, <kbd>O</kbd> pour les outils, <kbd>F</kbd> pour le planeur et <kbd>M</kbd> pour la montgolfière.'),26000)
+  setTimeout(()=>astuce('hud','De nouveaux boutons sont là : en bas à gauche, tes outils et tes objets. Au bout de la barre, Voyager. <kbd>Échap</kbd> ouvre le menu.'),26000)
  }
  objet91=room<0&&!battle?objectif91():null
  let q=but93();carte93.hidden=!q||!!hall21||!!run17||!!flight18
@@ -8602,7 +8602,7 @@ function guide61(){
  [4,'Pour commencer','Parle à Lise. Les baies de toutes les couleurs comptent pour sa confiture. Va ensuite pêcher sur le ponton du village. Le carnet de quêtes te guide.'],
  [3,'Le marché','Au nord du grand lac, l’atelier des Deux Rives propose trois commandes par jour. Tu peux aussi l’ouvrir depuis le sac.'],
  [2,'Les créatures','Approche une créature, affaiblis-la et lance un cocon. Au centre de soins, tu peux remettre ton équipe sur pied.'],
- [5,'Partir plus loin',touch?'Ouvre Menu pour accéder au sac, à la carte et au planeur. Touche la mini-carte pour choisir une destination.':'Les touches 1 à 6 ouvrent les raccourcis. F pour le planeur, M pour la montgolfière et R pour les amis. Échap ferme les menus.']
+ [5,'Partir plus loin',touch?'Ouvre Menu pour accéder au sac, à la carte et au planeur. Touche la mini-carte pour choisir une destination.':'Les touches 1 à 5 ouvrent tes menus, la même touche les referme. 6 réunit vélo, planeur et montgolfière. Échap ouvre le menu du jeu : photo, vue, émotions, son et paramètres.']
  ]
  show('','<div class="banner60"><small>GUIDE DE LA VALLÉE</small><h2 id="hello"></h2></div>'+tips.map(([i,t,l],j)=>'<details class="tip61" '+(j===0?'open':'')+'><summary>'+art61(i)+t+'</summary><p>'+l+'</p></details>').join('')+'<div class="explore61">'+btn('Explorer',closeUI,'green')+btn('💬 Donner mon avis',()=>avis110.ouvrir())+'</div>','atelier60 guide61')
  $('hello').textContent='Bienvenue, '+S.name+' !'
@@ -9668,7 +9668,7 @@ function settingsPC82(line,toggle){
  toggle('contact34','Ombres de contact')+'</details></section><section><h2>Son et commandes</h2>'+
  line('volume','Volume général',0,1,.05)+line('musique99','Musique',0,1,.05)+line('sensitivity','Sensibilité de la caméra',.2,2,.1)+
  '<div class=row>Effets d’ambiance'+btn(opts.fx===false?'Désactivés':'Activés',()=>{preference('fx',opts.fx===false);settings()})+'</div>'+
- '<div class="keys82"><kbd>F8</kbd> Alléger l’interface<br><kbd>V</kbd> Changer de vue<br><kbd>M</kbd> Prendre la montgolfière</div>'+btn('💬 Donner mon avis',()=>avis110.ouvrir(),'avis110')+btn('💛 Soutenir le jeu',()=>avis110.soutenir(),'avis110')+(tableau110.createur?btn('📊 Tableau de bord',()=>tableau110.ouvrir(),'avis110'):'')+
+ '<div class="keys82"><kbd>Échap</kbd> Menu du jeu<br><kbd>F8</kbd> Masquer l’interface<br><kbd>V</kbd> Changer de vue</div>'+btn('💬 Donner mon avis',()=>avis110.ouvrir(),'avis110')+btn('💛 Soutenir le jeu',()=>avis110.soutenir(),'avis110')+(tableau110.createur?btn('📊 Tableau de bord',()=>tableau110.ouvrir(),'avis110'):'')+
  '<div class=row>Statistiques anonymes'+btn(cloud25.mesure110.actif?'Activées':'Désactivées',()=>{cloud25.mesure110.choisir(!cloud25.mesure110.actif);settings()})+'</div>'+
  '<div class=row>Langue<span translate="no">'+[['fr','Français'],['en','English']].map(([l,n])=>btn(n,()=>changerLangue110(l),langue110.lang===l?'green':'')).join('')+'</span></div>'+
  '<h2>Ma partie</h2><p id="cloudLabel">'+cloud25.status+'</p>'+
