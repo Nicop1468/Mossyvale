@@ -158,7 +158,11 @@ const fusion110=(()=>{
    let z=new Map();for(let j=0;j<o.count;j++){o.getMatrixAt(j,mat4);let e=mat4.elements,k=Math.floor((Math.atan2(e[14],e[12])+Math.PI)/Math.PI*5);(z.get(k)||z.set(k,[]).get(k)).push(j)}
    for(let ids of z.values()){let m=new T.InstancedMesh(o.geometry,o.material,ids.length);ids.forEach((j,i)=>{o.getMatrixAt(j,mat4);m.setMatrixAt(i,mat4);if(o.instanceColor){o.getColorAt(j,c2);m.setColorAt(i,c2)}});m.receiveShadow=o.receiveShadow;m.renderOrder=o.renderOrder;m.visible=o.visible;m.layers.mask=o.layers.mask;m.position.copy(o.position);m.quaternion.copy(o.quaternion);m.scale.copy(o.scale);m.computeBoundingSphere();o.parent.add(m)}
    o.parent.remove(o)}
-  affiner();if(dense<1)densite(dense)
+  affiner()
+  // La forme du feuillage est partagée : un lot regroupé doit aussi régler sa quantité de feuilles,
+  // sinon il garde celle du dernier arbre dessiné et clignote d'une image à l'autre.
+  world.traverse(o=>{if(o.isMesh&&o.geometry.userData.noyau&&!Object.hasOwn(o,'onBeforeRender'))doser(o)})
+  if(dense<1)densite(dense)
   return {gain,feuilles,ms:Math.round(performance.now()-t)}
  }
  // Ombres des personnages : seules les grosses formes en portent une.

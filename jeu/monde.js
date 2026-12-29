@@ -1965,7 +1965,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('musique99','M
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.16 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.17 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -9999,7 +9999,8 @@ const patine89=(()=>{
    if(!intro&&opts.fx!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches)veil.animate([{opacity:.55},{opacity:0}],{duration:285,easing:'ease-out'})
   }
   let now=performance.now()
-  update.skip=now-previous<(eco63()?68:first?34:49)
+  // À l'accueil et pendant l'ouverture filmée, la caméra ou le soleil bouge sans cesse : les ombres suivent chaque image.
+  update.skip=!(lumiere110.choisi()>1&&(intro||film110.actif))&&now-previous<(eco63()?68:first?34:49)
   if(!update.skip)previous=now
   if(room>=0||intro)return
   contact.visible=opts.contact34!==false&&!eco63()
