@@ -84,7 +84,7 @@ const inscription122=(()=>{
  }
  // Une proposition après le premier chapitre, puis deux rappels seulement, au fil des chapitres.
  const palier=()=>{let c=S.guide?0:S.chap92||0;return c>=8?3:c>=4?2:c>=1&&S.caught>=1?1:0}
- const libre=()=>S.name&&!intro&&!S.guide&&room<0&&!battle&&!locked&&!cast&&!placing&&!flight18&&!rowing48&&!run17&&!jy&&!vy&&!hall21&&!target&&!Object.values(keys).some(Boolean)&&!tools59.busy&&!ocean78.active&&!document.hidden&&$('veil').hidden&&!document.querySelector('dialog[open]')&&!document.body.classList.contains('taking39')&&['fete92','nouveau110','film110','mine110','wheel32','plot43'].every(i=>$(i)?.hidden??true)
+ const libre=()=>S.name&&!intro&&!S.guide&&room<0&&epreuves134.active()<0&&!battle&&!locked&&!cast&&!placing&&!flight18&&!rowing48&&!run17&&!jy&&!vy&&!hall21&&!target&&!Object.values(keys).some(Boolean)&&!tools59.busy&&!ocean78.active&&!document.hidden&&$('veil').hidden&&!document.querySelector('dialog[open]')&&!document.body.classList.contains('taking39')&&['fete92','nouveau110','film110','mine110','wheel32','plot43'].every(i=>$(i)?.hidden??true)
  setInterval(()=>{
   if(cloud25.online)return
   if(attente&&!document.hidden&&Date.now()-attente.debut<12e5&&Date.now()-attente.dernier>4e4)verifier()
