@@ -28,8 +28,11 @@ const interieur110=(()=>{
  {let f=facade;B(f,creme,-3.55,1.76,4.58,4.9,3.54,.18);B(f,creme,3.55,1.76,4.58,4.9,3.54,.18);B(f,creme,0,3.02,4.58,2.4,1.1,.18)
   B(f,'#8b5633',-3.55,.72,4.46,4.9,1.44,.1);B(f,'#8b5633',3.55,.72,4.46,4.9,1.44,.1);for(let s of [-1,1]){B(f,creme,s*3.55,1.48,4.42,4.9,.1,.16);for(let n=0;n<6;n++)B(f,boisSombre,s*(1.35+n*.9),.72,4.4,.07,1.42,.05)
    B(f,boisSombre,s*3.6,2.35,4.42,1.86,1.3,.12);B(f,'#bfe6ee',s*3.6,2.35,4.36,1.64,1.08,.08);B(f,creme,s*3.6,2.35,4.31,.08,1.1,.05);B(f,creme,s*3.6,2.35,4.31,1.66,.08,.05);for(let k of [-1,1])B(f,'#d86b58',s*3.6+k*.86,2.35,4.28,.32,1.42,.12);B(f,'#d86b58',s*3.6,3.03,4.27,2.1,.2,.16)}
-  B(f,boisSombre,0,1.25,4.5,1.98,2.5,.22);B(f,'#3f8a76',0,1.16,4.36,1.66,2.3,.1);for(let y of [.62,1.62])for(let s of [-1,1])B(f,'#347564',s*.4,y,4.3,.6,.76,.05);O(f,gold,-.62,1.12,4.24,.15,.15,.15);B(f,'#ffe9a8',0,2.05,4.29,.34,.34,.04)}
- texturize(coque);texturize(facade);batch(coque);batch(facade);loft.traverse(o=>o.castShadow=false)
+  for(let s of [-1,1])B(f,boisSombre,s*.96,1.25,4.5,.2,2.5,.24);B(f,boisSombre,0,2.44,4.5,2.1,.16,.24)}
+ // La porte tourne sur ses gonds, vers l'extérieur ; derrière elle, le jardin.
+ const porte=new T.Group();porte.position.set(-.86,0,4.42)
+ {let f=porte;B(f,'#3f8a76',.86,1.18,0,1.7,2.34,.1);for(let y of [.62,1.62])for(let s of [-1,1])for(let k of [-1,1])B(f,'#347564',.86+s*.4,y,k*.06,.6,.76,.05);for(let k of [-1,1])O(f,gold,1.52,1.12,k*.12,.15,.15,.15);B(f,'#ffe9a8',.86,2.05,0,.34,.34,.13);for(let y of [.35,2])B(f,dark,.1,y,0,.24,.07,.13)}
+ texturize(coque);texturize(facade);texturize(porte);batch(coque);batch(facade);batch(porte);facade.add(porte);loft.traverse(o=>o.castShadow=false)
  // --- Halos
  const lueur=(()=>{let c=document.createElement('canvas');c.width=c.height=128;let x=c.getContext('2d'),q=x.createRadialGradient(64,64,0,64,64,64);q.addColorStop(0,'#fff');q.addColorStop(.16,'#8f8f8f');q.addColorStop(.36,'#444');q.addColorStop(.62,'#151515');q.addColorStop(.82,'#050505');q.addColorStop(1,'#000');x.fillStyle=q;x.fillRect(0,0,128,128);return new T.CanvasTexture(c)})()
  const faisceau=(()=>{let c=document.createElement('canvas');c.width=64;c.height=128;let x=c.getContext('2d'),d=x.createImageData(64,128);for(let v=0;v<128;v++)for(let u=0;u<64;u++){let k=Math.pow(1-v/128,1.5)*Math.min(1,Math.min(u,63-u)/14)*(.72+.28*Math.sin(u*.5));d.data.set([k*255,k*255,k*255,255],(v*64+u)*4)}x.putImageData(d,0,0);return new T.CanvasTexture(c)})()
@@ -61,12 +64,12 @@ const interieur110=(()=>{
   // Fenêtres du fond : rayons et taches de soleil
   if(![2,4,5].includes(n))for(let s of [-1,1]){for(let j=0;j<3;j++){let r=nu(a,mJour,s*(3.46-.1*j)*L0,1.32,-2.9+j*.12,2,3.1);r.rotation.x=-.88}let o=nu(a,mTache,s*3.3*L0,.072,-1.15,2.7,2.4);o.rotation.x=-Math.PI/2}
   // Guirlande de fanions sous la poutre
-  if([0,6,9].includes(n)){let l=[red,gold,leaf,blue,'#e58497',cream];for(let e=-1;e<2;e++)guirlande110(deco,[(e*3.6-1.8)*L0,3.28,1.13],[(e*3.6+1.8)*L0,3.28,1.13],.26,7,l,.85)}
+  if([6,9].includes(n)){let l=[red,gold,leaf,blue,'#e58497',cream];for(let e=-1;e<2;e++)guirlande110(deco,[(e*3.6-1.8)*L0,3.28,1.13],[(e*3.6+1.8)*L0,3.28,1.13],.26,7,l,.85)}
   // Plantes suspendues, herbes et bougies
   for(let s of [-1,1]){let x=s*5.1*L0,z=3.1;C(deco,cream,x,3.02,z,.02,.62,.02);C(deco,'#d98352',x,2.62,z,.5,.3,.5);for(let e=0;e<9;e++){let u=e*.698,v=.2+.09*(e%3);O(deco,e%2?leaf:'#7cc35a',x+v*Math.cos(u),2.74-.2*(e%3),z+v*Math.sin(u),.2,.34,.2)}}
   if([1,3,8,9,10].includes(n))for(let e=0;e<7;e++){let x=-1.5+e*.5;C(deco,cream,x,3.12,-3.1,.014,.34,.014);for(let f=0;f<3;f++)O(deco,['#76a85a','#c98bc0','#e3b34c'][(e+f)%3],x+(f-1)*.07,2.88-.04*(f%2),-3.1,.12,.3,.12)}
   // Horloge et cadres
-  {let x=n===6?0:0,z=-4.26,y=2.62;if([5,8,10,0].includes(n)){let h=C(deco,wood,x,y,z,.7,.1,.7);h.rotation.x=1.571;let v=C(deco,cream,x,y,z+.05,.58,.05,.58);v.rotation.x=1.571;info.aiguilles=[[.05,.16,720],[.035,.23,60]].map(([w,l,d])=>{let q=group(a,x,y,z+.1);B(q,dark,0,l/2,0,w,l,.02);return [q,d]})}}
+  {let x=0,z=-4.26,y=2.62;if([5,8,10].includes(n)){let h=C(deco,wood,x,y,z,.7,.1,.7);h.rotation.x=1.571;let v=C(deco,cream,x,y,z+.05,.58,.05,.58);v.rotation.x=1.571;info.aiguilles=[[.05,.16,720],[.035,.23,60]].map(([w,l,d])=>{let q=group(a,x,y,z+.1);B(q,dark,0,l/2,0,w,l,.02);return [q,d]})}}
   batch(deco);texturize(a)
   if(a.userData.clerk31){let p=a.userData.clerk31;info.clerc=p;p.userData.y110=p.position.y}
  }
@@ -93,5 +96,5 @@ const interieur110=(()=>{
  const nuit=()=>{let h=S.clock%1440/60;return clamp(Math.max(6.7-h,h-17.6)/1.6,0,1)}
  const jourChaud=new T.Color('#ffe3b4'),nuitChaud=new T.Color('#ffa95e'),cielJour=new T.Color('#f3efff'),cielNuit=new T.Color('#8a78b8')
  const avant=eclairage110;eclairage110=dt=>{avant(dt);if(room>=0&&(room<11||room>=17)&&!hall21){let n=nuit(),g=S.sky===2?.25:0;sun.color.copy(jourChaud).lerp(nuitChaud,n);sun.intensity=2.05-.85*n-g;sky.color.copy(cielJour).lerp(cielNuit,n);sky.intensity=1.62-.5*n-g*.6;scene.background.set('#241a18')}}
- return {facade,habiller,nuit}
+ return {facade,porte,habiller,nuit}
 })()
