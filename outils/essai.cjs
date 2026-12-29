@@ -79,7 +79,15 @@ async function jouer(origine){
   // La tour : le voyage dans l’escalier se termine par le premier combat.
   await page.evaluate(()=>{tour106.debut();if(!voyages136.actif)throw Error('pas de voyage dans la tour')});await images();await attendre(()=>battle&&!portails130.actif);await page.evaluate(()=>finish('Tu prends la fuite.'));await attendre(()=>!battle);await page.evaluate(()=>closeUI());await libre()
   await page.evaluate(()=>ocean78.open());await images();await attendre(()=>ocean78.active&&!portails130.actif)
-  await page.click('#exit78')
+  // Le large : naviguer, découvrir une île, y marcher, voir les dauphins et la baleine, ouvrir le carnet.
+  await page.evaluate(()=>{ocean78.placer(150,-60,3);S.clock=700});await page.keyboard.down('ArrowUp');await attendre(()=>ocean78.marin.vit>3);await page.keyboard.up('ArrowUp')
+  await page.evaluate(()=>{for(let n of ['dauphin','baleine','volant'])large143.forcer(n)});await images()
+  for(let i of [5,6,7,8,9,10,11,12,13,14,15,16]){
+   await page.evaluate(i=>ocean78.poser(i),i);await attendre(i=>S.large143.i.includes(i-5),i)
+   let m=await page.evaluate(i=>{let [u,v,r]=large143.iles[i-5];for(let q of ocean78.pins)if(!q[4]&&Math.hypot(q[0]-u,q[1]-v)<r+3)q[3]();return ocean78.can(ocean78.marin.x,ocean78.marin.z)},i);if(!m)throw Error('arrivée bloquée sur l’île '+i)
+  }
+  await images();await page.keyboard.press('c');await attendre(()=>!document.getElementById('veil').hidden&&document.getElementById('panel').innerText.includes('12 sur 12'));await images();await page.evaluate(()=>closeUI())
+  await attendre(()=>!document.getElementById('mer78').hidden);await page.click('#exit78')
   await attendre(()=>!ocean78.active&&!portails130.actif)
  })
  await faire('entrer en marchant',async()=>{

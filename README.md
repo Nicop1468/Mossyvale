@@ -37,6 +37,7 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `jeu/fusion.js` | Décor fixe fusionné, pour la fluidité |
 | `jeu/nature.js` | Sol détaillé et herbe dense |
 | `jeu/eau.js` | Mer animée, embruns de la cascade, poissons sauteurs, fontaine de la place et puits |
+| `jeu/large.js` | Le grand large : eau et reflets, ciel, voilier, douze îles lointaines, vie marine (dauphins, baleine, raies…) et carnet de voyage |
 | `jeu/potager.js` | Grand potager devant la serre : planches, plantes animées, gestes de culture et étapes de quête |
 | `jeu/facades.js` | Arrière des maisons : fenêtres, colombages, lierre, bûches et outils |
 | `jeu/interieurs.js` | Intérieurs : sols, papiers peints, lampes, soleil aux fenêtres et commerçants |
