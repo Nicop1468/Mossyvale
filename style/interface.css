@@ -59,22 +59,24 @@ body.pc120:not(#_#_#_#_#_#_#_#_#_){
  /* Un menu ouvert : le reste s’efface, la barre reste là pour changer de menu */
  &.ouvert120 :is(#but93,#bloc120,#place,#pastille103,#menu120,#time,#prompt,#nouveau110,#astuce93,#trail28,.postLaunch){visibility:hidden}
  &.ouvert120:not(.onglet120) #nav{visibility:hidden}
- &.onglet120 #veil{padding-bottom:98px;background:#102e2a72;backdrop-filter:blur(5px)}
- &.onglet120 #panel{max-height:calc(100vh - 122px)!important}
- &.onglet120 #veil.carnet39 .tabs39{display:none}
- &.onglet120 #veil.carnet39 #panel{position:relative}
- &.onglet120 #veil.carnet39 #close{position:absolute!important;float:none;z-index:5}
- &.onglet120 #veil.atlas30 #chart30{height:calc(100vh - 130px)!important;min-height:0!important;max-height:680px}
+ &:is(.onglet120,.reste120) #veil{padding-bottom:98px;background:#102e2a72;backdrop-filter:blur(5px)}
+ &:is(.onglet120,.reste120) #panel{max-height:calc(100vh - 122px)!important}
+ &:is(.onglet120,.reste120) #veil.carnet39 .tabs39{display:none}
+ &:is(.onglet120,.reste120) #veil.carnet39 #panel{position:relative}
+ &:is(.onglet120,.reste120) #veil.carnet39 #close{position:absolute!important;float:none;z-index:5}
+ &:is(.onglet120,.reste120) #veil.atlas30 #chart30{height:calc(100vh - 130px)!important;min-height:0!important;max-height:680px}
  /* Écrans bas, comme un portable 1366 × 768 : barre plus fine et carnets légèrement réduits pour tout voir sans défiler. */
  @media(max-height:740px){
   & #hud #nav button{height:54px!important}
   & #hud #nav button svg{width:28px!important;height:28px!important}
   & #voyage120{bottom:95px}
-  &.onglet120 #veil{padding-bottom:86px}
-  &.onglet120 #veil.carnet39 #panel{zoom:.86;max-height:calc((100vh - 98px)/.86)!important}
-  &.onglet120 #veil:not(.carnet39) #panel{max-height:calc(100vh - 102px)!important}
-  &.onglet120 #veil.atlas30 #chart30{height:calc(100vh - 110px)!important}
+  &:is(.onglet120,.reste120) #veil{padding-bottom:86px}
+  &:is(.onglet120,.reste120) #veil.carnet39 #panel{zoom:.86;max-height:calc((100vh - 98px)/.86)!important}
+  &:is(.onglet120,.reste120) #veil:not(.carnet39) #panel{max-height:calc(100vh - 102px)!important}
+  &:is(.onglet120,.reste120) #veil.atlas30 #chart30{height:calc(100vh - 110px)!important}
  }
+
+ &:has(#veil.battle36:not([hidden])) #astuce93{visibility:hidden}
 
  /* Interface masquée : il ne reste qu’un bouton discret pour revenir */
  &.zen82 :is(#but93,#bloc120,#map57,#pastille103,.postLaunch){display:none!important}

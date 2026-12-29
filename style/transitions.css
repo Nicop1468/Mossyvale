@@ -1,0 +1,38 @@
+/* Mouvement de l’interface sur PC. Les fenêtres sont animées par jeu/transitions.js. */
+body.pc120:not(#_#_#_#_#_#_#_#_#_#_){
+ & #repere120{position:absolute;z-index:0;border-radius:19px;background:#143e36;opacity:0;pointer-events:none}
+ & #hud #nav button{z-index:1}
+ & #hud #nav button:is([aria-current],[aria-expanded=true]){background:none!important}
+ & #voyage120{transform-origin:78% calc(100% + 20px)}
+ & :is(#toast,#prompt){transform-origin:0 50%}
+
+ @media(prefers-reduced-motion:no-preference){
+  /* transitions.js anime ces fenêtres : on retire les anciennes ouvertures. */
+  & #veil:not(.fight,.battle36,.title,.mer78,.evolution38),& #veil:not(.fight,.battle36,.title,.mer78,.evolution38)>#panel{animation:none!important}
+
+  /* Boutons : ils s’enfoncent sous le doigt et reviennent en souplesse. */
+  & :is(#hud,#panel,#voyage120,#nouveau110,#wheel32) button,& :is(#place,#time,#fuel,#prompt,#radar18){
+   transition:scale .38s cubic-bezier(.34,1.56,.64,1),transform .22s cubic-bezier(.32,.72,0,1),translate .28s cubic-bezier(.32,.72,0,1),opacity .22s,visibility .22s,background-color .2s,color .2s,border-color .2s,box-shadow .2s,filter .2s!important}
+  & :is(#hud,#panel,#voyage120,#nouveau110,#wheel32) button:active,& :is(#place,#time,#fuel,#prompt,#radar18):active{scale:.94!important;transition-duration:.09s!important}
+  & #hud #nav button span{transition:color .16s!important}
+  & #hud #nav button:is([aria-current],[aria-expanded=true]) span{transition-delay:.13s!important}
+  & #repere120{transition:translate .42s cubic-bezier(.32,.72,0,1),width .42s cubic-bezier(.32,.72,0,1),opacity .2s}
+
+  /* Le décor de l’interface s’écarte quand une fenêtre s’ouvre, puis revient. */
+  & :is(#but93,#bloc120,#pastille103){transition:translate .34s cubic-bezier(.32,.72,0,1),opacity .22s,visibility .22s}
+  & #hud #nav{transition:translate .34s cubic-bezier(.32,.72,0,1),opacity .22s,visibility .22s!important}
+  &.ouvert120 :is(#but93,#bloc120,#place,#pastille103,#menu120,#time){opacity:0}
+  &.ouvert120 #but93{translate:-24px 0}
+  &.ouvert120 #bloc120{translate:-14px 18px}
+  &.ouvert120 :is(#place,#pastille103){translate:14px 18px}
+  &.ouvert120 :is(#time,#menu120){translate:0 -16px}
+  &.ouvert120:not(.onglet120) #hud #nav{opacity:0!important;translate:0 26px}
+  & #map57{animation:arrive120 .34s cubic-bezier(.32,.72,0,1)}
+  & #voyage120 button{animation:monte120 .36s cubic-bezier(.34,1.4,.64,1) backwards}
+  & #voyage120 button:nth-child(2){animation-delay:.03s}
+  & #voyage120 button:nth-child(3){animation-delay:.06s}
+  & #voyage120 button:nth-child(4){animation-delay:.09s}
+ }
+}
+@keyframes arrive120{from{opacity:0;scale:.86}}
+@keyframes monte120{from{opacity:0;translate:0 14px}}
