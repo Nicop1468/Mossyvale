@@ -3092,6 +3092,8 @@ textes:{
 "Nouvelles inscriptions : ¤":"New sign-ups: ¤",
 "Statistiques anonymes":"Anonymous statistics",
 "Ont ouvert le jeu":"Opened the game",
+"Ont lancé le chargement":"Started loading",
+"Ont fini le chargement":"Finished loading",
 "Ont commencé une partie":"Started a game",
 "Ont fait leurs premiers pas":"Took their first steps",
 "Ont aidé Lise":"Helped Lise",
