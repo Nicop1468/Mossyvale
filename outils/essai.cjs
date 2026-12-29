@@ -82,6 +82,24 @@ async function jouer(origine){
   await page.click('#exit78')
   await attendre(()=>!ocean78.active&&!portails130.actif)
  })
+ await faire('entrer en marchant',async()=>{
+  // Avancer dans la porte suffit. Au retour, on est encore sur le seuil : il faut s’en éloigner avant de pouvoir rentrer.
+  await page.evaluate(()=>{first=tp=true;globalThis.guide142=S.guide;S.guide=false;S.cool.sky17_0=1})
+  let devant=(k,z)=>page.evaluate(([k,z])=>{let r=portails130.parPorte[k],v=r.g.localToWorld(new THREE.Vector3(0,0,z)),p=r.g.getWorldPosition(new THREE.Vector3());pos.set(v.x,groundY(v.x,v.z),v.z);yaw=Math.atan2(p.x-v.x,v.z-p.z);stand()},[k,z])
+  let avancer=async(k,arrive)=>{await devant(k,3.4);await attendre(k=>seuils142.portes.find(p=>String(p.k)===k).loin,k);await page.keyboard.down('ArrowUp');await attendre(arrive);await page.keyboard.up('ArrowUp')}
+  for(let [k,arrive] of [['0',()=>room===13],['s11',()=>room===11],['s12',()=>room===12]]){
+   await avancer(k,arrive);await attendre(()=>!portails130.actif);await page.evaluate(()=>{closeUI();leave()});await attendre(()=>room<0&&!portails130.actif)
+   await page.keyboard.down('ArrowUp');await page.waitForTimeout(700);await page.keyboard.up('ArrowUp')
+   if(await page.evaluate(()=>room>=0||portails130.actif))throw Error('le héros rentre aussitôt sorti ('+k+')')
+  }
+  await avancer('mine',()=>mine110.visible);await page.evaluate(()=>wagonnet136.passer());await attendre(()=>!wagonnet136.actif);await page.evaluate(()=>mine110.fermer());await page.keyboard.press('Escape');await attendre(()=>!mine110.visible);await libre()
+  await page.keyboard.down('ArrowUp');await page.waitForTimeout(700);await page.keyboard.up('ArrowUp');if(await page.evaluate(()=>mine110.visible))throw Error('le héros redescend aussitôt remonté')
+  // Portail fermé : l’épreuve se présente, puis ne revient plus une fois commencée.
+  await avancer('1',()=>document.getElementById('panel').innerText.includes('Commencer l’épreuve')&&!document.getElementById('veil').hidden);await page.click('#panel button:has-text("Commencer l’épreuve")');await libre()
+  await devant('1',3.4);await attendre(()=>seuils142.portes[1].loin);await page.keyboard.down('ArrowUp');await attendre(()=>!seuils142.portes[1].loin);await page.waitForTimeout(300);await page.keyboard.up('ArrowUp')
+  if(!await page.evaluate(()=>document.getElementById('veil').hidden))throw Error('l’épreuve en cours est interrompue')
+  await page.evaluate(()=>{delete S.cool.sky17_0;delete S.epreuves134;delete S.mine46;S.guide=guide142;closeUI()});await libre()
+ })
  await faire('épreuves des donjons',async()=>{
   // Chaque portail fermé montre son épreuve, la fiche d’objectif la suit, et un sanctuaire déjà ouvert le reste.
   let avant=await page.evaluate(()=>{let g=S.guide;S.guide=false;return g})

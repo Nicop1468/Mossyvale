@@ -234,7 +234,10 @@ const voyages136=(()=>{
  for(let e of ['keydown','pointerdown','click'])window.addEventListener(e,x=>{
   if(!v||/^F\d+$/.test(x.key||''))return;let q=v
   if(q.genre==='retour'||q.genre==='pas'&&!q.action){if(e==='keydown'&&!x.repeat)q.bout=true;return}
-  x.stopImmediatePropagation();x.preventDefault();if(q.t>.3&&!x.repeat&&e!=='click'&&!['Shift','Control','Alt','Meta'].includes(x.key))q.bout=true
+  x.stopImmediatePropagation();x.preventDefault();
+  // On entre en marchant : les touches de marche ne passent pas le voyage.
+  if(e==='keydown'&&/^(arrow.*|[zqsdwa])$/i.test(x.key))return
+  if(q.t>.3&&!x.repeat&&e!=='click'&&!['Shift','Control','Alt','Meta'].includes(x.key))q.bout=true
  },true)
  // Salles des gardiens : la porte du fond donne sur la suite de la galerie.
  function salle(){let q=hall21;if(!q)return;if(!q.porte136){let g=q.porte136=new T.Group();g.position.set(0,0,-4.262);q.root.add(g);for(let [f,m,o,e] of [[rondes,marque,49,1],[rondes,trou,50,1],[galerie(q.i).geo,materiau(q.i,true),51,1.14]]){let u=new T.Mesh(f,m);u.renderOrder=o;u.scale.setScalar(e);g.add(u)}}q.porte136.visible=q.whirl.visible}
@@ -244,4 +247,30 @@ const voyages136=(()=>{
   if(room<0&&!v&&!flight18&&!battle&&!run17)for(let [x,z,w,h,r] of buttes)if(Math.abs(pos.x-x)<w&&Math.abs(pos.z-z)<h){r.g.localToWorld(A_.set(0,0,2.6));pos.set(A_.x,groundY(A_.x,A_.z),A_.z);save()}
   for(let r of P.liste){if(!r.portes)continue;let libre=!r.o.ouvert||r.o.ouvert(),b=libre&&(r.traverse||r.eveil>.25)?1:0;r.ouv+=(b-r.ouv)*(1-Math.exp(-dt*(r.traverse?6:3.2)));let a=1.72*r.ouv;r.portes[0].rotation.y=a;r.portes[1].rotation.y=-a;r.marque.visible=r.trou.visible=r.galerie.visible=r.ouv>.01}})
  return {buttes,partir,sortir,pas,embarquer,percer,galerie,lieux,formes,connu,get etat(){return v},get actif(){return !!v}}
+})()
+
+// Franchir une porte suffit pour entrer : sanctuaires, donjon, grotte de jade et carrière.
+// Les deux petites grottes de la forêt ont leur propre seuil dans monde.js, et la touche E marche toujours.
+const seuils142=(()=>{
+ const P=portails130,ici=new THREE.Vector3()
+ // Profondeur du seuil devant chaque porte : juste avant l'endroit où le mur arrête le héros.
+ const portes=[...[0,1,2,3].map(i=>[i,1.25,()=>sanctuaire(i)]),['s11',0,()=>items[11].fn()],['s12',0,()=>items[12].fn()],['mine',.95,()=>visit33||items.find(q=>q.building&&q.label==='Carrière des lucioles')?.fn()]]
+  .filter(([k])=>P.parPorte[k]).map(([k,fond,entrer])=>({k,r:P.parPorte[k],fond,entrer,loin:false}))
+ // Encore fermé : l'épreuve se présente une seule fois. Pendant l'épreuve, on peut frôler le portail sans être dérangé.
+ function sanctuaire(i){if(unlocked17(i))P.sanctuaire(i,()=>enter(13+i));else if(!S.guide&&!epreuves134.commencee(i))portal17(i)}
+ const libre=()=>S.name&&!intro&&room<0&&!battle&&!locked&&!cast&&!placing&&!flight18&&!rowing48&&!run17&&!jy&&!sitting&&!hall21&&!tools59.busy&&!ocean78.active&&!P.actif&&$('veil').hidden
+ const marche=()=>!!target||mobile57.axis.power>0||['z','q','s','d','w','a','arrowup','arrowdown','arrowleft','arrowright'].some(k=>keys[k])
+ boucles99.push(()=>{
+  // En ressortant, le héros est encore sur le seuil : il doit d'abord s'en éloigner pour pouvoir entrer de nouveau.
+  if(!libre()){for(let p of portes)p.loin=false;return}
+  for(let p of portes){
+   let g=p.r.g;g.updateWorldMatrix(true,false);g.worldToLocal(ici.copy(pos))
+   if(Math.abs(ici.x)>1.7||ici.z>p.fond+.8||ici.z<-1.5){p.loin=true;continue}
+   if(!p.loin||Math.abs(ici.x)>1.05||ici.z>p.fond||!marche()||target?.friend28||target?.q)continue
+   // Il faut marcher vers la porte, pas seulement passer devant.
+   ici.set(Math.sin(hero.rotation.y),0,Math.cos(hero.rotation.y)).transformDirection(g.matrixWorld.clone().invert());if(ici.z>-.6)continue
+   p.loin=false;target=null;keys={};p.entrer();return
+  }
+ })
+ return {portes}
 })()
