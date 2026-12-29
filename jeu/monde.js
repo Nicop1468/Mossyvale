@@ -1965,7 +1965,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('musique99','M
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.17 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.18 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -5889,12 +5889,18 @@ function profile39(){
  $('myName39').textContent=S.name
  draw39()
 }
+function studio39(a){
+ const studio=new T.Scene(),eye=new T.OrthographicCamera(-1.04,1.04,1.04,-1.04,.1,15),sun=new T.DirectionalLight('#fff0d6',2.2)
+ sun.position.set(-2,4,3);studio.add(sun,new T.HemisphereLight('#fffaff','#e9cfc5',2))
+ if(a){let model=pet(studio,a.i,a.rare);grow(model,a);model.scale.setScalar(1.09)}else garde99.batir(studio);eye.position.set(1,1.65,4);eye.lookAt(0,a?.72:.78,0)
+ return [studio,eye]
+}
+// Au démarrage : prépare les effets des portraits.
+globalThis.portraits132=()=>{let rt=new T.WebGLRenderTarget(8,8);rt.texture.colorSpace=T.SRGBColorSpace;R.setRenderTarget(rt);for(let i of [0,3,12])R.compile(...studio39({i,l:1}));R.compile(...studio39());R.setRenderTarget(null);rt.dispose()}
 function draw39(a){
  const cache=draw39.images??=new Map(),key=a?[a.i,a.rare,a.evo].join("-"):"human"
  if(!cache.has(key)){
-  const studio=new T.Scene(),eye=new T.OrthographicCamera(-1.04,1.04,1.04,-1.04,.1,15),sun=new T.DirectionalLight('#fff0d6',2.2)
-  sun.position.set(-2,4,3);studio.add(sun,new T.HemisphereLight('#fffaff','#e9cfc5',2))
-  if(a){let model=pet(studio,a.i,a.rare);grow(model,a);model.scale.setScalar(1.09)}else garde99.batir(studio);eye.position.set(1,1.65,4);eye.lookAt(0,a?.72:.78,0)
+  const [studio,eye]=studio39(a)
   let rt=new T.WebGLRenderTarget(360,360),pixels=new Uint8Array(360*360*4),prev=R.getRenderTarget(),alpha=R.getClearAlpha(),col=R.getClearColor(new T.Color())
   rt.texture.colorSpace=T.SRGBColorSpace
   try{R.setRenderTarget(rt);R.setClearColor(0,0);R.render(studio,eye);R.readRenderTargetPixels(rt,0,0,360,360,pixels);cache.set(key,new ImageData(new Uint8ClampedArray(pixels.buffer),360,360))}
@@ -9587,7 +9593,7 @@ const ocean78=(()=>{
   let aspect=innerWidth/innerHeight,h=where?Math.max(5.8,4.1/aspect):sail?Math.max(12,7/aspect):Math.max(9.4,5.25/aspect),X=where?0:x,Z=where?0:z
   h*=zoom78;Object.assign(camera78,{left:-h*aspect,right:h*aspect,top:h,bottom:-h})
   camera78.position.set(X,25,Z+19);camera78.lookAt(X,.6,Z);camera78.updateProjectionMatrix()
-  R.render(sea,camera78);portails130.dessiner();return true
+  if(!portails130.retenir(R,sea,camera78))R.render(sea,camera78);portails130.dessiner();return true
  }
  return {open,frame,resume,duel,figer,dire:tell,get active(){return active},get etat(){return {recif:!!where&&land===4,voile:land<0}}}
 })()
