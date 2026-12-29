@@ -81,7 +81,7 @@ piece=function(g,id,t){
   o(t,0,.14,0,.24,.28,.24);c(t,0,.28,0,.13,.1,.13);for(let [x,h,q] of [[-.1,.55,'#ff9582'],[0,.66,'#fff3d2'],[.1,.53,'#c98bc0']]){c(leaf,x*.6,.28+h/3,0,.025,h*.62,.025).rotation.z=-x*1.6;fleur(x,h,0,q)};break
  case 10:[[t,.4,0],['#e0b34a',.36,.2],['#7c5aa0',.38,-.12]].forEach(([q,w,r],j)=>{b(q,0,.04+j*.075,0,w,.07,.28).rotation.y=r;b(cream,.02,.04+j*.075,.01,w-.02,.045,.27).rotation.y=r});break
  case 11: // Bougies
-  c(gold,0,.02,0,.36,.03,.28);for(let [x,h,z] of [[-.09,.22,0],[.02,.32,-.04],[.1,.16,.05]]){c(cream,x,h/2+.03,z,.09,h,.09);let f=k('#ffd456',x,h+.08,z,.055,.11,.055);f.userData.flamme=1};break
+  c(gold,0,.02,0,.36,.03,.28);for(let [x,h,z] of [[-.09,.22,0],[.02,.32,-.04],[.1,.16,.05]]){c(cream,x,h/2+.03,z,.09,h,.09);flammes141.creer(g,x,h+.03,z,.17,.13).userData.flamme=1};break
  case 12: // Fruits
   c(clair,0,.07,0,.42,.13,.42);c(wood,0,.13,0,.46,.03,.46);for(let j=0;j<6;j++)o([red,gold,'#8cc75c','#ef8f4c'][j%4],.12*Math.cos(j*1.05),.19,.12*Math.sin(j*1.05),.16,.16,.16);o(red,0,.29,0,.16,.16,.16);break
  case 13: // Radio

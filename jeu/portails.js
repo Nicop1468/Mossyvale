@@ -195,9 +195,8 @@ const portails130=(()=>{
    float o=exp(-pow((r-fract(t*.45)*1.1)*9.,2.))*eveil;float v=(.24+.2*nuit+.76*eveil);g=min(g,1.);float al=g*v+.28*o*(1.-r)+.16*eveil*(1.-r)+.13*(1.-smoothstep(.5,1.,r));gl_FragColor=vec4(mix(f,c*(1.05+.5*eveil),clamp(g*v*1.3+o+eveil*.5,0.,1.)),al);
    #include <colorspace_fragment>
   }`})
- // Flammes : trois langues peintes du blanc à l'orange, qui dansent.
- const langue=(()=>{let A=atelier();for(let k=0;k<4;k++){let a=k*1.7,r=k?.13:0,L=k?.62:1;A.pose(new T.LatheGeometry([[.05,0],[.2,.14],[.23,.32],[.15,.58],[.05,.84],[0,1]].map(p=>new T.Vector2(...p)),9),['#fff1a8','#ff6a1a'],M(r*Math.cos(a),0,r*Math.sin(a),0,0,0,k?.75:1.05,L,k?.75:1.05))}return A.fin()})()
- const flamme=(x,y,z,t,g)=>({g:langue,feu:true,p:[x,y,z],f:(o,e,k)=>{let v=tick*7+g*2.3;o.scale.set(t*(1+.07*Math.sin(v*1.7)),t*(1.05+.14*Math.sin(v)+.09*Math.sin(v*2.3)+.2*k),t);o.rotation.set(.07*Math.sin(v*.9),tick*1.3+g,.07*Math.cos(v*.7))}})
+ // Flammes : elles grandissent quand le portail s'éveille.
+ const flamme=(x,y,z,t)=>({flamme:t*1.35,p:[x,y-.04,z],f:(o,e,k)=>o.scale.set(t*1.35,t*1.35*(1+.2*k),t*1.35)})
  // ---------- Les cadres
  const matiere=new T.MeshStandardMaterial({vertexColors:true,roughness:.86,side:T.DoubleSide}),lueur=()=>new T.MeshBasicMaterial({vertexColors:true})
  function longer(l,pas,f){for(let i=0;i<l.length;i+=pas){let n=normale(l,i);f(l[i][0],l[i][1],n[0],n[1],i/(l.length-1),i)}}
@@ -320,7 +319,7 @@ const portails130=(()=>{
  function habiller(racine,i,o={}){
   let f=forger(i),g=group(racine,o.x||0,o.y||0,o.z||0),m=voile(i,o.ouvert&&!o.ouvert()),feu=lueur(),r={i,g,m,feu,o,eveil:0,mobiles:[],p:new T.Vector3(),ici:new T.Vector3()}
   r.voile=piece(g,f.toile,m);r.voile.position.z=o.fond??.02;if(i<8||i===9)piece(g,f.cadre,matiere,!o.petit);else piece(g,f.cadre,matiere,true);piece(g,f.feu,feu)
-  for(let x of f.X){let q=piece(g,x.g,x.feu?feu:matiere,!x.feu&&!o.petit);q.position.set(...x.p);if(x.f)r.mobiles.push([q,x.f])}
+  for(let x of f.X){let q=x.flamme?flammes141.creer(g,0,0,0,x.flamme):piece(g,x.g,x.feu?feu:matiere,!x.feu&&!o.petit);q.position.set(...x.p);if(x.f)r.mobiles.push([q,x.f])}
   if(f.sceau){r.sceau=group(g,0,1.9,.3);r.anneau=piece(r.sceau,f.sceau[0],feu);r.marque=piece(r.sceau,f.sceau[1],feu);r.libre=!!o.ouvert?.();r.sceau.scale.setScalar(r.libre?0:1);m.uniforms.ouvert.value=r.libre?1:0}
   let pm=poussieres(i);r.grains=new T.Points(semis,pm);if(!o.petit)g.add(r.grains)
   if(i<4&&!o.petit){r.sol=piece(g,disque,runes(i));r.sol.position.set(0,.035,2.25);r.sol.scale.setScalar(1.75)}

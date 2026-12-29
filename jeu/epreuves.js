@@ -54,9 +54,8 @@ const epreuves134=(()=>{
  const sansOmbre=o=>{o.traverse(m=>{m.castShadow=m.receiveShadow=false});return o}
  function halo(p,k,t,x=0,y=0,z=0,op=.55){let s=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:k,transparent:true,opacity:op,depthWrite:false,blending:T.AdditiveBlending}));s.position.set(x,y,z);s.scale.setScalar(t);p.add(s);return s}
  function lampe(p,k,f,d,y){let l=new T.PointLight(k,f,d);l.position.y=y;p.add(l);return l}
- const mFeu=new T.MeshStandardMaterial({color:'#ff8a2a',emissive:'#ff7a1c',emissiveIntensity:1.5,roughness:.4}),mCoeur=new T.MeshStandardMaterial({color:'#ffe27a',emissive:'#ffd45a',emissiveIntensity:1.6,roughness:.4})
- function flamme(p,y,t){let g=group(p,0,y,0);K(g,mFeu,0,.24,0,.42,.72,.42);K(g,mFeu,.12,.14,.05,.24,.42,.24).rotation.z=-.3;K(g,mFeu,-.12,.13,-.03,.24,.4,.24).rotation.z=.3;K(g,mCoeur,0,.14,.04,.24,.42,.24);halo(g,'#ffab4a',1.9,0,.25,0,.5);sansOmbre(g);g.scale.setScalar(t);g.userData.t=t;return g}
- const danse=(g,p,k=1)=>{let t=opts.fx===false?0:tick,s=g.userData.t*k;g.scale.set(s*(1+.08*Math.sin(t*11+p)),s*(1+.17*Math.sin(t*8.3+p)),s*(1+.08*Math.sin(t*10+p)));g.rotation.z=.08*Math.sin(t*5+p)}
+ function flamme(p,y,t){let g=group(p,0,y,0);flammes141.creer(g,0,-.1,0,.95);halo(g,'#ffab4a',1.9,0,.25,0,.5);sansOmbre(g);g.scale.setScalar(t);g.userData.t=t;return g}
+ const danse=(g,p,k=1)=>{let t=opts.fx===false?0:tick,s=g.userData.t*k;g.scale.setScalar(s);g.rotation.z=.05*Math.sin(t*3+p)}
  const inactif=1e12
 
  // ---------- 1. Bois des lanternes : trois lueurs craintives à raccompagner.
@@ -301,7 +300,7 @@ const epreuves134=(()=>{
    trefle=pet(g,6);trefle.position.set(0,.17,-1.15);orbe=group(g);for(let e=0;e<3;e++)signe(group(orbe),e,.8)
    fusion110pret?.(trefle);lampes110.recense(g)
   }
-  function signe(p,e,t){let q=group(p);q.scale.setScalar(t);if(e===1){K(q,mFeu,0,.05,0,.3,.46,.3);K(q,mCoeur,0,0,.05,.17,.27,.17)}if(e===2){let m=new T.MeshStandardMaterial({color:'#5cc8f5',emissive:'#2a9ae0',emissiveIntensity:.8,roughness:.15});O(q,m,0,-.05,0,.32,.32,.32);K(q,m,0,.14,0,.26,.3,.26)}if(e===0){let m=new T.MeshStandardMaterial({color:'#8fdc5a',emissive:'#4fae2a',emissiveIntensity:.55,roughness:.5});for(let s of [-1,1]){let f=O(q,m,s*.1,.04,0,.17,.36,.07);f.rotation.z=-s*.6}C(q,m,0,-.13,0,.05,.22,.05)}halo(q,tons[e],.95,0,0,0,.5);sansOmbre(q);return q}
+  function signe(p,e,t){let q=group(p);q.scale.setScalar(t);if(e===1){flammes141.creer(q,0,-.2,.05,.6)}if(e===2){let m=new T.MeshStandardMaterial({color:'#5cc8f5',emissive:'#2a9ae0',emissiveIntensity:.8,roughness:.15});O(q,m,0,-.05,0,.32,.32,.32);K(q,m,0,.14,0,.26,.3,.26)}if(e===0){let m=new T.MeshStandardMaterial({color:'#8fdc5a',emissive:'#4fae2a',emissiveIntensity:.55,roughness:.5});for(let s of [-1,1]){let f=O(q,m,s*.1,.04,0,.17,.36,.07);f.rotation.z=-s*.6}C(q,m,0,-.13,0,.05,.22,.05)}halo(q,tons[e],.95,0,0,0,.5);sansOmbre(q);return q}
   function prendre(e){porte=e;note([523,330,784][e],.25,.06,[784,494,523][e]);msg(['Une pousse frémit dans ta main.','Une braise crépite dans ta main.','Une goutte brille dans ta main.'][e])}
   function donner(n){
    if(porte<0)return msg('Il faut lui donner un élément. Prends-en un sur les socles.')
