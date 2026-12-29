@@ -9,7 +9,7 @@ AS $function$
 declare moi uuid := (select auth.uid());
 begin
   if moi is not null and (select count(*) from public.mossyvale_avis where joueur = moi and cree > now() - interval '1 hour') >= 5 then return 'trop'; end if;
-  if (select count(*) from public.mossyvale_avis where cree > now() - interval '1 hour') >= 120 then return 'trop'; end if;
+  if moi is null and (select count(*) from public.mossyvale_avis where joueur is null and cree > now() - interval '1 hour') >= 120 then return 'trop'; end if;
   insert into public.mossyvale_avis (joueur, genre, note, texte, contexte)
   values (moi, p_genre, p_note, btrim(p_texte), coalesce(p_contexte, '{}'::jsonb));
   return 'ok';
@@ -40,15 +40,16 @@ CREATE OR REPLACE FUNCTION public.mossyvale_stamp()
 AS $function$
 declare avant numeric; apres numeric; plafond numeric;
 begin
- if new.revision <> old.revision+1 then raise exception 'revision mismatch'; end if;
+ if tg_op = 'UPDATE' and new.revision <> old.revision+1 then raise exception 'revision mismatch'; end if;
  -- Un seul enregistrement couvre quelques secondes de jeu : un gain enorme est ramene a une valeur plausible.
  if jsonb_typeof(new.state->'money') = 'number' then
   apres := (new.state->>'money')::numeric;
-  avant := case when jsonb_typeof(old.state->'money') = 'number' then (old.state->>'money')::numeric else 0 end;
+  avant := case when tg_op = 'INSERT' then 1000000 when jsonb_typeof(old.state->'money') = 'number' then (old.state->>'money')::numeric else 0 end;
   plafond := least(1000000, greatest(avant, 0) + 20000);
   if apres > plafond then new.state := jsonb_set(new.state, '{money}', to_jsonb(plafond));
   elsif apres < 0 then new.state := jsonb_set(new.state, '{money}', '0'::jsonb);
   end if;
+ elsif new.state ? 'money' then new.state := jsonb_set(new.state, '{money}', '0'::jsonb);
  end if;
  new.saved_at = now();
  return new;
@@ -71,7 +72,7 @@ begin
   'actifs',(select count(*) from public.mossyvale_saves where saved_at>now()-interval '1 day'),
   'actifs7',(select count(*) from public.mossyvale_saves where saved_at>now()-interval '7 days'),
   'parcours',mv_prive.resume_parcours(),
-  'inscrits',(select coalesce(jsonb_agg(x order by x.cree desc),'[]') from (select u.created_at cree,regexp_replace(u.email,'(?<=^..)[^@]*','…') adresse,s.state->>'name' nom,floor(coalesce((s.state->>'clock')::numeric,0)/1440)+1 jour_jeu,s.saved_at vu from auth.users u left join public.mossyvale_saves s on s.player=u.id order by u.created_at desc limit 30) x),
+  'inscrits',(select coalesce(jsonb_agg(x order by x.cree desc),'[]') from (select u.created_at cree,regexp_replace(u.email,'^(.)[^@]*','\1…') adresse,s.state->>'name' nom,case when jsonb_typeof(s.state->'clock')='number' then floor((s.state->>'clock')::numeric/1440)+1 else 1 end jour_jeu,s.saved_at vu from auth.users u left join public.mossyvale_saves s on s.player=u.id order by u.created_at desc limit 30) x),
   'avis',(select coalesce(jsonb_agg(x order by x.cree desc),'[]') from (select cree,genre,note,texte from public.mossyvale_avis order by cree desc limit 30) x));
 end $function$;
 

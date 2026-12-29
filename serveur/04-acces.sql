@@ -6,11 +6,18 @@
 revoke all on schema mv_prive, mv_social from public, anon, authenticated;
 grant usage on schema mv_social to authenticated;
 
+-- Tout ce qui sera créé plus tard dans public est fermé d'office : il faut ouvrir chaque droit exprès.
+alter default privileges in schema public revoke all on tables from anon, authenticated;
+alter default privileges in schema public revoke all on sequences from anon, authenticated;
+alter default privileges in schema public revoke all on functions from anon, authenticated;
+alter default privileges revoke execute on functions from public;
+
 -- ---------- Tables ----------
 -- Supabase donne d'office tous les droits sur les tables de public : on les retire avant de rendre le strict nécessaire.
 revoke all on public.mossyvale_saves, public.mossyvale_history, public.mossyvale_avis from anon, authenticated;
 grant select on public.mossyvale_saves, public.mossyvale_history to authenticated;
 grant insert (revision, save_id, state), update (revision, save_id, state) on public.mossyvale_saves to authenticated;
+revoke all on sequence public.mossyvale_avis_id_seq from anon, authenticated;
 
 alter table public.mossyvale_saves enable row level security;
 alter table public.mossyvale_history enable row level security;
@@ -73,6 +80,6 @@ grant execute on function
   to authenticated;
 
 -- ---------- Déclencheurs ----------
-create trigger stamp_save before update on public.mossyvale_saves for each row execute function public.mossyvale_stamp();
+create trigger stamp_save before insert or update on public.mossyvale_saves for each row execute function public.mossyvale_stamp();
 create trigger keep_history90 after update on public.mossyvale_saves for each row execute function mv_social.keep_history90();
 create trigger mossyvale_nouvelle_inscription after insert on auth.users for each row execute function mv_prive.nouvelle_inscription();

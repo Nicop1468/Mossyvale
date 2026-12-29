@@ -119,8 +119,8 @@ create table mv_social.duels36 (
 
 create table mv_social.parcel64 (
   id uuid not null default gen_random_uuid() primary key,
-  sender uuid not null,
-  recipient uuid not null,
+  sender uuid not null references mv_social.people(uid) on delete cascade,
+  recipient uuid not null references mv_social.people(uid) on delete cascade,
   pet jsonb,
   give text not null,
   want text,
