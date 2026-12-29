@@ -307,7 +307,7 @@ const portails130=(()=>{
   X.push({g:(()=>{let A=atelier();A.pose(new T.TorusGeometry(.62,.016,5,44),'#ffe9a8',ID);for(let k=0;k<6;k++){let a=k*PI/3;A.pose(losange,k%2?'#fff':'#ffd35e',M(.62*Math.cos(a),.62*Math.sin(a),0,0,0,a,k%2?.09:.14))}return A.fin()})(),feu:true,p:[0,2.44,.16],f:(o,e,k)=>{o.rotation.z=tick*.25*(1+k)}})
  }
  // ---------- Assemblage
- const formes=new Map(),liste=[]
+ const formes=new Map(),liste=[];let api=null
  function forger(i){
   if(formes.has(i))return formes.get(i)
   let S_=atelier(),F=atelier(),X=[];if(i<4)batisseurs[i](S_,F,X);else if(i<8)grotte(S_,F,i,X);else if(i===8)carriere(S_,F);else tour(S_,F,X)
@@ -324,13 +324,10 @@ const portails130=(()=>{
   if(f.sceau){r.sceau=group(g,0,1.9,.3);r.anneau=piece(r.sceau,f.sceau[0],feu);r.marque=piece(r.sceau,f.sceau[1],feu);r.libre=!!o.ouvert?.();r.sceau.scale.setScalar(r.libre?0:1);m.uniforms.ouvert.value=r.libre?1:0}
   let pm=poussieres(i);r.grains=new T.Points(semis,pm);if(!o.petit)g.add(r.grains)
   if(i<4&&!o.petit){r.sol=piece(g,disque,runes(i));r.sol.position.set(0,.035,2.25);r.sol.scale.setScalar(1.75)}
-  liste.push(r);return r
+  liste.push(r);api?.apres?.(r);return r
  }
- // Salles des gardiens : les portes noires s'ouvrent maintenant sur le lieu suivant.
- const rondes=toile((()=>{let l=[];for(let k=0;k<=8;k++)l.push([-1.6,2.45*k/8]);for(let k=1;k<30;k++){let a=PI*(1-k/30);l.push([1.6*Math.cos(a),2.45+1.6*Math.sin(a)])}for(let k=8;k>=0;k--)l.push([1.6,2.45*k/8]);return l})()),voilesSalle=[]
- function salle(){
-  let q=hall21;if(!q||q.voile130)return;let m=voilesSalle[q.i];if(!m){m=voilesSalle[q.i]=voile(q.i);m.uniforms.doux.value=q.i===3?.5:.72}q.voile130=piece(q.root,rondes,m);q.voile130.position.set(0,0,-4.262);q.voile130.renderOrder=-1
- }
+ // Porte du fond des salles des gardiens.
+ const rondes=toile((()=>{let l=[];for(let k=0;k<=8;k++)l.push([-1.6,2.45*k/8]);for(let k=1;k<30;k++){let a=PI*(1-k/30);l.push([1.6*Math.cos(a),2.45+1.6*Math.sin(a)])}for(let k=8;k>=0;k--)l.push([1.6,2.45*k/8]);return l})())
  // Courants ascendants : de vraies colonnes d'air, avec des filets qui montent.
  const vent=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,uniforms:{t:temps},vertexShader:'varying vec2 q;varying float l;void main(){q=uv;vec4 m=modelViewMatrix*vec4(position,1.);l=-m.z;gl_Position=projectionMatrix*m;}',
   fragmentShader:TRONC.replace('uniform','uniform').replace(/ vec2 par[^\n]*\n| vec2 P,s;\n/g,'').replace(/ float pts[^\n]*\n/,'').replace(/^/,'uniform float t;varying vec2 q;varying float l;')+`void main(){float x=q.x*6.2832,y=q.y*12.;float f=0.;for(int k=0;k<3;k++){float K=float(k),z=x*(1.+K)-y*(.55+.12*K)+t*(1.6+.5*K)+K*2.1;f+=pow(.5+.5*sin(z),26.-6.*K)*(.45+.55*br(vec2(x*2.+K*7.,y*.5-t*2.2)));}
@@ -342,7 +339,6 @@ const portails130=(()=>{
  const doux=(a,b,dt,v)=>a+(b-a)*(1-Math.exp(-dt*v))
  function vivre(dt){
   temps.value=tick%3600;brume.value=run17||room>=0?0:haze.density;hauteur.value=R.domElement.height
-  salle();if(hall21?.voile130){let u=voilesSalle[hall21.i].uniforms;u.ouvert.value=doux(u.ouvert.value,hall21.whirl.visible?1:0,dt,2);u.eveil.value=hall21.whirl.visible?clamp(1.3-dist(pos.x,pos.z,0,-3)/4,0,1):0}
   let nuit=clamp(1-(sun.intensity-.32)/1.84,0,1)
   for(let r of liste){
    let {o}=r;if(o.petit?!run17:room>=0||battle)continue
@@ -357,73 +353,30 @@ const portails130=(()=>{
    if(r.sceau){let l=o.ouvert?.()?1:0;u.ouvert.value=doux(u.ouvert.value,l,dt,1.4);let z=doux(r.sceau.scale.x,l?0:1+.05*Math.sin(tick*1.7)+.08*k,dt,3);r.sceau.scale.setScalar(z);r.sceau.visible=z>.02;r.anneau.rotation.z=-tick*(.25+.5*k)+(l?tick*2:0);r.marque.rotation.y=.32*Math.sin(tick*.9)}
   }
  }
- // ---------- Traversées : l'écran se ferme et se rouvre avec la matière du lieu.
- const film=new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{f:{value:0},sens:{value:0},t:{value:0},genre:{value:0},a:{value:1.6},c0:{value:new T.Color()},c1:{value:new T.Color()},c2:{value:new T.Color()},c3:{value:new T.Color()}},vertexShader:'varying vec2 q;void main(){q=uv;gl_Position=vec4(position.xy*2.,0.,1.);}',
-  fragmentShader:`varying vec2 q;uniform float f,sens,t,a,genre;uniform vec3 c0,c1,c2,c3;
-  vec2 h22(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453);}
-  float h2(vec2 n){return h22(n).x;}
-  float br(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
-  vec2 vd;
-  vec4 vor(vec2 x){vec2 n=floor(x),o=fract(x),id=vec2(0.);float A=9.,B=9.;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 g=vec2(float(i),float(j)),r=g+h22(n+g)*.8+.1-o;float d=dot(r,r);if(d<A){B=A;A=d;id=n+g;vd=r;}else if(d<B)B=d;}return vec4(sqrt(A),sqrt(B)-sqrt(A),h22(id));}
-  void main(){
-   vec2 p=(q-.5)*vec2(a,1.);float R=length(vec2(a,1.))*.5,r=length(p)/R,z=atan(p.y,p.x),s,b=.05;vec3 c;float cote=1.-r;
-   if(genre<.5){vec4 v=vor(p*7.+vec2(0.,-t*.5)),w=vor(p*3.2-vec2(0.,t*.3));s=cote*.72+.28*w.x;c=mix(c0,c1,.55*(1.-r)+.45*br(p*3.+t*.3));c+=c2*.55*smoothstep(.34,.1,w.x)*w.z+c3*.8*smoothstep(.1+.1*v.z,.02,v.x)*step(.55,v.w);b=.09;}
-   else if(genre<1.5){vec2 e=p*4.4+p/(length(p)+.05)*1.3;vec4 v=vor(e+br(p*5.)*.35);vec2 g1=vd;vec4 w=vor(p*9.);vec2 g2=vd;s=cote*.6+.27*v.z+.13*w.z;float o=dot(g1,vec2(cos(v.w*6.28),sin(v.w*6.28)));c=mix(c0*1.3,c2,clamp(.38+.55*o+.22*v.z+.25*(r-.4),0.,1.));c=mix(c,c3,.28*max(0.,dot(g2,vec2(.6,.8)))+.55*smoothstep(.045,0.,v.y)+.35*smoothstep(.55,1.05,r));float n=abs(sin(z*3.+t*.1));c+=c3*.12*pow(n,30.);c+=c3*smoothstep(.05,0.,w.x)*step(.7,w.z)*(.6+.4*sin(t*7.+w.w*20.));b=.05;}
-   else if(genre<2.5){float y=mix(q.y,1.-q.y,sens),o=.045*sin(p.x*7.+t*5.)+.03*sin(p.x*15.-t*7.)+.05*br(vec2(p.x*4.,t*2.));s=y*.86+.07+o;vec2 m=p+vec2(br(p*3.+t*.6),br(p*3.+7.-t*.5))*.3;float e=pow(max(0.,1.-vor(m*4.+vec2(t*.3,-t*.8)).y),7.)*.7+pow(max(0.,1.-vor(m*7.-vec2(t*.4,t*.9)).y),9.)*.4;c=mix(c1*1.1,c0*.9,y)+c2*.5*e*(1.15-.6*y);vec4 v=vor(p*6.+vec2(0.,-t*2.));c+=c3*.8*smoothstep(.05,.0,length(vd-vec2(.05*v.z)*-1.)-.0)*step(.5,v.w)*.4;c+=c3*.55*smoothstep(.05,0.,abs(v.x-.16*v.z-.06))*step(.5,v.w);b=.06;}
-   else if(genre<3.5){float g=pow(.5+.5*cos(z*12.+t*1.1),2.);float o=r*.8+.2*(1.-g);s=mix(o,1.-o,sens);c=mix(c2,c1,clamp(r*1.1,0.,1.))+c3*.55*exp(-r*3.)+c2*.35*g*(1.-r);b=.1;}
-   else if(genre<4.5){vec4 v=vor(p*4.2+br(p*7.)*.12);vec2 g1=vd;s=cote*.6+.4*v.z;float o=dot(g1,vec2(-.5,.85)),k=.45+.4*v.w-.75*o;c=mix(c0*.4,c1*.85,clamp(k,0.,1.))*(.6+.4*br(p*22.))*(.4+.6*smoothstep(0.,.07,v.y));c+=c2*.16*smoothstep(.09,.0,v.y)*smoothstep(.0,.05,v.y);vec4 w=vor(p*6.+5.);float A=w.w*3.1416;vec2 g=mat2(cos(A),sin(A),-sin(A),cos(A))*vd;float d=abs(g.x)*3.1+abs(g.y)*1.35,q2=step(.62,w.z);c=mix(c,mix(c2*.75,c3,step(g.x,0.)*.6+.25*step(0.,g.y)),q2*smoothstep(.36,.34,d));c+=c2*.35*q2*exp(-d*3.2)*(.7+.3*sin(t*5.+w.w*9.));b=.035;}
-   else if(genre<5.5){s=cote+.05*sin(z*9.+t*3.)+.05*br(p*6.);vec4 v=vor(p*4.+vec2(sin(t)*.2,-t*.35));c=mix(c0*.45,c1*.5,br(p*3.))+c2*(smoothstep(.16,0.,v.x)*.9+.16*smoothstep(.34,.05,v.x))*step(.4,v.z);c+=c3*smoothstep(.05,.0,v.x)*step(.4,v.z);b=.16;}
-   else{float e=length(p)/R*(1.+.42*pow(abs(cos(z*2.5+1.5708+t*.5)),1.6));s=1.-e/1.42;vec4 v=vor(p*8.);float et=.012/(abs(vd.x*vd.y)*30.+.02)*smoothstep(.42,.0,v.x);vec4 v2=vor(p*17.+3.);c=mix(c1*.7,c0*.7,q.y)+mix(c3,c2,v.w)*et*step(.6,v.z)*(.6+.4*sin(t*4.+v.w*20.))*1.7+c3*.5*smoothstep(.1,.03,v2.x)*step(.55,v2.z)+c1*.5*pow(br(p*2.5+t*.1),3.);b=.05;}
-   float e=f*1.3-.12-s;float al=smoothstep(0.,.012,e);if(f>.995)al=1.;float l=exp(-max(0.,e)/b),h=exp(min(0.,e)/(b*1.2))*(1.-al)*.55*smoothstep(0.,.1,f)*smoothstep(1.,.9,f);
-   c+=(c2+c3*.6)*l*.9*(1.-smoothstep(.9,1.,f));al=max(al,h);if(al<.004)discard;gl_FragColor=vec4(mix(c2*1.1,c,smoothstep(0.,.012,e)),al);
-   #include <colorspace_fragment>
-  }`})
+ // ---------- Passer d'une image à l'autre : la dernière image reste un instant, puis s'ouvre depuis le centre sur le nouveau lieu.
+ const film=new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,toneMapped:false,uniforms:{img:{value:null},k:{value:0},a:{value:1.6}},vertexShader:'varying vec2 q;void main(){q=uv;gl_Position=vec4(position.xy*2.,0.,1.);}',
+  fragmentShader:'varying vec2 q;uniform sampler2D img;uniform float k,a;void main(){vec2 p=q-.5;float r=length(p*vec2(a,1.))/length(vec2(a,1.)*.5),o=1.-smoothstep(0.,.55,k*1.6-r*.95);if(o<.004)discard;gl_FragColor=vec4(texture2D(img,.5+p/(1.+.14*k)).rgb,o);}'})
  const ecran=new T.Scene(),face=new T.Mesh(new T.PlaneGeometry(1,1),film),oeil=new T.OrthographicCamera(-1,1,1,-1,0,1);face.frustumCulled=false;ecran.add(face)
- let scene_=null,avant=0
+ let scene_=null,avant=0,cliche=null,derniere=null,voyage=null
  const calme=()=>opts.fx===false||opts.mouvement===false||matchMedia('(prefers-reduced-motion: reduce)').matches||!lumiere110.etat.pret
- function sonner(g,quoi){try{if(typeof sons99!=='undefined'&&sons99.passage)return sons99.passage(g,quoi)}catch(e){console.warn(e)}quoi==='entre'?note([196,392,262,330,165,147,440][g]||220,.6,.045,[392,784,523,660,330,294,880][g]||440):note([392,784,523,660,330,294,880][g]||440,.5,.04,[294,587,392,494,247,220,660][g]||330)}
- function teindre(i){let u=film.uniforms;u.genre.value=genre(i);palettes[i].forEach((k,n)=>u['c'+n].value.set(k))}
- const mer=['#0b3f63','#1c86b4','#7fe6ff','#ffffff']
- // Ferme l'écran, exécute l'action, puis rouvre. Sans effets, l'action part tout de suite.
- function fermer(i,action,o={}){
-  if(scene_&&!scene_.fait)return
-  if(calme()){fondu110();return action()}
-  teindre(i);if(o.mer)mer.forEach((k,n)=>film.uniforms['c'+n].value.set(k));keys={};target=null
-  let s=scene_={i,t:0,sens:0,duree:o.duree||.6,retard:o.retard||0,action,rec:o.rec,fait:false,images:0};sonner(film.uniforms.genre.value,'entre')
-  // Filet de sécurité : si l'image ne tourne pas, le passage se fait quand même.
-  s.secours=setTimeout(()=>agir(s),2600+1e3*s.retard);return s
+ function sonner(i,quoi){let g=genre(i);try{if(typeof sons99!=='undefined'&&sons99.passage)return sons99.passage(g,quoi)}catch(e){console.warn(e)}quoi==='entre'?note([196,392,262,330,165,147,440][g]||220,.6,.045,[392,784,523,660,330,294,880][g]||440):note([392,784,523,660,330,294,880][g]||440,.5,.04,[294,587,392,494,247,220,660][g]||330)}
+ // Garde l'image telle qu'elle est, avant de changer quoi que ce soit.
+ function photo(brut){
+  if(!derniere||scene_&&!scene_.images)return
+  R.getDrawingBufferSize(mesure);if(!cliche||cliche.image.width!==mesure.x||cliche.image.height!==mesure.y){cliche?.dispose();cliche=new T.FramebufferTexture(mesure.x,mesure.y);cliche.minFilter=cliche.magFilter=T.LinearFilter;film.uniforms.img.value=cliche}
+  let om=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;try{if(!brut)derniere();R.setRenderTarget(null);R.copyFramebufferToTexture(origine,cliche)}catch(e){console.warn(e)}R.shadowMap.autoUpdate=om
  }
- function agir(s){
-  if(s.fait)return;s.fait=true;clearTimeout(s.secours);if(s.rec)s.rec.traverse=false;keys={}
-  try{s.action?.()}catch(e){console.warn(e)}
-  if(scene_===s)lever(s.i,s)
- }
- function lever(i,s){scene_={i,t:0,sens:1,duree:.85,fait:true,images:0};film.uniforms.t.value=s?film.uniforms.t.value:0;sonner(film.uniforms.genre.value,'sort')}
- // Appelé quand on change déjà de lieu : l'écran part fermé et se rouvre.
- function ouvrir(i,o={}){if(calme())return fondu110();if(scene_&&!scene_.sens)return;teindre(i);if(o.mer)mer.forEach((k,n)=>film.uniforms['c'+n].value.set(k));lever(i)}
- // Traversée complète : le héros avance, la caméra plonge dans le voile.
- function traverser(rec,action){
-  if(scene_&&!scene_.fait)return
-  if(!rec||calme()||!first||!tp)return fermer(rec?rec.i:4,action)
-  rec.traverse=true;let s=fermer(rec.i,action,{rec,duree:.62,retard:.42});if(s){s.dep=eye.position.clone();rec.g.getWorldPosition(rec.p);let a=Math.atan2(rec.p.x-pos.x,rec.p.z-pos.z);hero.rotation.y=a}
- }
- const cible=new T.Vector3(),place=new T.Vector3(),mat=new T.Matrix4(),quat=new T.Quaternion(),haut=new T.Vector3(0,1,0),camera0=globalThis.camFilm110
- globalThis.camFilm110=()=>{
-  camera0?.();let s=scene_;if(!s?.rec||s.fait||room>=0)return
-  // Le héros n'avance qu'à l'image : sa vraie place est rendue juste après le dessin.
-  place.copy(hero.position);s.deplace=true;let av=Math.min(1.6,s.t*1.9);hero.position.x+=av*Math.sin(hero.rotation.y);hero.position.z+=av*Math.cos(hero.rotation.y);hero.updateMatrixWorld(true)
-  let u=clamp(s.t/(s.retard+s.duree),0,1),k=u*u*(3-2*u),g=s.rec.g,y=s.rec.i<4?1.85:s.rec.i===9?1.1:1.3
-  g.localToWorld(cible.set(0,y,-1.5));mat.lookAt(eye.position,cible,haut);quat.setFromRotationMatrix(mat);eye.quaternion.slerp(quat,Math.min(1,k*1.5))
-  g.localToWorld(cible.set(0,y,.75));eye.position.lerp(cible,k*.92);eye.fov+=16*k;lumiere110.trou.value[3]=0;if(eye.position.distanceTo(hero.position)<1.5)hero.visible=false
- }
- function dessiner(){
+ const mesure=new T.Vector2(),origine=new T.Vector2()
+ function lever(i,muet){if(!cliche)return;if(!(scene_&&!scene_.images)&&!muet)sonner(i,'sort');scene_={i,t:0,duree:.62,images:0}}
+ function fermer(i,action){if(calme()){fondu0();return action?.()}photo();lever(i);try{action?.()}catch(e){console.warn(e)}}
+ function ouvrir(i){if(calme())return fondu0();if(voyage?.actif)return;photo();lever(i)}
+ function traverser(rec,action,o){return typeof voyages136!=='undefined'&&!(scene_&&!scene_.images)?voyages136.partir(rec,action,o):fermer(rec?rec.i:4,action)}
+ // Les portes des maisons s'ouvrent avec la même image qui s'efface.
+ const fondu0=fondu110;fondu110=()=>{if(calme())return fondu0();if(voyage?.actif)return;photo();lever(4,true)}
+ function dessiner(rendu){
+  if(rendu)derniere=rendu
   let s=scene_,n=performance.now(),dt=Math.min(.05,(n-avant)/1000);avant=n;if(!s)return
-  let u=film.uniforms;u.a.value=innerWidth/innerHeight;u.t.value+=dt;s.images++
-  if(!s.sens){s.t+=dt;let k=clamp((s.t-s.retard)/s.duree,0,1);u.f.value=k*k*(3-2*k);u.sens.value=0
-   if(s.rec){stride(hero,dt,4);if(s.deplace){hero.position.copy(place);s.deplace=false}}
-   if(k>=1&&!s.lance){s.lance=true;setTimeout(()=>agir(s),0)}
-  }else{if(tenue)s.images=0;if(s.images>3)s.t+=dt;let k=clamp(s.t/s.duree,0,1);u.f.value=1-(1-Math.pow(1-k,2.2));u.sens.value=1;if(k>=1){scene_=null;return}}
-  if(u.f.value<=0)return
+  s.images++;if(tenue)s.images=1;if(s.images>2)s.t+=dt;let k=clamp(s.t/s.duree,0,1);film.uniforms.k.value=k*(.45+.55*k);film.uniforms.a.value=innerWidth/innerHeight;if(k>=1){scene_=null;return}
   let auto=R.autoClear,om=R.shadowMap.autoUpdate;R.autoClear=false;R.shadowMap.autoUpdate=false;R.setRenderTarget(null);R.render(ecran,oeil);R.autoClear=auto;R.shadowMap.autoUpdate=om
  }
  // Première visite d'un lieu : l'écran reste fermé, mais animé, le temps que la carte graphique prépare le décor.
@@ -435,9 +388,7 @@ const portails130=(()=>{
   if(pret){prets.add(racine);tenue=null;return false}
   return true
  }
- const rendre0=lumiere110.rendre;lumiere110.rendre=function(...a){if(!retenir(...a))rendre0.apply(this,a);dessiner()}
- // Pendant la fermeture, les commandes attendent.
- for(let e of ['keydown','pointerdown','click'])window.addEventListener(e,v=>{if(scene_&&!scene_.fait&&!/^F\d+$/.test(v.key||'')){v.stopImmediatePropagation();v.preventDefault()}},true)
+ const rendre0=lumiere110.rendre;lumiere110.rendre=function(...a){let r=()=>rendre0.apply(lumiere110,a);if(!retenir(...a)||voyage?.dedans)r();voyage?.apres();if(!voyage?.actif||!voyage.dedans)dessiner(r)}
  try{R.compile(ecran,oeil)}catch(e){console.warn(e)}
  // ---------- Mise en place
  const parPorte={}
@@ -447,16 +398,17 @@ const portails130=(()=>{
  for(let a of monde72.arches)parPorte['f'+a.i]=a.portail130=habiller(a.g,6+a.i,{fond:.02})
  {let g=items.find(q=>q.fn&&q.label==='Carrière des lucioles')?.obj;if(g)parPorte.mine=habiller(g,8,{z:1.46,fond:.01})}
  parPorte.tour=habiller(world,9,{x:tour106.entree.x,y:groundY(tour106.entree.x,tour106.entree.z-2.75)+.48,z:tour106.entree.z-2.75+1.7,fond:.01})
- const entrer=(q,rec)=>{if(!q||!rec)return;let f=q.fn;q.fn=()=>{if(room>=0||battle||flight18||!$('veil').hidden)return f();traverser(rec,f)}}
+ const entrer=(q,rec)=>{if(!q||!rec)return;let f=q.fn;q.fn=()=>{if(room>=0||battle||flight18||!$('veil').hidden)return f();traverser(rec,f,rec.i===9?{tard:true}:{})}}
  entrer(items[11],parPorte.s11);entrer(items[12],parPorte.s12)
  for(let a of monde72.arches)entrer(a.item,a.portail130)
  // La carrière ne se traverse pas comme un portail : on y descend en wagonnet (jeu/wagonnet.js).
  boucles99.push(vivre)
- return {habiller,petit,dessiner,retenir,get tenue(){return !!tenue},traverser,fermer,ouvrir,liste,parPorte,palettes,
-  sanctuaire(i,action){let r=parPorte[i];r&&room<0&&dist(pos.x,pos.z,r.p.x,r.p.z)<9?traverser(r,action):fermer(i,action)},
+ api={outils:{V,M,atelier,tube,champignon,embleme,arc,sur,contours,forme,palettes,galets,cristal,boite,fut,boule,petite,pointe,losange,chapeau,matiere,rondes,hz:h},apres:null,suivre(q){voyage=q},photo,lever,sonner,calme,habiller,petit,dessiner,retenir,get tenue(){return !!tenue},traverser,fermer,ouvrir,liste,parPorte,palettes,
+  sanctuaire(i,action){let r=parPorte[i];r&&room<0&&(r.g.getWorldPosition(r.p),dist(pos.x,pos.z,r.p.x,r.p.z)<9)?traverser(r,action):fermer(i,action)},
   // Lieu quitté ou rejoint, d'après le numéro de la pièce.
   lieu(n){ouvrir(n>=13?n-13:n===12?5:n===11&&monde72.porte?6+monde72.porte.i:4)},
   // En sortant, la caméra se place face au passage : dans l'autre sens, elle finirait derrière le voile et cacherait le héros.
-  devant(k){let r=parPorte[k];if(!r)return;r.g.getWorldPosition(r.p);let x=pos.x-r.p.x,z=pos.z-r.p.z;if(Math.hypot(x,z)<9)yaw=Math.atan2(x,z)},
-  film:film.uniforms,get scene(){return scene_},get actif(){return !!scene_}}
+  devant(k){let r=parPorte[k];if(!r)return;r.g.getWorldPosition(r.p);let x=pos.x-r.p.x,z=pos.z-r.p.z;if(Math.hypot(x,z)<9)yaw=Math.atan2(x,z);if(typeof voyages136!=='undefined')voyages136.sortir(r)},
+  get scene(){return scene_},get actif(){return !!scene_||!!voyage?.actif}}
+ return api
 })()

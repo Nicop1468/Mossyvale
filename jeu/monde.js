@@ -1812,7 +1812,7 @@ if(hit)return go(hit.x,hit.z,hit)
 if(p&&dist(pos.x,pos.z,p.x,p.z)<17)go(p.x,p.z);else if(near)near.fn()}
 
 
-let reflect89={x:NaN,z:NaN,yaw:NaN,pitch:NaN,first:null,zoom:0},mirrorTarget=Object.assign(new T.WebGLRenderTarget(512,320,{colorSpace:T.SRGBColorSpace}),{isXRRenderTarget:true}),mirrorVP=new T.Matrix4(),waterClock={value:0},reflectionOn={value:0},reflectionTime=-10,mirrorEye=eye.clone(),mirrorTop=cam.clone()
+let reflect89={x:NaN,z:NaN,yaw:NaN,pitch:NaN,first:null,zoom:0},mirrorTarget=Object.assign(new T.WebGLRenderTarget(512,320,{colorSpace:T.SRGBColorSpace,stencilBuffer:true}),{isXRRenderTarget:true}),mirrorVP=new T.Matrix4(),waterClock={value:0},reflectionOn={value:0},reflectionTime=-10,mirrorEye=eye.clone(),mirrorTop=cam.clone()
 const waterMat=new T.ShaderMaterial({uniforms:{mirrorVP:{value:mirrorVP},surface:{value:mirrorTarget.texture},waterClock,reflectionOn,boat50:{value:new T.Vector4()},big50:{value:0},mer110:{value:0},brightness:{value:1},ducks34:{value:[new T.Vector4(),new T.Vector4(),new T.Vector4()]},flow34:{value:0},gold34:{value:0},rain34:{value:0},fx34:{value:1}},vertexShader:`
 uniform mat4 mirrorVP;
 varying vec4 ref;
@@ -1968,7 +1968,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('musique99','M
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.30 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.31 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 // La capture est tirée au sort dans turn(), puis mise en scène par jeu/cocon.js.
 function capture(ok){cocon135.lancer(ok)}
@@ -3338,7 +3338,7 @@ function frame17(dt){
  let floor=r.camY,up=Math.max(0,p.y-floor)*.3,z=p.z,x=p.x*.76
  eye.position.set(x,floor+7.3+up,z+5.85)
  eye.lookAt(x,floor+.62+up,z-1.82)
- R.render(r.scene,eye);portails130.dessiner()
+ R.render(r.scene,eye);portails130.dessiner(()=>R.render(r.scene,eye))
 }
 
 
@@ -3730,7 +3730,7 @@ function action21(j){
 }
 function secret21(){
  let {i}=hall21,p=progress21(i)
- if(p.secret)return portails130.fermer(i,()=>change21(3),{duree:.45})
+ if(p.secret)return voyages136.pas(Math.PI/2,()=>change21(3))
  p.secret=true;note(125,.7,.08,304);save();sync21();msg('La paroi s’écarte… un passage secret !')
 }
 function treasure21(){
@@ -3744,7 +3744,7 @@ function clue21(){
 }
 function door21(){
  let {i,j}=hall21
- const vers=n=>portails130.fermer(i,()=>change21(n),{duree:.45})
+ const vers=n=>voyages136.pas(Math.PI,()=>change21(n))
  if(j==0)return vers(1)
  if(j==1)return solved21(i)&&!hall21.retry?vers(2):clue21()
  if(j==2)return ordeal(i)
@@ -3834,13 +3834,10 @@ function build21(i,j){
  for(let y of [.63,2.26])B(bars,gold,0,y,-4.22,3.2,.12,.16)
  O(bars,rock,0,1.49,-4.08,1.25,1.25,.31);glyph(bars,0,1.48,-3.87,.84,warm)
  batch(bars)
- let whirl=group(root,0,2.03,-4.19)
- hoop(whirl,glow,0,0,0,1.24,.058);hoop(whirl,gold,0,0,0,1.41,.039)
- for(let k=0;k<12;k++){let a=k*Math.PI/6;B(whirl,k%3?glow:warm,1.39*Math.sin(a),1.39*Math.cos(a),.04,.15,.15,.09).rotation.z=.785-a}
- glyph(p,0,2.03,-4.22,1.24)
+ let whirl=group(root,0,2.03,-4.19) // porte ouverte : la galerie de voyages.js se voit derrière
  for(let k=0;k<3;k++)for(let s of [-1,1])B(p,glow,s*.14,.028,3.86+.25*k,.08,.037,.39).rotation.y=-s*.94
  B(p,stone,0,.023,4.86,2.67,.08,.31)
- spot(0,4.31,j==0?'Sortir du sanctuaire':j==2?'Retour à l’épreuve':'Retour à l’entrée',()=>portails130.fermer(i,()=>j==0?leave():change21(j==2?1:0,true),{duree:.45}),1.21)
+ spot(0,4.31,j==0?'Sortir du sanctuaire':j==2?'Retour à l’épreuve':'Retour à l’entrée',()=>voyages136.pas(0,()=>j==0?leave():change21(j==2?1:0,true)),1.21)
  function base(g,r){disc(g,deep,0,.1,0,r,.2);disc(g,stone,0,.23,0,r*.91,.15);disc(g,gold,0,.31,0,r*.84,.054)}
  let door=spot(0,-3.47,'',door21,1.47,portal)
  let crack,mask
@@ -8778,7 +8775,7 @@ const monde72=(()=>{
    for(let b of ponts72)b.g.position.y=bal72(b.x,b.z)
    if(!battle&&!flight18&&!jy&&!sitting&&!ride&&$('veil').hidden)for(let a of arches){
     let d=dist(pos.x,pos.z,a.x,a.z+.58)
-    if(d<.46&&pos.z>a.z){entrer(a);break}
+    if(d<.46&&pos.z>a.z){a.item.fn();break}
    }
   }
  }
@@ -9235,7 +9232,11 @@ const ocean78=(()=>{
   show('','','mer78',true);$('map57').style.display='none';$('hud').hidden=true;$('toast').hidden=true;ui.hidden=false;reset()
  }
  function open(){
-  if(active||battle||room>=0||flight18||intro)return
+  if(active||battle||room>=0||flight18||intro||voyages136.actif)return
+  if(!sea)build();closeUI();stand();voyages136.embarquer(partir)
+ }
+ function partir(){
+  if(active||battle||room>=0)return
   if(!sea)build();sea.background.set('#4cb7c0')
   closeUI();stand();active=true;land=0;where='';stage=0;unlocked=0;terrain.visible=true;inside.visible=false;x=0;z=2.4;zoom78=1;display();portails130.ouvrir(2,{mer:true})
   
@@ -9388,7 +9389,7 @@ const ocean78=(()=>{
   let aspect=innerWidth/innerHeight,h=where?Math.max(5.8,4.1/aspect):sail?Math.max(12,7/aspect):Math.max(9.4,5.25/aspect),X=where?0:x,Z=where?0:z
   h*=zoom78;Object.assign(camera78,{left:-h*aspect,right:h*aspect,top:h,bottom:-h})
   camera78.position.set(X,25,Z+19);camera78.lookAt(X,.6,Z);camera78.updateProjectionMatrix()
-  if(!portails130.retenir(R,sea,camera78))R.render(sea,camera78);portails130.dessiner();return true
+  if(!portails130.retenir(R,sea,camera78))R.render(sea,camera78);portails130.dessiner(()=>R.render(sea,camera78));return true
  }
  return {open,frame,resume,duel,figer,dire:tell,get active(){return active},get etat(){return {recif:!!where&&land===4,voile:land<0}}}
 })()

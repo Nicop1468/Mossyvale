@@ -155,7 +155,7 @@ const lumiere110=(()=>{
  function preparer(R,p){
   R.getDrawingBufferSize(taille);let {x:w,y:h}=taille
   if(rt&&rt.width===w&&rt.height===h&&rt.palier===p)return
-  vider();rt=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,samples:p>1?4:2,depthTexture:new T.DepthTexture(w,h,T.UnsignedIntType)});rt.palier=p
+  vider();rt=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,samples:p>1?4:2,stencilBuffer:true,depthTexture:new T.DepthTexture(w,h,T.UnsignedInt248Type,undefined,undefined,undefined,undefined,undefined,undefined,T.DepthStencilFormat)});rt.palier=p
   // Même encodage que l'écran : les effets préparés servent aux deux.
   rt.isXRRenderTarget=true;rt.texture.colorSpace=T.SRGBColorSpace
   if(p>1)demi=[0,1,2,3].map(()=>cible(w>>1,h>>1,T.UnsignedByteType));for(let i=0,a=w>>1,b=h>>1;i<5&&Math.min(a,b)>8;i++,a>>=1,b>>=1)niveaux.push(cible(a,b,T.HalfFloatType))

@@ -76,6 +76,8 @@ async function jouer(origine){
    await attendre(k=>room===(k==='0'?13:11)&&!portails130.actif,k);await images();await page.evaluate(()=>{closeUI();leave()});await attendre(()=>room<0&&!portails130.actif)
    let apres=await page.evaluate(()=>[pos.x,pos.z]);if(Math.hypot(apres[0]-avant[0],apres[1]-avant[1])>1)throw Error('retour au mauvais endroit : '+avant+' puis '+apres)
   }
+  // La tour : le voyage dans l’escalier se termine par le premier combat.
+  await page.evaluate(()=>{tour106.debut();if(!voyages136.actif)throw Error('pas de voyage dans la tour')});await images();await attendre(()=>battle&&!portails130.actif);await page.evaluate(()=>finish('Tu prends la fuite.'));await attendre(()=>!battle);await page.evaluate(()=>closeUI());await libre()
   await page.evaluate(()=>ocean78.open());await images();await attendre(()=>ocean78.active&&!portails130.actif)
   await page.click('#exit78')
   await attendre(()=>!ocean78.active&&!portails130.actif)
