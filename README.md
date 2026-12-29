@@ -39,6 +39,7 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `jeu/langue.js` | Choix de la langue et traduction des textes à l’affichage |
 | `jeu/anglais.js` | Tous les textes anglais. **Tout nouveau texte français doit y être ajouté** |
 | `outils/textes.cjs` | Signale les textes sans version anglaise (`npm i acorn`, puis `node outils/textes.cjs`) |
+| `serveur/` | Copie des tables, fonctions et droits de la base en ligne (voir `serveur/LISEZMOI.md`) |
 | `outils/textes-techniques.txt` | Textes techniques, sans traduction, que `outils/textes.cjs` ignore |
 | `outils/syntaxe.cjs` | Signale les scripts cassés (`node outils/syntaxe.cjs`). Avec `textes.cjs`, bloque la publication en cas d’erreur |
 | `lib/` | Three.js et Supabase |
