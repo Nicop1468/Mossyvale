@@ -9,7 +9,7 @@ const decouverte110=(()=>{
  ],chap=()=>S.chap92||0
  const d=document.createElement('aside');d.id='nouveau110';d.hidden=true;d.setAttribute('role','status');document.body.append(d)
  let montre=null,duree=0,attente=45
- const libre=()=>S.name&&!intro&&!S.guide&&room<0&&!battle&&!cast&&!placing&&!flight18&&!rowing48&&!run17&&$('veil').hidden&&!document.body.classList.contains('taking39')&&($('fete92')?.hidden??true)
+ const libre=()=>S.name&&!globalThis.foyer140?.occupe&&!intro&&!S.guide&&room<0&&!battle&&!cast&&!placing&&!flight18&&!rowing48&&!run17&&$('veil').hidden&&!document.body.classList.contains('taking39')&&($('fete92')?.hidden??true)
  function vu(){if(!montre)return;(S.decouvert??={})[montre[0]]=1;montre=null;d.hidden=true;attente=75;save()}
  function ouvre(v){
   montre=v;duree=24
