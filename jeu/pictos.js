@@ -52,7 +52,7 @@ const pictos110=(()=>{
   let v=n.nodeValue;if(!v||!test.test(v))return
   let par=n.parentElement;if(!par||exclus.has(par.tagName)||par.closest('svg,.picto110,[contenteditable]'))return
   let f=document.createDocumentFragment(),i=0;motif.lastIndex=0
-  for(let m;(m=motif.exec(v));){if(m.index>i)f.append(v.slice(i,m.index));let s=document.createElement('span');s.className='picto110';s.innerHTML=svg(m[1])+'<i></i>';s.lastChild.textContent=m[0];f.append(s);i=m.index+m[0].length}
+  for(let m;(m=motif.exec(v));){if(m.index>i)f.append(v.slice(i,m.index));let s=document.createElement('span');s.className='picto110';s.innerHTML=svg(m[1])+'<picto-texte></picto-texte>';s.lastChild.textContent=m[0];f.append(s);i=m.index+m[0].length}
   if(i<v.length)f.append(v.slice(i));n.replaceWith(f)
  }
  function racine(n){if(n.nodeType===3)return texte(n);if(n.nodeType!==1||exclus.has(n.tagName)||n.closest('svg,.picto110'))return;let w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT),l=[];while(w.nextNode())if(test.test(w.currentNode.nodeValue))l.push(w.currentNode);l.forEach(texte)}

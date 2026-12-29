@@ -3369,5 +3369,20 @@ textes:{
 "Menu du jeu":"Game menu",
 "Espace créateur":"Creator area",
 "📊 Joueurs inscrits":"📊 Registered players",
-"Joueurs inscrits":"Registered players"
+"Joueurs inscrits":"Registered players",
+"Il n’y en a plus aujourd’hui. Reviens demain.":"There are none left today. Come back tomorrow.",
+", puis coupe une branche sur un arbre avec":", then cut a branch from a tree with",
+"Elles poussent au bord des chemins. Cueille-les avec":"They grow along the paths. Pick them with",
+"Sème, arrose et récolte au potager, à l’ouest du village.":"Sow, water and harvest in the vegetable patch, west of the village.",
+"Lance ta ligne depuis un ponton.":"Cast your line from a jetty.",
+"C’est mûr ! Ouvre le potager et récolte tes carottes.":"They’re ripe! Open the vegetable patch and harvest your carrots.",
+"Arrose tes semis, ils pousseront bien plus vite.":"Water your seedlings, they’ll grow much faster.",
+"Tes carottes poussent. Reste dans le coin, elles seront mûres dans quelques secondes.":"Your carrots are growing. Stick around, they’ll be ripe in a few seconds.",
+"Il te faut des graines. L’onglet Marché du potager en vend.":"You need seeds. The Market tab of the vegetable patch sells them.",
+"Sème encore des carottes pour en récolter trois.":"Sow more carrots so you can harvest three.",
+"Continue : sème, arrose et récolte encore quelques carottes.":"Keep going: sow, water and harvest a few more carrots.",
+"Tout est livré pour aujourd’hui. De nouvelles commandes arrivent demain matin.":"Everything is delivered for today. New orders arrive tomorrow morning.",
+"Tout y est ! Livre la commande à l’atelier.":"All set! Deliver the order at the workshop.",
+"Coupe une branche sur un arbre avec":"Cut a branch from a tree with",
+"En trouver":"Find some"
 }}
