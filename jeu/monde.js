@@ -1167,8 +1167,8 @@ O(a,'#ac4751',0,.409,.461,.113,.086,.051);O(a,'#fa8d88',0,.395,.486,.072,.036,.0
 if(g==2)for(let s of [-1,1])O(a,accent,s*.15,.54,-.587,.25,.13,.57).rotation.y=-s*.69
 else if(i==3||i==0||i==6||i==9)O(a,cream,0,.39,-.44,.394,.39,.341)
 }
-function outfit(a,c,q={}){
-if(q.sac!==0){B(a,'#79422e',0,.686,-.418,.52,.201,.057);B(a,gold,0,.61,-.459,.124,.13,.057)}
+function outfit(a,c,q={},sac=true){
+if(sac){B(a,'#79422e',0,.686,-.418,.52,.201,.057);B(a,gold,0,.61,-.459,.124,.13,.057)}
 C(a,'#ffd77c',0,.697,0,.565,.104,.503);O(a,red,.091,.66,.243,.149,.124,.094)
 for(let s of [-1,1]){B(a,wood,.21*s,.566,.162,.065,.356,.072).rotation.x=-.28
 O(a,white,.15*s+.01,1.03,.389,.023,.023,.021);O(a,q.cheveux&&q.cheveux!=='#b9b4ad'?q.cheveux:dark,.16*s,1.105,.368,.115,.03,.032).rotation.z=-s*.07;O(a,'#ffe7c9',.15*s-.021,1,.391,.02,.024,.016)
@@ -1292,10 +1292,10 @@ function coiffer91(a,c,hat,q){
 }
 const rond91=new T.TorusGeometry(.098,.016,6,16)
 function person(p,c,hat,nom){let root=group(p),a=group(root),q=typeof nom==='object'?nom:allures91[nom]||{},sac=!nom||nom.sac,paille=!q.coiffe||q.coiffe==='classique',peau=q.peau||'#ffca99',k=q.cheveux||dark
-outfit(a,c,q);for(let s of [-1,1]){O(a,white,s*.15-.012,1.03,.389,.036,.04,.024);O(a,cream,s*.174,.515,.249,.062,.062,.051);if(sac)B(a,wood,s*.232,.636,-.257,.065,.37,.09);if(sac)O(a,gold,s*.23,.68,-.31,.068,.07,.044)};if(paille&&!allures91[nom])O(a,gold,.36,1.462,.337,.084,.085,.064);K(a,c,0,.56,0,.76,.76,.57);if(q.ourlet!==0){let c2='#'+new T.Color(c).lerp(new T.Color(q.ourlet||'#fff3d6'),q.ourlet?1:.55).getHexString();C(a,c2,0,.215,0,.735,.05,.552);C(a,c2,0,.3,0,.655,.022,.492)}O(a,peau,0,1,0,.82,.79,.78);O(a,k,0,1.12,-.08,.88,.79,.78);if(sac)B(a,wood,0,.65,-.27,.52,.52,.26)
+outfit(a,c,q,!!sac);for(let s of [-1,1]){O(a,white,s*.15-.012,1.03,.389,.036,.04,.024);O(a,cream,s*.174,.515,.249,.062,.062,.051);if(sac)B(a,wood,s*.232,.636,-.257,.065,.37,.09);if(sac)O(a,gold,s*.23,.68,-.31,.068,.07,.044)};if(paille&&!allures91[nom])O(a,gold,.36,1.462,.337,.084,.085,.064);K(a,c,0,.56,0,.76,.76,.57);if(q.ourlet!==0){let c2='#'+new T.Color(c).lerp(new T.Color(q.ourlet||'#fff3d6'),q.ourlet?1:.55).getHexString();C(a,c2,0,.215,0,.735,.05,.552);C(a,c2,0,.3,0,.655,.022,.492)}O(a,peau,0,1,0,.82,.79,.78);O(a,k,0,1.12,-.08,.88,.79,.78);if(sac)B(a,wood,0,.65,-.27,.52,.52,.26)
 for(let s of [-1,1]){O(a,dark,s*.15,1,.36,.088,.134,.062);O(a,'#f18977',s*.23,.91,.31,.112,.064,.06);O(a,k,s*.32,1.15,.187,.21,.33,.23)}
 if(q.coiffe)coiffer91(a,c,hat,q);if(paille){C(a,hat,0,1.345,0,1.15,.071,1.11);O(a,hat,0,1.4,0,.84,.48,.82);C(a,c,0,1.422,0,.861,.101,.84);O(a,white,.36,1.45,.254,.19,.18,.18)}q.plus?.(a);lisser110(a);assembler110(a)
-rig35(a,true);let ribbon35=scarf35(a);let limbs=[]
+rig35(a,true);let ribbon35=scarf35(a,sac);let limbs=[]
 for(let s of [-1,1]){
 let arm=group(root,s*.311,.735,0),leg=group(root,s*.15,.35,0)
 O(arm,q.manches||c,0,-.087,0,.225,.245,.224);O(arm,q.gants||peau,0,-.241,.026,.186,.213,.197);C(arm,'#fff3d6',0,-.168,.006,.205,.052,.205)
@@ -4956,16 +4956,25 @@ function step35(root,dt,speed,cycle){
   leg.position.z=cycle?.13:s*v*.058;leg.rotation.z=cycle?0:-.055*f;arm.rotation.y=cycle?0:s*run*.15
  }
  if(m.ribbon35){
-  m.ribbon35.rotation.x=.14+w*.56+.145*Math.sin(tick*6+m.phase)
-  m.ribbon35.rotation.z=.2*Math.sin(tick*4.6)+v*.2
+  // Sur un sac, le pan part de sa face arrière : il s'en écarte ou s'y pose, sans jamais rentrer dedans.
+  const sac=m.ribbon35.userData.sac
+  m.ribbon35.rotation.x=Math.max(0,.14+w*(sac?.8:.56)+.145*Math.sin(tick*6+m.phase))
+  m.ribbon35.rotation.z=(.2*Math.sin(tick*4.6)+v*.2)*(sac?.4:1)
  }
  express35(m.a,tick,0,w)
 }
-function scarf35(a){
- let ribbon=group(a,-.21,.72,-.3)
- B(ribbon,'#e77043',0,-.17,-.108,.14,.4,.045).rotation.x=.54
- B(ribbon,cream,0,-.283,-.178,.145,.045,.051).rotation.x=.54
- O(a,'#ffb853',-.21,.72,-.31,.19,.16,.17)
+function scarf35(a,sac){
+ // Le nœud suit le pan. Avec un sac, il passe par-dessus et le pan pend derrière le rabat.
+ let ribbon=sac?group(a,-.18,.9,-.45):group(a,-.21,.72,-.3)
+ ribbon.userData.sac=!!sac
+ if(sac){
+  B(ribbon,'#e77043',0,-.2,-.026,.14,.4,.045)
+  B(ribbon,cream,0,-.333,-.026,.145,.045,.051)
+ }else{
+  B(ribbon,'#e77043',0,-.17,-.108,.14,.4,.045).rotation.x=.54
+  B(ribbon,cream,0,-.283,-.178,.145,.045,.051).rotation.x=.54
+ }
+ O(ribbon,'#ffb853',0,0,0,.19,.16,.17)
  return ribbon
 }
 const companion35=(()=>{
