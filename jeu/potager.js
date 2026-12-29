@@ -108,7 +108,7 @@ const potager133=(()=>{
    const rond=(u,v,r,f)=>{x.fillStyle=f;x.beginPath();x.arc(u,v,r,0,7);x.fill()},W=c.width,H=c.height,b=M*k
    x.fillStyle='#cfa36a';x.fillRect(b,b,W-2*b,H-2*b)
    // Bords effilochés, et deux seuils usés devant les portes.
-   for(let i=0;i<620;i++){let t=h(4),q=h(-.32,.2)*k,s=h(.06,.3)*k;rond(t<1?h(b,W-b):t<2?h(b,W-b):t<3?b-q:W-b+q,t<1?b-q:t<2?H-b+q:h(b,H-b),s,i%3?'#cfa36a':'#c4965e')}
+   for(let i=0;i<2600;i++){let t=h(4),q=(h(-.16,.14)+h(-.16,.14))*k,s=h(.02,.1)*k;rond(t<1?h(b,W-b):t<2?h(b,W-b):t<3?b-q:W-b+q,t<1?b-q:t<2?H-b+q:h(b,H-b),s,i%3?'#cfa36a':'#c4965e')}
    for(let [u,v] of [[(J.porteN-J.x+J.w+M)*k,b*.5],[W-b*.5,(J.porteE-J.z+J.h+M)*k]])for(let i=0;i<90;i++)rond(u+h(-.6,.6)*k,v+h(-.6,.6)*k,h(.08,.26)*k,i%2?'#cfa36a':'#d8b07a')
    for(let i=0;i<2600;i++)rond(h(b*.8,W-b*.8),h(b*.8,H-b*.8),h(.01,.09)*k,['#b9854f30','#ffe3a838','#a8743f2a','#e3bd8440'][i%4])
    x.lineCap='round';for(let i=0;i<2100;i++){let u=h(b*.7,W-b*.7),v=h(b*.7,H-b*.7),a=h(6.28),l=h(.05,.17)*k;x.strokeStyle=['#f3d58ab0','#e2b75e90','#fff0bc90','#a87a3f70'][i%4];x.lineWidth=h(1,2.4);x.beginPath();x.moveTo(u,v);x.lineTo(u+Math.cos(a)*l,v+Math.sin(a)*l);x.stroke()}
