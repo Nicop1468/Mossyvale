@@ -1,6 +1,6 @@
 // Décor fixe fusionné par matière : dix fois moins d'ordres d'affichage.
 const fusion110=(()=>{
- const T=THREE,vivants=new Set([leaf,'#76b941','#4ea352','#9ac743','#f59883','#539840','#72aa47','#80b54a','#adc849','#377858','#459562','#73b457','#ffdb83'].map(c=>mats[c]).filter(Boolean));for(let m of vivants)if(m!==mats['#ffdb83']){m.defines={...m.defines,FEUILLE110:''};m.needsUpdate=true}
+ const T=THREE,vivants=new Set([leaf,'#76b941','#4ea352','#9ac743','#f59883','#539840','#72aa47','#80b54a','#adc849','#377858','#459562','#73b457','#ffdb83'].map(c=>mats[c]).filter(Boolean));for(let m of vivants)if(m!==mats['#ffdb83']){m.defines={...m.defines,FEUILLE110:''};m.needsUpdate=true}else{m.defines={...m.defines,LAMPE110:''};m.needsUpdate=true}
  const bons=new Map(),mat4=new T.Matrix4(),nm=new T.Matrix3(),v=new T.Vector3(),c=new T.Color(),c2=new T.Color()
  const simple=m=>m?.isMeshStandardMaterial&&!Array.isArray(m)&&!m.map&&!m.transparent&&!m.userData.coat&&!m.userData.sol110&&!vivants.has(m)&&m.metalness===0&&m.emissive.getHex()===0&&!m.vertexColors&&m.colorWrite&&m.visible&&m.side===T.FrontSide&&!m.alphaTest&&m.opacity===1&&!m.flatShading
  const cle=m=>m.customProgramCacheKey().length+'§'+m.customProgramCacheKey()+'§'+m.roughness
@@ -82,7 +82,7 @@ const fusion110=(()=>{
    for(let i=0;i<S2;i++){let k=j=>(j%2?1:.76),y=j=>h1+(j%2?-.03:.06),a=at(i,r0,h0),b=at(i+1,r0,h0),c=at(i,r1*.62,h0+(h1-h0)*.55),d=at(i+1,r1*.62,h0+(h1-h0)*.55),x=at(i,r1*k(i),y(i)),z=at(i+1,r1*k(i+1),y(i+1));put(a,d,c);if(r0)put(a,b,d);put(c,d,x);put(d,z,x)}}
   let e=new T.BufferGeometry();e.setAttribute('position',new T.Float32BufferAttribute(P,3));e.setAttribute('normal',new T.Float32BufferAttribute(N,3));return e
  }
- const hsl={},rose=new T.Color('#f59883').getHex(),givre=new T.Color('#e4faff').getHex(),vegetal=c=>{c.getHSL(hsl);return hsl.h>.17&&hsl.h<.52&&hsl.s>.12&&hsl.l<.62||c.getHex()===rose}
+ const hsl={},rose=new T.Color('#f59883').getHex(),givre=new T.Color('#e4faff').getHex(),roux=new Set(['#b8662f','#7d4a33'].map(c=>new T.Color(c).getHex())),vegetal=c=>{c.getHSL(hsl);return hsl.h>.17&&hsl.h<.52&&hsl.s>.2&&hsl.l<.62||c.getHex()===rose||roux.has(c.getHex())}
  let modeles=null
  function feuillages(racine=world){
   let [T1,T3,T2]=modeles??=[touffe(),touffe(54,1.35),sapin()],faits=0,l=[]

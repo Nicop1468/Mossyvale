@@ -3,6 +3,7 @@ const camera110=(()=>{
  const T=THREE,{trou,trouB}=lumiere110,tete=new T.Vector3(),dir=new T.Vector3(),essai=new T.Vector3(),rayon=new T.Ray(),point=new T.Vector3(),axe=new T.Vector3(),vert=new T.Vector3(0,1,0)
  let serre=0,souris=-9,yaw0=0,pitch0=0,hausse=0,portee=4.4,cache=0,fenetre=0,calme=0,regard=new T.Vector2(),avant=performance.now(),dernier=0
  const auto=()=>opts.camAuto!==false
+ const collines=[[...coords[12],3.1,2.5],[quarry47.x,quarry47.z,3.1,2.4]]
  // Obstacles entre la tête et l'objectif : les gros murs repoussent la caméra, le reste s'ouvre.
  function parcours(o,d,l,gros){
   let libre=l;rayon.set(o,d);let x=o.x+d.x*l,z=o.z+d.z*l
@@ -11,6 +12,9 @@ const camera110=(()=>{
    if(rayon.intersectBox(b,point)){let k=point.distanceTo(o);if(k<libre){libre=k;if(!gros)return k}}}
   for(let f of world48.houses){let u=f.position.x-o.x,v=f.position.z-o.z;if(Math.hypot(u,v)>l+4.4)continue
    for(let k=.3;k<libre;k+=.2){let y=o.y+d.y*k-f.position.y;if(Math.abs(u-d.x*k)<2.78&&Math.abs(v-d.z*k)<2.32&&y<4.3-Math.abs(u-d.x*k)*.55){libre=k;break}}}
+  // Les deux collines rocheuses, l'entrée de la crypte et la carrière, sont pleines : l'objectif n'y entre pas.
+  if(gros)for(let [u,v,r,q] of collines){let X=o.x-u,Z=o.z-v;if(Math.hypot(X,Z)>l+r||(X/r)**2+(Z/q)**2<1)continue;let bas=groundY(u,v)
+   for(let k=.3;k<libre;k+=.15){let y=(o.y+d.y*k-bas)/3.9;if(((X+d.x*k)/r)**2+((Z+d.z*k)/q)**2+y*y<1){libre=k;break}}}
   return libre
  }
  function arbres(o,d,l){for(let t of world48.timber59){if(t.tree?.scale)continue;let u=t[0]-o.x,v=t[1]-o.z,q=d.x*d.x+d.z*d.z;if(q<.01)continue;let k=(u*d.x+v*d.z)/q;if(k<.5||k>l+.6)continue;let h=o.y+d.y*k,r=h>1.9?1.35:.5;if(h<5.6&&Math.hypot(u-d.x*k,v-d.z*k)<r)return true}return false}
