@@ -3438,5 +3438,18 @@ textes:{
 "C’est gratuit, et rien n’est à refaire.":"It’s free, and there’s nothing to redo.",
 "Créer un compte pour inviter un ami":"Create an account to invite a friend",
 "Créer un compte pour défier un ami":"Create an account to challenge a friend",
-"Le classement est réservé aux joueurs qui ont un compte.":"The leaderboard is for players with an account."
+"Le classement est réservé aux joueurs qui ont un compte.":"The leaderboard is for players with an account.",
+"Bats la championne de l’arène. Utilise Garde quand Soléo se concentre !":"Beat the arena champion. Use Guard when Soléo focuses!",
+"Observe # espèces différentes. Les rencontrer suffit, tu n’as pas besoin de les capturer.":"Observe # different species. Meeting them is enough, you don’t need to capture them.",
+"Nouvelle espèce observée : ¤ !":"New species observed: ¤!",
+"L’épreuve est derrière la porte du fond. Le grimoire livre un indice.":"The trial is behind the far door. The grimoire holds a clue.",
+"Insigne obtenu ! Reparle au gardien pour le capturer ou sortir.":"Badge earned! Talk to the guardian again to capture it or leave.",
+"Avance jusqu’au comptoir pour soigner ton équipe.":"Walk up to the counter to heal your team.",
+"Ton équipe est fatiguée. Passe d’abord au centre de soins, c’est gratuit.":"Your team is tired. Stop by the healing centre first, it’s free.",
+"Avance jusqu’au comptoir et défie la championne.":"Walk up to the counter and challenge the champion.",
+"Aucune espèce nouvelle dans les parages. D’autres sortent la nuit ou sous la pluie.":"No new species around here. Others come out at night or in the rain.",
+"La porte du gardien est ouverte. Va le défier.":"The guardian’s door is open. Go and challenge it.",
+"Le passage est ouvert. Entre, résous l’épreuve et bats le gardien.":"The way is open. Go in, solve the trial and beat the guardian.",
+"Rejoins son portail et saute de poteau en poteau pour ouvrir le passage.":"Go to its portal and jump from post to post to open the way.",
+"Observé":"Observed"
 }}
