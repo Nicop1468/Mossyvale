@@ -1878,7 +1878,7 @@ batch(loft);loft.children.forEach(m=>m.castShadow=false)
 function toggleView(){if(rowing48)return;pause76=performance.now()+170;
 if(!first){first=true;tp=true}else if(tp)tp=false;else{first=false;tp=true}target=null;grab=null;keys={}
 if(first){yaw=room<0?(Math.hypot(pos.x,pos.z)<2?-.72:Math.atan2(Math.sin(hero.rotation.y),-Math.cos(hero.rotation.y))):0;pitch=room<0?.035:-.09}
-$('view').textContent=viewLabel();msg(!first?'Vue du dessus':tp?'3e personne · clic-glissé pour tourner':touch24?'1re personne':'1re personne · la souris guide le regard, Tab rend le curseur')}
+$('view').textContent=viewLabel();msg(!first?'Vue du dessus':touch24?tp?'3e personne':'1re personne':tp?'3e personne · la souris guide le regard, Tab rend le curseur':'1re personne · la souris guide le regard, Tab rend le curseur')}
 function viewLabel(){return !first?'V · 3e personne':tp?'V · 1re personne':'V · Dessus'}
 const canvas=R.domElement
 canvas.onpointerdown=e=>{dragged=false;if(first&&!globalThis.regard120?.actif&&!battle&&$('veil').hidden){grab=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)}}
@@ -1895,7 +1895,7 @@ function caler110(){
 function camera(x,z){
 let fp=first&&!battle&&!placing&&!intro,open=fp&&room<0
 hero.visible=!battle&&(!fp||tp);dome.visible=clouds.visible=open;loft.visible=fp&&!open&&!hall21&&!antre98();if(hall21)mood21()
-$('aim').hidden=!fp||tp||!$('veil').hidden;canvas.style.cursor=globalThis.regard120?.curseur||(fp?'grab':'default')
+$('aim').hidden=!fp||tp&&!globalThis.regard120?.vise||!$('veil').hidden;canvas.style.cursor=globalThis.regard120?.curseur||(fp?'grab':'default')
 scene.fog=haze;if(!open)haze.density=0
 let warm34=open||room<0&&!intro?globalThis.dusk||0:0;sun.position.set(x-12+warm34*14,23-14*warm34,z+9+warm34*(lens34&&S.clock%1440<720?-27:9));if(room>=0&&!hall21&&(room<11||room>=17))sun.position.set(x-6,13,z+6.5);sun.target.position.set(x,0,z);caler110()
 if(!fp){if(battle){stage36.camera36();lumiere110.rendre(R,scene,cam,ambiance110());return}if(intro){let r=performance.now()/12500;cam.position.set(13*Math.sin(r),20+Math.cos(r)*2,26);cam.lookAt(-1.6,.64,0)}else{cam.position.set(x+4,26,z+31);cam.lookAt(x,0,z)}reflectWater(cam,x,z);if(lumiere110.etat.pret)lumiere110.rendre(R,scene,cam,ambiance110());return}let light=clamp((sun.intensity-.28)/1.86,0,1)
