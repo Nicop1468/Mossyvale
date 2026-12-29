@@ -149,3 +149,19 @@ button,input
 button,a[href],summary,select,input[type=range],input[type=checkbox],[role=button],#place,#time
 button,summary,[role=button]
 theme ¤ ¤ ¤
+cubic-bezier(.#,.#,.#)
+stroke="¤b#a#" stroke-width="#" stroke-linejoin="round" stroke-linecap="round"
+.scene# .ami#>div
+tabindex="-#"
+boutique# passe#f
+.pied# button
+.v¤>svg:last-child
+.v¤ .aigrette#
+don# d#
+cubic-bezier(.#,.#)
+scaleY(#)
+scaleY(-.#)
+.lot# span
+.s#caisse>svg:last-child
+.s#ombre>*
+saturate(#) brightness(#)

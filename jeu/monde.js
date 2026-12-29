@@ -10278,32 +10278,27 @@ function carnet96(){
  return '<div class="moment96">'+groupes96.map(([c,ids])=>{let [ici,txt]=quand96(c);return '<section class="'+(ici?'ici96':'')+'"><b>'+['','☀️ Créatures du jour','🌙 Créatures de la nuit',season()===3?'❄️ Créatures de la neige':'🌧️ Créatures de la pluie'][c]+'</b><small>'+(ici?'● ':'')+txt+'</small><div>'+ids.map(i=>'<span class="'+(S.seen[i]?'':'mystery39')+'" title="'+(S.seen[i]?names[i]+' · ':'Espèce à découvrir · ')+spots[i].split(' · ')[0]+'">'+portrait({i,rare:S.seen[i]===2},46)+'</span>').join('')+'</div></section>'}).join('')+'</div>'
 }
 function jour96(){
- let t=tresor96(),k=season(),j=day()%7,v=vedette96id,lieu=v>=0?spots[v].split(' · ')[0]:'',d=daily(),faits=goals.filter(([q])=>d.done[q]).length,cad=S.cadeau96
+ let t=tresor96(),k=season(),j=day()%7,v=vedette96id,lieu=v>=0?spots[v].split(' · ')[0]:'',d=daily(),faits=goals.filter(([q])=>d.done[q]).length
  let parures=saison96.map((p,i)=>t.n[i]>=BUT96?btn(embleme96(i)+'<span>'+p[1]+'</span>',()=>{S.parure96=S.parure96===i?null:i;habiller96();save();jour96()},'parure96 '+(S.parure96===i?'mise96':'')):'').join('')
  lieu94('Aujourd’hui dans la vallée',seasons[k].toUpperCase()+' · JOUR '+(j+1)+' SUR 7','',[
+  S.guide?null:['Cocon','Pass quotidien',pret96()?'Ton cadeau du jour t’attend !':'Cadeau reçu. Le prochain t’attend demain.',cadeau96,pret96()?'fort94':''],
   v>=0?[portrait({i:v,rare:S.promis96===v},46),'La vedette : '+(S.seen[v]?names[v]:'une espèce à découvrir'),S.promis96===v?'Elle t’attend dans sa robe brillante !':lieu+' · 5 fois plus de chances d’être brillante',()=>{closeUI();if(room>=0)leave();let w=walkers.find(w=>!w.npc&&w.i===v&&!(w.until>tick));w?go(w.x,w.z,w):msg('Elle revient dans un instant.')},'fort94']:null,
   [embleme96(k),'Trésors : '+saison96[k][0],Math.min(t.n[k],BUT96)+' / '+BUT96+' pour la parure · '+(PARJOUR96-t.pris.length?'encore '+(PARJOUR96-t.pris.length)+' à trouver aujourd’hui':'tous trouvés aujourd’hui'),()=>{closeUI();msg('Cherche les losanges colorés sur la minicarte.')}],
   ['menu3','Défis du jour',S.guide?'Après ta première journée':faits+' sur 3 terminés · 30 pièces chacun',()=>journal61(1)],
   j===0?['menu0','Marché du lundi','Il est ouvert aux Deux Rives',calendar,'fort94']:j===5?['Baie Lune',festivals[k],S.fete===day()?'Fête réussie !':'C’est aujourd’hui · 50 pièces à gagner',calendar,S.fete===day()?'':'fort94']:['menu4','Calendrier',j<5?festivals[k]+' dans '+(5-j)+' jour'+(5-j>1?'s':''):'Marché dans '+(7-j)+' jour',calendar],
   typeof tour106==='undefined'||S.guide?null:['Cristal','La tour de l’horizon','Record : étage '+(S.tour?.best||0)+' · nouveaux adversaires chaque semaine',tour106.aller],
-  typeof oeufs103==='undefined'||S.guide?null:[oeufs103.dessin(S.oeufs?.[0]||{i:0},36),'Nids du jour',oeufs103.reste().length?'À trouver : '+oeufs103.reste().map(v=>oeufs103.region103[v.r]).join(' et '):'Tous trouvés. De nouveaux œufs demain.',oeufs103.couveuse],
-  cad?.date===date96()?['Potion','Cadeau du jour','Déjà reçu. Le prochain t’attend demain.',cadeau96]:null
+  typeof oeufs103==='undefined'||S.guide?null:[oeufs103.dessin(S.oeufs?.[0]||{i:0},36),'Nids du jour',oeufs103.reste().length?'À trouver : '+oeufs103.reste().map(v=>oeufs103.region103[v.r]).join(' et '):'Tous trouvés. De nouveaux œufs demain.',oeufs103.couveuse]
  ],carnet96()+(parures?'<p class="dit90">Tes parures de chapeau</p><div class="parures96">'+parures+'</div>':''),['#b4527c','#2a8a94','#a8562a','#47719c'][k])
 }
 // Cadeau quotidien : une journée manquée ne fait rien perdre.
 const pret96=()=>!S.guide&&date96()>(S.cadeau96?.date||'')
-function cadeau96(){
- let n=(S.cadeau96?.n||0),libre=pret96(),pos7=libre?n%7:(n+6)%7
- show('','<div class="tete90 tete94" style="--fond:#b4527c"><div><small>CADEAU DU JOUR</small><h2>'+(libre?'Un cadeau pour toi !':'À demain !')+'</h2></div></div><p class="dit90">'+(libre?'Un cadeau par jour. Si tu manques une journée, ta place est gardée.':'Le prochain cadeau t’attend demain.')+'</p><div class="semaine96">'+cadeaux96.map(([o,p],i)=>'<div class="'+(i<pos7||!libre&&i===pos7?'fait96':libre&&i===pos7?'auj96':'')+'"><small>'+(i===6?'Le grand jour':'Jour '+(i+1))+'</small>'+(i===6?portrait({i:vedette96id<0?0:vedette96id,rare:true},50)+'<b>Rencontre brillante</b>':(Object.keys(o).map(k=>supply(k)).join('')||icones91.piece)+'<b>'+[...Object.entries(o).map(([k,v])=>'+'+v),...(p?['+'+p+(Object.keys(o).length?' pièces':'')]:[])].join(' · ')+'</b>')+'</div>').join('')+'</div><div class="bas94">'+(libre?btn('Ouvrir mon cadeau',ouvrir96,'green'):btn('Fermer',closeUI))+'</div>','boutique90 lieu94')
-}
-function ouvrir96(){
- if(!pret96())return closeUI()
+// Le chemin de la semaine et les ouvertures animées sont dans passe.js.
+function cadeau96(){passe124.ouvrir()}
+function donner96(){
  let n=S.cadeau96?.n||0,[o,p]=cadeaux96[n%7]
  S.cadeau96={date:date96(),n:n+1};S.money+=p;for(let [k,v] of Object.entries(o))S.bag[k]=(S.bag[k]||0)+v
- let grand=n%7===6&&vedette96id>=0
- if(grand){S.promis96=vedette96id;relance96()}
- save();barUpdate();closeUI()
- fete92('Cadeau du jour',grand?'Une rencontre brillante':'Bonne journée !',grand?'<div class="vedette92">'+portrait({i:vedette96id,rare:true},112)+'</div><em>Elle t’attend : '+spots[vedette96id].split(' · ')[0]+'</em>':'<div class="butin92">'+(p?icones91.piece+'<b>+'+p+'</b>':'')+Object.entries(o).map(([k,v])=>supply(k)+'<b>× '+v+'</b>').join('')+'</div>',4000)
+ if(n%7===6&&vedette96id>=0){S.promis96=vedette96id;relance96()}
+ save();barUpdate()
 }
 function relance96(){for(let w of walkers)if(!w.npc&&(w.i===vedette96id||w.i===S.promis96)&&!(w.until>tick))w.obj.visible=false}
 let dateVue96='',calme96=0,moment96=''
