@@ -992,6 +992,12 @@ textes:{
 "Coup de tête":"Headbutt",
 "Ruée":"Rush",
 "perce les défenses":"pierces defences",
+"soigne":"heals",
+"faible":"weak",
+"fort":"strong",
+"bouclier":"shield",
+"affaiblit":"weakens",
+"purifie":"cleanses",
 "+# si PV ≤ ½":"+# if HP ≤ ½",
 "+# PV":"+# HP",
 "altération sûre":"guaranteed ailment",
@@ -3354,5 +3360,8 @@ textes:{
 "De nouveaux boutons sont là : en bas à gauche, tes outils et tes objets. Au bout de la barre, Voyager.":"New buttons are here: your tools and items are at the bottom left. Travel is at the end of the bar.",
 "ouvre le menu.":"opens the menu.",
 "Les touches # à # ouvrent tes menus, la même touche les referme. # réunit vélo, planeur et montgolfière. Échap ouvre le menu du jeu : photo, vue, émotions, son et paramètres.":"Keys # to # open your menus, and the same key closes them. # brings together the bike, glider and hot-air balloon. Esc opens the game menu: photo, view, emotes, sound and settings.",
-"Menu du jeu":"Game menu"
+"Menu du jeu":"Game menu",
+"Espace créateur":"Creator area",
+"📊 Joueurs inscrits":"📊 Registered players",
+"Joueurs inscrits":"Registered players"
 }}

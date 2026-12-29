@@ -2099,7 +2099,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('sensitivity',
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.5 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.6 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -5882,7 +5882,7 @@ function profile39(){
  handlers=[]
  const a=S.team[0],found=Object.keys(S.seen).length
  const left=vignette39('<canvas id="portrait39" width="360" height="360"></canvas>')+'<h2 id="myName39"></h2><div class="eyebrow39">'+(S.champ?'Champion de la vallée':'Exploration de la vallée')+'</div><div class="note39">'+seasons[season()]+'　·　Jour '+(day()+1)+'　·　'+S.money+' pièces</div>'+meter('Faim',S.food,100,'hunger')+'<div class="actions39">'+btn('Mon sac',()=>bag(),'primary39')+btn('Mes quêtes',journal)+btn('Me changer',()=>garde99.ouvrir())+btn('Mon jardin',()=>yard43.open())+'</div>'
- const right='<div class="eyebrow39">Souvenirs de voyage</div><div class="counts39">'+[['Espèces',found+' / '+names.length],['Victoires',S.wins],['Captures',S.caught],['Pêches',S.fished],['Récoltes de carottes',S.grown],['Espèces rares',Object.values(S.seen).filter(x=>x===2).length]].map(([n,v])=>'<div><b>'+(v||0)+'</b><small>'+n+'</small></div>').join('')+'</div><div class="subtitle39">Compagnon de route</div>'+btn(portrait(a,55)+'<strong>'+title(a)+'</strong><small>Niv. '+a.l+'</small>',()=>team(),'row39')
+ const right='<div class="eyebrow39">Souvenirs de voyage</div><div class="counts39">'+[['Espèces',found+' / '+names.length],['Victoires',S.wins],['Captures',S.caught],['Pêches',S.fished],['Récoltes de carottes',S.grown],['Espèces rares',Object.values(S.seen).filter(x=>x===2).length]].map(([n,v])=>'<div><b>'+(v||0)+'</b><small>'+n+'</small></div>').join('')+'</div><div class="subtitle39">Compagnon de route</div>'+btn(portrait(a,55)+'<strong>'+title(a)+'</strong><small>Niv. '+a.l+'</small>',()=>team(),'row39')+(tableau110.createur?'<div class="subtitle39">Espace créateur</div>'+btn('<strong>📊 Joueurs inscrits</strong><small translate="no">'+(+tableau110.total)+'</small>',()=>tableau110.ouvrir(),'row39'):'')
  page39(3,'Mon profil',left,right,'Mossyvale')
  $('myName39').textContent=S.name
  draw39()
