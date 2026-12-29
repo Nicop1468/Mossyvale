@@ -7,7 +7,8 @@ const hist100=(()=>{
  const queue=(k,m)=>a=>{O(a,'#e2563f',0,1.2,-.5,.18,.18,.13);for(let n=0;n<5;n++)O(a,n%2?m:k,.03*n,1.13-n*.12,-.58-.05*Math.sin(n),.28-.03*n,.25,.25-.025*n)}
  const habits={
   sacha:['#39456f','#fff',{sac:0,peau:'#e2a274',cheveux:'#2f6f8a',meche:'#58a5bd',coiffe:'nu',pantalon:'#2a2f4a',bottes:'#7c3f35',manches:'#f3e4c3',plus(a){cape('#2f3a63','#e2563f')(a);queue('#2f6f8a','#58a5bd')(a)}}],
-  eglantine:['#f3ead4','#fff',{sac:0,peau:'#e2a274',cheveux:'#f1eef6',meche:'#ffffff',coiffe:'couronne',chignon:1,binocles:1,manches:'#d8688f',pantalon:'#8a5a6a',plus:cape('#c9577f',gold)}]
+  eglantine:['#f3ead4','#fff',{sac:0,peau:'#e2a274',cheveux:'#f1eef6',meche:'#ffffff',coiffe:'couronne',chignon:1,binocles:1,manches:'#d8688f',pantalon:'#8a5a6a',plus:cape('#c9577f',gold)}],
+  corentin:['#2c4a78','#fff',{sac:0,peau:'#d9935f',cheveux:'#d9d5cf',meche:'#f7f4ee',coiffe:'bonnet',barbe:1,manches:'#2c4a78',pantalon:'#4a4f66',bottes:'#2a3350',plus:cape('#e0a23a','#fff1c8')}]
  }
  const corps=(p,cle)=>cle==='moi'?garde99.batir(p):person(p,...habits[cle])
  // --- Portraits
@@ -47,13 +48,13 @@ const hist100=(()=>{
  }
  function carnet(){
   let n=[0,0,0,1,2,3,4][Math.min(6,etape())]??4;if(etape()===FIN)n=4
-  lieu94('Le carnet d’Églantine','L’HISTOIRE DES QUATRE SCEAUX',n?'Les pages que Sacha t’a montrées.':'Tu n’as encore lu aucune page de ce carnet. Continue l’histoire avec Sacha.',pages.slice(0,n).map((p,i)=>['menu3',p[0].split(' · ')[1],p[0].split(' · ')[0],()=>page(i)]),'<div class="bas94">'+(etape()===FIN?btn('Revoir la fin',()=>generique(true)):'')+btn('Fermer',closeUI)+'</div>','#4a5a96')
+  lieu94('Le carnet d’Églantine','L’HISTOIRE DES QUATRE SCEAUX',n?'Les pages que Sacha t’a montrées.':'Tu n’as encore lu aucune page de ce carnet. Continue l’histoire avec Sacha.',pages.slice(0,n).map((p,i)=>['menu3',p[0].split(' · ')[1],p[0].split(' · ')[0],()=>page(i)]).concat(typeof livre2!=='undefined'&&livre2.commence?[['menu3','La berceuse de la mer',livre2.vers+' vers sur 4',livre2.berceuse]]:[]),'<div class="bas94">'+(etape()===FIN?btn('Revoir la fin',()=>generique(true)):'')+(typeof livre2!=='undefined'&&livre2.fini?btn('Revoir la fin du livre 2',()=>livre2.generique(true)):'')+btn('Fermer',closeUI)+'</div>','#4a5a96')
  }
  // --- Scènes dialoguées : [qui, texte, humeur] ou {choix:[[réponse, réplique]]}
- const voix={sacha:['Sacha','Exploratrice','#aeb8e6'],moi:[null,'','#a9dcc8'],leo:['Léo','Lapidaire','#f6d58c'],eglantine:['Églantine','Dernière gardienne','#f4bccd'],mossy:['Mossy','Gardien endormi','#b9dc9a'],village:['','Au village','#f1dcae']}
+ const voix={sacha:['Sacha','Exploratrice','#aeb8e6'],moi:[null,'','#a9dcc8'],leo:['Léo','Lapidaire','#f6d58c'],eglantine:['Églantine','Dernière gardienne','#f4bccd'],mossy:['Mossy','Gardien endormi','#b9dc9a'],village:['','Au village','#f1dcae'],mina:['Mina','Cuisinière','#cdb4ea'],corentin:['Corentin','Gardien du phare','#f3d08e'],houle:['Houle','Gardienne de la mer','#8fc7dc']}
  let scene=null
  function jouer(lignes,fin){
-  if(room>=0||battle)return;stand();target=null;keys={}
+  if(room>=0||battle)return;stand();target=null;keys={};if(ocean78.active)ocean78.figer()
   scene={l:[...lignes],i:-1,fin};sons99.air('histoire')
   show('','<div class="buste93"></div><div class="dit93"><div class="tete93"><h2></h2><span></span></div><p class="mots93" aria-live="polite"></p><div class="choix93"></div></div>','parle93 scene100')
   suivant()
@@ -65,8 +66,8 @@ const hist100=(()=>{
   s.t=setInterval(()=>{if(scene!==s||$('veil').hidden)return clearInterval(s.t);s.n+=2;a.textContent=texte.slice(0,s.n);b.textContent=texte.slice(s.n);if(s.n>=texte.length){clearInterval(s.t);s.t=0}},28)
  }
  function parle(qui,texte,humeur=0){
-  let [nom,role,ton]=voix[qui],b=$('panel').querySelector('.buste93'),img=qui==='leo'?buste93(4):qui==='mossy'||qui==='village'?'':'<img alt="" src="'+photo(qui,humeur)+'">'
-  b.style.setProperty('--ton',ton);b.innerHTML=qui==='mossy'?'<div class="oeil100">'+mossy(4,true)+'</div>':img
+  let [nom,role,ton]=voix[qui],b=$('panel').querySelector('.buste93'),img=qui==='leo'?buste93(4):qui==='mina'?buste93(2):['mossy','houle','village'].includes(qui)?'':'<img alt="" src="'+photo(qui,humeur)+'">'
+  b.style.setProperty('--ton',ton);b.innerHTML=qui==='mossy'||qui==='houle'?'<div class="oeil100">'+(qui==='houle'?livre2.houle(livre2.vers,livre2.fini):mossy(4,true))+'</div>':img
   $('panel').querySelector('h2').textContent=nom??S.name;$('panel').querySelector('.tete93 span').textContent=role;ecrire(texte)
  }
  function boutons(l){let c=$('panel').querySelector('.choix93');c.innerHTML='';for(let [t,f,k] of l){let b=document.createElement('button');b.textContent=t;b.className=k||'';b.onclick=f;c.append(b)}}
@@ -76,7 +77,7 @@ const hist100=(()=>{
   let l=s.l[++s.i]
   if(!l){scene=null;closeUI();return s.fin?.()}
   note(l[0]==='sacha'?420:l[0]==='eglantine'?360:300,.05,.03)
-  if(l.choix){s.attend=true;return boutons(l.choix.map(([r,rep,h],i)=>[r,()=>{s.attend=false;s.l.splice(s.i+1,0,['sacha',rep,h]);suivant()},i?'':'green']))}
+  if(l.choix){s.attend=true;return boutons(l.choix.map(([r,rep,h],i)=>[r,()=>{dernier=r;s.attend=false;if(rep)s.l.splice(s.i+1,0,[l.a||'sacha',rep,h]);suivant()},i?'':'green']))}
   parle(...l);let ch=s.l[s.i+1]?.choix
   boutons([['Suite',suivant,'green'],...(ch?[]:[['Passer la scène',()=>{let k=s.l.findIndex((v,j)=>j>s.i&&v.choix);clearInterval(s.t);s.t=0;if(k<0)s.i=s.l.length;else s.i=k-1;suivant()}]])])
  }
@@ -135,7 +136,6 @@ const hist100=(()=>{
    ],()=>duel({i:12,ombre:true,e:{nom:'Cauchemar'},log:'Le cauchemar de Mossy se dresse devant toi !',suite:g=>{if(!g)return msg('Le rêve te repousse doucement vers la rive. Soigne ton équipe et réessaie.');gagne(epilogue)}}))}}
  ]
  let dernier=''
- document.addEventListener('click',e=>{if(e.target.closest?.('.scene100 .choix93 button'))dernier=e.target.textContent},true)
  function epilogue(){
   jouer([
    ['mossy','… Oh. Il fait doux, maintenant.'],['mossy','Quatre petites lumières. Et tant de petits pas sur mon dos. C’étaient vous ?'],['moi','C’était nous. On s’excuse pour les pioches.',1],
@@ -143,7 +143,7 @@ const hist100=(()=>{
    ['eglantine','Eh bien. Tu as grandi, ma petite Sacha.',1],['sacha','… Mamie ?'],['sacha','Mamie ! Tu… Dix ans ! J’ai cherché partout ! J’ai battu un gardien TROIS FOIS !',1],
    ['eglantine','Je sais. Je t’entendais râler jusque dans le rêve.',1],['eglantine','Et toi… Tu n’as pas forcé les sceaux. Tu as pris soin de ceux qui t’accompagnent, et les lumières t’ont suivi. C’est cela, être gardien.',1],
    ['eglantine','Mon manteau est un peu usé, mais il devrait t’aller. La vallée est entre de bonnes mains.',1]
-  ],()=>{S.money+=500;S.bag.Cristal+=10;S.histoire100=FIN;save();barUpdate();placer();generique()})
+  ],()=>{S.money+=500;S.bag.Cristal+=10;S.histoire100=FIN;save();S.fin100=day();save();barUpdate();placer();generique()})
  }
  function generique(revoir=false){
   show('','<div class="page100 fin100">'+mossy(4,true)+'<div><small>FIN DU PREMIER LIVRE</small><h2>Le rêve de la vallée</h2><p>Cette nuit-là, Mossy ouvrit un œil, sourit, et se rendormit. Au matin, chaque fleur de la vallée était ouverte.</p><p>Avec <b id="heros100"></b>, '+title(S.team[0])+', Sacha, Étincelle et Églantine.</p>'+(revoir?'':'<div class="butin92">'+icones91.piece+'<b>+500</b>'+supply('Cristal')+'<b>× 10</b></div>')+'<p>La tenue de Gardien de la vallée t’attend dans ta garde-robe. Sacha te propose un duel chaque jour, près de la fontaine.</p><div class="bas94">'+btn('Retourner dans la vallée',()=>{closeUI();S.sky=0;fete92('Merci d’avoir joué','Gardien de la vallée','<em>L’aventure continue !</em>',4200)},'green')+'</div></div></div>','boutique90 livre100')
@@ -159,11 +159,15 @@ const hist100=(()=>{
   presents.push({cle,m,q,x,z,p})
  }
  function placer(){
-  let e=etape(),r=recit[e],k=e===FIN?'fin':r?.quand()?e:'';if(k===pose)return;pose=k
+  let e=etape(),r=recit[e],l2=e===FIN&&typeof livre2!=='undefined'?livre2:null,k=e===FIN?'fin'+(l2?l2.pose():''):r?.quand()?e:'';if(k===pose)return;pose=k
   for(let v of presents){let i=items.indexOf(v.q);if(i>=0)items.splice(i,1);if(near===v.q)near=null}
   presents=[];for(let o of [...troupe.children]){o.traverse(m=>{if(m.isInstancedMesh)m.dispose()});troupe.remove(o)}
   if(k==='')return
-  if(k==='fin'){ajoute('sacha',5.6,2.4,'Parler à Sacha',bavarder,true);ajoute('eglantine',.6,2.8,'Parler à Églantine',conseil);return}
+  if(e===FIN){
+   let q=l2?.scene(),la=(cle,x,z,label,fn,ami)=>q?.cle===cle?ajoute(cle,...q.ou,label,q.joue,ami):ajoute(cle,x,z,label,fn,ami)
+   la('sacha',5.6,2.4,'Parler à Sacha',bavarder,true);la('eglantine',.6,2.8,'Parler à Églantine',conseil)
+   if(l2?.fini)ajoute('corentin',3,5.2,'Parler à Corentin',l2.phareAuRepos);return
+  }
   let [x,z]=typeof r.ou==='function'?r.ou():r.ou;ajoute('sacha',x,z,'Parler à Sacha',()=>{let r=recit[etape()];if(r)S.gagne100===etape()&&r.suite?r.suite():r.joue()},true)
  }
  function bavarder(){
@@ -172,7 +176,7 @@ const hist100=(()=>{
    if(fait||dernier!=='Un duel !')return
    duel({i:19,e:{nom:'Étincelle',evo:true},log:'Duel du jour contre Sacha !',suite:g=>{S.duel100=day();if(g){S.money+=40;S.bag.Cocon+=2;msg('Duel gagné · +40 pièces et 2 cocons')}else msg('Sacha : « Revanche demain ! »');save();barUpdate()}})})
  }
- function conseil(){jouer([['eglantine',['Les créatures sentent quand on les aime. Une caresse vaut dix potions.','Quand il pleut, écoute bien : c’est Mossy qui rêve de la mer.','Dix ans sans tarte aux baies. Dix ans ! Mina m’en doit au moins vingt.','Les îles du ciel ? Des bulles de ses rêves, qui ont oublié d’éclater.'][day()%4],1]])}
+ function conseil(){if(typeof livre2!=='undefined'&&livre2.chantDuSoir())return;jouer([['eglantine',['Les créatures sentent quand on les aime. Une caresse vaut dix potions.','Quand il pleut, écoute bien : c’est Mossy qui rêve de la mer.','Dix ans sans tarte aux baies. Dix ans ! Mina m’en doit au moins vingt.','Les îles du ciel ? Des bulles de ses rêves, qui ont oublié d’éclater.'][day()%4],1]])}
  setInterval(()=>{if(S.name&&!intro&&!battle)placer()},900)
  // --- Les quatre pierres au-dessus de la fontaine
  const ronde=group(world,3.04,0,.2),eteint=new T.MeshStandardMaterial({color:'#8b8f99',roughness:.85})
@@ -184,8 +188,8 @@ const hist100=(()=>{
   for(let v of presents){let d=dist(pos.x,pos.z,v.x,v.z);if(d>30)continue;stride(v.m,dt,0);express35(v.m.userData.a,tick,d<3?1:0);if(d<6)turnTo(v.m,pos.x-v.x,pos.z-v.z,dt);if(v.p){express35(v.p,tick+2,0);if(d<6)turnTo(v.p,pos.x-v.x,pos.z-v.z,dt)}}
  })
  function but(){
-  let e=etape(),r=recit[e];if(S.guide||e===FIN||!r||!r.quand()||!presents.length)return null
+  let e=etape(),r=recit[e];if(e===FIN&&!S.guide&&typeof livre2!=='undefined')return livre2.but(presents);if(S.guide||e===FIN||!r||!r.quand()||!presents.length)return null
   return {petit:'L’HISTOIRE · '+(e+1)+' / '+recit.length,titre:r.titre,texte:e===6&&nuit()?'La nuit est là. Rejoins Sacha à la fontaine.':r.texte,v:0,t:0,bouton:'M’y emmener',action:()=>{if(room>=0)leave();let q=presents[0]?.q;if(q)go(q.x,q.z,q)}}
  }
- return {but,cible:()=>but()&&presents[0],carnet,page,jouer,suivant,recit,placer,generique,epilogue,get scene(){return scene},get presents(){return presents}}
+ return {but,cible:()=>but()&&(etape()===FIN?livre2.cible(presents):presents[0]),corps,mossy,duel,get dernier(){return dernier},carnet,page,jouer,suivant,recit,placer,generique,epilogue,get scene(){return scene},get presents(){return presents}}
 })()
