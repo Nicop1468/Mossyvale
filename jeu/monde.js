@@ -1370,7 +1370,8 @@ tiles51(i,r,c,s)
 let u=s*1.54;B(a,wood,u,1.48,1.96,1.12,1.26,.14);B(a,'#ffdb83',u,1.49,2.043,.92,1.061,.05)
 B(a,wood,u,1.49,2.1,.07,1.14,.07);B(a,wood,u,1.49,2.1,1,.07,.07);B(a,wood,u,.84,2.128,1.27,.23,.35);
 }
-for(let j=0;j<17;j++)B(a,cream,0,2.65+j*.094,0,4.89-j*.29,.115,3.8)
+// La première planche du pignon part du haut du mur : à fleur l'un de l'autre, ils clignoteraient.
+for(let j=0;j<17;j++)B(a,cream,0,j?2.65+j*.094:2.674,0,4.89-j*.29,j?.115:.068,3.8)
 B(a,wood,0,2.55,1.951,5,.159,.14);B(a,wood,0,1,1.98,1.34,2.04,.21);B(a,'#3f2a2a',0,.94,2.087,1.09,1.87,.01)
 let hinge=a.userData.porte83=new T.Group();hinge.position.set(-.54,0,2.14)
 B(hinge,c,.54,.94,0,1.08,1.87,.096);O(hinge,gold,.89,.88,.094,.15,.15,.14)
@@ -1378,7 +1379,7 @@ for(let j of [.21,1.64])B(hinge,wood,.21,j,.056,.39,.066,.034)
 batch(hinge)
 C(a,wood,0,3.22,1.969,.86,.18,.86).rotation.x=1.571;C(a,'#ffde82',0,3.22,2.07,.63,.1,.63).rotation.x=1.571
 if(i==1){B(a,red,0,3.23,2.19,.18,.61,.09);B(a,red,0,3.23,2.19,.61,.18,.09)}
-if(i==2||i==3)for(let j=-4;j<=4;j++)B(a,j%2?white:c,j*.53,2.45,2.36,.54,.15,1.2).rotation.x=.29
+if(i==2||i==3)for(let j=-4;j<=4;j++)B(a,j%2?white:c,j*.53,2.45,2.36,.53,.15,1.2).rotation.x=.29
 if(![4,5,6,7,8].includes(i)){B(a,'#ad6245',1.64,3.99,-1,.62,1.77,.69);B(a,wood,1.64,4.89,-1,.8,.2,.85)}B(a,'#dab589',0,.08,2.35,1.68,.16,.74)
 }
 let ground=document.createElement('canvas');ground.width=ground.height=2048;let ctx=ground.getContext('2d');ctx.scale(32,32);ctx.translate(32,32);ctx.fillStyle='#92ca61';ctx.fillRect(-32,-32,64,64)
@@ -1968,7 +1969,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('musique99','M
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.31 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.32 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 // La capture est tirée au sort dans turn(), puis mise en scène par jeu/cocon.js.
 function capture(ok){cocon135.lancer(ok)}
@@ -2350,11 +2351,9 @@ function antre90(a,i,q=null){
   C(f,'#6e463c',0,.08,-1.35,3.7,.1,3);C(f,gold,0,.1,-1.35,3.45,.1,2.78);C(f,'#7c4a41',0,.12,-1.35,3.25,.1,2.6)
   for(let n=0;n<10;n++){let t=n*PI/5;O(f,vif,1.4*Math.cos(t),.18,-1.35+1.1*Math.sin(t),.19,.05,.19)}
   // Torches.
-  let feu=lueur90('#ff8a2a',1.6),coeur=lueur90('#ffe27a',1.7)
   for(let [x,z] of [[-2.15,-3.3],[2.15,-3.3],[-4.85,-1.2],[4.85,-1.2],[-4.8,2.4],[4.8,2.4]]){
    C(f,dark,x,.62,z,.11,1.24,.11);C(f,'#5e6670',x,1.3,z,.36,.18,.36);C(f,dark,x,.05,z,.42,.1,.42)
-   let g=group(a,x,1.55,z);K(g,feu,0,.06,0,.29,.5,.29);K(g,coeur,0,0,0,.17,.32,.17);g.traverse(o=>o.castShadow=false)
-   let p=h()*9;vie90[cle].push(t=>{g.scale.set(1+.1*Math.sin(t*11+p),1+.2*Math.sin(t*8.3+p),1);g.rotation.z=.1*Math.sin(t*5+p)})
+   h();flammes141.creer(a,x,1.37,z,.72)
   }
   // Vie oubliée : jarres, champignons, coffre, tentures.
   for(let [x,z,t] of [[-4.6,3.5,.62],[-4.05,3.75,.45],[4.55,3.6,.55]]){O(f,'#b8683f',x,t*.5,z,t,t,t);C(f,'#d6895a',x,t*.98,z,t*.55,.1,t*.55);C(f,gold,x,t*.52,z,t*1.02,.06,t*1.02)}
@@ -2845,20 +2844,39 @@ tuile:`float u=(vW.x+vW.z)*3.4,row=floor(vW.y*5.5+.35*abs(sin(u*3.14159)));float
 brique:`float row=floor(vW.y*6.);vec2 q=vec2((vW.x+vW.z)*2.6+mod(row,2.)*.5,vW.y*6.);float m=max(step(.92,fract(q.x)),step(.86,fract(q.y)));float t=mix(.82+.3*h21(floor(q))+.1*vn(q*9.),1.35,m);`,
 pierre:`vec2 q=vec2(vW.x+vW.z,vW.y)*2.2;float t=.72+.34*vn(q)+.2*vn(q*5.)-.25*(1.-smoothstep(0.,.05,abs(vn(q*2.3)-.5)));`,
 mur:`vec2 q=vec2(vW.x+vW.z,vW.y);float t=.88+.12*vn(q*7.)+.08*vn(q*31.)+.05*h21(floor(q*60.))-.1*smoothstep(.7,0.,vW.y)*vn(q*5.);`,
-feuille:`vec2 q=vec2(vW.x+vW.y*.6,vW.z-vW.y)*7.;float l=vn(q),m=vn(q*2.7+9.);float t=.8+.24*l+.16*smoothstep(.55,.75,m);`,
+// Vraies petites feuilles peintes, posées bien à plat sur chaque face : ni traînées, ni flou.
+feuille:`vec3 X=dFdx(vW),Y=dFdy(vW),n=abs(cross(X,Y));vec2 q,a,b;if(n.y>max(n.x,n.z)){q=vW.xz;a=X.xz;b=Y.xz;}else if(n.x>n.z){q=vW.zy;a=X.zy;b=Y.zy;}else{q=vW.xy;a=X.xy;b=Y.xy;}
+ vec2 f=textureGrad(feuilles141,q*.56,a*.56,b*.56).rg;float t=.3+1.46*f.r;diffuseColor.rgb*=mix(vec3(.93,1.03,.94),vec3(1.09,.98,.88),f.g);`,
 grain:`vec2 q=vW.xz+vW.y*.7;float blade=vn(vec2(q.x*38.+vn(q*4.)*5.,q.y*9.));float t=.8+.17*vn(q*1.3)+.1*vn(q*17.)+.14*blade;`}
-const woods=[wood,dark,'#bd7341','#d18b52','#a85b32','#db924f','#cb874a','#ca8342','#d39450'],greens=[leaf,'#76b941','#4ea352','#9ac743','#539840','#377858','#459562','#73b457'],walls=[cream,white,'#f7e4c4','#f1d8b5','#efd5a8','#fff1c8','#f4f6df','#f2bf75','#ffd7b1','#fde9c1','#cae2db','#e5bfa6','#fcdeb0','#afe8d6','#bad6cd'],roofs9=[red,'#359f99',gold,'#d86871','#768bcc',blue,'#995686','#a8e1cd','#7f99a5']
+const woods=[wood,dark,'#bd7341','#d18b52','#a85b32','#db924f','#cb874a','#ca8342','#d39450'],greens=[leaf,'#76b941','#4ea352','#9ac743','#f59883','#72aa47','#80b54a','#adc849','#539840','#377858','#459562','#73b457','#b8662f','#7d4a33'],walls=[cream,white,'#f7e4c4','#f1d8b5','#efd5a8','#fff1c8','#f4f6df','#f2bf75','#ffd7b1','#fde9c1','#cae2db','#e5bfa6','#fcdeb0','#afe8d6','#bad6cd'],roofs9=[red,'#359f99',gold,'#d86871','#768bcc',blue,'#995686','#a8e1cd','#7f99a5']
+// Feuilles peintes les unes sur les autres : clarté (R) et teinte (V), en motif qui se répète.
+const feuilles141={value:(()=>{
+ const N=512,c=document.createElement('canvas');c.width=c.height=N;let x=c.getContext('2d'),s=1409,r=(a,b)=>{s=s*48271%2147483647;return a+(b-a)*s/2147483647}
+ x.fillStyle='rgb(58,128,0)';x.fillRect(0,0,N,N)
+ for(let i=0,n=760;i<n;i++){
+  let u=r(0,N),v=r(0,N),l=r(38,62),e=l*r(.24,.32),a=r(0,6.283),k=78+92*i/n+r(-20,20),h=Math.round(r(40,215)),ton=(d,o=1)=>'rgba('+Math.round(k+d)+','+h+',0,'+o+')'
+  for(let p of [-N,0,N])for(let q of [-N,0,N]){
+   if(u+p<-70||u+p>N+70||v+q<-70||v+q>N+70)continue
+   x.save();x.translate(u+p,v+q);x.rotate(a)
+   let trace=()=>{x.beginPath();x.moveTo(-l/2,0);x.quadraticCurveTo(-l*.1,-e*1.35,l/2,0);x.quadraticCurveTo(-l*.1,e*1.35,-l/2,0)}
+   x.save();x.translate(2.5*Math.cos(a-1.2),-2.5*Math.sin(a-1.2));trace();x.fillStyle='rgba(36,110,0,.5)';x.fill();x.restore()
+   let g=x.createLinearGradient(-l/2,0,l/2,0);g.addColorStop(0,ton(-26));g.addColorStop(1,ton(38));trace();x.fillStyle=g;x.fill()
+   x.beginPath();x.moveTo(-l/2,0);x.quadraticCurveTo(-l*.1,e*1.35,l/2,0);x.closePath();x.fillStyle=ton(-34,.45);x.fill()
+   x.beginPath();x.moveTo(-l*.46,0);x.lineTo(l*.42,0);x.strokeStyle=ton(48,.8);x.lineWidth=1.5;x.stroke();x.restore()
+  }}
+ let t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;return t})()}
 const textured=new Set()
 const texturize=root=>root.traverse(o=>{let m=o.material;if(!m?.isMeshStandardMaterial||m.transparent||textured.has(m))return;textured.add(m)
 let c='#'+m.color.getHexString(),is=l=>l.some(v=>new T.Color(v).getHexString()==c.slice(1)),kind=is(woods)?'bois':is(roofs9)?'tuile':is(['#cc6644','#ac7752'])?'brique':is(['#768889','#97a49c'])?'pierre':is(walls)?'mur':is(greens)?'feuille':'grain',before=m.onBeforeCompile,key=m.customProgramCacheKey()
 m.onBeforeCompile=(sh,r)=>{before.call(m,sh,r);if(sh.fragmentShader.includes('float h21('))return
+if(kind==='feuille')sh.uniforms.feuilles141=feuilles141
 sh.vertexShader='varying vec3 vW;\n'+sh.vertexShader.replace('#include <fog_vertex>',`#include <fog_vertex>
-vec4 wp=vec4(transformed,1.);
+vec4 wp=vec4(${kind==='feuille'?'position':'transformed'},1.);
 #ifdef USE_INSTANCING
 wp=instanceMatrix*wp;
 #endif
 vW=(modelMatrix*wp).xyz;`)
-sh.fragmentShader=noiseGLSL+'\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{'+patterns[kind]+'diffuseColor.rgb*=t;}')}
+sh.fragmentShader=(kind==='feuille'?'uniform sampler2D feuilles141;\n':'')+noiseGLSL+'\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{'+patterns[kind]+'diffuseColor.rgb*=t;}')}
 m.customProgramCacheKey=()=>key+kind;m.needsUpdate=true})
 texturize(world)
 // 0.9 : effets de combat
@@ -2908,7 +2926,7 @@ const sparrows=Array.from({length:12},(_,i)=>{let [x,z]=spot(.4);return {m:makeB
 const birds=Array.from({length:9},()=>makeBird(2))
 function alive(now){requestAnimationFrame(alive);let t=now/1000
 bump()
-if(room>=0&&!hall21){dressRoom(room);let g=sides.get(rooms[room]);if(g)g.visible=first;indoor.traverse(o=>{let u=o.userData;if(u.fish){let v=t*.7+u.fish*2;o.position.x=Math.sin(v)*.45;o.rotation.y=Math.cos(v)>0?0:Math.PI}else if(u.flame)o.scale.y=(u.flame==1?.62:.4)*(1+.18*Math.sin(t*11+u.flame*2))});if(room==0&&floorMesh?.parent!==rooms[0])decorate()}
+if(room>=0&&!hall21){dressRoom(room);let g=sides.get(rooms[room]);if(g)g.visible=first;indoor.traverse(o=>{let u=o.userData;if(u.fish){let v=t*.7+u.fish*2;o.position.x=Math.sin(v)*.45;o.rotation.y=Math.cos(v)>0?0:Math.PI}});if(room==0&&floorMesh?.parent!==rooms[0])decorate()}
 tails.forEach((v,i)=>v.rotation.z=Math.sin(t*3+i*2)*.45)
 let roots=animals.map(m=>m.h)
 roots.forEach((r,i)=>{let eyes=r.userData.eyes;if(!eyes){eyes=r.userData.eyes=[];r.traverse(o=>{let c=o.material?.color?.getHexString();if(o.isMesh&&o.scale.x<.11&&o.scale.y<.16&&o.scale.y>.11&&['553636','382538'].includes(c))eyes.push([o,o.scale.y])})}
@@ -2930,7 +2948,7 @@ if(id==4){o(t,0,.17,0,1,.34,.9);o(cream,0,.33,0,.16,.08,.16)}
 if(id==6){legs(.6,.95,.25);b(wood,0,.33,0,1.4,.22,2.1);b(white,0,.52,0,1.3,.18,2);b(t,0,.64,.3,1.36,.12,1.42);b(cream,0,.71,-.36,1.37,.06,.2);o(cream,0,.7,-.7,.95,.24,.5);b(wood,0,.78,-1.06,1.46,1,.14);o(wood,0,1.28,-1.06,1.46,.3,.14)}
 if(id==7){b(wood,0,1,-.2,1.5,2,.12);for(let s of [-1,1])b(wood,s*.72,1,0,.1,2,.48);for(let r=0;r<4;r++){b('#d39450',0,.08+r*.62,0,1.5,.09,.5);if(r<3)for(let k=0;k<8;k++)b(tints[(k+r*3)%7],-.55+k*.15,.34+r*.62-(k%3)*.025,.02,.11,.42-(k%3)*.05,.3)}}
 if(id==8){legs(.28,.28,.46);b(t,0,.52,0,.72,.14,.72);for(let s of [-1,1])c_(wood,s*.28,.9,-.3,.09,.8,.09);b(wood,0,1.15,-.3,.7,.26,.09)}
-if(id==10){b('#b96a52',0,.7,0,1.7,1.4,.55);b(dark,0,.52,.27,.95,.85,.06);b(wood,0,1.47,.05,1.95,.16,.75);b('#b96a52',0,2,-.05,1,.95,.4);for(let k=-1;k<=1;k++){c_(wood,k*.1,.2,.34,.12,.6,.12).rotation.z=1.4+k*.3;let f=K(g,k?'#ff8a2e':'#ffd456',k*.22,.48,.33,.3,k?.4:.62,.14);f.userData.flame=1+k}c_(t,.6,1.7,.05,.18,.3,.18);o(gold,-.6,1.66,.05,.24,.24,.12)}
+if(id==10){b('#b96a52',0,.7,0,1.7,1.4,.55);b(dark,0,.52,.27,.95,.85,.06);b(wood,0,1.47,.05,1.95,.16,.75);b('#b96a52',0,2,-.05,1,.95,.4);for(let k=-1;k<=1;k++){c_(wood,k*.1,.2,.34,.12,.6,.12).rotation.z=1.4+k*.3;if(!k)flammes141.creer(g,0,.22,.34,.68,.9).userData.flame=1}c_(t,.6,1.7,.05,.18,.3,.18);o(gold,-.6,1.66,.05,.24,.24,.12)}
 if(id==11){legs(.55,.25,.18);b(t,0,.66,0,1.35,.95,.62);b(wood,0,1.18,0,1.45,.1,.72);for(let r=0;r<3;r++){b(cream,0,.37+r*.29,.32,1.2,.24,.04);o(gold,0,.37+r*.29,.37,.1,.1,.08)}c_(white,.4,1.38,0,.22,.3,.22);o(leaf,.4,1.65,0,.34,.36,.34)}
 if(id==12){legs(.65,.3,.78);b('#d39450',0,.83,0,1.55,.1,.82);b(t,.45,.62,0,.5,.3,.7);b(white,-.1,.9,.08,.5,.03,.36);c_(dark,-.55,1.05,-.15,.05,.34,.05);K(g,t,-.55,1.28,-.15,.34,.22,.34);c_(wood,.45,.98,-.1,.16,.2,.16)}
 if(id==13){legs(.6,.25,.55);b(wood,0,.6,0,1.45,.12,.65);let w=b('#7fd4e8',0,1.08,0,1.34,.85,.55);w.material=new T.MeshStandardMaterial({color:'#7fd4e8',transparent:true,opacity:.42});b('#e8c27a',0,.72,0,1.32,.12,.53);b(t,0,1.54,0,1.45,.1,.65)
@@ -3528,12 +3546,12 @@ const rig19=(()=>{
   if(j%2){O(basket,'#e1af68',.99*x,.3,.99*z,.3,.46,.3);O(basket,redwood,.99*x,.51,.99*z,.19,.09,.19)}
  }
  C(basket,'#584134',0,2,0,.4,.32,.4);hoop(basket,2.16,.22,.031,gold)
- const flame=O(basket,new T.MeshBasicMaterial({color:'#ffbe4a'}),0,2.43,0,.26,.7,.26)
+ const flame=flammes141.creer(basket,0,2.13,0,.8,.7)
  let roll=0
  return function(t,dt){
   if(balloon18.visible){
    balloon18.rotation.z=.022*Math.sin(t*1.8);rig.rotation.y=.045*Math.sin(t*.7)
-   flame.scale.y=.61+.17*Math.sin(t*15)+.09*Math.sin(t*34);rig.children[0].material.emissiveIntensity=.1+flame.scale.y*.055
+   flame.scale.y=.8+.12*Math.sin(t*15)+.06*Math.sin(t*34);rig.children[0].material.emissiveIntensity=.1+flame.scale.y*.055
   }else if(sail18.visible){
    airPressure+=((flight18?.wind?1.85:keys.z?1.36:1)-airPressure)*Math.min(1,dt*4)
    wing(t)
@@ -4468,7 +4486,7 @@ const villageLights31=fronts.slice(0,11).map((a,i)=>{
    let c=document.createElement('canvas');c.width=256;c.height=100
    let x=c.getContext('2d');x.fillStyle=n?'#964332':'#27634f';x.fillRect(0,0,256,100);x.font='bold 54px Segoe UI';x.fillStyle=cream;x.textAlign='center';x.fillText(n?'FERMÉ':'OUVERT',128,70)
    const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace
-   mesh(sign,new T.PlaneGeometry(.88,.345),new T.MeshBasicMaterial({map}),0,0,.03,1,1,1)
+   mesh(sign,new T.PlaneGeometry(.88,.345),new T.MeshBasicMaterial({map}),0,0,.036,1,1,1)
   }
  }
  let panes=[]
@@ -6236,8 +6254,7 @@ for(let s of [-1,1])C(g,'#ffc980',1.24+s,.32,-.87,.46,.03,.46).rotation.z=1.57
 block(x+1.24,z-.87,1.97,.56);block(x+1.03,z+.85,1.28,1.28)
 batch(g)
 let flame=group(g,1.03,.21,.85),lamp=new T.PointLight(0xff8331,5,6);lamp.position.set(0,.96,0)
-for(let j=0;j<8;j++){let m=new T.MeshBasicMaterial({color:j%2?'#ff8b29':'#ffce45'});K(flame,m,.27*Math.sin(j*4),.37,.27*Math.cos(j*4),.49,.95,.48)}
-flame.add(lamp)
+flammes141.creer(flame,0,.1,0,1.45,1.6);flame.add(lamp)
 let q=item(x-.16,z+2.01,'Bivouac · '+name,()=>camp(i),g,2.1)
 camps.push({q,name,flame,lamp,x,z})}
 const motes=inst(ball,'#fff285',58,.92);motes.material.emissive.set('#ffda50')
@@ -6252,7 +6269,7 @@ let d=dist(x,z,pos.x,pos.z)
 if(d<4&&!log().found[i]){log().found[i]=true;S.money+=12;msg(camps[i].name+' découverte · +12 pièces');save()}
 near||=d<12
 flame.visible=S.clock<(S.trail45?.until[i]||0)&&d<19
-if(flame.visible){lamp.intensity=6+Math.sin(tick*9);for(let j=0;j<8;j++){let f=flame.children[j];f.scale.y=.73+.34*Math.sin(tick*8+j*4);f.position.y=.23+f.scale.y*.38;f.rotation.z=Math.cos(j+tick*5)*.28}}
+if(flame.visible)lamp.intensity=6+Math.sin(tick*9)
 })
 motes.visible=near&&(hr<7.5||hr>17)&&opts.fx!==false
 if(motes.visible)for(let j=0;j<58;j++){let {x,z}=camps[j%2],t=tick*.6+j*2.41,r=.054+.036*Math.cos(t*3);put(motes,j,x+3.46*Math.cos(t*.37+j),1.15+.81*Math.sin(t),z+3.25*Math.sin(t*.64),r,r,r)}
@@ -7171,7 +7188,7 @@ function tiles51(i,r,c,s){
   let u=(j-3)*.51*s
   for(let k=0;k<10+j%2;k++){
    let edge=j%2&&(k===0||k===10),d=edge?.235:.47,v=-2.35+.47*(k+.5-j%2*.5)+(edge?(k===0?.1175:-.1175):0)
-   let tile=B(r,colors[(i+j*7+k*11+j*k)%4],u,.197,v,.552,.086,d-.009)
+   let tile=B(r,colors[(i+j*7+k*11+j*k)%4],u,.197,v,.552,.086,d-(j%2?.021:.009))
    tile.rotation.z=.078*s
   }
  }
@@ -7963,7 +7980,7 @@ const tools59=(()=>{
   B(g,'#807387',0,h*.5,-.51,1.29,h,.94)
   B(g,'#a99d9b',0,h,-.51,1.48,.13,1.22)
   for(let j=0;j<9;j++){
-   if(!i)B(g,'#ebaa61',0,.24+j*.32,.094,.87,.1,.132)
+   if(!i)B(g,'#ebaa61',0,.24+j*.32,.094,.89,.1,.15)
    else L(g,j%2?'#d89b62':'#eed499',(j%2?1:-1)*.233,.2+j*.345,.059,.43,.196,.24)
   }
   if(!i)for(let s of [-1,1])B(g,wood,s*.382,h*.5,.087,.104,h+.48,.14)
@@ -9622,8 +9639,8 @@ const bois85=(()=>{
  for(let s of [-1,1]){
   C(stat,wood,0,.126,.11*s,.14,.72,.14).rotation.set(.23*s,0,1.52)
   C(stat,dark,.53*s,.51,0,.066,.98,.066).rotation.z=s*.1
-  K(feu,s===1?'#ff8b38':'#ffb63f',s*.095,.47,.03,.35,.76,.32).rotation.z=-s*.2
  }
+ flammes141.creer(feu,0,.12,.06,.95,1.15)
  C(stat,wood,0,1,0,.074,1.01,.074).rotation.z=1.57
  C(stat,dark,0,.79,0,.046,.42,.046)
  O(stat,'#414450',0,.58,.02,.57,.45,.57);C(stat,'#e5af6a',0,.714,.02,.5,.055,.5)
@@ -9742,7 +9759,6 @@ const bois85=(()=>{
    installer()
    ash.visible=feu.visible=S.bivouac85.fin>S.clock
    if(feu.visible){
-    feu.scale.y=.94+.13*Math.sin(tick*9)
     ash.children.forEach((v,i)=>{let p=(tick*.48+i/6)%1;v.position.set(.13*Math.sin(i+tick)+.2*p,.89+p,.085*Math.sin(5*p+i));v.scale.setScalar(.03+p*.12)})
    }
   }

@@ -47,7 +47,7 @@ const lumiere110=(()=>{
  {let P=T.ShaderLib.physical;P.uniforms.bosse110={value:relief}
   P.fragmentShader='uniform sampler2D bosse110;\n'+P.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
  #ifdef FEUILLE110
- #define FORCE_BOSSE110 1.6
+ #define FORCE_BOSSE110 .8
  #else
  #define FORCE_BOSSE110 2.7
  #endif
