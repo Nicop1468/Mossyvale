@@ -145,3 +145,4 @@ Tab
 .choix# .green
 KBD
 .starters button
+button,input

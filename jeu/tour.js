@@ -61,7 +61,7 @@ const tour106=(()=>{
  async function classement(sem){
   let t=etat(),db=cloud25.db,n=++demande
   let page=c=>show('','<div class="tete90 tete94" style="--fond:#3d4f94"><div><small>TOUR DE L’HORIZON</small><h2>Classement</h2></div></div><div class="ong90">'+btn('Cette semaine',()=>classement(true),sem?'ici90':'')+btn('Records',()=>classement(false),sem?'':'ici90')+'</div>'+c+'<div class="bas94">'+btn(t.public?'Me retirer du classement':'Participer au classement',()=>{t.public=!t.public;save();msg(t.public?'Tu y apparaîtras dans quelques instants.':'Tu n’apparais plus dans le classement.');setTimeout(()=>{if(demande===n&&!$('veil').hidden)classement(sem)},4500)},t.public?'':'green')+btn('Retour',hall)+'</div>','boutique90 lieu94')
-  if(!db)return page('<p class="dit90">Connecte-toi à ton compte pour voir le classement.</p>')
+  if(!db)return page('<p class="dit90">Le classement est réservé aux joueurs qui ont un compte.</p>'+btn('Créer mon compte',()=>inscription122.ouvrir('tour'),'green'))
   page('<p class="dit90" role="status">Chargement…</p>')
   let r;try{let {data,error}=await db.rpc('tower_board',{week_in:sem}).abortSignal(AbortSignal.timeout(8000));if(error)throw error;r=data}catch{r=null}
   if(demande!==n||$('veil').hidden||run)return
