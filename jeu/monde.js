@@ -5368,7 +5368,7 @@ function son123(b,side,move,loss){
  let de=side?b.e:b.a,vers=side?b.a:b.e
  if(move===3){bruits123.combat(side&&!b.friendly?'potion':b.son123||'garde',side);b.son123=null;return}
  let i=b.info123||{critique:!side&&/Critique/.test(b.nom74||'')&&!b.friendly};b.info123=null
- bruits123.attaque(arts74.type(de),move,side,Math.min(1,loss/max(vers)),{...i,rapport:b.friendly?1:arts74.coef(de,vers)})
+ bruits123.attaque(arts74.type(de),i.simple?0:move,side,Math.min(1,loss/max(vers)),{...i,rapport:b.friendly?1:arts74.coef(de,vers)})
  if(side&&!b.friendly)setTimeout(()=>{if(b===battle&&!vers.hp)sons99.cri(vers,true)},620)
 }
 function anim36(b,side,move,loss){
@@ -5460,7 +5460,7 @@ function counter36(i,b,a,e){
   b.petal38=false;b.mou97=false
   let loss=Math.min(a.hp,d)
   a.hp-=loss;b.log=(crit74?'Critique ! ':'')+(guard?'Coup amorti ! ':charged?'Coup dévastateur ! ':'')+title(a)+' perd '+loss+' PV.'+impact74
-  b.info123={critique:crit74,garde:guard,fort:charged};anim36(b,1,p.t==='frappe'&&!p.elem?0:1,loss);b.hit=tick;combat()
+  b.info123={critique:crit74,garde:guard,fort:charged,simple:p.t==='frappe'&&!p.elem};anim36(b,1,1,loss);b.hit=tick;combat()
   setTimeout(()=>{if(b!==battle)return;locked=false;b.round=(b.round||1)+1;if(!S.team.some(v=>v.hp))finish('Défaite · le centre de soins est gratuit.');else combat()},752)
  },765)
 }
