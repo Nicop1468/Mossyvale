@@ -1855,7 +1855,21 @@ void main(){vec3 v=normalize(dir);float h=smoothstep(-.1,.69,v.y);vec3 col=mix(r
 let clouds=group(scene),loft=group(scene)
 scene.add(dome)
 for(let i=0;i<13;i++)for(let j=-2;j<=2;j++)O(clouds,white,33*Math.cos(i*2.4)+j*1.76,9+4*Math.sin(i*1.37),33*Math.sin(i*2.4),5,3.55-Math.abs(j)*.83,4.7)
-batch(clouds);clouds.children.forEach(m=>{m.castShadow=false;m.receiveShadow=false})
+batch(clouds)
+// Nuages : clairs dessus, ombrés dessous, et toujours accordés à l'heure et au temps qu'il fait.
+const nuages110=new T.ShaderMaterial({uniforms:{clair:{value:new T.Color()},ombre:{value:new T.Color()},loin:{value:new T.Color()}},vertexShader:`varying vec3 n110,p110;
+void main(){mat3 m=mat3(instanceMatrix);n110=mat3(modelMatrix)*(m*(normal/vec3(dot(m[0],m[0]),dot(m[1],m[1]),dot(m[2],m[2]))));vec4 w=modelMatrix*instanceMatrix*vec4(position,1.);p110=w.xyz-cameraPosition;gl_Position=projectionMatrix*viewMatrix*w;}`,fragmentShader:`varying vec3 n110,p110;uniform vec3 clair,ombre,loin;
+void main(){vec3 n=normalize(n110),v=normalize(p110);float bord=1.-abs(dot(n,v));vec3 c=mix(ombre,clair,smoothstep(-.75,.55,n.y+bord*bord*.5));c=mix(c,loin,.18+.4*smoothstep(.3,.02,v.y));gl_FragColor=vec4(c,1.);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`})
+clouds.children.forEach(m=>{m.castShadow=false;m.receiveShadow=false;m.material=nuages110})
+function teinter110(light){
+ let u=nuages110.uniforms,cr=globalThis.dusk||0,gris=clamp(couverture76*.22+pluieMix76*.5,0,.9)*light
+ u.clair.value.set('#3a4878').lerp(new T.Color('#ffffff'),light).lerp(new T.Color('#aab6bf'),gris).lerp(new T.Color('#ffd0a0'),cr*.75)
+ u.ombre.value.set('#1d274d').lerp(new T.Color('#b4cbe4'),light).lerp(new T.Color('#74848f'),gris).lerp(new T.Color('#cf7f86'),cr*.7)
+ u.loin.value.copy(dome.material.uniforms.rim.value)
+}
 for(let s of [-1,1]){B(loft,'#efd5a8',s*5.96,2.52,0,.2,2.1,9);B(loft,wood,s*5.82,3.28,0,.18,.21,9)}
 B(loft,wood,0,3.32,-4.33,12,.56,.45);B(loft,'#f1d8b5',0,1.76,4.55,12,3.54,.18);B(loft,wood,0,1.23,4.4,1.95,2.47,.16);B(loft,'#558778',0,1.13,4.28,1.64,2.31,.1);O(loft,gold,-.51,1.12,4.17,.145,.145,.16)
 B(loft,'#f7e4c4',0,3.6,0,12.1,.16,9.3)
@@ -1884,11 +1898,11 @@ hero.visible=!battle&&(!fp||tp);dome.visible=clouds.visible=open;loft.visible=fp
 $('aim').hidden=!fp||tp||!$('veil').hidden;canvas.style.cursor=fp?'grab':'default'
 scene.fog=haze;if(!open)haze.density=0
 let warm34=open||room<0&&!intro?globalThis.dusk||0:0;sun.position.set(x-12+warm34*14,23-14*warm34,z+9+warm34*(lens34&&S.clock%1440<720?-27:9));if(room>=0&&!hall21&&(room<11||room>=17))sun.position.set(x-6,13,z+6.5);sun.target.position.set(x,0,z);caler110()
-if(!fp){if(battle){stage36.camera36();lumiere110.rendre(R,scene,cam,ambiance110());return}if(intro){let r=performance.now()/12500;cam.position.set(13*Math.sin(r),20+Math.cos(r)*2,26);cam.lookAt(-1.6,.64,0)}else{cam.position.set(x+4,26,z+31);cam.lookAt(x,0,z)}reflectWater(cam,x,z);reflectWater(cam,x,z);if(lumiere110.etat.pret)lumiere110.rendre(R,scene,cam,ambiance110());return}let light=clamp((sun.intensity-.28)/1.86,0,1)
+if(!fp){if(battle){stage36.camera36();lumiere110.rendre(R,scene,cam,ambiance110());return}if(intro){let r=performance.now()/12500;cam.position.set(13*Math.sin(r),20+Math.cos(r)*2,26);cam.lookAt(-1.6,.64,0)}else{cam.position.set(x+4,26,z+31);cam.lookAt(x,0,z)}reflectWater(cam,x,z);if(lumiere110.etat.pret)lumiere110.rendre(R,scene,cam,ambiance110());return}let light=clamp((sun.intensity-.28)/1.86,0,1)
 if(open){
 haze.color.set('#202942').lerp(new T.Color('#e0f2ff'),light);haze.density=.021+.031*pluieMix76
 dome.material.uniforms.rim.value.copy(haze.color);dome.material.uniforms.topTint.value.set('#142042').lerp(new T.Color(S.sky?'#88b4cb':'#69bbf6'),light)
-dome.material.uniforms.rim.value.lerp(new T.Color('#ff8a55'),globalThis.dusk||0);haze.color.lerp(new T.Color('#f7a47c'),(globalThis.dusk||0)*.6);dome.position.copy(pos);clouds.position.copy(pos);clouds.rotation.y=tick*.004}
+dome.material.uniforms.rim.value.lerp(new T.Color('#ff8a55'),globalThis.dusk||0);haze.color.lerp(new T.Color('#f7a47c'),(globalThis.dusk||0)*.6);dome.position.copy(pos);clouds.position.copy(pos);clouds.rotation.y=tick*.004;teinter110(light)}
 else loft.scale.x=room==0&&home33().large?1.45:1
 eyeHeight+=((sitting?.97:ride?1.61:1.36)-eyeHeight)*.22
 eye.position.set(pos.x,eyeHeight+(sitting?0:pos.y)+hero.userData.a.position.y*(tp?.17:.052),pos.z)
@@ -5129,7 +5143,7 @@ const stage36=(()=>{
    let x=k*1.76
    C(a,cream,x,1.11,-4.24,.6,2.25,.6);C(a,gold,x,2.25,-4.24,.76,.17,.76);K(a,deep,x,2.62,-4.24,1.09,.73,1.09)
   }
-  terrain70(a,id,accent,deep,pad,glow);batch(a);texturize(a);cache.set(id,root);root.visible=false;return root
+  terrain70(a,id,accent,deep,pad,glow);batch(a);if(!eco63())try{fusion110.feuillages(a)}catch(e){console.warn(e)}texturize(a);cache.set(id,root);root.visible=false;return root
  }
  function prepare(b){
   let regionId=region(pos.x,pos.z)
@@ -7044,7 +7058,7 @@ const valley49=(()=>{
    let insect=insects31[bee?15:3].clone();insect.scale.multiplyScalar(1.36);world.add(insect);flowers.push({x,z,insect,bee})
   }
  }
- const dust=inst(ball,'#fff5b4',94,.8),leaves=inst(low,'#eec754',48),lightflies=inst(ball,'#ffff82',58)
+ const dust=inst(mini91,'#fff5b4',94,.8),leaves=inst(low,'#eec754',48),lightflies=inst(mini91,'#ffff82',58)
  lightflies.material.emissive.set('#fff161').multiplyScalar(1.8)
  const halo=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:glowTex,transparent:true,color:'#f9ed61',depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}),58)
  halo.frustumCulled=false;world.add(halo)
