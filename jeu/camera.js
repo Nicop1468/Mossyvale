@@ -40,8 +40,7 @@ const camera110=(()=>{
   if(intro||battle||room>=0||flight18||rowing48||run17||cast||!first||!tp){yaw0=yaw;pitch0=pitch;globalThis.zoom110=0;return}
   let bouge=yaw-yaw0-(globalThis.tourne110||0);globalThis.tourne110=0;if(Math.abs(Math.atan2(Math.sin(bouge),Math.cos(bouge)))>1e-5||Math.abs(pitch-pitch0)>1e-5||grab)souris=tick
   let marche=pas110>.6,t=tick-souris;calme=marche?0:calme+dt
-  // Quand la souris guide le regard, c’est elle seule qui tourne la caméra.
-  if(auto()&&marche&&t>.9&&!target&&!globalThis.regard120?.vise){
+  if(auto()&&marche&&t>.9&&!target){
    let d=Math.atan2(Math.sin(hero.rotation.y),-Math.cos(hero.rotation.y))-yaw;d=Math.atan2(Math.sin(d),Math.cos(d))
    // Rien quand on recule vers l'objectif : la caméra ne tourne que si l'on part de côté.
    let k=clamp((t-.9)/1.1,0,1)*clamp(pas110/5,.35,1.25);yaw+=Math.sin(d)*(Math.abs(d)>2.5?.25:1)*k*1.25*dt
