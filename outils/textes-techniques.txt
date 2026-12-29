@@ -165,3 +165,9 @@ scaleY(-.#)
 .s#caisse>svg:last-child
 .s#ombre>*
 saturate(#) brightness(#)
+#.)c=loin*(f
+#.)c=mix(c#*#,K
+.#&&abs(x)
+//MONDE
+.#&&genre
+#&&genre

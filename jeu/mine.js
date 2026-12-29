@@ -273,12 +273,12 @@ const mine110=(()=>{
   if(atelierOuvert){if(['escape','i','e'].includes(k))agir('x');return}let n=/^(Digit|Numpad)([1-9])$/.exec(e.code);if(n)return choisir(n[2]-1);if(k==='i'||k==='e')return atelier();if(k==='tab')return prisS()?liberer():capturer();if(k==='escape'&&!prisS())return fermer();if(k==='f'){droit=false;poseT=0;poser()}},true)
  function ouvrir(){
   if(visit33||battle||flight18||cast||hall21||run17||placing||room!==-1||dist(pos.x,pos.z,quarry47.x,quarry47.door)>1.75)return msg('Rejoins l’entrée de la carrière.')
-  stand();target=null;show('','','quarry46',true);fondu110()
+  stand();target=null;show('','','quarry46',true);portails130.ouvrir(8)
   p.innerHTML='<div class="haut110"><div class="prof110"></div><div class="but110"></div></div><div class="droite110"><button type="button" data-a="atelier">Atelier <kbd>E</kbd></button><button type="button" data-a="surface">Surface</button><button type="button" data-a="sortir">Sortir <kbd>Échap</kbd></button><div class="tresor110"></div></div><div class="vise110"></div><div class="nom110"></div><div class="note110" hidden></div><div class="gains110"></div><div class="barre110"></div><div class="aide110"><b>ZQSD</b> marcher <b>Maj</b> courir <b>Espace</b> sauter <b>Clic gauche</b> creuser <b>Clic droit</b> poser <b>1–9</b> choisir <b>E</b> atelier</div><section class="atelier110" hidden></section>'
   p.hidden=false;visible=true;atelierOuvert=false;let d=etat();if(ouvrir.monde!==d.seed){naitre();ouvrir.monde=d.seed}naissance();rangTenu='';rangAvant='x';habiller();hud(true);progres=0;visee=null;for(let k=0;k<14&&sales.size;k++){let c=sales.values().next().value;mailler(c);sales.delete(c)}
   annonce(d.hits?'Bon retour au chantier !':'Clique pour prendre la vue · descends dans la galerie',4);if(navigator.userActivation?.isActive)capturer();setTimeout(()=>p.querySelector('.aide110')?.classList.add('part110'),14000)
  }
- function fermer(){if(!visible)return;liberer();visible=false;p.hidden=true;save();closeUI();hero.rotation.y=0;fondu110()}
+ function fermer(){if(!visible)return;liberer();visible=false;p.hidden=true;save();closeUI();hero.rotation.y=0;portails130.ouvrir(8)}
  mine46.open=ouvrir;mine46.frame=frame
  return {ouvrir,fermer,frame,monde,lire,change,poser,atelier,get pieds(){return pieds},get visee(){return visee},vue(a,b){yaw=a;pitch=b},creuser(v){mine=v},choisir,get visible(){return visible},exploser,etat,soleil,feu,mailles}
 })()

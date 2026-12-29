@@ -30,7 +30,7 @@ const tour106=(()=>{
   show('','<div class="tete90 tete94" style="--fond:#3d4f94"><div><small>ASCENSION</small><h2>La tour de l’horizon</h2></div></div><div class="hall106"><div class="cadran106"><small>CETTE SEMAINE</small><b>'+(t.semBest||0)+'</b><span>étage</span></div><div class="cadran106 or106"><small>MON RECORD</small><b>'+t.best+'</b><span>étage</span></div><div class="suite106"><small>PREMIERS ADVERSAIRES</small><div>'+v.map(a=>portrait(a,46)).join('')+'</div>'+(suiv?'<em>Étage '+suiv+' · '+paliers[suiv][0]+'</em>':'<em>Tu as gagné toutes les récompenses de palier !</em>')+'</div></div><p class="dit90">Les combats s’enchaînent et tes PV ne remontent pas tout seuls. Après chaque victoire, choisis une bénédiction. Un gardien t’attend tous les 5 étages. Ni potion ni capture ici ; toute l’équipe est soignée au départ et à la sortie.</p><div class="bas94">'+btn('Commencer l’ascension',debut,'green')+btn('Classement',()=>classement(true))+btn('Fermer',closeUI)+'</div>','boutique90 lieu94')
  }
  const soigner=()=>{for(let a of S.team)a.hp=max(a)}
- function debut(){if(room>=0||battle)return;soigner();run={f:1,atk:1,def:1,source:0,or:0,piege:0,gains:0,cristaux:0,dons:{}};closeUI();monter()}
+ function debut(){if(room>=0||battle)return;soigner();run={f:1,atk:1,def:1,source:0,or:0,piege:0,gains:0,cristaux:0,dons:{}};let r=run;closeUI();portails130.fermer(9,()=>{if(run===r)monter()})}
  function monter(){
   let a=adversaire(run.f),r=run
   if(!S.team.some(a=>a.hp>0))return fin('Ton équipe est épuisée')
@@ -80,7 +80,7 @@ const tour106=(()=>{
   for(let n=0;n<7;n++){let a=n*.898+e*.5;O(g,n%2?leaf:'#7cc35a',(r/2+.1)*Math.sin(a),y+1.8,(r/2+.1)*Math.cos(a),.34,.24,.34)}}
  C(g,ombre,0,7.6,0,2.1,.2,2.1);for(let n=0;n<6;n++){let a=n*1.047;C(g,pierre,.78*Math.sin(a),8.2,.78*Math.cos(a),.17,1.1,.17)}K(g,bleu,0,9.5,0,2.5,1.6,2.5);K(g,'#6f8bd0',0,9.95,0,1.6,1.3,1.6);O(g,gold,0,10.7,0,.3,.3,.3)
  // porte
- B(g,wood,0,1.35,1.5,1.25,1.75,.26);O(g,wood,0,2.2,1.5,1.25,.9,.26);B(g,'#27345f',0,1.28,1.6,.92,1.6,.16);O(g,'#27345f',0,2.08,1.6,.92,.7,.16);for(let s of [-1,1]){C(g,pierre,s*.86,1.2,1.75,.26,1.5,.26);O(g,gold,s*.86,2.05,1.75,.28,.28,.28);B(g,s<0?'#cf4f45':'#e0a23a',s*1.42,2.35,1.02,.5,1.2,.05).rotation.y=s*.9;K(g,s<0?'#cf4f45':'#e0a23a',s*1.42,1.62,1.02,.45,.3,.05).rotation.set(Math.PI,s*.9,0)}
+ B(g,wood,0,1.35,1.5,1.25,1.75,.26);O(g,wood,0,2.2,1.5,1.25,.9,.26);for(let s of [-1,1]){C(g,pierre,s*.86,1.2,1.75,.26,1.5,.26);O(g,gold,s*.86,2.05,1.75,.28,.28,.28);B(g,s<0?'#cf4f45':'#e0a23a',s*1.42,2.35,1.02,.5,1.2,.05).rotation.y=s*.9;K(g,s<0?'#cf4f45':'#e0a23a',s*1.42,1.62,1.02,.45,.3,.05).rotation.set(Math.PI,s*.9,0)}
  for(let k=0;k<3;k++)B(g,k%2?ombre:pierre,0,.08+k*.13,2.55-k*.24,1.9-k*.15,.16+k*.02,.4)
  batch(g)
  const phare=group(world,X,groundY(X,Z)+8.25,Z),coeur=mesh(phare,gem90,new T.MeshStandardMaterial({color:'#fff3b8',emissive:'#ffcf55',emissiveIntensity:1.1,roughness:.25}),0,0,0,.42,.85,.42),halo=mesh(phare,new T.SphereGeometry(.5,18,14),new T.MeshBasicMaterial({color:'#ffe08a',transparent:true,opacity:.24,depthWrite:false}),0,0,0,1.5,1.7,1.5);halo.castShadow=halo.receiveShadow=false
