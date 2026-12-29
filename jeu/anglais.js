@@ -2602,6 +2602,8 @@ textes:{
 "Flou miniature":"Tilt-shift blur",
 "Volume général":"Master volume",
 "Musique":"Music",
+"Ambiance des lieux":"Ambient sounds",
+"Sons des menus":"Menu sounds",
 "Enregistrer":"Save",
 "Image":"Graphics",
 "Flou de mouvement¤":"Motion blur¤",

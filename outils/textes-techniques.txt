@@ -146,6 +146,9 @@ Tab
 KBD
 .starters button
 button,input
+button,a[href],summary,select,input[type=range],input[type=checkbox],[role=button],#place,#time
+button,summary,[role=button]
+theme ¤ ¤ ¤
 cubic-bezier(.#,.#,.#)
 stroke="¤b#a#" stroke-width="#" stroke-linejoin="round" stroke-linecap="round"
 .scene# .ami#>div

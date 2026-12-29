@@ -31,7 +31,8 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `jeu/eau.js` | Mer animée, embruns de la cascade et poissons sauteurs |
 | `jeu/facades.js` | Arrière des maisons : fenêtres, colombages, lierre, bûches et outils |
 | `jeu/interieurs.js` | Intérieurs : sols, papiers peints, lampes, soleil aux fenêtres et commerçants |
-| `jeu/sons.js` | Musiques, cris et jingles |
+| `jeu/sons.js` | Musiques de chaque lieu, cris, jingles et console de mixage (volumes, écho, limiteur) |
+| `jeu/bruits.js` | Bruitages : menus, pas, outils, combats par élément, portails et ambiance de chaque lieu |
 | `jeu/illustrations.js` | Images de paysage intégrées |
 | `jeu/pictos.js` | Icônes dessinées qui remplacent les emojis |
 | `jeu/interface.js` | Interface sur PC : menu Échap, bouton Voyager, bloc en bas à gauche et barre commune aux cinq menus |
