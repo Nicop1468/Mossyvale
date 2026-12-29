@@ -41,7 +41,7 @@ const tour106=(()=>{
   let r=run,t=etat(),f=r.f,or=(5+f+(a.chef?15:0))*(r.or>0?2:1),neuf=f>t.best;r.combat=false;if(r.or>0)r.or--
   S.money+=or;r.gains+=or;if(a.chef){S.bag.Cristal+=2;r.cristaux+=2}
   for(let c of S.team)if(c.hp)c.hp=Math.min(max(c),Math.round(c.hp+max(c)*(.06+r.source)))
-  t.best=Math.max(t.best,f);t.semBest=Math.max(t.semBest||0,f)
+  t.best=Math.max(t.best,f);t.semBest=Math.max(t.semBest||0,f);if(typeof livre2!=='undefined')livre2.etage(f)
   let prix='';if(neuf&&paliers[f]){paliers[f][1]();prix='<p class="palier106">🏅 Palier '+f+' · <b>'+paliers[f][0]+'</b></p>';sons99.air('trouve')}
   r.f++;save();barUpdate();choisir(or,a,prix)
  }

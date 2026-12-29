@@ -2085,7 +2085,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('sensitivity',
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.6.2 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.0 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -9303,8 +9303,9 @@ const ocean78=(()=>{
   for(let j=0;j<2;j++){
    let x=j?2.83:-5.22,z=j?3.21:4.5,m=person(terrain,j?'#467e98':'#c36a49',cream)
    m.position.set(x,.45,z);m.rotation.y=j?-.72:.42;obstacles.push([x,z,.56])
-   pins.push([x,z,j?'Parler à Marin':'Parler à Rose',()=>tell(j?'L’entrée du récif se trouve sur l’île au sud-ouest.':'La criée reprend chaque poisson pour 8 pièces.')])
+   pins.push([x,z,j?'Parler à Marin':'Parler à Rose',()=>tell(typeof livre2!=='undefined'&&livre2.cotier(j)||(j?'L’entrée du récif se trouve sur l’île au sud-ouest.':'La criée reprend chaque poisson pour 8 pièces.'))])
   }
+  if(typeof livre2!=='undefined')allume=livre2.archipel(terrain,pins,obstacles)
   for(let i=0;i<3;i++){
    let a=group(g,(i-1)*1.66,-.05,-5.83+Math.abs(i-1)*.29)
    B(a,i===1?'#f6d29a':'#ffe6c0',0,1.31,0,1.04,1.64,1.5)
@@ -9342,7 +9343,7 @@ const ocean78=(()=>{
   if(S.cool[key])return tell('Ce trésor est déjà à toi.')
   S.cool[key]=1;S.money+=n;S.bag.Cristal++;save();tell('+1 cristal et '+n+' pièces')
  }
- let hook=0,cork,bubbles
+ let hook=0,cork,bubbles,fige=false,allume=()=>true
  function fish(){
   if(!hook){hook=tick+1.4+Math.random()*2.2;goal=null;return tell('Surveille le flotteur…')}
   if(tick>=hook&&tick<hook+1.8){S.bag.Poisson++;S.fished++;award();save();tell('Belle prise ! +1 poisson')}
@@ -9353,6 +9354,12 @@ const ocean78=(()=>{
   if(!S.team.some(a=>a.hp>0))return tell('Passe à la maison turquoise du port pour te soigner.')
   success=S.caught+S.wins;foe=i;reset();off82();paused=true;ui.hidden=true;closeUI();fight(i)
  }
+ // Combats et scènes de l'histoire : la mer reste visible derrière les dialogues.
+ function duel(p){
+  if(!S.team.some(a=>a.hp>0))return tell('Passe à la maison turquoise du port pour te soigner.')
+  foe=-1;reset();off82();fige=false;paused=true;ui.hidden=true;closeUI();hist100.duel(p)
+ }
+ function figer(){reset();fige=true;ui.hidden=true}
  function resume(t){
   if(!paused)return
   paused=false;display()
@@ -9439,10 +9446,10 @@ const ocean78=(()=>{
  function actions(){
   let d=99,nearest=-1
   islands.forEach(([u,v,r],i)=>{let l=distance(u,v)-rive82(r,Math.atan2(z-v,x-u),i);if(l<d){nearest=i;d=l}})
-  let [u,v,r]=islands[nearest],pin=pins.filter(a=>!!a[4]===(land<0)&&distance(a[0],a[1])<(a[4]?3.65:2.12)).sort((a,b)=>distance(...a)-distance(...b))[0]
+  let [u,v,r]=islands[nearest],pin=pins.filter(a=>!!a[4]===(land<0)&&(!a[5]||a[5]())&&distance(a[0],a[1])<(a[4]?3.65:2.12)).sort((a,b)=>distance(...a)-distance(...b))[0]
   if(where){
    let cave=land===4
-   current=distance(0,-1.7)<2.82?cave?stage<3?['Défier '+names[52+stage],()=>meet(52+stage)]:['Ouvrir le coffre',()=>loot('reef78',80)]:['Allumer la lanterne',()=>loot('lamp78',20)]:['Approcher',()=>goal=[0,0]]
+   current=distance(0,-1.7)<2.82?cave?stage<3?['Défier '+names[52+stage],()=>meet(52+stage)]:['Ouvrir le coffre',()=>livre2.recif()||loot('reef78',80)]:['Allumer la lanterne',()=>livre2.phare()||loot('lamp78',20)]:['Approcher',()=>goal=[0,0]]
    if(cave&&stage>0&&stage<3&&unlocked<stage){
     let u=stage===1?-2.36:2.36
     current=distance(u,1.19)<1.17?['Éveiller la perle',()=>{unlocked=stage;pearls[stage].visible=false;tell('Le gardien est réveillé !')}]:['Aller à la perle',()=>goal=[u,1.19]]
@@ -9470,7 +9477,7 @@ const ocean78=(()=>{
  ui.onpointerdown=e=>{if(e.target!==ui||e.button!==0)return;drag=true;ui.setPointerCapture(e.pointerId);point(e)}
  ui.onpointermove=e=>{if(drag)point(e)};ui.onpointerup=ui.onpointercancel=()=>drag=false
  for(let k of ['keydown','keyup'])window.addEventListener(k,e=>{
-  if(!active||paused||$('conflict62')||$('upgrade28'))return
+  if(!active||paused||fige||$('conflict62')||$('upgrade28'))return
   let v=zqsd110(e.key);if(e.ctrlKey||e.altKey||e.metaKey)return
   e.stopImmediatePropagation();e.preventDefault();held[v]=k==='keydown'
   if(k==='keyup'||e.repeat)return
@@ -9494,7 +9501,7 @@ const ocean78=(()=>{
     c.closePath();c.fillStyle='#ffdea2';c.fill();c.strokeStyle='#89e2dc';c.lineWidth=3;c.stroke();dot(a,b,r*4,'#8dc77b');dot(a,b+r,5,white78)
    })
    c.fillStyle='#fff4c9';c.font='bold 20px system-ui';c.textAlign='center';c.fillText('N',150,23)
-   for(let [a,b,,,wreck] of pins)dot(a,b,wreck?6:4,wreck?'#e59e61':teal)
+   for(let [a,b,,,wreck,si] of pins)if(!si||si())dot(a,b,wreck?6:4,wreck?'#e59e61':teal)
   }else{dot(0,0,118,'#88c2ae');dot(0,-8,17,gold)}
   for(let {model} of marins.values()){dot(model.position.x,model.position.z,13,white78);dot(model.position.x,model.position.z,9,'#744ccc')}
   dot(x*(where?5:1),z*(where?5:1),15,white78);for(let {model} of marins.values()){dot(model.position.x,model.position.z,13,white78);dot(model.position.x,model.position.z,9,'#744ccc')}
@@ -9552,6 +9559,7 @@ const ocean78=(()=>{
 
  function frame(dt){
   if(!active||paused)return false
+  if(fige&&$('veil').hidden){fige=false;display()}
   let down=(...k)=>+k.some(v=>held[v]),dx=down('d','arrowright')-down('q','a','arrowleft'),dz=down('s','arrowdown')-down('z','w','arrowup')
   if(dx||dz)goal=null
   if(goal){dx=goal[0]-x;dz=goal[1]-z;if(Math.hypot(dx,dz)<.14){goal=null;dx=dz=0}}
@@ -9572,7 +9580,7 @@ const ocean78=(()=>{
   if(hook)cork.position.set(x+2,(tick>hook?.15:.08)+Math.sin(tick*(tick>hook?22:4))*(tick>hook?.13:.03),z+.21)
   bubbles.visible=!!where&&land===4
   if(bubbles.visible)bubbles.children.forEach((v,i)=>v.position.set(Math.sin(i*2.35)*4,(tick*.64+i*.71)%4,-Math.cos(i*2.35)*3.66))
-  beacon.rotation.y=tick;beasts.forEach((v,i)=>{v.rotation.y=Math.sin(tick*.78+i)*.68;v.position.y=.48+.08*Math.sin(tick*2+i)})
+  beacon.visible=allume();beacon.rotation.y=tick;beasts.forEach((v,i)=>{v.rotation.y=Math.sin(tick*.78+i)*.68;v.position.y=.48+.08*Math.sin(tick*2+i)})
   if(!where)tide(dt,x,z,sail,moving,walker)
   if(tick>until)toast.hidden=true
   crew82(dt);actions();map()
@@ -9581,7 +9589,7 @@ const ocean78=(()=>{
   camera78.position.set(X,25,Z+19);camera78.lookAt(X,.6,Z);camera78.updateProjectionMatrix()
   R.render(sea,camera78);return true
  }
- return {open,frame,resume,get active(){return active}}
+ return {open,frame,resume,duel,figer,dire:tell,get active(){return active}}
 })()
 
 if(matchMedia('(pointer:fine)').matches){
