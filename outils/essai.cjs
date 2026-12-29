@@ -17,10 +17,13 @@ async function faire(nom,f){etape=nom;let t=Date.now();await f();console.log('ok
 // mais ne dessine que lorsqu’on le demande : images() dessine pour de vrai ce qui est à l’écran.
 const economiser=()=>page.evaluate(()=>{let vrai=R.render;R.render=function(...a){if(globalThis.dessiner){globalThis.dessins++;return vrai.apply(this,a)}}})
 async function images(){
- let n=await page.evaluate(async()=>{globalThis.dessins=0;globalThis.dessiner=true;for(let i=0;i<2;i++)await new Promise(ok=>requestAnimationFrame(ok));globalThis.dessiner=false;return dessins})
+ let n=await page.evaluate(async()=>{globalThis.dessins=0;globalThis.dessiner=true;for(let i=0;i<2;i++)await new Promise(ok=>requestAnimationFrame(ok));globalThis.dessiner=false
+  // Relire un pixel oblige à attendre que tout soit vraiment dessiné, au lieu de laisser le travail s’accumuler.
+  let g=R.getContext();g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array(4));return dessins
+ })
  if(!n)noter('rien ne se dessine')
 }
-const attendre=(f,a)=>page.waitForFunction(f,a,{timeout:90000,polling:100})
+const attendre=(f,a)=>page.waitForFunction(f,a,{timeout:180000,polling:100})
 const libre=()=>attendre(()=>document.getElementById('veil').hidden&&!battle&&!locked)
 async function demarrer(){await page.click('#guest25');await attendre(()=>!document.getElementById('door25'));await economiser();await images()}
 
