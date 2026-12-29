@@ -27,6 +27,8 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `jeu/carte.js` | Minimap et grande carte en relief |
 | `jeu/camera.js` | Caméra automatique : suivi, distance, murs contournés et fenêtre ronde quand le héros est caché |
 | `jeu/lumiere.js` | Rendu final : ombres douces, halo, couleurs, préparation au démarrage |
+| `jeu/arbres.js` | Place de chaque arbre : aucun feuillage ne rentre dans celui d’un voisin |
+| `jeu/lampadaires.js` | Lampadaires en fonte du village et des chemins, allumés à la tombée du jour |
 | `jeu/flammes.js` | Toutes les flammes du jeu : feux de camp, brasiers, torches, cheminée, bougies |
 | `jeu/portails.js` | Portes et passages : cadres sculptés, éveil à l’approche, et l’image qui s’efface d’un lieu à l’autre |
 | `jeu/voyages.js` | Voyages : les galeries derrière chaque porte, les battants, le trajet du héros (marche, glissade, barque, escaliers), la sortie et le départ en mer |

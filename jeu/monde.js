@@ -1524,6 +1524,7 @@ plaza48(ctx);let tex=new T.CanvasTexture(ground);tex.colorSpace=T.SRGBColorSpace
 for(let j=-25;j<=25;j+=2.45)for(let s of [-1,1]){tree(j,24*s+rand()*2,1.3);tree(24*s,j,1.35)}
 for(let [x,z,h] of [[-8.8,-5,.93],[.08,-4,1.04],[3.32,-7.2,.83],[9.2,-2.62,.92],[5.3,4,.83],[-6.3,2.4,.74],[-12.6,4,.95],[-14,-12,1.17],[9,14,1.16],[20.7,16,.91],[-11,15,1.2]])tree(x,z,h)
 for(let k=0;k<110;k++){let x=rand()*43-21.5,z=rand()*41-20.5;if(openField(x,z,1.13)&&!blocks.some(([a,b])=>dist(a,b,x,z)<2.33))tree(x,z,.72+rand()*.61)}
+plantation142.village()
 for(let [x,z,n] of [[-21,-8.84,3],[-7.9,-1.05,2],[-8,12.25,3],[13.8,-7.28,1]])fence(x,z,n)
 const vergeStart30=fixed.children.length;for(let j=0;j<1750;j++){let x=rand()*44-22,z=rand()*43-22;if(!openField(x,z))continue
 if(j%7==0)blooms(x,0,z,4)
@@ -1560,8 +1561,8 @@ O(rotor,gold,0,0,.07,.55,.55,.55);batch(rotor)
 for(let j=0;j<10;j++)for(let k=0;k<8;k++){let x=-8+k*.67,z=14+j*.53;if(!clearLane30(x,z,.15,.15,.1)||roofs(x,z,.2))continue;C(fixed,'#c29b42',x,.34,z,.06,.65,.06);L(fixed,j%2?gold:'#f6c051',x,.72,z,.32,.71,.3)}
 for(let j=0;j<3;j++){let x=-22+j*1.2,z=6.75;C(fixed,'#efb441',x,.58,z,1.12,1.18,1.12).rotation.z=1.57;for(let s of [-1,1])C(fixed,wood,x+s*.34,.58,z,1.16,.06,1.16).rotation.z=1.57}
 for(let [x,z] of [[-3.68,1.42],[5.49,-1.23],[-10,1.71],[9.88,-1.25],[12.35,10.82],[-2.65,11.45],[-1.66,-8.01],[14.53,-8.75]].map(([x,z])=>verge30(x,z,.31,.31,(u,v)=>dist(u,v,-4.95,3.15)>2.15&&dist(u,v,3,4.3)>2.1&&signs.every(([a,b])=>dist(u,v,a,b)>1.4))).filter(Boolean)){
-block(x,z,.28,.28);C(fixed,wood,x,.95,z,.145,1.96,.145);C(fixed,dark,x,.21,z,.29,.42,.29);B(fixed,new T.MeshBasicMaterial({color:'#fff19a'}),x,2.05,z,.39,.52,.39);K(fixed,'#31524d',x,2.49,z,.75,.41,.75)
-let glow=new T.PointLight(0xffaf43,8,4);glow.position.set(x,1.52,z);world.add(glow);lamps.push(glow)}
+block(x,z,.28,.28);lampadaires142.creer(fixed,x,0,z)
+let glow=new T.PointLight(0xffaf43,10,6.5);glow.position.set(x,lampadaires142.HAUT-.08,z);world.add(glow);lamps.push(glow)}
 let flutter=[]
 for(let j=0;j<14;j++){let f=group(world);f.userData={x:rand()*24-12,z:rand()*23-12};flutter.push(f);for(let s of [-1,1])O(f,j%2?white:'#ff92cd',s*.088,0,0,.196,.059,.24)}
 
@@ -1634,11 +1635,12 @@ function wayside20(i){
  let h=groundY(x,z)
  if(roofs(x,z,.65)||wet(x,z)||!verge49(x,z,.59)||!off44(x,z,.36,.36,.2)||!clearLane30(x,z,.43,.43))continue
  if(j==14||j==9){
- C(g,wood,x,h+.68,z,.162,1.36,.162)
- B(g,'#594239',x,h+1.24,z,.48,.12,.48)
- B(g,new T.MeshBasicMaterial({color:'#ffdc85'}),x,h+1.5,z,.36,.46,.36)
- K(g,'#475069',x,h+1.94,z,.77,.48,.77);O(g,gold,x,h+2.19,z,.14,.17,.14)
- }else if(i==1){L(g,'#869ba4',x,h+.11,z,.91,.46,.86);O(g,'#ecfbff',x,h+.26,z,.95,.27,.87);if(j%4==0)pine(g,x,z,1.8+j*.039,true)}
+ // Jamais sous un feuillage : le lampadaire se décale, puis garde sa place.
+ let q=plantation142.placer('lampe',x,z,1,{ecart:2,tailles:[1]});if(!q)continue
+ x=q.x;z=q.z;lampadaires142.creer(g,x,groundY(x,z),z,0,.92)
+ // La hauteur du sol est ajoutée plus tard, avec celle des lampes du village.
+ let glow=new T.PointLight(0xffaf43,10,6.5);glow.position.set(x,(lampadaires142.HAUT-.08)*.92,z);world.add(glow);lamps.push(glow)
+ }else if(i==1){L(g,'#869ba4',x,h+.11,z,.91,.46,.86);O(g,'#ecfbff',x,h+.26,z,.95,.27,.87);if(j%4==0){let q=plantation142.placer('pin',x,z,1.8+j*.039,{ecart:0});if(q)pine(g,x,z,(1.8+j*.039)*q.k,true)}}
  else if(i==0){mushroom(g,x,z,.44+j%3*.28,j%2?'#dc81bd':'#ab86d0');L(g,leaf,x+.2,h+.11,z,.5,.49,.5)}
  else if(i==2){if(j%3==0)continue;for(let k=-1;k<=1;k++)O(g,'#75a860',x+.16*k,h+.24,z,.21,.76,.19).rotation.z=k*-.54;L(g,'#ffe7c0',x,h+.12,z+.31,.55,.3,.46)}
  else {L(g,'#bf7845',x,h+.13,z,.92,.6,.77);if(j%7==0)column(g,x,z,1.45)}
@@ -1671,10 +1673,10 @@ if(i==2&&u>8||Math.abs(j)<2.57&&(i==0&&u>12||i==2&&u< -12||i==1&&v>12||i==3&&v< 
 let border=(i==0&&u>12||i==2&&u< -12||i==1&&v>12||i==3&&v< -12)
 if(border&&Math.abs(j)<9){rand();continue}
 if(i==1){let h=3+rand()*5;for(let s of [-1,1]){let dx=s*(1.17+.28*Math.sin(j+v)),dz=.74*Math.cos(j+u);L(p,s<0?"#789099":"#9dabb8",u+dx,h*.21,v+dz,2.77,h*.71,2.89).rotation.z=-s*.22;L(p,"#e7faff",u+dx*1.16,h*.51,v+dz,1.94,h*.27,2.22)}K(p,'#8397ac',u,h*.45,v,5.6,h,5.6);K(p,'#f7ffff',u,h*.78,v,3.35,h*.57,3.35)}
-else if(i==0)pine(p,u,v,v>11&&u>1&&u<11?1.28+rand()*.82:3.6+rand()*2.9,false)
+else if(i==0){let h=v>11&&u>1&&u<11?1.28+rand()*.82:3.6+rand()*2.9,q=plantation142.placer('pin',x+u,z+v,h,{ecart:.8});if(q)pine(p,q.x-x,q.z-z,h*q.k,false)}
 else{let h=rand();if(i===2&&v>11&&x+u<37.4||i===3&&Math.abs(u)>12&&j%5<3)continue;let low=v>12&&Math.abs(u+(i==2?4:0))<5.7;L(p,i==3?'#bc794e':'#d7ae77',u,low?.06:.52,v,2.51,low?.53+h*.43:1.55+h*1.52,2.68)}}
 for(let s of [-1,1]){
-if(i<2)for(let j=0;j<7;j++){let u=s*(5.68+rand()*4.82),v=-9+j*2.83;if(Math.abs(v)<1.55)continue;if(i===0&&reserve45(u,v)){rand();continue}if(i===0&&Math.abs(u+4.2)<3.65&&Math.abs(v-4.6)<2.78){rand();continue}pine(p,u,v,2.91+rand()*2,i==1);block(x+u,z+v,.53,.53)}
+if(i<2)for(let j=0;j<7;j++){let u=s*(5.68+rand()*4.82),v=-9+j*2.83;if(Math.abs(v)<1.55)continue;if(i===0&&reserve45(u,v)){rand();continue}if(i===0&&Math.abs(u+4.2)<3.65&&Math.abs(v-4.6)<2.78){rand();continue}let h=2.91+rand()*2,q=plantation142.placer('pin',x+u,z+v,h);if(q){pine(p,q.x-x,q.z-z,h*q.k,i==1);block(q.x,q.z,.53,.53)}}
 if(i==0)for(let j=0;j<15;j++){let u=s*(2+rand()*7),v=(j%2?1:-1)*(2.06+rand()*7.65);if(reserve45(u,v)){rand();continue}if(Math.abs(u+4.2)<3.1&&Math.abs(v-4.6)<2.35){rand();continue}mushroom(p,u,v,.77+rand()*1.46,j%2?'#cf69ae':'#8666b5')}
 if(i==1)for(let j=0;j<12;j++){let u=s*(2.45+rand()*6.97),v=rand()*17-8;K(p,j%2?'#8dd9e7':'#91bdeb',u,.88,v,.81,2.04,.91)}
 if(i==3)for(let j=0;j<6;j++){let u=s*(4+.74*Math.cos(j)),v=-8+3.36*j;column(p,u,v,1.2+rand()*2.78);block(x+u,z+v,.95,.95);L(p,'#ba7442',u+s*2,.68,v,2,1.61,1.52)}
@@ -1969,7 +1971,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('musique99','M
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.32 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.33 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 // La capture est tirée au sort dans turn(), puis mise en scène par jeu/cocon.js.
 function capture(ok){cocon135.lancer(ok)}
@@ -2741,7 +2743,7 @@ function eclairage110(dt){
 let light=room>=0?1:clamp(.65-.88*Math.cos(S.clock/720*Math.PI),0,1)*(1-couverture76*.19)
 let hr=S.clock%1440/60,dusk=room<0?Math.max(0,1-Math.abs(hr-6.5)/1.6,1-Math.abs(hr-18.7)/1.6)*(S.sky?.35:1):0;globalThis.dusk=dusk
 
-for(let a of lamps)a.visible=light<.52;mats['#ffdb83'].emissive.set('#ff9b27').multiplyScalar((1-light)*1.7)
+for(let a of lamps)a.visible=light<.52;lampadaires142.jour(light);mats['#ffdb83'].emissive.set('#ff9b27').multiplyScalar((1-light)*1.7)
 sun.color.set('#ffa375').lerp(new T.Color('#ffe6bc'),light)
 sun.intensity=.32+1.84*light;sky.intensity=1.1+.65*light;sky.color.set('#737eef').lerp(new T.Color('#fffaff'),light);scene.background.set(room>=0?'#344d47':'#8fc5e9')
 lens34.light(hr,dusk,light);trail45.frame(hr,dusk);rain.update76(dt);climat77(dt,hr,dusk);lumiere82(hr,light);bourg83.frame(dt,light);bois85.frame();patine89(dt,light)
@@ -3153,7 +3155,7 @@ function floatIsland(p,x,y,z,r,i){
  for(let j=0;j<9;j++){let a=j*.698,u=Math.cos(a),v=Math.sin(a)
  L(g,j%2?'#8a7180':'#b28b84',u*.78,-.57,v*.78,.62,.69+r17()*.52,.61)
  L(g,k,u*.87,-.035,v*.87,.53,.19,.52)}
- for(let j=0;j<3;j++)pine(g,j*.52-.52,j==1?-.22:.17,.66+r17()*.95,i==1)
+ for(let j=0;j<3;j++)pine(g,j*.68-.68,j==1?-.34:.22,.62+r17()*.72,i==1)
  if(i==2||i==3){C(g,cream,0,.49,.5,.5,.81,.5);K(g,red,0,1.08,.5,.79,.55,.79);B(g,wood,0,.27,.754,.21,.38,.04)}
 }
 function cloudBank(p,x,y,z,r){
@@ -6206,8 +6208,10 @@ for(let j=0;j<94;j++){
 let a=Math.sin(j*139)*10,b=Math.cos(j*47)*9.44,x=a-36
 if(Math.abs(a)>9.7||!off44(x,b,.62,.62,.43)||reserve45(a,b)||dist(a,b,0,-5.68)<4.4||dist(a,b,2,2.56)<2.4||dist(a,b,-4.2,4.6)<3.7||blocks.some(([u,v,w,h])=>Math.abs(u-x)<w+1.6&&Math.abs(v-b)<h+1.6))continue
 let h=2.2+(j%5)*.49
-if(j%2)pine(p,a,b,h,false)
-else{C(p,wood,a,.91,b,.44,1.82,.44);for(let n=0;n<6;n++)L(p,['#38735a','#488961','#669949'][n%3],a+.6*Math.sin(n*4),1.53+h*n*.086,b+.6*Math.cos(n*4),1.67,1.9,1.62)}
+let q=plantation142.placer(j%2?'pin':'feuillu',x,b,h);if(!q)continue
+x=q.x;a=x+36;b=q.z
+if(j%2)pine(p,a,b,h*q.k,false)
+else plantation142.pousser(p,a,b,q.k,p=>{C(p,wood,a,.91,b,.44,1.82,.44);for(let n=0;n<6;n++)L(p,['#38735a','#488961','#669949'][n%3],a+.6*Math.sin(n*4),1.53+h*n*.086,b+.6*Math.cos(n*4),1.67,1.9,1.62)})
 block(x,b,.55,.55)
 }}
 function habit45(w,a,d,dt){
@@ -6631,10 +6635,10 @@ const world48=(()=>{
  function flowers(x,z,k){
  for(let j=0;j<7;j++){let u=x+r()*.94-.47,v=z+r()*.65-.32
  O(decor,'#499553',u,.14,v,.32,.32,.33);O(decor,k,u,.29,v,.15,.13,.15)}}
- function oak(x,z,h){timber59.push([x,z]);
+ function oak(x,z,h,k=1){timber59.push([x,z]);plantation142.pousser(decor,x,z,k,decor=>{
  h*=1+.105*Math.sin(x*11+z);branches50(decor,x,z,h,false,null)
  C(decor,'#875533',x,h*.23,z,.43,h*.5,.43)
- for(let j=0;j<4;j++)L(decor,['#39835d','#51934e','#75af4c','#96c74c'][j],x+Math.cos(j*2+x)*.58,h*(.53+j*.105),z+Math.sin(j*2+x)*.59,2.39,2.09,2.34)
+ for(let j=0;j<4;j++)L(decor,['#39835d','#51934e','#75af4c','#96c74c'][j],x+Math.cos(j*2+x)*.58,h*(.53+j*.105),z+Math.sin(j*2+x)*.59,2.39,2.09,2.34)})
  block(x,z,.51,.51)}
  for(let j=0;j<9;j++){
  let x=-29+2.18*j,z=-39.7+r(),h=5+r()*6
@@ -6645,7 +6649,8 @@ const world48=(()=>{
  L(decor,'#807387',x,1.06,z,3.8,3+r()*3,3.6);block(x,z,3.1,3)
  const [u,v]=filon61(x,z),g=group(world);filons72.push({g,key:'mine59:'+x});L(g,'#787082',u,.24,v,.95,.62,.74);for(let i=0;i<4;i++)K(g,'#92eadb',u+r()-.5,.62,v,.39,1+r(),.44).rotation.z=r()-.5;batch(g)}
  for(let [x,z] of [[-27.55,-27.1],[-25,-29],[-12.82,-25.1],[-12,-31],[-21,-23],[-27,-23],[-14,-27],[17.45,39.92],[33,23],[34.8,39],[35,25]]){
- pine(decor,x,z,3+r()*2,false);block(x,z,.56,.56)}
+ let h=3+r()*2,q=plantation142.placer('pin',x,z,h);if(!q)continue
+ pine(decor,q.x,q.z,h*q.k,false);block(q.x,q.z,.56,.56)}
  for(let a of cottages48){
  let [x,z,n,i]=a,f=group(world,x,.024,z);houses.push(f)
  for(let child of fronts[i].children){let o=child.clone();o.traverse(v=>{if(v.material)v.material=v.material.clone()});f.add(o)}
@@ -6671,11 +6676,17 @@ const world48=(()=>{
  }
  }
  for(let [x,z] of [[25,-39],[35,-34],[18.1,-30],[30.4,-28.65],[35,-41],[18.4,-41],[18.54,-26.4],[31,-41]]){
- oak(x,z,3.7);for(let j=0;j<8;j++)O(decor,'#ff7357',x+Math.sin(j)*1.3,2.36+r(),z+Math.cos(j)*1.3,.28,.31,.28)}
+ let q=plantation142.placer('chene',x,z,3.7),pommes=Array.from({length:8},()=>2.36+r());if(!q)continue
+ oak(q.x,q.z,3.7,q.k);pommes.forEach((y,j)=>O(decor,'#ff7357',q.x+Math.sin(j)*1.3*q.k,y*q.k,q.z+Math.cos(j)*1.3*q.k,.28,.31,.28))}
+ let rang72=0
  for(let x=-30;x<-10;x+=1.85)for(let z=22.8;z<42;z+=1.93){
  let u=x+r(),v=z+r();if(!clear48(u,v,1.62))continue
- let first72=decor.children.length;if(r()<.48)oak(u,v,3+r()*2.2);else{timber59.push([u,v]);pine(decor,u,v,3.2+r()*3,false);block(u,v,.54,.54)}
- let tree={x:u,z:v,id:bois72.length,parts:[],scale:0};bois72.push(tree);timber59.at(-1).tree=tree;for(let obj of decor.children.slice(first72))obj.traverse(m=>{m.tree72=tree});if(r()<.42)flowers(u+.4,v+.7,'#ffdf79')}
+ let first72=decor.children.length,chene=r()<.48,h=chene?3+r()*2.2:3.2+r()*3,fleurs=r()<.42,id=rang72++
+ // Le numéro d'un arbre reste le même dans les parties gardées, même si un voisin a disparu.
+ let q=plantation142.placer(chene?'chene':'pin',u,v,h,{tailles:[1,.86,.74],libre:(a,b)=>clear48(a,b,1.62)&&a>-30.6&&a<-9.6&&b>22.4&&b<41.6});if(fleurs)flowers(u+.4,v+.7,'#ffdf79');if(!q)continue
+ u=q.x;v=q.z;first72=decor.children.length
+ if(chene)oak(u,v,h,q.k);else{timber59.push([u,v]);pine(decor,u,v,h*q.k,false);block(u,v,.54,.54)}
+ let tree={x:u,z:v,id,parts:[],scale:0};bois72.push(tree);timber59.at(-1).tree=tree;for(let obj of decor.children.slice(first72))obj.traverse(m=>{m.tree72=tree})}
  for(let p of secret48){
  let [x,z]=p.at(-1),g=group(world,x,0,z)
  C(g,'#94734e',0,.25,0,.92,.44,.92);L(g,'#a4ffea',0,.83,0,.56,.85,.56)
@@ -7831,7 +7842,7 @@ const weather57=(()=>{
    let el=$('prompt'),label=rowing48?(rowing48.back?'Retour au ponton…':'Accoster'):el.textContent.replace(/^E\s+/,'')
    if(el.textContent!==label)el.textContent=label
   }
-  for(const light of lamps)if(light.visible)light.intensity=8.6+.24*Math.sin(tick*3.1+light.position.x)+.11*Math.sin(tick*7)
+  for(const light of lamps)if(light.visible)light.intensity=10.2+.24*Math.sin(tick*3.1+light.position.x)+.11*Math.sin(tick*7)
  }
  return {step,frame,mud,ripples}
 })()
