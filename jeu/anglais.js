@@ -2893,6 +2893,8 @@ textes:{
 "# pièces et deux cocons !":"# coins and two cocoons!",
 "#e personne · clic-glissé pour tourner":"#rd person · click and drag to turn",
 "#re personne":"#st person",
+"#re personne · la souris guide le regard, Tab rend le curseur":"#st person · the mouse steers your view, Tab frees the cursor",
+"Curseur libre · clique ou Tab pour reprendre la vue":"Cursor free · click or press Tab to look around again",
 "#e personne":"#rd person",
 "# cocons · # pièces":"# cocoons · # coins",
 "# pièces · # % d’espace en plus":"# coins · # % more space",
