@@ -21,7 +21,8 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `jeu/compagnon.js` | Vie avec le compagnon : trouvailles, jeux, monture |
 | `jeu/habitants.js` | Habitants vivants : saluts, bulles et discussions |
 | `jeu/decouverte.js` | Nouveautés présentées une par une, au rythme de l’aventure |
-| `jeu/mine.js` | La carrière des lucioles : blocs à creuser et à poser, grottes, coffres, atelier et pioches |
+| `jeu/mine.js` | La carrière des lucioles : terre et roche arrondies à creuser, pelle et pioche, minerais, souvenirs enfouis, constructions et atelier |
+| `jeu/wagonnet.js` | La descente et la remontée de la mine en wagonnet |
 | `jeu/photo.js` | Studio photo : poses, filtres, cadres, zoom, flou et heure |
 | `jeu/carte.js` | Minimap et grande carte en relief |
 | `jeu/camera.js` | Caméra automatique : suivi, distance, murs contournés et fenêtre ronde quand le héros est caché |
@@ -40,6 +41,8 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `jeu/illustrations.js` | Images de paysage intégrées |
 | `jeu/pictos.js` | Icônes dessinées qui remplacent les emojis |
 | `jeu/interface.js` | Interface sur PC : menu Échap, bouton Voyager, bloc en bas à gauche et barre commune aux cinq menus |
+| `jeu/meubles.js` | Catalogue de la maison : cuisine, lampes, vases, tableaux, étagères murales |
+| `jeu/foyer.js` | Vivre chez soi : vue intérieure, décoration libre, repas, café, sommeil, entrée et sortie par la porte (aspect dans `style/foyer.css`) |
 | `jeu/regard.js` | Première personne sur PC : la souris guide le regard sans cliquer, Tab rend le curseur |
 | `style/interface.css` | Place et aspect de cette interface |
 | `jeu/transitions.js` | Mouvement de l’interface sur PC : ouverture et fermeture des fenêtres, onglets, jauges, messages |

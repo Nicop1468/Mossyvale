@@ -12,6 +12,7 @@ const lampes110=(()=>{
   for(let v of vraies){let e=l.find(e=>e[1]===v.userData.a);if(!e&&v.userData.a){v.intensity-=v.intensity*Math.min(1,dt*9);if(v.intensity<.05){v.intensity=0;v.userData.a=null}}}
   for(let e of l){let v=vraies.find(v=>v.userData.a===e[1]);if(!v){v=vraies.find(v=>!v.userData.a);if(!v)continue;v.userData.a=e[1];v.intensity=0}v.position.copy(e[2]);v.color.copy(e[1].color);v.distance=e[1].distance;v.decay=e[1].decay;v.intensity+=(e[1].intensity-v.intensity)*Math.min(1,dt*9)}
  }
+ const oublie=r=>r?.traverse(o=>vues.delete(o))
  boucles99.push(maj)
- return {recense,maj,vraies}
+ return {recense,oublie,maj,vraies}
 })()

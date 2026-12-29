@@ -52,6 +52,21 @@ async function jouer(origine){
   await page.evaluate(i=>{S.clock=S.clock-S.clock%1440+720;enter(i)},i);await attendre(i=>room===i&&indoor.visible,i)
   await images();await page.evaluate(()=>{closeUI();leave()});await attendre(()=>room<0)
  })
+ await faire('vie à la maison',async()=>{
+  // Un meuble posé par le joueur reste à sa place quand la maison reçoit ses nouveaux meubles.
+  await page.evaluate(()=>{S.guide=false;S.etage76=null;S.decor=[[1,-1.9,2.6,0,3],[0,2.5,2.4,1,2]];enter(0)});await images()
+  let d=await page.evaluate(()=>JSON.stringify([S.decor.filter(v=>v[0]<2),S.decor.filter(v=>v[0]===CUISINE140).length]));if(d!=='[[[1,-1.9,2.6,0,3],[0,2.5,2.4,1,2]],1]')throw Error('meubles déplacés : '+d)
+  // Repas, café, nuit : chaque geste va au bout, ou se passe d’une touche.
+  for(let [nom,f] of [['repas',()=>foyer140.repas('Soupe',['Carotte'],0)],['café',()=>foyer140.cafe(decor76().find(v=>v[0]===CUISINE140))],['nuit',()=>foyer140.dormir()]]){
+   let h=await page.evaluate(()=>S.clock);await page.evaluate(f);await attendre(()=>foyer140.scene?.i>=1);await images()
+   if(nom!=='repas'){await page.waitForTimeout(300);await page.keyboard.press('Enter')}
+   await attendre(()=>!foyer140.scene);if(nom==='nuit'&&await page.evaluate(()=>S.clock)-h<120)throw Error('la nuit ne passe pas')
+  }
+  // Aménager : poser, défaire, terminer.
+  let n=await page.evaluate(()=>{closeUI();foyer140.ouvrir(0);foyer140.prendre(TABLEAU140,-1);let t=foyer140.deco.tenu;Object.assign(t,{m:2,x:5.77,y:1.9,z:2.4});t.non=foyer140.refus();foyer140.poser();return S.decor.length});await images()
+  if(await page.evaluate(()=>{foyer140.defaire();foyer140.fermer();return S.decor.length})!==n-1)throw Error('déco mal défaite')
+  await page.evaluate(()=>foyer140.sortir());await attendre(()=>room<0&&!foyer140.scene);await images();await page.evaluate(()=>{S.guide=true})
+ })
  await faire('traversée des portails',async()=>{
   // Un sanctuaire, une grotte puis le départ en mer : on doit arriver, et revenir exactement au même endroit.
   await page.evaluate(()=>{first=tp=true});await libre()

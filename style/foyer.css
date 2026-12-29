@@ -1,0 +1,44 @@
+/* La maison : scènes du quotidien et mode Aménager (jeu/foyer.js) */
+#scene140{position:fixed;inset:0;z-index:15;pointer-events:none}
+#scene140[hidden]{display:none}
+#scene140 i{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 50% 45%,#16214a55,#0b1230f2)}
+#scene140 b{position:absolute;left:50%;top:12%;transform:translateX(-50%);font:700 clamp(30px,5vw,52px) Georgia;color:#fff2cd;text-shadow:0 2px 18px #0c1433;letter-spacing:2px}
+#scene140 small{position:absolute;right:22px;bottom:18px;font:700 13px system-ui;color:#fff6dc;background:#17352d99;border-radius:20px;padding:6px 14px}
+body:is(.scene140,.deco140) #hud{display:none!important}
+#barre140{position:fixed;z-index:16;left:50%;top:88px;transform:translateX(-50%);display:flex;gap:10px;pointer-events:none}
+#barre140 button{position:static;transform:none;pointer-events:auto;background:#204f43;color:#fff4d8;border:2px solid #ffdc94;box-shadow:0 4px 0 #462f244d;white-space:nowrap;font:700 15px system-ui;border-radius:24px;padding:10px 20px;margin:0;cursor:pointer}
+#barre140 button[hidden]{display:none}
+#deco140{position:fixed;z-index:16;left:50%;bottom:14px;transform:translateX(-50%);width:min(1080px,96vw);font:600 14px system-ui;color:#54301c}
+#deco140[hidden]{display:none}
+#deco140 button{margin:0;font:700 13px system-ui;color:#54301c;background:#fff8e7;border:2px solid #d9b483;border-radius:14px;padding:7px 12px;box-shadow:none;cursor:pointer;white-space:nowrap}
+#deco140 button:hover{background:#ffeec2;transform:none}
+#deco140 button[hidden]{display:none}
+#deco140 button:disabled{opacity:.45;cursor:default}
+#deco140 :is(button).on{background:#21584b;color:#fff4d3;border-color:#153e32}
+#deco140 kbd{display:inline-block;padding:0 6px;margin-right:3px;border-radius:6px;background:#f1dfb8;color:#684327;font:800 11px/18px system-ui}
+.aide140{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;width:max-content;max-width:100%;margin:0 auto 9px;padding:7px 14px;background:#204f43f2;color:#fff4d8;border:2px solid #ffdc94;border-radius:22px}
+.aide140 #info140{color:#b9ffd3}.aide140 #info140.non{color:#ffbd99}
+.boite140{background:linear-gradient(#fff9e8f7,#f8e6c3f7);border:3px solid #9a5d39;border-radius:24px;padding:10px 12px 8px;box-shadow:0 8px 26px #2a170d55}
+.boite140 nav{display:flex;gap:5px;align-items:center;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:8px;position:static;background:none;border:0;padding:0;box-shadow:none}
+.boite140 nav button{padding:5px clamp(6px,.9vw,12px)!important;font-size:clamp(11px,1.25vw,13px)!important}
+.boite140 nav em{font:800 14px system-ui;color:#8f4a1f;margin:0 auto;white-space:nowrap}
+#deco140 .fini{background:#ffd06c;border-color:#c98a32}
+.liste140{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin;scrollbar-color:#c79a63 transparent}
+#deco140 .liste140 button{flex:0 0 112px;display:grid;justify-items:center;align-content:start;gap:1px;padding:4px 5px 7px;white-space:normal;font-size:12px;line-height:1.2;min-height:104px}
+#deco140 .liste140 button.on{background:#dff0c8;color:#23432f}
+#deco140 .liste140 button.oui{background:#ffd06c;border-color:#b8741f}
+.liste140 img{width:98px;height:64px;object-fit:contain}
+.liste140 img:not([src]){visibility:hidden}
+.liste140 .prix img{filter:saturate(.6) opacity(.75)}
+.liste140 small{color:#26614e;font:700 11px system-ui}
+.styles140{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:7px 20px;padding:2px 4px 8px}
+.styles140>div{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.styles140 b{width:52px}
+#deco140 .styles140 button{padding:5px 9px}
+.styles140 i{display:block;width:20px;height:20px;border-radius:50%}
+#deco140 .styles140 button.on:has(i){background:#ffd06c;border-color:#153e32}
+body.deco140 #toast{top:14px!important;bottom:auto!important}
+body:is(.scene140,.deco140) :is(#map57,#prompt){display:none!important}
+body.scene140 #toast{visibility:hidden}
+/* Assis : l’invite descend pour laisser voir le visage */
+body.assis140 #prompt{bottom:118px!important;top:auto!important}
+body:has(#barre140 button:not([hidden])) #toast#toast{top:150px!important;bottom:auto!important}
