@@ -1,0 +1,31 @@
+/* La carrière : descente en wagonnet, surprises, souvenirs et paroles de Léo. */
+#mine110 img{image-rendering:auto!important}
+#mine110 .voile136{position:absolute;inset:0;background:#0b0709;opacity:0;pointer-events:none;z-index:5}
+#mine110 .passer136{position:absolute;right:24px;bottom:22px;z-index:6;font:600 13px system-ui;opacity:0;transition:opacity .5s;text-shadow:0 1px 4px #000;pointer-events:none}
+#mine110.film136 .passer136{opacity:.75}
+#mine110.film136>:not(.voile136):not(.passer136){visibility:hidden}
+#mine110 .passer136 kbd,#mine110 .invite136 kbd{background:#fff2cc;color:#33281b;padding:2px 7px;font:800 12px/16px system-ui}
+#mine110 .vise110{width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff6dc;box-shadow:0 0 0 1.5px #2a1c1299,0 0 8px #0008;mix-blend-mode:normal;opacity:.9}
+#mine110 .vise110::before,#mine110 .vise110::after{display:none}
+#mine110 .haut110>div{border:0;border-radius:18px;background:#2b1d16d9;box-shadow:0 6px 18px #0005,inset 0 0 0 1.5px #ffe0a433}
+#mine110 .barre110{border:0;border-radius:22px;padding:7px;background:#2b1d16e0;box-shadow:0 10px 26px #0006,inset 0 0 0 1.5px #ffe0a433}
+body #mine110 .barre110 button{border:2px solid transparent;border-radius:15px;background:#fff1}
+body #mine110 .barre110 .ici110{border-color:#ffd88a;background:#ffd88a30;box-shadow:0 5px 14px #0006;transform:translateY(-4px) scale(1.06)}
+#mine110 .barre110 .duo136{position:absolute;width:42px;height:42px;margin:0;left:2px;top:12px}
+#mine110 .barre110 .duo136+.duo136{left:auto;right:1px;top:5px}
+#mine110 .tresor110 span,#mine110 .note110{background:#2b1d16e0;border-radius:14px}
+#mine110 .invite136{position:absolute;left:50%;top:calc(50% + 58px);translate:-50%;background:#2b1d16e6;border-radius:16px;padding:8px 16px;font:700 15px system-ui;pointer-events:none;animation:note110 .25s}
+#mine110 .invite136[hidden],#mine110 .fiche136[hidden],#mine110 .parle136[hidden]{display:none}
+#mine110 .fiche136{position:absolute;left:50%;top:15%;translate:-50%;width:min(420px,80vw);text-align:center;background:linear-gradient(#f8ebca,#ecd6a4);color:#33281b;border-radius:22px;padding:14px 22px 16px;box-shadow:0 14px 40px #0008,inset 0 0 0 2px #fff8;pointer-events:none;animation:fiche136 .55s cubic-bezier(.2,1.4,.4,1)}
+#mine110 .fiche136 small{color:#96632b}#mine110 .fiche136 h3{margin:3px 0;font:700 25px Georgia,serif}#mine110 .fiche136 p{margin:4px 0 8px;font-weight:600}#mine110 .fiche136 em{font:700 13px system-ui;color:#2f6b50}
+@keyframes fiche136{from{transform:translateY(-18px) scale(.9);opacity:0}}
+#mine110 .parle136{position:absolute;left:50%;bottom:34px;translate:-50%;width:min(760px,92vw);display:flex;align-items:center;gap:16px;background:linear-gradient(#f8ebca,#ecd6a4);color:#33281b;border-radius:24px;padding:14px 20px;box-shadow:0 14px 40px #0008,inset 0 0 0 2px #fff8;z-index:3;cursor:default;animation:note110 .3s}
+#mine110 .parle136 img{width:84px;height:84px;object-fit:cover;border-radius:20px;background:#f6d58c}
+#mine110 .parle136 div{flex:1}#mine110 .parle136 small{color:#96632b}#mine110 .parle136 p{margin:4px 0;font:600 17px/1.4 system-ui}
+#mine110:has(.parle136:not([hidden])) :is(.barre110,.aide110,.nom110,.vise110){visibility:hidden}
+#mine110 .etagere136{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+body #mine110 .etagere136 article{all:unset;box-sizing:border-box;display:grid;justify-items:center;align-content:start;text-align:center;gap:3px;background:#fffaf0;border-radius:16px;padding:8px 8px 10px;box-shadow:inset 0 0 0 1.5px #d9bd86;min-height:136px}
+#mine110 .etagere136 img{width:74px;height:74px}#mine110 .etagere136 b{font:700 14px/1.15 Georgia,serif}#mine110 .etagere136 small{letter-spacing:0;font:600 11.5px/1.3 system-ui;color:#7a5a34}
+#mine110 .etagere136 .vide136{background:#e6cf9e!important;align-content:center!important}#mine110 .etagere136 .vide136 i{font:700 38px Georgia,serif;opacity:.35}
+#mine110 .forge110{flex-wrap:nowrap;justify-content:center}#mine110 .forge110>img{width:66px}#mine110 .forge110>img+img{margin-left:-28px}
+#mine110 .atelier110 nav em{font:700 11px system-ui;opacity:.7}

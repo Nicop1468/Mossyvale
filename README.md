@@ -21,7 +21,8 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `jeu/compagnon.js` | Vie avec le compagnon : trouvailles, jeux, monture |
 | `jeu/habitants.js` | Habitants vivants : saluts, bulles et discussions |
 | `jeu/decouverte.js` | Nouveautés présentées une par une, au rythme de l’aventure |
-| `jeu/mine.js` | La carrière des lucioles : blocs à creuser et à poser, grottes, coffres, atelier et pioches |
+| `jeu/mine.js` | La carrière des lucioles : terre et roche arrondies à creuser, pelle et pioche, minerais, souvenirs enfouis, constructions et atelier |
+| `jeu/wagonnet.js` | La descente et la remontée de la mine en wagonnet |
 | `jeu/photo.js` | Studio photo : poses, filtres, cadres, zoom, flou et heure |
 | `jeu/carte.js` | Minimap et grande carte en relief |
 | `jeu/camera.js` | Caméra automatique : suivi, distance, murs contournés et fenêtre ronde quand le héros est caché |

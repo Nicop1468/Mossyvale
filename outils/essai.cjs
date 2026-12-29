@@ -112,6 +112,31 @@ async function jouer(origine){
    await page.evaluate(()=>{if(battle)finish('Tu prends la fuite.')});await libre()
   }
  })
+ await faire('mine : wagonnet, pelle, pioche et souvenirs',async()=>{
+  // Une mine d’avant la refonte : une galerie creusée, un abri de planches en plein air, une torche. Rien ne doit se perdre.
+  let id=(x,y,z)=>x+z*64+y*4096
+  await page.evaluate(b=>{let d={seed:4242,edits:{},stock:[3,0,0,2,0,0,0,0,0],tier:1,depth:14,hits:40,sac:{19:3,15:7},blocs:b,but:4,compte:{total:40}};S.mine46=d;pos.set(quarry47.x,groundY(quarry47.x,quarry47.door+.6),quarry47.door+.6);first=tp=true},
+   {[id(20,30,20)]:0,[id(21,30,20)]:0,[id(22,30,20)]:19,[id(50,46,50)]:15,[id(50,47,50)]:15,[id(51,46,50)]:27,[id(12,45,12)]:0})
+  let avant=await page.evaluate(()=>[pos.x,pos.z].join());await page.evaluate(()=>mine110.ouvrir())
+  // Chaque plan du film se dessine une fois, puis on passe le reste.
+  for(let n of ['quai','rail','salle'])if(await page.evaluate(n=>{if(!wagonnet136.actif)return false;if(n==='rail')mine110.preparer();if(wagonnet136.etape!==n)wagonnet136.aller(n,0);return true},n)){await images();if(!await page.evaluate(()=>[pos.x,pos.z].join()).then(v=>v===avant))throw Error('le film a déplacé le héros')}
+  await page.evaluate(()=>wagonnet136.passer());await attendre(()=>!wagonnet136.actif&&!mine110.sales);await images()
+  let r=await page.evaluate(()=>{let m=mine110,b=(x,y,z)=>m.lire(x,y,z);return [b(20,30,20),b(21,30,20),b(22,30,20),b(50,46,50),b(50,47,50),b(51,46,50)].join()+'|'+m.solide(20.5,30.5,20.5)+m.solide(50.5,47.5,50.5)+'|'+S.mine46.stock[3]+S.mine46.sac[15]+S.mine46.tier+S.mine46.but})
+  if(r!=='0,0,19,15,15,27|falsetrue|2714')throw Error('ancienne mine abîmée ('+r+')')
+  // On doit pouvoir marcher jusqu’à l’ancien abri.
+  if(!await page.evaluate(()=>{let m=mine110,q=[[32,40,34]],vu=new Set(['32,40,34']);while(q.length){let [x,y,z]=q.shift();if(Math.abs(x-50)<3&&Math.abs(z-50)<3)return true;for(let [a,b] of [[1,0],[-1,0],[0,1],[0,-1]])for(let c of [0,1,-1]){let k=[x+a,y+c,z+b],n=k.join();if(vu.has(n)||k[0]<2||k[2]<2||k[0]>61||k[2]>61||m.lire(...k)||m.lire(k[0],k[1]+1,k[2])||!m.lire(k[0],k[1]-1,k[2]))continue;vu.add(n);q.push(k)}}}))throw Error('ancien abri coupé de la grande salle')
+  // Creuser vers le bas, puis poser une torche.
+  let creuse=await page.evaluate(()=>{mine110.pieds.x+=1.2;mine110.vue(0,-1.4);mine110.creuser(true);return S.mine46.hits});await attendre(n=>S.mine46.hits>n+3,creuse);await images()
+  await page.evaluate(()=>{mine110.creuser(false);mine110.vue(.4,-.5);mine110.choisir(1)});let torches=await page.evaluate(()=>S.mine46.sac[19]);await page.waitForTimeout(400)
+  await page.evaluate(()=>mine110.poser());if(await page.evaluate(()=>S.mine46.sac[19])!==torches-1)throw Error('torche non posée')
+  // Un souvenir, une surprise, la dynamite, puis chaque page de l’atelier.
+  await page.evaluate(()=>{let n=mine110.nids[0];mine110.pieds.set(n.air.x,n.air.y-.8,n.air.z);mine110.trouver(n.x,n.y,n.z)});if(await page.evaluate(()=>S.mine46.reliques.length)!==1)throw Error('souvenir perdu');await images()
+  await page.evaluate(()=>{for(let k=0;k<4;k++){S.mine46.calme136=99;S.mine46.surprises136=k;mine110.surprise({p:mine110.pieds.clone(),n:new THREE.Vector3(0,1,0),b:11})}mine110.exploser({x:30,y:38,z:36})});await images()
+  for(let k=0;k<5;k++)await page.evaluate(k=>{mine110.atelier();mine110.agir('o'+k)},k)
+  await page.evaluate(()=>{mine110.agir('x');mine110.fermer()});await images();await page.keyboard.press('Escape');await attendre(()=>!mine110.visible);await libre()
+  if(await page.evaluate(()=>[pos.x,pos.z].join())!==avant)throw Error('retour de la mine au mauvais endroit')
+  await page.evaluate(()=>{delete S.mine46})
+ })
  // À la souris, en première puis en 3e personne : entrer, gagner un étage, choisir une bénédiction, combattre au suivant, s’arrêter.
  for(let vue of [1,3])await faire('ascension de la tour, vue '+vue,async()=>{
   await page.evaluate(vue=>{closeUI();first=true;tp=vue===3;S.guide=false;S.tour={best:0};S.team[0].l=30;S.team[0].hp=max(S.team[0]);let e=tour106.entree;pos.set(e.x,groundY(e.x,e.z+.6),e.z+.6)},vue)
