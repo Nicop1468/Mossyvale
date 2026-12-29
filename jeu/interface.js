@@ -80,6 +80,7 @@ const interface120=(()=>{
    tuile('<path d="M2 12Q12 1 22 12Q12 23 2 12Z"/><circle cx="12" cy="12" r="3.200"/>','Changer de vue','V',()=>{closeUI();toggleView()})+
    tuile('<circle cx="12" cy="12" r="9.500"/><path d="M8 14Q12 19 16 14M9 9V10M15 9V10"/>','Émotions et groupe','R',dehors(()=>$('mood32').click()))+
    tuile('<circle cx="12" cy="8" r="4.500"/><path d="M3.500 21Q4 14 12 14T20.500 21"/>','Mon profil','',profile39)+
+   (cloud25.online||S.guide?'':tuile('<path d="M12 2L20 5V11Q20 18 12 22Q4 18 4 11V5Z"/><path d="M12 8V15M8.500 11.500H15.500"/>','Créer mon compte','',()=>inscription122.ouvrir()))+
    (S.guide?'':tuile('<path d="M8 3L2 7L4 11L7 10V21H17V10L20 11L22 7L16 3Q12 7 8 3Z"/>','Garde-robe','H',()=>{closeUI();touche('h')})+
     tuile('<path d="M12 2.500C7 2.500 4.500 10 4.500 14.500A7.500 7 0 0 0 19.500 14.500C19.500 10 17 2.500 12 2.500Z"/><path d="M5 13L9 11L12 14L15 11L19 13"/>','Mes œufs','N',()=>{closeUI();touche('n')}))+
    '</div><div class="reglages120">'+

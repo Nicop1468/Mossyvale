@@ -66,6 +66,51 @@ async function jouer(origine){
   await page.reload();await demarrer()
   let s=await page.evaluate(()=>[S.name,S.money].join());if(s!=='Essai,1234')throw Error('partie retrouvée différente ('+s+')')
  })
+ // Un faux serveur, sur place : la partie commencée sans compte doit rejoindre le compte, sans jamais remplacer une partie en ligne.
+ const jeton=['{"alg":"HS256"}',JSON.stringify({sub:'00000000-0000-4000-8000-000000000001',exp:4e9,role:'authenticated'}),'x'].map(t=>Buffer.from(t).toString('base64url')).join('.')
+ const joueur={id:'00000000-0000-4000-8000-000000000001',aud:'authenticated',email:'essai@exemple.fr',identities:[{}]}
+ let ligne={revision:7,save_id:'ailleurs',state:{name:'Ancienne'}},confirme=false,ecritures=[]
+ await page.route(u=>u.hostname.endsWith('.supabase.co'),async r=>{
+  let q=r.request(),u=new URL(q.url()),rep=(status,d)=>r.fulfill({status,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'},contentType:'application/json',body:d===undefined?'':JSON.stringify(d)})
+  if(q.method()==='OPTIONS')return rep(200)
+  if(u.pathname.endsWith('/signup'))return rep(200,joueur)
+  if(u.pathname.endsWith('/token'))return confirme?rep(200,{access_token:jeton,refresh_token:'r',token_type:'bearer',expires_in:1e6,expires_at:4e9,user:joueur}):rep(400,{code:'email_not_confirmed',error_code:'email_not_confirmed',msg:'Email not confirmed'})
+  if(u.pathname.endsWith('/user'))return rep(200,joueur)
+  if(u.pathname.endsWith('/logout'))return rep(204)
+  if(u.pathname.endsWith('/mossyvale_saves')){
+   if(q.method()==='GET')return rep(200,ligne?[ligne]:[])
+   let d=q.postDataJSON();ecritures.push(q.method())
+   if(q.method()==='POST'){if(ligne)return rep(409,{code:'23505',message:'duplicate'});ligne=d;return rep(201,[d])}
+   if(u.searchParams.get('revision')!=='eq.'+ligne.revision)return rep(200,[])
+   ligne=d;return rep(200,[d])
+  }
+  return r.abort()
+ })
+ await faire('compte déjà utilisé : sa partie reste intacte',async()=>{
+  // Depuis l’écran de reprise, le bouton des Paramètres doit mener au formulaire.
+  await page.evaluate(()=>settings());await page.click('#panel button:has-text("Créer un compte ou me connecter")');await page.click('#panel button:has-text("Plus tard")');await libre()
+  await page.evaluate(()=>{S.guide=false;S.chap92=1;S.caught=1;inscription122.proposer()})
+  await page.click('#panel button:has-text("Créer mon compte")')
+  // « e », « i » et « 1 » sont aussi des raccourcis du jeu.
+  await page.click('#mail122');await page.keyboard.type('ei1@exemple.fr')
+  if(await page.inputValue('#mail122')!=='ei1@exemple.fr')throw Error('saisie de l’adresse gênée par le jeu')
+  await page.fill('#mot122','motdepasse');await page.fill('#encore122','motdepasse');await page.click('#form122 button')
+  await page.click('#panel button:has-text("J’ai ouvert le lien")')
+  await attendre(()=>document.getElementById('note122')?.textContent.includes('pas encore confirmée'))
+  confirme=true;await page.click('#panel button:has-text("J’ai ouvert le lien")')
+  await page.click('#panel button:has-text("Rester dans cette partie")')
+  if(ecritures.length||ligne.state.name!=='Ancienne')throw Error('la partie en ligne a été touchée')
+ })
+ await faire('compte créé en pleine partie',async()=>{
+  ligne=null;await page.evaluate(()=>{S.money=4321;inscription122.ouvrir()})
+  await page.fill('#mail122','essai@exemple.fr');await page.fill('#mot122','motdepasse');await page.fill('#encore122','motdepasse')
+  await page.click('#form122 button')
+  await Promise.all([page.waitForEvent('load',{timeout:60000}),page.click('#panel button:has-text("J’ai ouvert le lien")')])
+  await attendre(()=>!document.getElementById('door25'));await economiser()
+  await page.click('#panel button:has-text("Reprendre la partie")');await attendre(()=>document.getElementById('fete92')?.innerText.includes('Ta partie est à l’abri'))
+  let s=await page.evaluate(()=>[S.name,S.money,cloud25.online,localStorage.getItem('mossyvale_partie')].join())
+  if(s!=='Essai,4321,true,'||ecritures[0]!=='POST'||ligne?.state.money!==4321)throw Error('partie mal rangée dans le compte ('+s+')')
+ })
 }
 
 (async()=>{
