@@ -29,10 +29,15 @@ const lumiere110=(()=>{
  T.ShaderLib.basic.fragmentShader='varying vec3 vTrou110;\n'+T.ShaderLib.basic.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>'+percer('vTrou110'))
  // Tout ce qui passe trop près de l'objectif se dissout au lieu de boucher la vue.
  T.ShaderLib.physical.fragmentShader=T.ShaderLib.physical.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
- if(vViewPosition.z<1.35&&dot(cameraPosition,cameraPosition)>.0001){
+ #ifdef LAMPE110
+ #define PRES110 2.9
+ #else
+ #define PRES110 1.35
+ #endif
+ if(vViewPosition.z<PRES110&&dot(cameraPosition,cameraPosition)>.0001){
   vec3 face110=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition))),haut110=(viewMatrix*vec4(0.,1.,0.,0.)).xyz;
   float trame110=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
-  if(!(abs(dot(face110,haut110))>.8&&dot(vViewPosition,haut110)>.25)&&trame110>smoothstep(.45,1.35,vViewPosition.z))discard;
+  if(!(abs(dot(face110,haut110))>.8&&dot(vViewPosition,haut110)>.25)&&trame110>smoothstep(.45,PRES110,vViewPosition.z))discard;
  }`+percer('vViewPosition'))
  // Relief et rugosité : une texture de bruit procédural, projetée sur tout le décor.
  const relief=(()=>{const N=512,d=new Uint8Array(N*N*4);let g=4211;const al=()=>(g=g*16807%2147483647)/2147483647
