@@ -42,12 +42,13 @@ const film110=(()=>{
   if(!plan&&d.hidden)return
   v.stopImmediatePropagation();if(e!=='wheel')v.preventDefault();if(plan&&(e==='pointerdown'||e==='keydown'&&!v.repeat&&!['Shift','Control','Alt','Meta'].includes(v.key))&&!film110.bloque)stop()
  },{capture:true,passive:false})
+ // Le ciel est recalculé toutes les 36 minutes du jeu : un plan qui franchit ce palier change d'un coup de lumière.
  function ouverture(apres){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches||!lumiere110.etat.pret)return apres()
   let nom=title(S.team[0]),x=pos.x,z=pos.z,y=groundY(x,z),a=hero.rotation.y,ax=Math.sin(a),az=Math.cos(a)
   jouer([
-   {duree:6,heure:395,heure2:440,de:[-15,13,25],a:[-7,8.5,17],vers:[2,2.5,-6],vers2:[2,2,-4],fov:44,mots:'Autrefois, quatre lumières veillaient sur la vallée de Mossyvale.'},
-   {duree:5.2,vide:true,heure:1290,heure2:1296,de:[-.6,2.5,-3.4],a:[.7,2,-2.1],vers:[3.2,1.45,.3],fov:42,mots:'Une nuit, il y a dix ans, elles se sont toutes éteintes.'},
+   {duree:6,heure:397,heure2:431,de:[-15,13,25],a:[-7,8.5,17],vers:[2,2.5,-6],vers2:[2,2,-4],fov:44,mots:'Autrefois, quatre lumières veillaient sur la vallée de Mossyvale.'},
+   {duree:5.2,vide:true,heure:1290,heure2:1295,de:[-.6,2.5,-3.4],a:[.7,2,-2.1],vers:[3.2,1.45,.3],fov:42,mots:'Une nuit, il y a dix ans, elles se sont toutes éteintes.'},
    {duree:5.4,heure:heure0(),de:[x+ax*5.6+az*1.6,y+2.1,z+az*5.6-ax*1.6],a:[x+ax*3.5+az*.4,y+1.5,z+az*3.5-ax*.4],vers:[x,y+1.05,z],fov:40,mots:'Ce matin, '+nom+' et toi arrivez au village.'}
   ],apres)
  }
