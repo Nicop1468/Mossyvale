@@ -366,7 +366,7 @@ function mini30(c){
  dot(0,0,179,'#67472e');dot(0,0,174,'#efbb74');dot(0,0,167,'#fff5cd');dot(0,0,158,'#285948');dot(0,0,154,'#87cfdb')
  c.save();c.clip();c.lineCap='round'
  c.drawImage(landscape30(),(-56-pos.x)*k,(-56-pos.z)*k,112*k,112*k)
- plots38(c,(-17-pos.x)*k,(4-pos.z)*k,k,true)
+ plots38(c,(J133.x-pos.x)*k,(J133.z-pos.z)*k,k,true)
  if(target?.route?.length){
   c.beginPath();c.moveTo(0,0)
   for(let [x,z] of target.route.slice().reverse())c.lineTo((x-pos.x)*k,(z-pos.z)*k)
@@ -515,7 +515,7 @@ function map(focus=''){
   k=Math.min(w,h)*level/106;cx=clamp(cx,-49,49);cz=clamp(cz,-49,49)
   g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h)
   g.drawImage(landscape30(),...loc(-56,-56),112*k,112*k)
-  plots38(g,...loc(-17,4),k,false)
+  plots38(g,...loc(J133.x,J133.z),k,false)
   if(point&&room<0&&isle18(...home())===isle18(point.q.x,point.q.z)&&(!point.custom||free(point.q.x,point.q.z))){
    if(!point.path||dist(point.ox,point.oz,point.q.x,point.q.z)>1){
     point.ox=point.q.x;point.oz=point.q.z
@@ -547,7 +547,7 @@ function map(focus=''){
   if(level>1.55)for(let [i,o] of objs.entries()){
    let [x,z]=o.at||[o.q.x,o.q.z],[u,v]=loc(x,z)
    if(u<0||u>w||v<0||v>h)continue
-   let label=marker('place30_'+i,u,v+(o.name==='Potager'?Math.max(20,k*1.95):Math.min(26,k*1.65)),'place30',short[i]||o.name,()=>choose(o));label.hidden=false
+   let label=marker('place30_'+i,u,v+(o.name==='Potager'?Math.max(20,k*1.2):Math.min(26,k*1.65)),'place30',short[i]||o.name,()=>choose(o));label.hidden=false
   }
   for(let [i,q] of shrines.entries())marker('gate30_'+i,...loc(q.x,q.z),'gate30','✦',()=>choose(sites[objs.length+i])).title=q.label
   if(pin65)marker('dig65',...loc(pin65.q.x,pin65.q.z),'gate30','✦',()=>choose(pin65)).title=pin65.name
@@ -1307,6 +1307,9 @@ function stride(root,dt,speed,cycle=false){step35(root,dt,speed,cycle)}
 
 const places=['Chez moi','Centre de soins','Boutique','Café du pré','Bibliothèque','Laboratoire','Arène','Auberge','Serre','Ferme de Lise','Chez Noé','Grotte de jade','Donjon des racines']
 const coords=[[-15.65,-17.35],[5.27,-5.35],[-9.65,4.62],[7.94,3.97],[-4.8,-5.32],[18.1,-5.51],[-.36,-18.48],[-5.87,-13.37],[-17.85,10.05],[-19.1,-4.08],[15.12,-14.4],[19,5],[-.65,16.9]]
+// Le grand potager, dans le pré devant la serre. x et z : le centre ; w et h : la moitié de sa largeur et de sa profondeur.
+const J133={x:-17.45,z:18.4,w:4.35,h:3.3,porteN:-17.3,porteE:18.75,stand:[-20.35,15.95],lits:Array.from({length:9},(_,i)=>[-17.45+(i%3-1)*2.75,16.95+Math.floor(i/3)*1.77]),lw:1.1,lh:.675}
+const dans133=(x,z,m=0)=>Math.abs(x-J133.x)<J133.w+m&&Math.abs(z-J133.z)<J133.h+m
 let arbors=[],fronts=[],lamps=[];let fixed=group(world),blocks=[],items=[],walkers=[],outside=group(world),hero=person(scene,'#24977e','#ffcc64'),buddy,room=-1,target=null,near=null,battle=null,zoom=8
 // Une guirlande a toujours une corde, tendue entre deux vrais points d'attache.
 function guirlande110(p,a,b,creux,n,couleurs,taille=1){
@@ -1442,7 +1445,7 @@ lane(2.1,[.4,.4],[2.5,0],[3.56,.36])
 coords.forEach(([x,z],i)=>{house(i,x,z);landmark(i,fronts[i]);architecture(i,fronts[i]);roof51(fronts[i],i);detail89(fronts[i],i);batch(fronts[i]);if(fronts[i].userData.porte83)fronts[i].add(fronts[i].userData.porte83);fronts[i].rotation.y=turns[i]
 for(let u of [-1.52,1.52])if(i>0&&i<11){let [a,b]=local(i,u,2.18);blooms(a,.95,b)}
 if(i!==0)lane(.625,local(i,0,2.59),door(i));item(...door(i),'Entrer · '+places[i],()=>enter(i))})
-block(quarry47.x,quarry47.z,quarry47.width,quarry47.depth);block(-17,4,4.59,1.93);entrance47()
+block(quarry47.x,quarry47.z,quarry47.width,quarry47.depth);entrance47()
 function dot(x,z,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,z,r,0,Math.PI*2);ctx.fill()}
 for(let k=0;k<730;k++)dot(rand()*58-29,rand()*58-29,rand()*2.2,pick(['#639d3924','#c2e35939','#f2dc5532']))
 paintRoads49(ctx,-25,-25,50,50)
@@ -1455,7 +1458,7 @@ for(let [x,z,r] of roads)for(let i=0;i<16;i++){
  if(i<8&&clearLane30(u,v,0,0,.14))dot(u,v,.026+roll()*.087,'#739c4085')
 }}
 function clearLane30(x,z,rx,rz,margin=.31){
- return (Math.abs(x)<18&&Math.abs(z)<18||verge49(x,z,Math.max(rx,rz)+margin))&&off44(x,z,rx,rz,margin)&&!roads.some(([u,v,r])=>{
+ return !dans133(x,z,Math.max(rx,rz)+.12)&&(Math.abs(x)<18&&Math.abs(z)<18||verge49(x,z,Math.max(rx,rz)+margin))&&off44(x,z,rx,rz,margin)&&!roads.some(([u,v,r])=>{
   let dx=Math.max(0,Math.abs(u-x)-rx),dz=Math.max(0,Math.abs(v-z)-rz)
   return dx*dx+dz*dz<(r+margin)**2
  })
@@ -1471,7 +1474,7 @@ function verge30(x,z,rx,rz,check=()=>true){
  }
  return null
 }
-function openField(x,z,pad=0){return !reserve47(x,z,pad+.33)&&!wet(x,z,pad+.44)&& dist(x,z,16,16)>5+pad&&!coords.some(([a,b])=>Math.abs(a-x)<3.15+pad&&Math.abs(b-z)<2.79+pad)&&!roads.some(([u,v,r])=>(x-u)**2+(z-v)**2<(r+pad+.21)**2)&&!(x< -13&&z>1&&z<4)&&!(z>13&&x<8&&x>-9)}
+function openField(x,z,pad=0){return !reserve47(x,z,pad+.33)&&!wet(x,z,pad+.44)&& dist(x,z,16,16)>5+pad&&!coords.some(([a,b])=>Math.abs(a-x)<3.15+pad&&Math.abs(b-z)<2.79+pad)&&!roads.some(([u,v,r])=>(x-u)**2+(z-v)**2<(r+pad+.21)**2)&&!(x< -13&&z>1&&z<4)&&!dans133(x,z,pad+.2)&&!(z>13&&x<8&&x>-9)}
 
 
 for(let j=0;j<32000;j++){ctx.fillStyle=pick(['#fff9aa44','#78462916','#ffefaa46']);ctx.fillRect(rand()*60-30,rand()*60-30,.05+rand()*.16,.07)}
@@ -1553,7 +1556,7 @@ C(mill,cream,0,2,0,2.6,4,2.6);K(mill,red,0,4.82,0,3.45,2.15,3.45);B(mill,wood,0,
 for(let i=0;i<4;i++){let vane=group(rotor);vane.rotation.z=i*Math.PI/2;B(vane,wood,0,1.41,0,.13,2.86,.13);B(vane,cream,.32,1.83,0,.59,2,.08);for(let h=1;h<=3;h++)B(vane,wood,.31,h*.61+.6,.08,.61,.082,.08)}
 O(rotor,gold,0,0,.07,.55,.55,.55);batch(rotor)
 for(let j=0;j<10;j++)for(let k=0;k<8;k++){let x=-8+k*.67,z=14+j*.53;if(!clearLane30(x,z,.15,.15,.1)||roofs(x,z,.2))continue;C(fixed,'#c29b42',x,.34,z,.06,.65,.06);L(fixed,j%2?gold:'#f6c051',x,.72,z,.32,.71,.3)}
-for(let j=0;j<3;j++){let x=-20+j*1.25,z=19.4;C(fixed,'#efb441',x,.58,z,1.12,1.18,1.12).rotation.z=1.57;for(let s of [-1,1])C(fixed,wood,x+s*.34,.58,z,1.16,.06,1.16).rotation.z=1.57}
+for(let j=0;j<3;j++){let x=-22+j*1.2,z=6.75;C(fixed,'#efb441',x,.58,z,1.12,1.18,1.12).rotation.z=1.57;for(let s of [-1,1])C(fixed,wood,x+s*.34,.58,z,1.16,.06,1.16).rotation.z=1.57}
 for(let [x,z] of [[-3.68,1.42],[5.49,-1.23],[-10,1.71],[9.88,-1.25],[12.35,10.82],[-2.65,11.45],[-1.66,-8.01],[14.53,-8.75]].map(([x,z])=>verge30(x,z,.31,.31,(u,v)=>dist(u,v,-4.95,3.15)>2.15&&dist(u,v,3,4.3)>2.1&&signs.every(([a,b])=>dist(u,v,a,b)>1.4))).filter(Boolean)){
 block(x,z,.28,.28);C(fixed,wood,x,.95,z,.145,1.96,.145);C(fixed,dark,x,.21,z,.29,.42,.29);B(fixed,new T.MeshBasicMaterial({color:'#fff19a'}),x,2.05,z,.39,.52,.39);K(fixed,'#31524d',x,2.49,z,.75,.41,.75)
 let glow=new T.PointLight(0xffaf43,8,4);glow.position.set(x,1.52,z);world.add(glow);lamps.push(glow)}
@@ -1796,6 +1799,7 @@ function hitTest(obj,q){if(!obj?.visible)return;let n=ray.intersectObject(obj,tr
 fronts.forEach((v,i)=>hitTest(v,items[i]))
 for(let q of items)if(q.obj&&!(q.until>tick))hitTest(q.obj,q)
 if(hit&&best<22)return go(hit.x,hit.z,hit)
+{let l=potager133.clic(ray);if(l)return go(l.x,l.z,l)}
 let d=ray.ray.direction
 for(let q of items){if(q.obj&&q.obj!==crops||q.until>tick)continue
 let a=(q.x-pos.x)*d.x+(q.z-pos.z)*d.z
@@ -1995,7 +1999,7 @@ function observees114(){return [...new Set([...Object.keys(S.seen),...Object.key
 const chapitres92=[
  ['Premiers pas','Termine ta première journée au village.',()=>[S.guide?0:1,1],{Cocon:3},20],
  ['Une petite équipe','Capture 2 créatures. Fais baisser leurs PV, puis lance un cocon.',()=>[S.caught,2],{Potion:3},30],
- ['La main verte','Au potager, sème et arrose 3 graines de carotte. Ferme le menu, attends quelques secondes, puis récolte-les.',()=>[S.grown,3],{Graine:6},30,'Potager'],
+ ['La main verte','Au potager, devant la serre, sème et arrose 3 graines de carotte. Attends quelques secondes, puis récolte-les.',()=>[S.grown,3],{Graine:6},30,'Potager'],
  ['On compte sur toi','Livre 3 commandes à l’atelier des Deux Rives, au sud-est du village.',()=>[S.atelier60?.rep||0,3],{Bois:6},50,'Atelier des Deux Rives'],
  ['Le défi de l’arène','Bats la championne de l’arène. Utilise Garde quand Soléo se concentre !',()=>[S.champ?1:0,1],{Potion:3,Cocon:4},80,6],
  ['Carnet de naturaliste','Observe 12 espèces différentes. Les rencontrer suffit, tu n’as pas besoin de les capturer.',()=>[observees114().length,12],{Cocon:6},80],
@@ -2117,7 +2121,7 @@ const supplies={
 Cocon:['#dcebd4','Pour capturer une créature sauvage. Réduis ses PV avant de le lancer.','<path fill="#ecb970" d="M32 5C17 5 9 31 12 44Q14 57 32 59Q50 57 52 44C55 31 47 5 32 5Z"/><path fill="#ffefb0" d="M12 30Q31 36 51 24L53 40Q30 49 12 40Z"/><path fill="#75a95d" d="M32 19Q28 1 11 5Q15 20 32 19M32 19Q37 3 55 6Q49 22 32 19"/><circle fill="#fff5c9" cx="32" cy="36" r="6"/>'],
 Baies:['#ffe6d4','Une collation pour toi ou un soin pour ton compagnon.','<path fill="#70af5c" d="M33 25Q9 22 8 6Q26 3 33 25Q37 1 57 7Q56 24 33 25Z"/><circle fill="#e24f52" cx="21" cy="32" r="14"/><circle fill="#f17461" cx="43" cy="32" r="14"/><circle fill="#cc3c50" cx="32" cy="45" r="14"/><path stroke="#fff3db" stroke-width="4" d="M14 30l3-4m10 17 3-4m9-10 3-3"/>'],
 Bois:['#f5dfc2','Du bois pour façonner un cocon avec une baie.','<path fill="#b46b3c" d="M9 34L40 7Q50 4 54 17L22 45ZM21 45L51 20Q62 20 60 33L31 57Z"/><circle cx="16" cy="40" r="11" fill="#f2bc77"/><circle cx="28" cy="50" r="10" fill="#ffd28c"/><path d="M11 41q5-10 9 0M25 51q2-6 6 0M33 36l18-15M24 28l16-14"/>'],
-Graine:['#e9ebc6','À semer dans le potager à l’ouest. Choisis ta culture sur place.','<path fill="#c69046" d="M31 33C3 23 5 65 34 55Q59 45 31 33Z"/><path stroke="#48773a" stroke-width="4" d="M29 42Q22 26 34 15"/><path fill="#87bc54" d="M27 29Q4 30 5 12Q25 12 27 29M31 22Q29 2 56 4Q51 25 31 22"/>'],
+Graine:['#e9ebc6','À semer au grand potager, devant la serre. Choisis ta culture sur place.','<path fill="#c69046" d="M31 33C3 23 5 65 34 55Q59 45 31 33Z"/><path stroke="#48773a" stroke-width="4" d="M29 42Q22 26 34 15"/><path fill="#87bc54" d="M27 29Q4 30 5 12Q25 12 27 29M31 22Q29 2 56 4Q51 25 31 22"/>'],
 Potion:['#f5dce7','Redonne 20 PV au compagnon qui te suit. Également utilisable en combat.','<path fill="#e0f8f2" d="M24 12h16v12C68 41 47 59 32 59S-4 41 24 24Z"/><path fill="#e96b8b" d="M15 37q9-6 19-1t15-2Q57 54 32 55Q12 54 15 37Z"/><rect x="22" y="5" width="20" height="10" rx="3" fill="#b57b4a"/><rect x="20" y="13" width="24" height="7" rx="3" fill="#fff3c3"/><path stroke="white" stroke-width="4" d="M32 39v12M26 45h12"/>'],
 Poisson:['#d4ecef','À cuisiner chez toi ou au café avec une baie ou une carotte.','<path fill="#61b2ca" d="M6 32Q20 4 45 26L60 15L56 32L60 49L45 38Q21 60 6 32Z"/><path fill="#a4d5da" d="M7 33Q26 43 45 35Q21 58 7 33Z"/><circle fill="#483336" cx="18" cy="28" r="3"/><path d="M26 21Q34 32 26 42M34 27l5 4-5 5"/>'],
 Carotte:['#ffebc1','Une racine croquante à manger, à cuisiner ou à transformer en potion.','<path fill="#7fac45" d="M35 21Q26 0 42 5L43 14Q54-3 58 8L51 19Q68 18 57 29L39 30Z"/><path fill="#f99035" d="M9 56Q2 49 27 18Q38 11 48 29Q48 42 9 56Z"/><path d="M23 25l9 6m-15 4 5 4m8 6-4-4"/>'],
@@ -2485,10 +2489,8 @@ B(a,gold,0,.05,4,2,.12,.91);if(i==0){if(home33().large)for(let child of a.childr
 indoor=rooms[i];if(i==0&&home33().large){zoom=7.65;resize()}indoor.visible=true;msg(i===0?'Chez '+home33().name+(visit33?' · Visite':' · Intérieur privé'):places[i])}
 function leave(){if(room<11||room>16)fondu110();bruits123.geste(room>=11&&room<=16?'grotte':'porte',.8);if(haut76)changer76(false,true);let from72=room===11&&monde72.porte,passage=room<11||room>16?null:from72?'f'+from72.i:room>12?room-13:'s'+room;if(host48){places[10]="Chez Noé";host48=null}if(placing?.edit33)cancel33();if(hall21){hall21=null;guide21.hidden=true;near=null;jy=vy=0;}if(room>=11&&room<=16)iris20(room);yaw=room==15||room==16?0:Math.PI;pitch=-.05;placing=null;indoor.visible=false;world.visible=true;room=-1;restore33();gridCache.clear();links.clear();pos.set(S.x,0,S.z);follow();if(from72)monde72.dehors();if(passage!==null)portails130.devant(passage);zoom=8;resize();target=null}
 function collect(id,k,n){if(S.cool[id]>S.clock)return msg('Reviens dans '+Math.ceil((S.cool[id]-S.clock)/3)+' s');valley49.pick();bruits123.geste('cueille');S.cool[id]=S.clock+90;S.bag[k]+=n;save();msg('+'+n+' × '+k)}
-let crops=group(world,-17,groundY(-17,4)+.012,4)
-
-beds47()
-item(-17,4,'Potager',()=>farm37(),crops,2.45)
+let crops=group(world,...J133.stand.slice(0,1),groundY(...J133.stand),J133.stand[1])
+item(...J133.stand,'Potager',()=>farm37(),crops,1.2)
 let bite
 function fish(){let delay=1200+dice()*2400;bite=performance.now()+delay;show('Pêche au ponton','<p id=line>Le bouchon flotte… attends une touche.</p>'+btn('Ferrer',()=>{let t=performance.now()-bite;closeUI();if(t>=0&&t<2500){S.bag.Poisson++;S.fished++;msg('Un poisson !');award()}else msg(t<0?'Trop tôt !':'Il a filé !')}));let line=$('line');setTimeout(()=>{if(line.isConnected&&!$('veil').hidden){line.textContent='Ça mord ! Ferre maintenant !';note(790,.36);setTimeout(()=>line.textContent='Le poisson a filé…',2500)}},delay)}
 item(16,11.27,'Ponton',fish)
@@ -2537,8 +2539,8 @@ if(target?.q!==q&&dist(pos.x,pos.z,q.x,q.z)>1.42){let tx=x+.71*Math.sin(u),tz=z+
 h.rotation.x=love?-.24:.53*Math.pow(Math.max(0,Math.sin(t*1.27+phase)),3)
 root.position.y=groundY(q.x,q.z)+(love?.13*Math.abs(Math.sin(t*8)):0)}
 a.rotation.z=.034*Math.sin(t*4+phase);h.rotation.z=.085*Math.cos(t*2+phase)}}
-animal(0,-18.2,15.13,1.13,'Praline');animal(0,-20,16.93,.82,'Moka')
-animal(1,-15.67,16.43,.91,'Flocon');animal(1,-17.42,17.92,.82,'Nuage')
+animal(0,-18.7,4.5,1.13,'Praline');animal(0,-15.9,5.5,.82,'Moka')
+animal(1,-16.1,3.2,.91,'Flocon');animal(1,-21.2,5.1,.82,'Nuage')
 animal(2,-16,.34,.77,'Griotte');animal(2,-19.5,1.46,.63,'Noisette');animal(2,-20.28,3.41,.66,'Plume')
 animal(3,16,16,.91);animal(3,16,16.9,.61);animal(3,16.1,17.4,.51)
 function bench(x,z,facing=1,theme=-1){
@@ -2575,7 +2577,7 @@ transformed.x+=gust*(.035+.035*position.y);
 
 function spawn(i,x,z,npc=false){for(let j=0;j<90&&!free(x,z);j++){x+=Math.cos(j*2.39)*(.41+.035*j);z+=Math.sin(j*2.39)*(.41+.035*j)}let rare=dice()<.025,a=npc?person(actors,[red,blue,'#a579db',leaf,gold][i],['#ffd77c',cream,cream,cream,cream][i],['lise','noe','mina','iris','leo'][i]):pet(actors,i,rare)
 a.position.set(x,groundY(x,z),z);if(!npc)a.visible=available(i);let w=item(x,z,npc?jobs[i][0]:'Rencontrer '+names[i],()=>npc?talk(i):fight(i,rare,false,w),a);Object.assign(w,{X:x,Z:z,npc,shiny:rare,i,phase:rand()*6});walkers.push(w)}
-;[[-12,0],[5.65,1.87],[19.3,11.44],[-9,-9.34],[7,-11],[-15,11],[-9,-19],[0,14],[19,11],[-13,18]].forEach(([x,z],i)=>{if(i!=7&&i!=8)spawn(i,x,z)})
+;[[-12,0],[5.65,1.87],[19.3,11.44],[-9,-9.34],[7,-11],[-15,11],[-9,-19],[0,14],[19,11],[-9.6,18.2]].forEach(([x,z],i)=>{if(i!=7&&i!=8)spawn(i,x,z)})
 ;[[-4,.42],[11,10],[3,6.6],[-11,1],[11,-9]].forEach(([x,z],i)=>spawn(i,x,z,true))
 
 const evolvedNames=['Sylvelours','Brasieroux','Ondalune','Pommélia','Volcanin','Coralys','Trèflore','Hélior','Perlune','Églantine','Lumiflare','Pluvielle','Astralys','Cendralis','Givreloup','Mycélune','Fulgor','Océanis','Sylphrame','Phénilou','Nivala','Floréclipse','Flamboyant','Nacréole','Roséclat',"Braseloup","Opalune","Sylvécureuil","Caramagma","Nébéluga","Pistachêne","Soléoptère","Cristaline","Moussours","Rubisard","Oragelle","Lunaverne","Dunardent","Azurécif","Astréflore"]
@@ -2605,7 +2607,7 @@ v.material=mats[[leaf,red,blue][element]]||mats[white];if(j%3==0)v.material=mats
 v.position.set(side*(r*4-2)+k*Math.cos(p),1.24+k*Math.sin(p)+Math.sin(r*Math.PI)*.52,side*(.6-1.2*r)+.39*Math.cos(p*1.8))
 v.scale.setScalar(.05+.18*Math.sin(t*3.14));if(element==0)v.scale.y*=1.83;v.rotation.z=p})}
 spawn(13,1,33);spawn(14,6,-34);spawn(15,-38,3);spawn(17,38,1)
-spawn(22,6,-6);spawn(23,11,15);spawn(24,-14,5)
+spawn(22,6,-6);spawn(23,11,15);spawn(24,-10.3,15.4)
 spawn(10,-9,16.31);spawn(11,10.38,12.41);spawn(12,5.9,-18.54)
 $('place').style.cursor='pointer';$('place').onclick=care
 
@@ -2716,7 +2718,7 @@ let p=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3()
 if(rowing48)return world48.steer(p);if(!placing&&!cast&&!intro&&!hall21&&buddy.visible&&ray.intersectObject(buddy,true).length){care();return}if(grab33(ray))return;if(cloud25.walk?.social.pick(ray))return;if(hall21)return click21(ray,p);if(first&&!placing)return aimAt(ray,p);if(!p)return;if(placing&&room==0)return setPiece(p.x,p.z);if(room>=0){if(p.z<-.6)return go(0,-1,itemIn(0,-1,actions[room],service,2));if(p.z>3.32)return go(0,4,itemIn(0,4,'Sortir',leave,1.35))}
 else{
 let found=items.filter(v=>v.obj?.visible&&!(v.until>tick)).find(v=>ray.intersectObject(v.obj,true).length)
-if(found)return go(found.x,found.z,found);if(dist(p.x,p.z,3.04,.2)<1.53){let a=items.find(v=>v.label.startsWith('Fontaine'));return go(a.x,a.z,a)}
+if(found)return go(found.x,found.z,found);{let l=potager133.clic(ray);if(l)return go(l.x,l.z,l)}if(dist(p.x,p.z,3.04,.2)<1.53){let a=items.find(v=>v.label.startsWith('Fontaine'));return go(a.x,a.z,a)}
 let entry=items.find(a=>a.building&&Math.abs(a.x-p.x)<2.13&&p.z>=a.z-6&&p.z<=a.z+.41);if(entry)return go(entry.x,entry.z,entry);let i=fronts.findIndex(o=>ray.intersectObject(o,true).length)
 if(i>=0){let a=items[i];return go(a.x,a.z,a)}
 let q=items.find(v=>(!v.obj||v.obj.visible||v.obj===crops)&&dist(v.x,v.z,p.x,p.z)<.87&&!(v.until>tick));if(q)return go(q.x,q.z,q)}
@@ -4198,19 +4200,20 @@ function source114(k){
  if(k==='Morille'||k==='Menthe')return objet114(tools59.nodes.filter(n=>n.herbe89===k&&jamais(n)))
  if(k==='Cristal')return objet114(tools59.nodes.filter(n=>n.kind===3&&S.cool['mine59:'+n.mine114]!==day()+1))
  if(k==='Poisson')return objet114(items.filter(q=>q.label==='Ponton'))
- if(k==='Carotte')return items.find(q=>q.label==='Potager')
+ if(k==='Carotte')return potager133.lieu()
 }
 // Y va, avec le bon outil déjà en main.
 function mener114(k){
  let q=source114(k);if(!q)return msg('Il n’y en a plus aujourd’hui. Reviens demain.')
  closeUI();if(room>=0)leave()
+ if(k==='Carotte')return potager133.aller()
  if(k==='Bois')tools59.equip(1);else if(k==='Cristal')tools59.equip(3);else tools59.equip(0)
- go(q.x,q.z,{x:q.x,z:q.z,r:q.r-.12,label:q.label,fn:k==='Carotte'||k==='Poisson'?q.fn:()=>{}})
+ go(q.x,q.z,{x:q.x,z:q.z,r:q.r-.12,label:q.label,fn:k==='Poisson'?q.fn:()=>{}})
 }
 const ou114={
  Bois:'Équipe la hache avec <kbd>O</kbd>, puis coupe une branche sur un arbre avec <kbd>E</kbd>.',
  Morille:'Elles poussent au bord des chemins. Cueille-les avec <kbd>E</kbd>.',
- Carotte:'Sème, arrose et récolte au potager, à l’ouest du village.',
+ Carotte:'Sème, arrose et récolte au potager, devant la serre.',
  Poisson:'Lance ta ligne depuis un ponton.'
 }
 // Entre dans un bâtiment, ou va au comptoir si on y est déjà.
@@ -4239,12 +4242,7 @@ function pas114(q){
   return {texte:'<strong class="cmd114">'+sanctuaries[i]+'</strong> <span>'+(solved21(i)?'La porte du gardien est ouverte. Va le défier.':unlocked17(i)?'Le passage est ouvert. Entre, résous l’épreuve et bats le gardien.':'Rejoins son portail et saute de poteau en poteau pour ouvrir le passage.')+'</span>',lieu:e,aller:()=>{if(room>=0)leave();go(e.x,e.z,e)}}
  }
  if(q.i===2){
-  let p=field37().plots.filter(p=>p&&!p.id),mur=p.filter(p=>p.end<=S.clock).length,sec=p.some(p=>p.end>S.clock&&!p.wet),reste=q.t-q.v
-  if(mur)return {texte:'C’est mûr ! Ouvre le potager et récolte tes carottes.'}
-  if(sec)return {texte:'Arrose tes semis, ils pousseront bien plus vite.'}
-  if(p.length>=reste)return {texte:'Tes carottes poussent. Reste dans le coin, elles seront mûres dans quelques secondes.'}
-  if(!S.bag.Graine)return {texte:'Il te faut des graines. L’onglet Marché du potager en vend.'}
-  return {texte:p.length?'Sème encore des carottes pour en récolter trois.':q.v?'Continue : sème, arrose et récolte encore quelques carottes.':q.c[1]}
+  return potager133.etape(q)
  }
  if(q.i===3){
   let faites=atelier60.data().done,l=atelier60.orders().filter((o,i)=>!faites.includes(i))
@@ -4288,7 +4286,7 @@ function astuce(cle,texte){
 }
 const conseils93=[
  [/^Ponton/,'peche','Lance ta ligne avec <kbd>E</kbd>, puis appuie encore sur <kbd>E</kbd> dès que le bouchon plonge.'],
- [/[Pp]otager|Planter|Semis/,'potager','Sème une graine, arrose-la et reviens la récolter. La pluie arrose à ta place.'],
+ [/[Pp]otager|^Semer/,'potager','Approche une planche : <kbd>E</kbd> pour semer, arroser puis récolter. <kbd>L</kbd> change de culture, et la pluie arrose à ta place.'],
  [/^Coffre/,'coffre','Chaque région cache un coffre. Il ne s’ouvre qu’une seule fois.'],
  [/Centre de soins/,'soins','Les soins sont gratuits. Passe ici quand ton équipe est fatiguée.'],
  [/Crypte|Mine de glace|Caverne|Temple/,'sanctuaire','Réussis le parcours de poteaux pour ouvrir le sanctuaire. Son gardien est coriace !'],
@@ -4466,7 +4464,7 @@ function routine(w,dt){
  if(w.slot!==key){
   w.slot=key;w.seat31=null
   let dest=p<13?items[p]:items.find(q=>q.label===(p===13?'Potager':'Ponton'))
-  let [x,z]=shopping?[marketX-.84,marketZ+1.01]:b?[b.x,b.z+(b===benches[0]?-.63:.63)]:p===15?[w.i?2.12:.45,2.1]:p===13?[-17,5.5]:[dest.x,dest.z]
+  let [x,z]=shopping?[marketX-.84,marketZ+1.01]:b?[b.x,b.z+(b===benches[0]?-.63:.63)]:p===15?[w.i?2.12:.45,2.1]:p===13?[J133.x+.3,19.62]:[dest.x,dest.z]
   if(p<11){let side=w.i%2?1:-1;for(let off of [side*1.41,-side*1.41,side*.88,-side*.88]){let [u,v]=local(p,off,3.54);if(free(u,v)){x=u;z=v;break}}}
   if(homeAlba){x=20;z=-35}else if(bedtime){x=items[p].x;z=items[p].z}
   if(p===14){x=15.04;z=11.66}
@@ -5529,7 +5527,7 @@ function spell37(root){
 const harvest37=[
  ['🥕','Carotte',75,3,7,'#ff8536'],['🍅','Tomate',120,4,9,'#ff513c'],['🎃','Courge',180,2,26,'#ffab21'],['🍎','Pommier',240,3,13,'#ea3546'],['🍐','Poirier',300,4,12,'#bed844'],['🥚','Œuf',150,2,11]
 ]
-let seed37=0,lastFarm37='',lastMinute37=-1,owner37
+let seed37=0,lastMinute37=-1,owner37
 function field37(){
  if(!S.farm37){
   S.farm37={plots:Array(9).fill(null),stock:[0,0,0,0,0,0],hens:[0]}
@@ -5540,40 +5538,25 @@ function field37(){
 function water37(p,manual=false){
  if(p&&!p.wet&&p.end>S.clock){p.wet=true;p.end=S.clock+(p.end-S.clock)*(manual===true?.60-.15*atelier60.tier(4):.60);if(manual===true)atelier60.xp(4,2)}
 }
-const beds37=Array.from({length:9},(_,i)=>{
- const x=(i%3-1)*1.48,z=(Math.floor(i/3)-1)*.62,g=group(crops,x,.14,z)
- let soil=B(g,'#623d32',0,0,0,1.42,.022,.52),plant=group(g),tree=group(g)
- C(tree,'#894726',0,.35,0,.13,.73,.13)
- L(tree,'#739b38',0,.94,0,1.23,1.12,.96)
- L(tree,'#91ba49',.15,1.24,0,.84,.72,.74)
- let fruit=[],veg=[]
- for(let j=0;j<3;j++){
-  let a=(j-1)*.43
-  fruit.push(O(tree,'#ea3546',a,.95+(j%2)*.28,.39-Math.abs(a)*.34,.22,.24,.22))
-  veg.push(O(plant,'#ff8536',a,.13,0,.37,.31,.36))
-  for(let k of [-1,1])K(plant,leaf,a+.052*k,.36,0,.16,.29,.16).rotation.z=-k*.48
- }
- return {soil,tree,plant,fruit,veg}
-})
 function farmTick37(force=false){
  if(!S||!S.bag||(!force&&owner37===S&&lastMinute37===Math.floor(S.clock)))return
  owner37=S;lastMinute37=Math.floor(S.clock)
  let f=field37()
  if(S.sky===2)f.plots.forEach(water37)
- let key=f.plots.map(p=>p?p.id+':'+p.wet+':'+(p.end<=S.clock):'-').join('|')
- if(lastFarm37===key)return
- lastFarm37=key
- f.plots.forEach((p,i)=>{
-  let {soil,plant,tree,fruit,veg}=beds37[i]
-  soil.visible=!!p?.wet;plant.visible=!!p&&p.id<3;tree.visible=!!p&&p.id>=3
-  if(!p)return
-  let ready=p.end<=S.clock
-  plant.scale.y=ready?1:.48
-  for(let v of [...fruit,...veg]){
-   v.visible=ready;let color=harvest37[p.id][5]
-   v.material=mats[color]??=new T.MeshStandardMaterial({color})
-  }
- })
+}
+// Semer et récolter : les mêmes gestes, au potager comme dans le menu.
+const favori37=()=>[0,1,2,4][season()],duree37=id=>harvest37[id][2]*(id===favori37()?.7:1)
+function semer37(i,id=seed37){
+ let f=field37();if(f.plots[i]||!S.bag.Graine)return false
+ S.bag.Graine--;let d=duree37(id);f.plots[i]={id,end:S.clock+d,d};if(id>=3)f.plots[i].j=1
+ return true
+}
+function recolter37(i){
+ let f=field37(),p=f.plots[i];if(!p||p.end>S.clock)return 0
+ let count=harvest37[p.id][3];atelier60.xp(4)
+ f.plots[i]=null;if(p.id>=3){let d=duree37(p.id);f.plots[i]={id:p.id,end:S.clock+d,d}}
+ if(!p.id){S.bag.Carotte+=count;S.bag.Graine++;S.grown++;award()}else f.stock[p.id]+=count
+ return count
 }
 function farm37(tab=0,info=''){
  farmTick37(true)
@@ -5583,22 +5566,19 @@ function farm37(tab=0,info=''){
  const timer=end=>Math.ceil((end-S.clock)/3)+' s'
  const tile=(icon,name,sub,fn,cls='')=>btn('<i>'+icon+'</i><span>'+name+'<small>'+sub+'</small></span>',fn,'farmTile '+cls)
  let html='<div class="farmHead"><strong>Les jardins de Mossyvale</strong><span>🌱 '+bag.Graine+'　🪙 '+S.money+'</span></div><div class="farmTabs">'+['Potager','Poules','Marché','Élevage','Atelier'].map((n,i)=>btn(n,()=>farm37(i),i===tab?'active37':'')).join('')+'</div>'
- const favori=[0,1,2,4][season()];if(tab===0){
+ const favori=favori37();if(tab===0){
   html+='<div class="seeds37">'+harvest37.slice(0,5).map(([ic,n,d],i)=>tile(ic,n,(i===favori?'☀ Saison · ':'')+Math.ceil(d*(i===favori?.7:1)/3)+' s',()=>{seed37=i;farm37()},i===seed37?'active37':'')).join('')+'</div><div class="plots37">'
   html+=f.plots.map((p,i)=>{
    if(!p)return tile('＋','Planter','1 graine',()=>{
     if(!bag.Graine)return farm37(0,'Achète des graines au marché.')
-    bag.Graine--;f.plots[i]={id:seed37,end:S.clock+harvest37[seed37][2]*(seed37===favori?.7:1)};again('Semis en terre !')
+    semer37(i);again('Semis en terre !')
    },'empty37')
    let [ic,n,d,count]=harvest37[p.id],ready=S.clock>=p.end
    return tile(ic,n,ready?'Récolter × '+count:(p.wet?'💧 ':'Arroser · ')+timer(p.end),()=>{
     if(!ready){if(!p.wet){water37(p,true);return again('Arrosé ! Temps restant réduit de '+(40+15*atelier60.tier(4))+' %.')}
      if(p.id>=3)return farm37(0,'Les fruits mûrissent pendant tes promenades.')
      return farm37(0,'Déjà arrosé. Reviens après une promenade.')}
-    atelier60.xp(4);if(!p.id){bag.Carotte+=count;bag.Graine++;S.grown++;award()}else f.stock[p.id]+=count
-    f.plots[i]=null
-    if(p.id>=3)f.plots[i]={id:p.id,end:S.clock+d*(p.id===favori?.7:1)}
-    again('Récolte ajoutée · +'+count+' '+ic)
+    recolter37(i);again('Récolte ajoutée · +'+count+' '+ic)
    },ready?'ripe37':p.wet?'wet37':'')
   }).join('')+'</div>'
   html+=btn('💧 Tout arroser',()=>{f.plots.forEach(p=>water37(p,true));again('Les semis sont arrosés.')})
@@ -5661,19 +5641,20 @@ function source38(g,x){
 }
 function plots38(c,x,y,unit,mini){
  if(!S?.bag)return
- let plots=field37().plots,sz=Math.max(4,unit*1.03)
+ let plots=field37().plots
  if(mini&&Math.hypot(x,y)>190)return
  c.save();c.translate(x,y)
- c.scale(sz,sz)
+ c.scale(unit,unit)
  function rect(x,y,w,h,k){c.fillStyle=k;c.fillRect(x,y,w,h)}
- rect(-1.67,-1.67,3.34,3.34,'#48382c');rect(-1.57,-1.57,3.14,3.14,'#ffe7aa')
+ rect(-4.5,-3.45,9,6.9,'#6b4a2f');rect(-4.25,-3.2,8.5,6.4,'#e8c88f')
  plots.forEach((p,i)=>{
-  let a=i%3-1,b=Math.floor(i/3)-1,ready=p&&p.end<=S.clock
+  let a=0,b=0,ready=p&&p.end<=S.clock,[u,v]=J133.lits[i]
+  c.save();c.translate(u-J133.x,v-J133.z);c.scale(2.3,1.45)
   rect(a-.45,b-.45,.9,.9,ready?'#457233':p?.wet?'#496d80':'#966041')
-  if(!p){rect(a-.28,b-.08,.56,.14,'#c38b65');return}
+  if(!p){rect(a-.33,b-.06,.66,.12,'#c38b65');c.restore();return}
   c.fillStyle=ready?['#ff9b37','#ff6453','#ffbd40','#ff5555','#d1ed57'][p.id]:'#b7ed76'
-  c.beginPath();c.arc(a,b+.06,ready?.33:.21,0,7);c.fill()
-  rect(a-.06,b-.36,.26,.18,'#e8fc83')
+  c.scale(.63,1);c.beginPath();c.arc(a,b+.03,ready?.31:.2,0,7);c.fill()
+  rect(a-.08,b-.36,.26,.16,'#e8fc83');c.restore()
  })
  c.restore()
 }
@@ -6762,6 +6743,8 @@ for(let i=0;i<3;i++){let Z=zones47[i],u=Z[0],v=Z[1],w=Z[2],h=Z[3],k=Z[4],s=Z[5]
 let d=Math.max(Math.abs(x-u)-w,Math.abs(z-v)-h)
 if(d<s)y+=(k-y)*(1-ease(d/s))}
 if(x< -2&&z<0)for(let i=7;i<10;i+=2){let P=pads[i],u=P[0],v=P[1],c=P[2],s=P[3],h=P[4],dx=x-u,dz=z-v,d=Math.max(Math.abs(dx*c-dz*s)-2.65,Math.abs(dz*c+dx*s)-2.1);if(d<.74)y+=(h-y)*(1-ease(d/.74))}
+// Le potager descend en pente douce vers le sud.
+{let d=Math.max(Math.abs(x-J133.x)-J133.w-.1,Math.abs(z-J133.z)-J133.h-.1);if(d<1.1)y+=(.05+.42*clamp((19.8-z)/4.7,0,1)-y)*(1-ease(d/1.1))}
 return y}
 function entrance47(){
 let {x,z}=quarry47,g=group(world,x,groundY(x,z),z)
@@ -6787,15 +6770,6 @@ let tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace
 mesh(g,new T.PlaneGeometry(2.58,.65),new T.MeshBasicMaterial({map:tex,transparent:true}),0,2.75,1.975,1,1,1)
 batch(g)
 let q=item(x,quarry47.door,'Carrière des lucioles',()=>mine46.open(),g,1.62);q.building=true
-}
-function beds47(){
-for(let j=-1;j<=1;j++){
-B(crops,'#8c5238',0,.078,j*.62,4.49,.14,.56)
-for(let k of [-1,1])B(crops,'#b87845',k*.746,.124,j*.62,.056,.117,.59)}
-for(let s of [-1,1]){
-B(crops,'#bb7848',s*2.28,.105,0,.12,.27,2.04)
-for(let k=0;k<2;k++)B(crops,'#d7985d',0,.106,s*(.314+.62*k),4.56,.22,.077)
-for(let d of [-1,1]){B(crops,wood,s*2.28,.175,d*.96,.17,.36,.18);B(crops,cream,s*2.28,.37,d*.96,.2,.05,.22)}}
 }
 
 
@@ -8022,7 +7996,7 @@ const weather57=(()=>{
 
 const tools59=(()=>{
  const labels=['Mains','Hache','Pelle','Pioche','Canne','Arrosoir']
- const hints=['Cueille les plantes et les champignons. Au pied d’un arbre, repose-toi.','En forêt, abats un arbre puis replante une graine. Ailleurs, récolte une branche par jour.','Cherche les buttes marquées d’une croix dorée, près des sentiers.','Extrais les cristaux des rochers près de la carrière ou entre dans la mine.','Rejoins un ponton pour lancer la ligne.','Approche le potager du village pour arroser les semis.']
+ const hints=['Cueille les plantes et les champignons. Au pied d’un arbre, repose-toi.','En forêt, abats un arbre puis replante une graine. Ailleurs, récolte une branche par jour.','Cherche les buttes marquées d’une croix dorée, près des sentiers.','Extrais les cristaux des rochers près de la carrière ou entre dans la mine.','Rejoins un ponton pour lancer la ligne.','Au potager, devant la serre, arrose toutes les planches d’un seul geste.']
  const icon=art61
  let selected=0,job=null
  const chip=document.createElement('button');chip.id='kit59';chip.title='Roue des outils · O';chip.hidden=true;$('hud').append(chip)
@@ -8062,10 +8036,11 @@ const tools59=(()=>{
  
  function node(x,z,kind,label,fn,obj,r=1.55){nodes.push({x,z,kind,label,fn,obj,r})}
  const gained=(k,n=1)=>{S.bag[k]=(S.bag[k]||0)+n;save();barUpdate();msg('+'+n+' · '+k)}
- function act(x,z,fn){
+ // geste : 5 arroser, 6 semer, 7 récolter ; sinon, l'outil en main.
+ function act(x,z,fn,geste=selected){
   if(job||!available()||sitting||jy)return
   keys={};mobile57.reset();target=null;hero.rotation.y=Math.atan2(x-pos.x,z-pos.z)
-  job={i:selected,t:0,x,z,fn};stride(hero,0,0)
+  job={i:geste,t:0,x,z,fn};stride(hero,0,0)
  }
  function once(id,x,z,fn){
   if(S.cool[id]===day()+1)return msg('Reviens demain.')
@@ -8082,11 +8057,6 @@ const tools59=(()=>{
  }
  for(const q of items){
   if(/^(Ponton|Pêcher en mer)/.test(q.label))node(q.x,q.z,4,'Lancer la ligne',()=>q.fn(),null,q.r)
-  if(q.label==='Potager')node(q.x,q.z,5,'Arroser les semis',()=>{
-   const plots=field37().plots.filter(p=>p&&!p.wet&&p.end>S.clock)
-   if(!plots.length)return farm37()
-   act(q.x,q.z,()=>{plots.forEach(p=>water37(p,true));save();msg('Semis arrosés · '+plots.length)})
-  },null,3.35)
  }
 
 
@@ -8103,7 +8073,7 @@ const tools59=(()=>{
  function site(x,z){
   for(let i=0;i<500;i++){
    let a=i*2.4,r=Math.sqrt(i)*.18,u=x+r*Math.cos(a),v=z+r*Math.sin(a)
-   if(!clearLane30(u,v,.42,.36,.19)||!free(u,v)||wet(u,v)||roofs(u,v,.52)||!free(u,v+.64)||!free(u-.38,v)||!free(u+.38,v)||Math.abs(high(u,v)-high(u,v+.43))>.13)continue
+   if(dans133(u,v,.5)||!clearLane30(u,v,.42,.36,.19)||!free(u,v)||wet(u,v)||roofs(u,v,.52)||!free(u,v+.64)||!free(u-.38,v)||!free(u+.38,v)||Math.abs(high(u,v)-high(u,v+.43))>.13)continue
    if(items.some(q=>dist(u,v,q.x,q.z)<1.9)||sites.some(([a,b])=>dist(u,v,a,b)<2.1))continue
    sites.push([u,v]);return [u,v]
   }
@@ -8132,7 +8102,7 @@ const tools59=(()=>{
   }
  }
  const gates=[]
- for(const [i,p] of [[0,[-20,28]],[1,[-20,-26]],[2,[18,26]],[3,[36,-32]],[4,[-16.1,16.9]]]){
+ for(const [i,p] of [[0,[-20,28]],[1,[-20,-26]],[2,[18,26]],[3,[36,-32]],[4,[-9.9,16.9]]]){
   const s=site(...p);if(!s)continue
   const [x,z]=s,g=group(world,x,high(x,z),z),soil=group(g),hole=group(g)
   O(soil,'#a26645',0,.046,0,.96,.29,.8)
@@ -8191,6 +8161,7 @@ const tools59=(()=>{
  function pick(q){
   if(!available()||job||sitting)return q
   if(q?.log85||q?.label==='Mon bivouac')return q
+  if(typeof potager133!=='undefined'){let j=potager133.choisir(q);if(j)return j}
   let best=null,score=Infinity
   for(const n of nodes){
    if(n.repos&&monde72.boisActif(n.repos))continue;if(n.arbre){let e=monde72.boisActif(n.arbre);n.label=!e?'Abattre l’arbre':e.bois?'Ramasser le bois':e.pousse?'Observer la pousse':'Replanter · 1 graine'}if(n.kind!==-1&&n.kind!==selected||n.obj&&!n.obj.visible)continue
@@ -8232,8 +8203,9 @@ const tools59=(()=>{
     }
    }
   }
-  grip.visible=on&&!sitting&&selected>0&&!job?.climb
-  tools.forEach((g,i)=>g.visible=i===selected)
+  const tenu=job?.i??selected
+  grip.visible=on&&!sitting&&tenu>0&&!job?.climb
+  tools.forEach((g,i)=>g.visible=i===tenu)
   if(first&&!tp){
    if(grip.parent!==scene)scene.add(grip)
    grip.position.set(.22,-.215,-.46).applyQuaternion(eye.quaternion).add(eye.position)
@@ -8244,7 +8216,7 @@ const tools59=(()=>{
   }
   if(grip.visible){
    if(grip.parent===arm){grip.position.z=.107;grip.position.x=.056}
-   grip.rotateX(selected===5?.12:selected===4?.57:.94)
+   grip.rotateX(tenu===5?.12:tenu===4?.57:.94)
   }
   particles.visible=drops.visible=false
   if(!job)return
@@ -8263,12 +8235,20 @@ const tools59=(()=>{
    if(j.t>=4.64)cancel()
    return
   }
-  const t=clamp(j.t/([.74,.94,1.08,.88,.94,1.34][j.i]||.89),0,1)
+  const t=clamp(j.t/([.74,.94,1.08,.88,.94,1.34,1.12,.92][j.i]||.89),0,1)
   const k=Math.sin(Math.PI*t),body=hero.userData.a,helper=hero.userData.limbs[0].arm
   const ease=(a,b)=>{let u=clamp((t-a)/(b-a),0,1);return u*u*(3-2*u)}
   const wind=ease(0,.35),hit=ease(.35,.56),recover=ease(.61,1),reach=wind-recover,impact=hit-recover
   let lean=0,twist=0,lift=0,roll=0
-  if(j.i===5){
+  if(j.i===6){
+   // Semer : le héros se penche et balaie la planche de la main.
+   const bas=ease(0,.24)-ease(.8,1)
+   lean=.62*bas;twist=.55*bas*Math.cos(clamp((t-.2)/.62,0,1)*Math.PI);lift=.95*bas+.22*bas*Math.sin(t*26)
+  }else if(j.i===7){
+   // Récolter : il s'accroupit, saisit, puis tire d'un coup en se redressant.
+   const bas=ease(0,.32)-ease(.42,.62),haut=ease(.42,.62)-ease(.76,1)
+   lean=.86*bas-.2*haut;lift=.9*bas+2.35*haut;twist=.08*Math.sin(t*40)*bas
+  }else if(j.i===5){
    const pour=ease(0,.25)-ease(.77,1)
    lean=.145*pour;twist=-.185*pour;lift=1.27*pour;roll=-.87*pour
    drops.visible=t>.24&&t<.84
@@ -8290,7 +8270,7 @@ const tools59=(()=>{
    arm.rotation.z=-.29*k
   }else{lean=.6*k;lift=.52*k;twist=.14*k}
   body.rotation.x=lean;body.rotation.y=twist
-  arm.rotation.x=-lift;helper.rotation.x=j.i===2||j.i===3?-lift*.87:.29*k
+  arm.rotation.x=-lift;helper.rotation.x=j.i===2||j.i===3?-lift*.87:j.i===7?-lift*.96:.29*k
   grip.rotateZ(roll)
   grip.rotateX(j.i===5?0:lift*.6)
   if(first&&!tp){
@@ -8313,7 +8293,7 @@ const tools59=(()=>{
   if(job?.climb&&room<0)pos.copy(job.origin)
   job=null;stride(hero,0,0);arm.rotation.z=0;arm.rotation.x=0;hero.userData.limbs[0].arm.rotation.x=0;hero.userData.a.rotation.y=0;hero.userData.a.rotation.x=0;particles.visible=drops.visible=false
  }
- return {icon,frame,pick,wheel,nodes,equip,cook,gates,cancel,get outil(){return selected},get busy(){return !!job},get origin(){return job?.origin}}
+ return {icon,frame,pick,wheel,nodes,agir:act,dispo:available,get geste(){return job},equip,cook,gates,cancel,get outil(){return selected},get busy(){return !!job},get origin(){return job?.origin}}
 })()
 
 // Atelier des Deux Rives. Les prix et les demandes dépendent du jour de jeu.
@@ -8495,7 +8475,7 @@ const pistes61={
  Baies:'Cherche les buissons à fruits ou secoue un arbre. Toutes les variétés de baies comptent.',
  Bois:'Avec la hache, coupe des branches au verger ou abats un arbre dans la Forêt des murmures. Tu peux aussi ramasser les bûches.',
  Poisson:'Lance ta ligne sur le ponton du village ou sur un ponton du lac. Ferre quand le bouchon plonge.',
- Carotte:'Sème une graine de carotte au potager à l’ouest du village. Arrose-la pour accélérer la pousse.',
+ Carotte:'Sème une graine de carotte au potager, devant la serre. Arrose-la pour accélérer la pousse.',
  Cristal:'Utilise la pioche sur les filons colorés autour de la carrière, au nord-ouest.'
 }
 function demain61(){
@@ -8594,7 +8574,7 @@ function guide61(){
  handlers=[]
  const tips=[
  [0,'En balade',touch?'Pousse le joystick pour avancer, davantage pour courir. Dans les vues rapprochées, glisse un deuxième doigt pour tourner la caméra. Touche le nom de l’action pour interagir.':'Déplace-toi avec ZQSD ou clique au sol. Maintiens Maj pour courir. E pour interagir, Espace pour sauter, V pour changer de vue.'],
- [1,'Tes premiers outils',(touch?'Touche Outils':'Appuie sur O')+' pour choisir un outil. Coupe une branche dans le verger, fouille une butte dorée ou arrose le potager à l’ouest.'],
+ [1,'Tes premiers outils',(touch?'Touche Outils':'Appuie sur O')+' pour choisir un outil. Coupe une branche dans le verger, fouille une butte dorée ou arrose le potager devant la serre.'],
  [4,'Pour commencer','Parle à Lise. Les baies de toutes les couleurs comptent pour sa confiture. Va ensuite pêcher sur le ponton du village. Le carnet de quêtes te guide.'],
  [3,'Le marché','Au nord du grand lac, l’atelier des Deux Rives propose trois commandes par jour. Tu peux aussi l’ouvrir depuis le sac.'],
  [2,'Les créatures','Approche une créature, affaiblis-la et lance un cocon. Au centre de soins, tu peux remettre ton équipe sur pied.'],
@@ -8747,8 +8727,8 @@ function list68(){return [
  ['Fougri','Sylvécureuil','#bdd96b','#47754c','Sous-bois du sud-ouest',-19,28,0],
  ['Caramèche','Caramagma','#ffcb7a','#a25228','Ruines du soleil · jour',3,31,1],
  ['Nébulle','Nébéluga','#a3eede','#40799f','Lac · pluie',18,24,3],
- ['Pistachelle','Pistachêne','#91db8a','#576934','Potager · jour',-14,6,1],
- ['Flammillon','Soléoptère','#ff9588','#af4543','Clairière du sud · nuit',-13,19,2],
+ ['Pistachelle','Pistachêne','#91db8a','#576934','Potager · jour',-10.4,20,1],
+ ['Flammillon','Soléoptère','#ff9588','#af4543','Clairière du sud · nuit',-8.2,20.3,2],
  ['Friselis','Cristaline','#c1efff','#657fd3','Pics de givre',-3,-32,0],
  ['Moussinet','Moussours','#9bd7a6','#296453','Bois des lanternes · pluie',-36,4,3],
  ['Rubichou','Rubisard','#ff858e','#97375b','Col de la carrière',-24,-26,0],

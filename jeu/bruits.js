@@ -55,7 +55,12 @@ const bruits123=(()=>{
   outil2(o,t){souf(o,t,480,.14,.36,{f2:260,q:.8});coup(o,t,120,.08,.13)},
   outil3(o,t){ton(o,t,1480,.16,.05);ton(o,t,2210,.1,.035);souf(o,t,1700,.06,.36,{q:1.3});coup(o,t,150,.07,.16)},
   outil4(o,t){souf(o,t,900,.15,.17,{f2:2800,a:.04,q:.8})},
-  outil5(o,t){for(let i=0;i<9;i++)ton(o,t+i*.045,hasard(900,1700),.04,.028,{f2:2100});souf(o,t,2600,.42,.07,{a:.06,q:.6})}
+  outil5(o,t){for(let i=0;i<9;i++)ton(o,t+i*.045,hasard(900,1700),.04,.028,{f2:2100});souf(o,t,2600,.42,.07,{a:.06,q:.6})},
+  // Au potager : semer, récolter, choisir une graine, planche mûre.
+  outil6(o,t){for(let i=0;i<3;i++){souf(o,t+i*.05,hasard(500,800),.06,.17,{f2:300,q:.8});coup(o,t+i*.05,hasard(130,170),.05,.07)}},
+  outil7(o,t){souf(o,t,700,.1,.3,{f2:1700,q:.8});coup(o,t,150,.08,.18);for(let i=0;i<3;i++)souf(o,t+.05+i*.04,hasard(2400,4200),.05,.1,{q:.9});ton(o,t+.07,392,.12,.05,{f2:784,type:'triangle'})},
+  grain(o,t){for(let i=0;i<3;i++)souf(o,t+i*.03,hasard(2600,3800),.02,.09,{q:2.5});ton(o,t,880,.05,.03,{type:'triangle'})},
+  mur(o,t){[1047,1319,1760].forEach((f,i)=>ton(o,t+i*.07,f,.22,.028,{type:'triangle'}))}
  }
  // Traversée d’un portail (jeu/portails.js) : « entre » quand l’écran se ferme, « sort » quand il s’ouvre.
  // Genres : spores, givre, eau, soleil, roche et cristaux, lanternes, étoiles, courant d’air.
