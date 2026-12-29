@@ -1,0 +1,61 @@
+/* Pass quotidien : le chemin de la semaine et les sept ouvertures (jeu/passe.js). Le plan mesure toujours 880 × 500, puis --k l’adapte à la fenêtre. */
+#veil#veil.passe124f #panel#panel{width:min(900px,95vw,calc((90vh - 100px)*1.76))!important;padding:0!important;overflow:hidden;background:#fff4d8}
+.vue124{position:relative;width:100%;aspect-ratio:880/500;overflow:hidden;border-radius:16px 16px 0 0;background:#a9e0f0}
+.plan124{position:absolute;left:0;top:0;width:880px;height:500px;transform-origin:0 0;transform:scale(var(--k,1))}
+.plan124>.decor124,.scene124,.scene124>.decor124,.plan124>canvas{position:absolute;inset:0;width:880px;height:500px;display:block;margin:0}
+.plan124>canvas{z-index:6;pointer-events:none}.scene124{z-index:5;overflow:hidden;cursor:pointer}.scene124[hidden]{display:none}
+.plan124 svg{stroke:none;max-width:none}
+.s1soleil,.s2graine,.s2feuille,.s2petale,.s2coeur,.s2lueur,.s3halo,.s3rai,.s3coffre,.s3couvercle,.s3serrure,.s5halo,.s5moitie,.s7halo{transform-box:fill-box}
+.titre124{position:absolute;left:3.2%;top:4.5%;z-index:7;text-align:left;pointer-events:none;max-width:76%}
+.titre124 small{display:inline-block;font:800 11px system-ui;letter-spacing:1.8px;color:#fff6dc;background:#1d5144;border-radius:20px;padding:5px 13px}
+#veil#veil.passe124f .titre124 h2{margin:7px 0 0;font:700 clamp(20px,3.3vw,32px)/1.1 Georgia;color:#4b2a28;text-shadow:0 2px 0 #fff8,0 0 18px #fff9}
+#veil#veil.passe124f .titre124.clair124 h2{color:#fff6dc;text-shadow:0 2px 8px #0008}
+
+/* Les arrêts du chemin */
+#veil#veil.passe124f #panel .arret124{all:unset;box-sizing:border-box;position:absolute;display:block;z-index:2;cursor:default;background:none!important;border:0!important;box-shadow:none!important}
+.arret124 .rond124{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle at 38% 28%,#fffdf2,#f8e4b8 78%);border:4px solid #a8663c;box-shadow:inset 0 0 0 3px #fff8,0 6px 0 #6b3c2b66,0 10px 18px #1c2b2a44}
+.arret124 .rond124 svg{width:50px;height:50px}.arret124 .rond124 svg+svg{margin-left:-15px;width:42px;height:42px}.arret124 .rond124:has(svg+svg) svg:first-child{width:44px;height:44px}
+.arret124 .rond124 .piece91:only-child{margin:0!important;width:54px;height:54px}
+.arret124>small{position:absolute;left:50%;top:-13px;translate:-50% 0;white-space:nowrap;font:800 12px system-ui;color:#fff6dc;background:#7a4a2e;border-radius:12px;padding:3px 10px;z-index:1}
+.arret124>b{position:absolute;left:50%;bottom:-11px;translate:-50% 0;white-space:nowrap;font:800 14px system-ui;color:#234e40;background:#fffaf0;border:2px solid #a8663c;border-radius:14px;padding:1px 10px;z-index:1}
+.arret124>em{display:none;position:absolute;right:-5px;top:4px;width:30px;height:30px;border-radius:50%;background:#3f9a5c;border:3px solid #fff8e4;color:#fff;place-items:center;box-shadow:0 2px 6px #0004}.arret124>em svg{width:18px;height:18px}
+.arret124.fait124 .rond124{background:radial-gradient(circle at 38% 28%,#f4fae4,#cfe3ac 78%);border-color:#5d8f4c}.arret124.fait124 .rond124>*{opacity:.6}.arret124.fait124>em{display:grid}.arret124.fait124>small{background:#4a7a45}.arret124.fait124>b{border-color:#5d8f4c}
+.rais124{display:none;position:absolute;inset:-46px;border-radius:50%;background:repeating-conic-gradient(#fff3a8cc 0 12deg,#fff3a800 12deg 30deg);-webkit-mask:radial-gradient(#000 30%,transparent 68%);mask:radial-gradient(#000 30%,transparent 68%)}
+#veil#veil.passe124f #panel .arret124.auj124{cursor:pointer;z-index:4}
+.auj124 .rond124{border-color:#f0a02c;background:radial-gradient(circle at 38% 28%,#fffef4,#ffe08a 80%)}.auj124>small{background:#d9691c}.auj124>b{border-color:#f0a02c}.auj124 .rais124{display:block}
+#veil#veil.passe124f #panel .auj124:focus-visible .rond124{outline:4px solid #fff;outline-offset:2px}
+.demain124 .rond124{border-color:#d9a25c}
+.grand124 .rond124{background:radial-gradient(circle at 38% 28%,#fffdf2,#ffd978 76%);border:5px solid #e0a030;box-shadow:inset 0 0 0 4px #fff9,0 6px 0 #6b3c2b88,0 0 46px #ffe58acc}
+.ami124{position:absolute;z-index:5}.scene124 .ami124{z-index:3}.plan124>.ami124{left:0;top:0;pointer-events:none}.ami124>div{position:absolute;inset:0;transform-origin:50% 92%}.ami124>i{position:absolute;left:14%;right:14%;bottom:0;height:13%;border-radius:50%;background:#1c2b2a;opacity:.25}
+.ami124 .portrait,.arret124 .portrait,.s7ombre .portrait{display:block;margin:0}
+
+/* Le bas de la fenêtre */
+.pied124{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:74px;box-sizing:border-box;padding:10px 24px;background:linear-gradient(#fff8e2,#fbe9c4);border-top:3px solid #a8663c}
+.pied124 p{margin:0!important;text-align:left;font:600 15px/1.35 system-ui;color:#6b5230}
+#veil#veil.passe124f #panel .pied124 button{margin:0;flex:none;min-width:150px}
+.tampons124{display:flex;gap:7px}.tampons124 i{display:grid;place-items:center;width:32px;height:32px;box-sizing:border-box;border-radius:50%;border:2px dashed #cda66c;font:800 13px system-ui;color:#94693a}
+.tampons124 .fait124{border:2px solid #2f7d4b;background:#3f9a5c;color:#fff}.tampons124 svg{width:19px;height:19px}.pied124:not(.recu124) .neuf124{opacity:0}.recu124 .neuf124{background:#f0a02c;border-color:#c4721a}
+
+/* Les scènes */
+.pose124{position:absolute}.pose124>svg,.vol124>svg,.rond124>svg{overflow:visible}.pose124>svg{display:block;width:100%;height:100%}.pose124{filter:drop-shadow(0 5px 5px #0003);transform-origin:50% 90%}
+.lot124{position:absolute;z-index:4;translate:-50% 0;display:flex;align-items:center;gap:9px;white-space:nowrap;background:#fffaf0;border:3px solid #a8663c;border-radius:24px;padding:7px 9px 7px 18px;box-shadow:0 5px 0 #6b3c2b55,0 10px 20px #0003;font:700 18px system-ui;color:#234e40}
+.lot124 b{font:inherit}.lot124 b::first-letter{text-transform:uppercase}.lot124 span{background:#ffcf5c;color:#5a3412;border-radius:16px;padding:3px 13px;font:800 18px system-ui}
+.vol124{position:absolute;width:120px;height:220px;transform-origin:50% 0}.vol124>svg:last-child{position:absolute;left:16px;top:106px;width:88px;height:88px;transform-origin:50% 95%}.aigrette124{position:absolute;left:0;top:0;width:120px;height:120px;overflow:visible}
+.s2feuille{transform-origin:0 85%}.s2petale{transform-origin:50% 100%}.s2coeur,.s2lueur,.s3halo,.s5halo,.s7halo{transform-origin:50% 50%}
+.s3coffre{transform-origin:50% 100%}.s3couvercle{transform-origin:50% 100%}.s3rai{transform-origin:50% 100%}
+.trou124{position:absolute;inset:0;overflow:hidden;clip-path:inset(-200px 0 92px 0)}.trou124 .pose124{transform-origin:50% 50%}.s4g{transform-origin:50% 92%}
+.s5moitie{transform-origin:50% 100%}.s5x{filter:drop-shadow(0 0 14px #9ff5ee)}
+.s6ballon{position:absolute;transform-origin:50% 30%}.s6caisse{position:absolute;left:385px;top:326px;width:110px;height:96px}.s6caisse>svg:last-child{position:absolute;inset:0;width:110px;height:96px;overflow:visible;transform-origin:50% 100%}.s6voile{position:absolute;left:-20px;top:-86px;width:150px;height:90px;transform-origin:50% 100%}
+.s7etoile{position:absolute;left:380px;top:208px;width:120px;height:120px;filter:drop-shadow(0 0 16px #ffe27a)}.s7ombre{position:absolute;left:335px;top:196px;width:210px;height:210px;transform-origin:50% 90%}.s7ombre>*{transform-origin:50% 95%}.s7flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 54%,#fff,#fff6 60%,#fff0);opacity:0}
+/* Avec l’animation coupée, ce qui n’est qu’un passage ne s’affiche pas. */
+.aigrette124,.s2graine,.s3serrure,.s5fente,.s6caisse,.s7etoile{opacity:0}.s3couvercle{transform:scaleY(-.62)}.s5moitie.g{translate:-96px 22px;rotate:-20deg}.s5moitie.d{translate:96px 22px;rotate:20deg}
+.vol124 .aigrette124{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .tourne124{animation:tourne124 40s linear infinite}.ailes124{animation-duration:9s}.lent124{animation-duration:90s}
+ .rais124{animation:tourne124 16s linear infinite}.auj124 .rond124{animation:appel124 1.5s ease-in-out infinite}.grand124 .portrait{animation:flotte124 2.6s ease-in-out infinite}.demain124 .rond124{animation:appel124 2.8s ease-in-out infinite}
+ .nuage124{animation:nuage124 var(--d) ease-in-out infinite alternate}.scintille124{animation:scintille124 var(--d) ease-in-out var(--r,0s) infinite}
+ .fumee124{animation:flotte124 3s ease-in-out infinite}.vague124{animation:nuage124 5s ease-in-out infinite alternate}
+}
+.tourne124{transform-box:view-box;transform-origin:0 0}
+@keyframes tourne124{to{rotate:360deg}}@keyframes appel124{50%{scale:1.07}}@keyframes flotte124{50%{translate:0 -5px}}@keyframes nuage124{to{translate:34px 0}}@keyframes scintille124{50%{opacity:var(--b,.25)}}
+@media(max-width:620px){.pied124{padding:10px 14px;gap:10px}.pied124 p{font-size:13px}#veil#veil.passe124f #panel .pied124 button{min-width:0}.tampons124{gap:3px}.tampons124 i{width:25px;height:25px;font-size:11px}.titre124 small{font-size:9px;padding:3px 9px}}

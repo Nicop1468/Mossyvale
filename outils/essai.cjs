@@ -60,6 +60,16 @@ async function jouer(origine){
   await attendre(()=>!locked);await images()
   await page.evaluate(()=>{if(battle)finish('Tu prends la fuite.')});await libre()
  })
+ await faire('pass quotidien : les sept ouvertures',async()=>{
+  for(let j=0;j<7;j++){
+   await page.evaluate(j=>{S.guide=false;S.cadeau96={date:'2020-01-01',n:j};cadeau96()},j);await page.click('.pied124 button')
+   // Le cadeau est acquis dès le clic, une seule fois, même si l’animation est passée.
+   await page.waitForTimeout(400);await page.click('.pied124 button');await attendre(()=>document.querySelector('.passe124').dataset.pas==='fin')
+   let n=await page.evaluate(()=>{passe124.recevoir(0);return S.cadeau96.n});if(n!==j+1)throw Error('cadeau du jour '+(j+1)+' mal compté ('+n+')')
+   await page.click('.pied124 button');await libre()
+  }
+  await page.evaluate(()=>{S.guide=true})
+ })
  await faire('reprise de la partie gardée',async()=>{
   await page.evaluate(()=>{S.money=1234;save()})
   await attendre(()=>JSON.parse(localStorage.getItem('mossyvale_partie')||'{}').money===1234)
