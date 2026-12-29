@@ -14,7 +14,8 @@ const inscription122=(()=>{
  const bloquer=v=>{occupe=v;if(ici())for(let b of $('panel').querySelectorAll('button,input'))b.disabled=v}
  const page=(titre,corps)=>show(titre,corps,'compte122')
  function ouvrir(pourquoi=''){
-  if(cloud25.online||battle||intro||!S.name)return
+  if(cloud25.online||battle||!S.name)return
+  if(intro)resume() // depuis les Paramètres de l'écran de reprise
   raison=pourquoi
   if(pret)return prete()
   if(attente)return courrier()
@@ -39,7 +40,7 @@ const inscription122=(()=>{
    if(r.code==='user_already_exists'){creer=false;if(ici())formulaire(email,r.texte);return}
    note(r.texte)
   }
-  setTimeout(()=>$(adresse?'mot122':'mail122')?.focus(),50)
+  $(adresse?'mot122':'mail122').focus()
  }
  function courrier(texte=''){
   handlers=[]

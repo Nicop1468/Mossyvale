@@ -87,7 +87,9 @@ async function jouer(origine){
   return r.abort()
  })
  await faire('compte déjà utilisé : sa partie reste intacte',async()=>{
-  await page.evaluate(()=>{closeUI();S.guide=false;S.chap92=1;S.caught=1;inscription122.proposer()})
+  // Depuis l’écran de reprise, le bouton des Paramètres doit mener au formulaire.
+  await page.evaluate(()=>settings());await page.click('#panel button:has-text("Créer un compte ou me connecter")');await page.click('#panel button:has-text("Plus tard")');await libre()
+  await page.evaluate(()=>{S.guide=false;S.chap92=1;S.caught=1;inscription122.proposer()})
   await page.click('#panel button:has-text("Créer mon compte")')
   // « e », « i » et « 1 » sont aussi des raccourcis du jeu.
   await page.click('#mail122');await page.keyboard.type('ei1@exemple.fr')
@@ -102,9 +104,10 @@ async function jouer(origine){
  await faire('compte créé en pleine partie',async()=>{
   ligne=null;await page.evaluate(()=>{S.money=4321;inscription122.ouvrir()})
   await page.fill('#mail122','essai@exemple.fr');await page.fill('#mot122','motdepasse');await page.fill('#encore122','motdepasse')
-  let recharge=page.waitForEvent('load',{timeout:60000});await page.click('#form122 button')
-  await page.click('#panel button:has-text("J’ai ouvert le lien")');await recharge
+  await page.click('#form122 button')
+  await Promise.all([page.waitForEvent('load',{timeout:60000}),page.click('#panel button:has-text("J’ai ouvert le lien")')])
   await attendre(()=>!document.getElementById('door25'));await economiser()
+  await page.click('#panel button:has-text("Reprendre la partie")');await attendre(()=>document.getElementById('fete92')?.innerText.includes('Ta partie est à l’abri'))
   let s=await page.evaluate(()=>[S.name,S.money,cloud25.online,localStorage.getItem('mossyvale_partie')].join())
   if(s!=='Essai,4321,true,'||ecritures[0]!=='POST'||ligne?.state.money!==4321)throw Error('partie mal rangée dans le compte ('+s+')')
  })

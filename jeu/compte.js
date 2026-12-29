@@ -1019,8 +1019,9 @@ const cloud25=(()=>{
   const autre=saisie&&row&&lireLocal()
   await boot()
   let bravo=false;try{bravo=!!sessionStorage.getItem('mossyvale_rattachee');sessionStorage.removeItem('mossyvale_rattachee')}catch{}
-  if(bravo)setTimeout(()=>fete92('Compte créé','Ta partie est à l’abri','<em>Retrouve-la sur tous tes appareils.</em>',4200),900)
-  else if(autre)setTimeout(()=>msg('Partie de ton compte ouverte. L’autre reste gardée sur cet ordinateur.'),900)
+  const enjeu=f=>{let t=setInterval(()=>{if(!S.name||intro)return;clearInterval(t);setTimeout(f,900)},300)}
+  if(bravo)enjeu(()=>fete92('Compte créé','Ta partie est à l’abri','<em>Retrouve-la sur tous tes appareils.</em>',4200))
+  else if(autre)enjeu(()=>msg('Partie de ton compte ouverte. L’autre reste gardée sur cet ordinateur.'))
  }
  let reprise110=false
  // Depuis le jeu : créer un compte ou se connecter sans quitter la partie en cours.

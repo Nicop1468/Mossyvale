@@ -141,6 +141,7 @@ button,#place,#time,#fuel,#prompt,#radar#
 button[aria-current],button[aria-expanded=true]
 opacity .#s
 .track>b
+Tab
 .choix# .green
 KBD
 .starters button
