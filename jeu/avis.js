@@ -41,8 +41,11 @@ const tableau110=(()=>{
  const ETAPES=['Ont ouvert le jeu','Ont commencé une partie','Ont fait leurs premiers pas','Ont aidé Lise','Ont capturé une créature','Ont gagné un combat','Ont fini la première journée','Ont rencontré Sacha','Ont rallumé un sceau','Ont fini l’histoire']
  function parcours(p){
   if(!p)return ''
-  let e=p.etapes||[],base=e[0]||0,part=n=>base?Math.round(n/base*100):0,ligne=(t,v)=>'<span>'+t+' <b translate="no">'+v+'</b></span>'
-  return '<h2>Parcours des nouveaux joueurs · 30 jours</h2>'+(base?'<div class="parcours110">'+ETAPES.map((t,i)=>'<div><span>'+t+'</span><i><u style="width:'+part(e[i])+'%"></u></i><b translate="no">'+(+e[i]||0)+' · '+part(e[i])+' %</b></div>').join('')+'</div><div class="bilan110">'+ligne('Temps de jeu médian (min)',+p.minutes||0)+ligne('Revenus un autre jour',(+p.revenus||0)+' / '+(+p.anciens_nouveaux||0))+ligne('Venus d’itch.io',+p.itch||0)+ligne('En anglais',+p.anglais||0)+ligne('Chargement médian (s)',p.charge??'—')+ligne('Images par seconde',p.ips??'—')+'</div>':'<p>Encore aucun nouveau joueur mesuré. Avec ou sans compte, ils apparaîtront ici.</p>')
+  // Les deux étapes du chargement se placent juste après l'ouverture.
+  let e=[...p.etapes||[]],noms=[...ETAPES]
+  if(p.lances!=null){e.splice(1,0,p.lances,p.prets);noms.splice(1,0,'Ont lancé le chargement','Ont fini le chargement')}
+  let base=e[0]||0,part=n=>base?Math.round(n/base*100):0,ligne=(t,v)=>'<span>'+t+' <b translate="no">'+v+'</b></span>'
+  return '<h2>Parcours des nouveaux joueurs · 30 jours</h2>'+(base?'<div class="parcours110">'+noms.map((t,i)=>'<div><span>'+t+'</span><i><u style="width:'+part(e[i])+'%"></u></i><b translate="no">'+(+e[i]||0)+' · '+part(e[i])+' %</b></div>').join('')+'</div><div class="bilan110">'+ligne('Temps de jeu médian (min)',+p.minutes||0)+ligne('Revenus un autre jour',(+p.revenus||0)+' / '+(+p.anciens_nouveaux||0))+ligne('Venus d’itch.io',+p.itch||0)+ligne('En anglais',+p.anglais||0)+ligne('Chargement médian (s)',p.charge??'—')+ligne('Images par seconde',p.ips??'—')+'</div>':'<p>Encore aucun nouveau joueur mesuré. Avec ou sans compte, ils apparaîtront ici.</p>')
  }
  async function ouvrir(){
   try{await charger(false)}catch{return msg('Tableau indisponible. Réessaie dans un instant.')}
