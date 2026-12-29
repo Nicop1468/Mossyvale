@@ -146,3 +146,19 @@ Tab
 KBD
 .starters button
 button,input
+cubic-bezier(.#,.#,.#)
+stroke="¤b#a#" stroke-width="#" stroke-linejoin="round" stroke-linecap="round"
+.scene# .ami#>div
+tabindex="-#"
+boutique# passe#f
+.pied# button
+.v¤>svg:last-child
+.v¤ .aigrette#
+don# d#
+cubic-bezier(.#,.#)
+scaleY(#)
+scaleY(-.#)
+.lot# span
+.s#caisse>svg:last-child
+.s#ombre>*
+saturate(#) brightness(#)
