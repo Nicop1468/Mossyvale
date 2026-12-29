@@ -31,8 +31,8 @@ const interieur110=(()=>{
   for(let s of [-1,1])B(f,boisSombre,s*.96,1.25,4.5,.2,2.5,.24);B(f,boisSombre,0,2.44,4.5,2.1,.16,.24)}
  // La porte tourne sur ses gonds, vers l'extérieur ; derrière elle, le jardin.
  const porte=new T.Group();porte.position.set(-.86,0,4.42)
- {let f=porte;B(f,'#3f8a76',.86,1.18,0,1.7,2.34,.1);for(let y of [.62,1.62])for(let s of [-1,1])for(let k of [-1,1])B(f,'#347564',.86+s*.4,y,k*.06,.6,.76,.05);for(let k of [-1,1])O(f,gold,1.52,1.12,k*.12,.15,.15,.15);B(f,'#ffe9a8',.86,2.05,0,.34,.34,.13);for(let y of [.35,2])B(f,dark,.1,y,0,.24,.07,.13)}
- texturize(coque);texturize(facade);texturize(porte);batch(coque);batch(facade);batch(porte);facade.add(porte);loft.traverse(o=>o.castShadow=false)
+ {let g=new T.Group();g.scale.set(1.574,1.252,1.35);g.position.y=.01;porte.add(g);details143.porte(g,'#4a9a84',true)}
+ texturize(coque);texturize(facade);batch(coque);batch(facade);facade.add(porte);loft.traverse(o=>o.castShadow=false)
  // --- Halos
  const lueur=(()=>{let c=document.createElement('canvas');c.width=c.height=128;let x=c.getContext('2d'),q=x.createRadialGradient(64,64,0,64,64,64);q.addColorStop(0,'#fff');q.addColorStop(.16,'#8f8f8f');q.addColorStop(.36,'#444');q.addColorStop(.62,'#151515');q.addColorStop(.82,'#050505');q.addColorStop(1,'#000');x.fillStyle=q;x.fillRect(0,0,128,128);return new T.CanvasTexture(c)})()
  const faisceau=(()=>{let c=document.createElement('canvas');c.width=64;c.height=128;let x=c.getContext('2d'),d=x.createImageData(64,128);for(let v=0;v<128;v++)for(let u=0;u<64;u++){let k=Math.pow(1-v/128,1.5)*Math.min(1,Math.min(u,63-u)/14)*(.72+.28*Math.sin(u*.5));d.data.set([k*255,k*255,k*255,255],(v*64+u)*4)}x.putImageData(d,0,0);return new T.CanvasTexture(c)})()

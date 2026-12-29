@@ -1374,8 +1374,7 @@ B(a,wood,u,1.49,2.1,.07,1.14,.07);B(a,wood,u,1.49,2.1,1,.07,.07);B(a,wood,u,.84,
 for(let j=0;j<17;j++)B(a,cream,0,j?2.65+j*.094:2.674,0,4.89-j*.29,j?.115:.068,3.8)
 B(a,wood,0,2.55,1.951,5,.159,.14);B(a,wood,0,1,1.98,1.34,2.04,.21);B(a,'#3f2a2a',0,.94,2.087,1.09,1.87,.01)
 let hinge=a.userData.porte83=new T.Group();hinge.position.set(-.54,0,2.14)
-B(hinge,c,.54,.94,0,1.08,1.87,.096);O(hinge,gold,.89,.88,.094,.15,.15,.14)
-for(let j of [.21,1.64])B(hinge,wood,.21,j,.056,.39,.066,.034)
+details143.porte(hinge,c,[0,4,5,7,10].includes(i))
 batch(hinge)
 C(a,wood,0,3.22,1.969,.86,.18,.86).rotation.x=1.571;C(a,'#ffde82',0,3.22,2.07,.63,.1,.63).rotation.x=1.571
 if(i==1){B(a,red,0,3.23,2.19,.18,.61,.09);B(a,red,0,3.23,2.19,.61,.18,.09)}
@@ -1577,8 +1576,7 @@ function mushroom(p,x,z,h,k){
 C(p,'#ffecdb',x,h*.36,z,h*.32,h*.72,h*.32);O(p,k,x,h*.76,z,h*1.1,h*.61,h*1.1)
 for(let j=0;j<5;j++)O(p,cream,x+h*.32*Math.cos(j*1.26),h*.99,z+h*.32*Math.sin(j*1.26),.165*h,.08*h,.165*h)}
 function column(p,x,z,h){
-B(p,'#b57b54',x,.26,z,1.18,.52,1.18);C(p,'#e2af7b',x,h*.5+.28,z,.85,h,.85);B(p,'#f3d09a',x,h+.29,z,1.27,.39,1.27)
-for(let y of [.66,h-.12])C(p,wood,x,y,z,.95,.16,.95)}
+details143.colonne(p,x,0,z,h)}
 // Portails des Gardiens : le décor et les traversées sont dans portails.js.
 const gates20=[]
 function gate20(parent,i,x,z,scale=1,compact=false){
@@ -1672,23 +1670,22 @@ let u=b?j:12.41*s,v=b?12.4*s:j
 if(i==2&&u>8||Math.abs(j)<2.57&&(i==0&&u>12||i==2&&u< -12||i==1&&v>12||i==3&&v< -12))continue
 let border=(i==0&&u>12||i==2&&u< -12||i==1&&v>12||i==3&&v< -12)
 if(border&&Math.abs(j)<9){rand();continue}
-if(i==1){let h=3+rand()*5;for(let s of [-1,1]){let dx=s*(1.17+.28*Math.sin(j+v)),dz=.74*Math.cos(j+u);L(p,s<0?"#789099":"#9dabb8",u+dx,h*.21,v+dz,2.77,h*.71,2.89).rotation.z=-s*.22;L(p,"#e7faff",u+dx*1.16,h*.51,v+dz,1.94,h*.27,2.22)}K(p,'#8397ac',u,h*.45,v,5.6,h,5.6);K(p,'#f7ffff',u,h*.78,v,3.35,h*.57,3.35)}
+if(i==1){let h=3+rand()*5;for(let s of [-1,1]){let dx=s*(1.17+.28*Math.sin(j+v)),dz=.74*Math.cos(j+u);L(p,s<0?"#789099":"#9dabb8",u+dx,h*.21,v+dz,2.77,h*.71,2.89).rotation.z=-s*.22;L(p,"#e7faff",u+dx*1.16,h*.51,v+dz,1.94,h*.27,2.22)}details143.montagne(p,u,-.1,v,6.4,h*1.1,6.4,'#8397ac','#f7fcff',.4)}
 else if(i==0){let h=v>11&&u>1&&u<11?1.28+rand()*.82:3.6+rand()*2.9,q=plantation142.placer('pin',x+u,z+v,h,{ecart:.8});if(q)pine(p,q.x-x,q.z-z,h*q.k,false)}
 else{let h=rand();if(i===2&&v>11&&x+u<37.4||i===3&&Math.abs(u)>12&&j%5<3)continue;let low=v>12&&Math.abs(u+(i==2?4:0))<5.7;L(p,i==3?'#bc794e':'#d7ae77',u,low?.06:.52,v,2.51,low?.53+h*.43:1.55+h*1.52,2.68)}}
 for(let s of [-1,1]){
 if(i<2)for(let j=0;j<7;j++){let u=s*(5.68+rand()*4.82),v=-9+j*2.83;if(Math.abs(v)<1.55)continue;if(i===0&&reserve45(u,v)){rand();continue}if(i===0&&Math.abs(u+4.2)<3.65&&Math.abs(v-4.6)<2.78){rand();continue}let h=2.91+rand()*2,q=plantation142.placer('pin',x+u,z+v,h);if(q){pine(p,q.x-x,q.z-z,h*q.k,i==1);block(q.x,q.z,.53,.53)}}
 if(i==0)for(let j=0;j<15;j++){let u=s*(2+rand()*7),v=(j%2?1:-1)*(2.06+rand()*7.65);if(reserve45(u,v)){rand();continue}if(Math.abs(u+4.2)<3.1&&Math.abs(v-4.6)<2.35){rand();continue}mushroom(p,u,v,.77+rand()*1.46,j%2?'#cf69ae':'#8666b5')}
-if(i==1)for(let j=0;j<12;j++){let u=s*(2.45+rand()*6.97),v=rand()*17-8;K(p,j%2?'#8dd9e7':'#91bdeb',u,.88,v,.81,2.04,.91)}
+if(i==1)for(let j=0;j<12;j++){let u=s*(2.45+rand()*6.97),v=rand()*17-8;details143.cristaux(p,u,0,v,1.55+.55*Math.abs(Math.sin(j*3)),j)}
 if(i==3)for(let j=0;j<6;j++){let u=s*(4+.74*Math.cos(j)),v=-8+3.36*j;column(p,u,v,1.2+rand()*2.78);block(x+u,z+v,.95,.95);L(p,'#ba7442',u+s*2,.68,v,2,1.61,1.52)}
 }
 if(i==2){
 B(p,'#4dced6',13,-.04,0,8.35,.17,26);for(let j=0;j<50;j++)O(p,'#a4f5ea',9.01,.058,j*.52-13,1.24,.058,1.08)
 for(let j=0;j<12;j++)B(p,wood,7.21+j*.42,.11,1.42,.39,.2,2.18)
-for(let j=0;j<3;j++){let u=-7+j*5.73,v=-5.87;B(p,j%2?'#69babe':'#fff2c7',u,1.16,v,4.1,2.3,3.41);K(p,j==1?'#376885':'#e46e4e',u,3.21,v,5.89,2.13,5.69);B(p,wood,u,.93,v+1.74,1.14,1.86,.19)
-for(let s of [-1,1]){B(p,'#4391a3',u+s*1.29,1.34,v+1.74,.81,.92,.17);B(p,white,u+s*1.29,1.38,v+1.86,.89,.091,.11)}
+for(let j=0;j<3;j++){let u=-7+j*5.73,v=-5.87;details143.port(p,u,v,j)
 block(x+u,z+v,4.17,3.57);let q=item(x+u,z+v+2.64,['Étal du port','Taverne','Relais marin'][j],()=>enter(17+j));q.building=true}
 for(let [u,v] of [[-8,4],[3.1,5.48],[6.62,-1.7],[5.3,8.29]]){
-C(p,wood,u,1.45,v,.33,2.9,.33);for(let j=0;j<7;j++){let b=group(p,u,2.95,v);b.rotation.y=j*.898;O(b,j%2?'#5ea154':'#408648',.89,0,0,2.44,.37,.77).rotation.z=-.29}O(p,wood,u+.3,2.59,v,.44,.47,.44)}
+details143.palmier(p,u,0,v,u*1.7,1+.09*Math.sin(u*5))}
 item(x+8,1.41,'Pêcher en mer',fish)}
 let u=i==2? -4:0,v=i==2?6.28:i==3?6:-5.68
 let gate=gate20(world,i,x+u,z+v)
@@ -1696,7 +1693,7 @@ if(i>=2)gate.rotation.y=Math.PI
 block(x+u,z+v,4.5,1.35)
 let q=item(x+u,z+v+(i>=2?-1:1)*1.8,sanctuaries[i],()=>portal17(i),gate);q.building=true;shrines.push(q)
 if(!i)forest45(p);restStop44(p,i,x,z);const chestZ=i==3?.94:2.56;item(x+2,z+chestZ,'Coffre de '+lands[i],()=>{let id='land'+i;if(S.cool[id])return msg('Coffre déjà ouvert');S.cool[id]=1;S.money+=20;S.bag.Cocon+=2;save();msg('20 pièces et deux cocons !')})
-B(p,wood,2,.41,chestZ,1.05,.82,.74);B(p,gold,2,.59,chestZ,1.08,.12,.79);B(p,inks[i],2,.51,chestZ+.41,.18,.23,.08);for(let h of [-.38,.38])B(p,gold,2+h,.42,chestZ,.078,.86,.776)
+details143.coffre(p,2,0,chestZ,inks[i])
 batch(p)}
 for(let i=0;i<4;i++){buildLand(i);wayside20(i)}
 for(let j=0;j<35;j++)O(seaglass,'#d9ffff',45.8+rand()*3,.08,rand()*22-11,.62,.034,.096)
@@ -1725,16 +1722,14 @@ void main(){vec3 v=normalize(dir);float h=smoothstep(-.1,.69,v.y);vec3 col=mix(r
 }`}))
 let clouds=group(scene),loft=group(scene)
 scene.add(dome)
-for(let i=0;i<13;i++)for(let j=-2;j<=2;j++)O(clouds,white,33*Math.cos(i*2.4)+j*1.76,9+4*Math.sin(i*1.37),33*Math.sin(i*2.4),5,3.55-Math.abs(j)*.83,4.7)
-batch(clouds)
 // Nuages : clairs dessus, ombrés dessous, et toujours accordés à l'heure et au temps qu'il fait.
-const nuages110=new T.ShaderMaterial({uniforms:{clair:{value:new T.Color()},ombre:{value:new T.Color()},loin:{value:new T.Color()}},vertexShader:`varying vec3 n110,p110;
-void main(){mat3 m=mat3(instanceMatrix);n110=mat3(modelMatrix)*(m*(normal/vec3(dot(m[0],m[0]),dot(m[1],m[1]),dot(m[2],m[2]))));vec4 w=modelMatrix*instanceMatrix*vec4(position,1.);p110=w.xyz-cameraPosition;gl_Position=projectionMatrix*viewMatrix*w;}`,fragmentShader:`varying vec3 n110,p110;uniform vec3 clair,ombre,loin;
-void main(){vec3 n=normalize(n110),v=normalize(p110);float bord=1.-abs(dot(n,v));vec3 c=mix(ombre,clair,smoothstep(-.75,.55,n.y+bord*bord*.5));c=mix(c,loin,.18+.4*smoothstep(.3,.02,v.y));gl_FragColor=vec4(c,1.);
+const nuages110=new T.ShaderMaterial({uniforms:{clair:{value:new T.Color()},ombre:{value:new T.Color()},loin:{value:new T.Color()}},vertexShader:`attribute vec2 base143;varying vec3 n110,p110;varying float h143;
+void main(){mat3 m=mat3(instanceMatrix);n110=mat3(modelMatrix)*(m*(normal/vec3(dot(m[0],m[0]),dot(m[1],m[1]),dot(m[2],m[2]))));vec4 q143=instanceMatrix*vec4(position,1.);h143=q143.y-base143.x;q143.y=base143.x+(h143<.0?h143*.22:h143);h143=q143.y-base143.x;vec4 w=modelMatrix*q143;p110=w.xyz-cameraPosition;gl_Position=projectionMatrix*viewMatrix*w;}`,fragmentShader:`varying vec3 n110,p110;varying float h143;uniform vec3 clair,ombre,loin;
+void main(){vec3 n=normalize(n110),v=normalize(p110);float bord=1.-abs(dot(n,v));vec3 c=mix(ombre,clair,clamp(smoothstep(-.6,3.4,h143)*.8+.34*smoothstep(-.5,.9,n.y+bord*bord*.4),0.,1.));c=mix(c,loin,.18+.4*smoothstep(.3,.02,v.y));gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`})
-clouds.children.forEach(m=>{m.castShadow=false;m.receiveShadow=false;m.material=nuages110})
+details143.nuages(clouds,nuages110)
 function teinter110(light){
  let u=nuages110.uniforms,cr=globalThis.dusk||0,gris=clamp(couverture76*.22+pluieMix76*.5,0,.9)*light
  u.clair.value.set('#3a4878').lerp(new T.Color('#ffffff'),light).lerp(new T.Color('#aab6bf'),gris).lerp(new T.Color('#ffd0a0'),cr*.75)
@@ -1763,6 +1758,12 @@ function caler110(){
  let a=t.dot(dro110),b=t.dot(hau110),da=Math.round(a/pas)*pas-a,db=Math.round(b/pas)*pas-b
  for(let v of [p,t])v.addScaledVector(dro110,da).addScaledVector(hau110,db)
 }
+// Brume, voûte et nuages autour du point p, accordés à l’heure.
+function air143(light,p){
+haze.color.set('#202942').lerp(new T.Color('#e0f2ff'),light);haze.density=.021+.031*pluieMix76
+dome.material.uniforms.rim.value.copy(haze.color);dome.material.uniforms.topTint.value.set('#142042').lerp(new T.Color(S.sky?'#88b4cb':'#69bbf6'),light)
+dome.material.uniforms.rim.value.lerp(new T.Color('#ff8a55'),globalThis.dusk||0);haze.color.lerp(new T.Color('#f7a47c'),(globalThis.dusk||0)*.6);dome.position.copy(p);clouds.position.copy(p);clouds.rotation.y=tick*.004;teinter110(light)
+}
 function camera(x,z){
 let fp=first&&!battle&&!intro,open=fp&&room<0
 hero.visible=!battle&&(!fp||tp);dome.visible=clouds.visible=open;loft.visible=fp&&!open&&!hall21&&!antre98();if(hall21)mood21()
@@ -1771,9 +1772,7 @@ scene.fog=haze;if(!open)haze.density=0
 let warm34=open||room<0&&!intro?globalThis.dusk||0:0;sun.position.set(x-12+warm34*14,23-14*warm34,z+9+warm34*(lens34&&S.clock%1440<720?-27:9));if(room>=0&&!hall21&&(room<11||room>=17))sun.position.set(x-6,13,z+6.5);sun.target.position.set(x,0,z);caler110()
 if(!fp){if(battle){stage36.camera36();lumiere110.rendre(R,scene,cam,ambiance110());return}if(intro){let r=performance.now()/12500;cam.position.set(13*Math.sin(r),20+Math.cos(r)*2,26);cam.lookAt(-1.6,.64,0)}else{cam.position.set(x+4,26,z+31);cam.lookAt(x,0,z)}reflectWater(cam,x,z);if(lumiere110.etat.pret)lumiere110.rendre(R,scene,cam,ambiance110());return}let light=clamp((sun.intensity-.28)/1.86,0,1)
 if(open){
-haze.color.set('#202942').lerp(new T.Color('#e0f2ff'),light);haze.density=.021+.031*pluieMix76
-dome.material.uniforms.rim.value.copy(haze.color);dome.material.uniforms.topTint.value.set('#142042').lerp(new T.Color(S.sky?'#88b4cb':'#69bbf6'),light)
-dome.material.uniforms.rim.value.lerp(new T.Color('#ff8a55'),globalThis.dusk||0);haze.color.lerp(new T.Color('#f7a47c'),(globalThis.dusk||0)*.6);dome.position.copy(pos);clouds.position.copy(pos);clouds.rotation.y=tick*.004;teinter110(light)}
+air143(light,pos)}
 else loft.scale.x=room==0&&home33().large?1.45:1
 eyeHeight+=((sitting?.97:ride?1.61:1.36)-eyeHeight)*.22
 eye.position.set(pos.x,eyeHeight+(sitting?0:pos.y)+hero.userData.a.position.y*(tp?.17:.052),pos.z)
@@ -1971,7 +1970,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('musique99','M
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.34 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.35 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 // La capture est tirée au sort dans turn(), puis mise en scène par jeu/cocon.js.
 function capture(ok){cocon135.lancer(ok)}
@@ -2402,7 +2401,7 @@ if(i>=13){
 let k=inks[i-13];C(f,k,0,.03,0,4,.09,4);C(f,'#504657',0,.088,0,3.54,.076,3.54)
 for(let s of [-1,1])for(let n=0;n<5;n++){let x=s*4,z=-3+n*1.52
 if(i==13)mushroom(f,x,z,1.24+rand()*1.23,k)
-if(i==14)K(f,k,x,1,z,1.09,2.4+rand(),.93)
+if(i==14)details143.cristaux(f,x,0,z,2+rand(),n)
 if(i==15){L(f,blue,x,.43,z,1.37,1.15,1.38);O(f,cream,x,1,z,.66,.68,.62)}
 if(i==16)column(f,x,z,2.47)}
 for(let j=-5;j<=5;j++)L(f,'#414057',j,1,-4,2.04,3.6+rand(),1.86)
@@ -2475,7 +2474,7 @@ if(!verge)continue
 ;[x,z]=verge
 resources[j]=[x,z];let a=group(world,x,groundY(x,z),z),berry=j%3!=0,fruitIndex=(j-Math.floor(j/3)-1)%6
 if(berry){L(a,leaf,0,.37,0,1.37,.91,1.1);for(let k=0;k<5;k++)O(a,tint27[fruitIndex],.41*Math.cos(k*2),.68,.37*Math.sin(k*2),.24,.24,.24)}
-else C(a,wood,0,.24,0,.46,1.16,.46).rotation.z=1.46
+else details143.buche(a,0,.22,0,1.16,.46,0,-.1)
 item(x,z,berry?'Cueillir · '+fruits27[fruitIndex]:'Ramasser',()=>collect('r'+j,berry?fruits27[fruitIndex]:'Bois',2),a).rid='r'+j}
 for(let [x,z] of [[-19,-7],[7,15],[-9,2.1],[20,-11]])item(x,z,'Fouiller l’herbe',()=>{let id='h'+x;if(S.cool[id])return msg('Déjà fouillé');S.cool[id]=1;S.money+=25;S.bag.Cocon+=2;msg('Trésor ! +25 pièces et 2 cocons');save()})
 const animals=[],benches=[];let sitting=null
@@ -6009,17 +6008,17 @@ function garden64(data,check){
 const state=()=>guest64||(S.yard43??=default64())
 const default64=()=>({wall:0,roof:0,items:[[1,-5.43,-4.29,0],[1,5.43,-4.2,0],[2,-4.15,-.59,0],[2,3.01,.22,0],[3,-4.2,-2.12,1],[5,2.29,5,0],[5,-2.29,5,0],[4,4.6,-2.27,0]]})
 const skins=[[],[]]
-fronts[0].traverse(m=>{if(!m.isMesh)return;let n=[mats['#fff1c8'],mats[red]].indexOf(m.material);if(n>=0){let old=m.material;m.material=old.clone();m.material.onBeforeCompile=old.onBeforeCompile;m.material.customProgramCacheKey=old.customProgramCacheKey;skins[n].push(m.material)}})
+fronts[0].traverse(m=>{if(!m.isMesh)return;let n=[mats['#fff1c8'],mats[red],details143.peinture(red)].indexOf(m.material);if(n>1)n=1;if(n>=0){let old=m.material;m.material=old.clone();m.material.onBeforeCompile=old.onBeforeCompile;m.material.customProgramCacheKey=old.customProgramCacheKey;skins[n].push(m.material)}})
 let last='',tool=-1,rot=0,moving=-1,back=false,history=[],cursor=null,home,tab=0
 function tint(){let d=guest64||S.yard43,k=[d?.wall||0,d?.roof||0];if(last===k.join())return;last=k.join();skins.forEach((list,i)=>list.forEach(m=>m.color.set(palette[i][k[i]])))}
 function prop(p,id,x,z,r){
 let a=group(p,x,0,z);a.rotation.y=r*Math.PI/2
 if(id===0){for(let j of [-.61,0,.61]){B(a,cream,j,.47,0,.14,.94,.18);K(a,wood,j,1,0,.24,.17,.24)}for(let y of [.29,.71])B(a,'#c18651',0,y,0,1.42,.14,.12)}
-if(id===1){C(a,wood,0,1,0,.31,2,.31);for(let j=0;j<9;j++){let t=j*2.4;L(a,['#ffabab','#f38c99','#ffcfba'][j%3],.53*Math.cos(t),1.69+j*.121,.53*Math.sin(t),1.3,1.27,1.28);L(a,'#ffb2b2',Math.sin(j*23)*.92,.025,Math.cos(j*11)*.77,.16,.03,.13)}}
+if(id===1)details143.cerisier(a)
 if(id===2)for(let j=0;j<7;j++){let u=.29*Math.sin(j*5),v=.23*Math.cos(j*5);L(a,leaf,u,.2,v,.3,.43,.3);O(a,[gold,'#f56970',white][j%3],u,.43+.085*Math.cos(j),v,.3,.28,.3)}
 if(id===3){for(let j of [-.73,.73])B(a,wood,j,.44,-.15,.13,.92,.35);for(let k=0;k<3;k++)B(a,'#db924f',0,.49,.21*k-.21,1.81,.13,.2);B(a,'#d3763c',0,.91,-.29,1.8,.33,.13)}
 if(id===4){C(a,wood,0,.41,0,.23,.82,.23);C(a,cream,0,.82,0,1.18,.13,1.18);C(a,blue,.2,1,.1,.23,.23,.23);O(a,red,-.21,.97,-.11,.26,.23,.26)}
-if(id===5){C(a,dark,0,.86,0,.13,1.76,.13);B(a,dark,0,1.57,0,.43,.09,.43);O(a,'#ffdb68',0,1.86,0,.46,.54,.46);K(a,'#296963',0,2.2,0,.66,.36,.66);O(a,gold,0,2.41,0,.13,.17,.13)}
+if(id===5)lampadaires142.creer(a,0,0,0,0,.8)
 if(id>=6){jardin76(a,id);a.scale.setScalar(.78)};return a}
 function clear(g){g.children.forEach(m=>{if(m.isInstancedMesh)m.dispose()});g.clear()}
 function rebuild(){clear(stuff);birds.clear()
@@ -6033,14 +6032,13 @@ function build(){
 for(let s of [-1,1])for(let i=0;i<11;i++){let x=s*(7.04+.18*Math.sin(i)),z=i-5;L(base,i%3?'#619b43':'#7eb546',x,.26,z,.79,.78,.85);O(base,i%2?white:gold,x,.58,z,.18,.16,.18)}
 B(base,'#956b49',0,-.8,0,16,1.4,12);B(base,'#9cc957',0,-.17,0,16.14,.33,12.12)
 for(let i=0;i<460;i++){let x=Math.sin(75*i)*7.86,z=Math.cos(37*i)*5.89;L(base,i%3?'#a9d05d':'#89b951',x,0,z,.23+i%4*.13,.035,.28)}
-for(let j=0;j<10;j++)L(base,j%2?'#f4d197':'#ecc187',.11*Math.sin(j*4),.02,-.91+j*.72,1.66,.08,.92)
+for(let j=0;j<10;j++)details143.dalle(base,.11*Math.sin(j*4),.02,-.91+j*.72,1.5,.72,j)
 for(let j=-5;j<=5;j++){prop(base,0,j*1.41,-5.75,0);if(Math.abs(j)>1)prop(base,0,j*1.41,5.75,0)}
 for(let s of [-1,1])for(let j=-3;j<=3;j++){prop(base,0,7.77*s,j*1.42,1);L(base,'#5f9e48',s*7.85,.35,j*1.43,1,1.25,1.6)}
 for(let j of [-1,1]){B(base,wood,-5.1+j*1.54,.18,2.6,.12,.36,3.2);B(base,wood,-5.1,.18,2.6+j*1.54,3.12,.36,.12)}
 let coop=group(base,5.3,0,1.28)
-for(let s of [-1,1]){B(coop,wood,s*.88,.4,0,.19,.82,1.42);B(coop,'#337d72',s*.62,1.98,0,1.52,.19,2.17).rotation.z=-s*.5}
-B(coop,'#ed984e',0,1.1,0,2.17,1.4,1.65);B(coop,dark,0,.97,.85,.67,.91,.08);B(coop,wood,0,.26,1.38,.79,.13,1.27).rotation.x=.39;O(coop,white,0,1.66,.86,.27,.39,.09)
-let mail=group(base,-1.97,0,3.4);C(mail,wood,0,.62,0,.15,1.24,.15);B(mail,red,0,1.3,0,.76,.53,.62);B(mail,white,0,1.3,.32,.54,.32,.04);B(mail,dark,0,1.39,.35,.41,.057,.04);B(mail,gold,.4,1.67,0,.05,.47,.11)
+details143.poulailler(coop,0,0,0)
+let mail=group(base,-1.97,0,3.4);details143.lettres(mail,0,0,0)
 batch(base);home=fronts[0].clone();home.scale.set(1,1,1);home.position.set(0,0,-3.29);home.rotation.set(0,0,0);map.add(home)}
 function rect([id,x,z,r]){let [w,d]=dims[id];return r%2?[x,z,d,w]:[x,z,w,d]}
 function valid(v){let [x,z,w,d]=rect(v),hit=([u,t,a,b])=>Math.abs(x-u)<w+a-.001&&Math.abs(z-t)<d+b-.001
@@ -6253,8 +6251,7 @@ block(x-1.23,z-1.1,2.35,2.8)
 let fire=group(g,1.03,0,.85)
 for(let n=0;n<11;n++)L(fire,n%2?'#858775':'#606e65',.64*Math.sin(n*.571),.17,.64*Math.cos(n*.571),.39,.33,.36)
 for(let n=0;n<4;n++)B(fire,wood,0,.18+n*.072,0,1.09,.16,.2).rotation.y=n*1.37
-let log=C(g,wood,1.24,.32,-.87,.56,1.97,.56);log.rotation.z=1.57
-for(let s of [-1,1])C(g,'#ffc980',1.24+s,.32,-.87,.46,.03,.46).rotation.z=1.57
+details143.buche(g,1.24,.28,-.87,1.97,.58)
 block(x+1.24,z-.87,1.97,.56);block(x+1.03,z+.85,1.28,1.28)
 batch(g)
 let flame=group(g,1.03,.21,.85),lamp=new T.PointLight(0xff8331,5,6);lamp.position.set(0,.96,0)
@@ -6642,8 +6639,7 @@ const world48=(()=>{
  block(x,z,.51,.51)}
  for(let j=0;j<9;j++){
  let x=-29+2.18*j,z=-39.7+r(),h=5+r()*6
- K(decor,j%2?'#766b86':'#878096',x,h*.4,z,6,h,5.5)
- K(decor,'#fff6ee',x,h*.756,z,1.81,h*.3,1.68)
+ details143.montagne(decor,x,-.2,z,6.9,h*1.02,6.3,j%2?'#766b86':'#878096','#fff6ee',.66)
  block(x,z,2.7,4.7)}
  for(let [x,z] of [[-28,-35],[-29,-31],[-18,-35],[-14,-36],[-26.8,-34],[-17,-33]]){
  L(decor,'#807387',x,1.06,z,3.8,3+r()*3,3.6);block(x,z,3.1,3)
