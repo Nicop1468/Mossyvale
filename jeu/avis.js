@@ -55,6 +55,11 @@ const tableau110=(()=>{
    '<h2>Être prévenu à chaque inscription</h2><p>Sur ce PC : ouvre la page des alertes et accepte les notifications. Sur ton téléphone : installe l’application gratuite ntfy et abonne-toi à ce nom, qui doit rester secret :</p><p class="canal110"><code translate="no">'+net(d.canal)+'</code></p><div class="row">'+btn('🔔 Ouvrir la page des alertes',()=>window.open('https://ntfy.sh/'+d.canal,'_blank','noopener'),'green')+btn('M’envoyer un essai',essai)+btn('Actualiser',ouvrir)+'</div>','tableau110')
  }
  async function essai(){try{await charger(true);msg('Essai envoyé. Il arrive en quelques secondes.')}catch{msg('Envoi impossible. Réessaie dans un instant.')}}
- if(cloud25.online)setTimeout(async()=>{try{if(await charger(false)){let n=d.total-vus.lire();if(vus.lire()&&n>0)msg('Nouvelles inscriptions : '+n);vus.ecrire(d.total)}}catch{}},9000)
- return {get createur(){return !!d},ouvrir}
+ // Dès la connexion, puis de plus en plus rarement si le réseau ne répond pas.
+ async function presenter(essais=0){
+  try{if(await charger(false)){let n=d.total-vus.lire();if(vus.lire()&&n>0)msg('Nouvelles inscriptions : '+n);vus.ecrire(d.total)}}
+  catch{if(essais<5)setTimeout(()=>presenter(essais+1),4000*2**essais)}
+ }
+ if(cloud25.online)setTimeout(presenter,2000)
+ return {get createur(){return !!d},get total(){return d?.total||0},ouvrir}
 })()

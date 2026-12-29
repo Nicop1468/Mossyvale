@@ -93,6 +93,7 @@ body.pc120:not(#_#_#_#_#_#_#_#_#_){
  & .pause120 .tuiles120 svg{width:30px;height:30px;margin:0}
  & .pause120 .reglages120 svg{width:22px;height:22px;margin:0;flex:none}
  & .pause120 .tuiles120 kbd{position:absolute;right:8px;top:8px}
+ & .pause120 .reglages120 button:nth-child(5){grid-column:span 2;justify-content:center}
  & .pause120 .reglages120 kbd{margin-left:auto}
  & .touches120{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 18px;margin:14px 0 12px;font:600 13px system-ui;color:#6f5d40}
 }
