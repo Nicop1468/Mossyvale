@@ -95,7 +95,7 @@ const interface120=(()=>{
  const cache=id=>!$(id)||$(id).hidden
  function libre(){
   return pc()&&S.name&&!intro&&!battle&&veil.hidden&&!hud.hidden&&!cast&&!placing&&!flight18&&!rowing48&&!run17&&!target?.friend28&&!document.body.classList.contains('taking39')&&
-   !document.querySelector('dialog[open]')&&['wheel32','plot43','mine46','mine110','mer78','film110','tool33'].every(cache)
+   !document.querySelector('dialog[open]')&&['wheel32','plot43','mine46','mine110','mer78','film110','deco140'].every(cache)
  }
  addEventListener('keydown',e=>{
   if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||!pc()||e.target.matches?.('input,textarea,select,[contenteditable]'))return

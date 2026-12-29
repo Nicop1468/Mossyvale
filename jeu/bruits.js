@@ -60,6 +60,12 @@ const bruits123=(()=>{
   outil6(o,t){for(let i=0;i<3;i++){souf(o,t+i*.05,hasard(500,800),.06,.17,{f2:300,q:.8});coup(o,t+i*.05,hasard(130,170),.05,.07)}},
   outil7(o,t){souf(o,t,700,.1,.3,{f2:1700,q:.8});coup(o,t,150,.08,.18);for(let i=0;i<3;i++)souf(o,t+.05+i*.04,hasard(2400,4200),.05,.1,{q:.9});ton(o,t+.07,392,.12,.05,{f2:784,type:'triangle'})},
   grain(o,t){for(let i=0;i<3;i++)souf(o,t+i*.03,hasard(2600,3800),.02,.09,{q:2.5});ton(o,t,880,.05,.03,{type:'triangle'})},
+  // À la maison : poêle qui grésille, café versé, gorgée, bouchée, draps.
+  cuit(o,t){for(let i=0;i<34;i++)souf(o,t+.3+i*.11+Math.random()*.06,hasard(3200,6200),.05,.05,{q:1.6});souf(o,t+.3,2600,3.9,.05,{a:.5,q:.5})},
+  verse(o,t){for(let i=0;i<16;i++)ton(o,t+i*.11,hasard(380,520)+i*22,.07,.03,{f2:700+i*24});souf(o,t,1500,1.9,.05,{a:.2,q:.7})},
+  gorgee(o,t){souf(o,t,1300,.2,.07,{f2:2300,a:.08,q:2});ton(o,t+.24,240,.08,.05,{f2:160})},
+  croque(o,t){for(let d of [0,.12,.23])souf(o,t+d,hasard(1300,2100),.045,.13,{q:1.2})},
+  drap(o,t){souf(o,t,900,.35,.13,{f2:380,a:.1,q:.6});souf(o,t+.12,2200,.25,.05,{a:.08,q:.6})},
   mur(o,t){[1047,1319,1760].forEach((f,i)=>ton(o,t+i*.07,f,.22,.028,{type:'triangle'}))}
  }
  // Traversée d’un portail (jeu/portails.js) : « entre » quand l’écran se ferme, « sort » quand il s’ouvre.

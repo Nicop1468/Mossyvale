@@ -8,7 +8,7 @@ globalThis.regard120=(()=>{
  function voulu(){
   return first&&!tp&&!touch24&&!!S.name&&!intro&&!battle&&veil.hidden&&!$('hud').hidden&&!placing&&!flight18&&!rowing48&&!run17&&
    !document.body.classList.contains('taking39')&&!document.querySelector('dialog[open]')&&!document.activeElement?.matches('input,textarea,select')&&
-   !['voyage120','wheel32','plot43','mine46','mine110','mer78','film110','tool33','photo39'].some(ouvert)
+   !['voyage120','wheel32','plot43','mine46','mine110','mer78','film110','deco140','photo39'].some(ouvert)
  }
  function refus(){demande=0;if(actif&&!prise())sans=true}
  function capturer(){
