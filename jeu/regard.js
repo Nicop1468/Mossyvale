@@ -1,12 +1,12 @@
-// Première et 3e personne sur PC : la souris guide le regard sans cliquer. Le curseur revient dans les fenêtres, ou avec Tab.
+// Première personne sur PC : la souris guide le regard sans cliquer. En 3e personne, la caméra suit le héros toute seule (camera.js). Le curseur revient dans les fenêtres, ou avec Tab.
 globalThis.regard120=(()=>{
  const veil=$('veil'),toile=R.domElement
  // libere : le joueur a repris son curseur. sans : le navigateur refuse la capture, la souris guide quand même le regard.
- let actif=false,libere=false,sans=false,rendu=false,annonce=false,demande=0,echap=-1e4
+ let actif=false,libere=false,sans=false,rendu=false,demande=0,echap=-1e4
  const prise=()=>document.pointerLockElement===toile
  const ouvert=id=>{let e=$(id);return e&&!e.hidden}
  function voulu(){
-  return first&&!touch24&&!!S.name&&!intro&&!battle&&veil.hidden&&!$('hud').hidden&&!placing&&!flight18&&!rowing48&&!run17&&
+  return first&&!tp&&!touch24&&!!S.name&&!intro&&!battle&&veil.hidden&&!$('hud').hidden&&!placing&&!flight18&&!rowing48&&!run17&&
    !document.body.classList.contains('taking39')&&!document.querySelector('dialog[open]')&&!document.activeElement?.matches('input,textarea,select')&&
    !['voyage120','wheel32','plot43','mine46','mine110','mer78','film110','tool33','photo39'].some(ouvert)
  }
@@ -21,7 +21,6 @@ globalThis.regard120=(()=>{
   let v=voulu();if(v===actif)return
   actif=v;libere=false;if(!v)return relacher()
   capturer()
-  if(!annonce){annonce=true;if(tp)msg('La souris guide le regard · Tab rend le curseur')}
  }
  function reprendre(){libere=false;capturer()}
  function liberer(){libere=true;relacher();msg('Curseur libre · clique ou Tab pour reprendre la vue')}

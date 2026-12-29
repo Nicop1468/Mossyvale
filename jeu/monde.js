@@ -1742,7 +1742,7 @@ batch(loft);loft.children.forEach(m=>m.castShadow=false)
 function toggleView(){if(rowing48)return;pause76=performance.now()+170;
 if(!first){first=true;tp=true}else if(tp)tp=false;else{first=false;tp=true}target=null;grab=null;keys={}
 if(first){yaw=room<0?(Math.hypot(pos.x,pos.z)<2?-.72:Math.atan2(Math.sin(hero.rotation.y),-Math.cos(hero.rotation.y))):0;pitch=room<0?.035:-.09}
-$('view').textContent=viewLabel();msg(!first?'Vue du dessus':touch24?tp?'3e personne':'1re personne':tp?'3e personne · la souris guide le regard, Tab rend le curseur':'1re personne · la souris guide le regard, Tab rend le curseur')}
+$('view').textContent=viewLabel();msg(!first?'Vue du dessus':touch24?tp?'3e personne':'1re personne':tp?'3e personne · clic-glissé pour tourner':'1re personne · la souris guide le regard, Tab rend le curseur')}
 function viewLabel(){return !first?'V · 3e personne':tp?'V · 1re personne':'V · Dessus'}
 const canvas=R.domElement
 canvas.onpointerdown=e=>{dragged=false;if(first&&!globalThis.regard120?.actif&&!battle&&$('veil').hidden){grab=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)}}
@@ -1759,7 +1759,7 @@ function caler110(){
 function camera(x,z){
 let fp=first&&!battle&&!placing&&!intro,open=fp&&room<0
 hero.visible=!battle&&(!fp||tp);dome.visible=clouds.visible=open;loft.visible=fp&&!open&&!hall21&&!antre98();if(hall21)mood21()
-$('aim').hidden=!fp||tp&&!globalThis.regard120?.vise||!$('veil').hidden;canvas.style.cursor=globalThis.regard120?.curseur||(fp?'grab':'default')
+$('aim').hidden=!fp||tp||!$('veil').hidden;canvas.style.cursor=globalThis.regard120?.curseur||(fp?'grab':'default')
 scene.fog=haze;if(!open)haze.density=0
 let warm34=open||room<0&&!intro?globalThis.dusk||0:0;sun.position.set(x-12+warm34*14,23-14*warm34,z+9+warm34*(lens34&&S.clock%1440<720?-27:9));if(room>=0&&!hall21&&(room<11||room>=17))sun.position.set(x-6,13,z+6.5);sun.target.position.set(x,0,z);caler110()
 if(!fp){if(battle){stage36.camera36();lumiere110.rendre(R,scene,cam,ambiance110());return}if(intro){let r=performance.now()/12500;cam.position.set(13*Math.sin(r),20+Math.cos(r)*2,26);cam.lookAt(-1.6,.64,0)}else{cam.position.set(x+4,26,z+31);cam.lookAt(x,0,z)}reflectWater(cam,x,z);if(lumiere110.etat.pret)lumiere110.rendre(R,scene,cam,ambiance110());return}let light=clamp((sun.intensity-.28)/1.86,0,1)
@@ -1963,7 +1963,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('musique99','M
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.22 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.24 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -4168,7 +4168,7 @@ function tri95(dt){
 // 0.93 · Un seul objectif à la fois, du tutoriel jusqu'au dernier chapitre.
 let aussi93=[],depart93=null,vuBut93='',plie93=false
 const etapes93=[
- ['Fais tes premiers pas','Avance avec <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou clique au sol. La souris tourne la vue, <kbd>Tab</kbd> rend le curseur.'],
+ ['Fais tes premiers pas','Avance avec <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou clique au sol. Clique et fais glisser pour tourner la vue.'],
  ['Rencontre Lise','Elle a besoin d’un coup de main. Suis la flèche dorée, puis appuie sur <kbd>E</kbd> pour lui parler.'],
  ['Cueille des baies','Il t’en faut quelques-unes de plus. Approche un buisson chargé de fruits et appuie sur <kbd>E</kbd>.'],
  ['Retourne voir Lise','Appuie sur <kbd>E</kbd> devant elle pour lui donner les baies.'],
@@ -4323,7 +4323,7 @@ setInterval(()=>{
  }
  let em=carte93.querySelector('em'),d=cible>2&&!q.pret?cible+' m':'';if(em.textContent!==d)em.textContent=d
 },250)
-// La souris guide le regard : X fait la même chose que le bouton de la carte, sans reprendre le curseur.
+// En première personne, la souris guide le regard : X fait la même chose que le bouton de la carte, sans reprendre le curseur.
 addEventListener('keydown',e=>{
  if(e.key.toLowerCase()!=='x'||e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target.matches?.('input,textarea,select,[contenteditable]'))return
  if(!S.name||intro||battle||cast||placing||rowing48||carte93.hidden||$('hud').hidden||!$('veil').hidden||tools59.busy||document.body.classList.contains('taking39'))return

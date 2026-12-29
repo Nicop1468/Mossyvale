@@ -37,7 +37,7 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `jeu/illustrations.js` | Images de paysage intégrées |
 | `jeu/pictos.js` | Icônes dessinées qui remplacent les emojis |
 | `jeu/interface.js` | Interface sur PC : menu Échap, bouton Voyager, bloc en bas à gauche et barre commune aux cinq menus |
-| `jeu/regard.js` | Première et 3e personne sur PC : la souris guide le regard sans cliquer, Tab rend le curseur |
+| `jeu/regard.js` | Première personne sur PC : la souris guide le regard sans cliquer, Tab rend le curseur |
 | `style/interface.css` | Place et aspect de cette interface |
 | `jeu/transitions.js` | Mouvement de l’interface sur PC : ouverture et fermeture des fenêtres, onglets, jauges, messages |
 | `style/transitions.css` | Boutons souples et décor qui s’écarte |
