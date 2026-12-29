@@ -38,7 +38,7 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `jeu/illustrations.js` | Images de paysage intégrées |
 | `jeu/pictos.js` | Icônes dessinées qui remplacent les emojis |
 | `jeu/interface.js` | Interface sur PC : menu Échap, bouton Voyager, bloc en bas à gauche et barre commune aux cinq menus |
-| `jeu/regard.js` | Première et 3e personne sur PC : la souris guide le regard sans cliquer, Tab rend le curseur |
+| `jeu/regard.js` | Première personne sur PC : la souris guide le regard sans cliquer, Tab rend le curseur |
 | `style/interface.css` | Place et aspect de cette interface |
 | `jeu/transitions.js` | Mouvement de l’interface sur PC : ouverture et fermeture des fenêtres, onglets, jauges, messages |
 | `style/transitions.css` | Boutons souples et décor qui s’écarte |
@@ -53,6 +53,6 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `serveur/` | Copie des tables, fonctions et droits de la base en ligne (voir `serveur/LISEZMOI.md`) |
 | `outils/textes-techniques.txt` | Textes techniques, sans traduction, que `outils/textes.cjs` ignore |
 | `outils/syntaxe.cjs` | Signale les scripts cassés (`node outils/syntaxe.cjs`). Avec `textes.cjs`, bloque la publication en cas d’erreur |
-| `outils/essai.cjs` | Lance le vrai jeu dans Chrome et joue un moment : nouvelle partie, menus, intérieurs, combat, reprise (`npm i --no-save playwright-core`, puis `node outils/essai.cjs`). Une erreur bloque la publication |
+| `outils/essai.cjs` | Lance le vrai jeu dans Chrome et joue un moment : nouvelle partie, menus, intérieurs, combat, ascension de la tour, reprise (`npm i --no-save playwright-core`, puis `node outils/essai.cjs`). Une erreur bloque la publication |
 | `lib/` | Three.js et Supabase |
 | `outils/preparer.py` | À lancer avant chaque envoi : numéro de version et empreintes des fichiers |
