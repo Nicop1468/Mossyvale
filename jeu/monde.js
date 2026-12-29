@@ -1530,13 +1530,11 @@ for(let k=0;k<42;k++){let t=rand()*6.28,x=16+Math.sin(t)*4.7,z=16+Math.cos(t)*4.
 L(fixed,'#a6a688',x,.13,z,.44,.38,.38)
 for(let j=0;j<3;j++)K(fixed,leaf,x+j*.12,.32,z,.11,.44+rand()*.54,.13).rotation.z=j*.24-.19}
 for(let j=0;j<11;j++){let x=16+Math.cos(j*2.39)*3.29,z=16+Math.sin(j*2.39)*2.74;if(z<14.5&&Math.abs(x-16)<1.55)continue;C(fixed,'#69ac75',x,.112,z,.58,.051,.51);O(fixed,'#ffbdbc',x,.22,z,.28,.21,.24)}
-let spring=group(fixed,3.04,0,.2),spray=group(world,3.04,0,.2)
+let spring=group(fixed,3.04,0,.2)
 block(3.04,.2,2.14,2.14);fountain51(spring)
-C(spring,'#988478',0,.23,0,2.57,.48,2.57);C(spring,'#74dadd',0,.51,0,2.38,.11,2.38)
+C(spring,'#988478',0,.23,0,2.57,.48,2.57)
 for(let j=0;j<16;j++){let t=j*Math.PI/8;B(spring,j%2?'#e7c696':'#f3d9b3',1.22*Math.sin(t),.51,1.22*Math.cos(t),.476,.27,.25).rotation.y=t}
-C(spring,'#f8deb4',0,.87,0,.34,.81,.34);C(spring,'#fff0c9',0,1.26,0,1.19,.24,1.19);O(spring,'#87e2ea',0,1.42,0,1.03,.28,1.03)
-const water23=new T.MeshStandardMaterial({color:'#bfefff',transparent:true,opacity:.5,roughness:.3,depthWrite:false})
-const gouttes110=new T.InstancedMesh(ball,water23,24),goutte110=new T.Object3D();gouttes110.castShadow=gouttes110.receiveShadow=true;gouttes110.frustumCulled=false;goutte110.scale.set(.042,.082,.042);spray.add(gouttes110)
+C(spring,'#f8deb4',0,.87,0,.34,.81,.34);C(spring,'#fff0c9',0,1.26,0,1.19,.24,1.19)
 let signs=[[-2.65,1.5],[-11,1.31],[9.77,9.43],[2.65,-9.12]].map(([x,z])=>verge30(x,z,.78,.12,(u,v)=>dist(u,v,-4.95,3.15)>2.08&&dist(u,v,3,4.3)>2.1)).filter(Boolean)
 for(let [x,z] of signs){block(x,z,.24,.21);B(fixed,wood,x,.7,z,.14,1.52,.14);for(let s of [-1,1]){B(fixed,s==1?'#508375':'#b76945',x+s*.16,1.12+s*.2,z,1.33,.36,.15);for(let k of [-1,1])B(fixed,cream,x+s*.54,1.12+s*.2+k*.054,z+.085,.178,.057,.032).rotation.z=-k*s*.68}}
 let smoke=group(world),puff=new T.MeshBasicMaterial({color:'#fffbed',transparent:true,opacity:.39,depthWrite:false})
@@ -2803,7 +2801,6 @@ a.rotation.y=pair68?pair68[2]:Math.cos(r)*1.12;motion(a,w.i,tick)}
 if(room>=0&&indoor?.userData.clerk31)indoor.userData.clerk31.visible=!closed31(room);if(!flight18)nearby();if(!sitting&&!flight18)motion(buddy,S.team[0].i,tick,S.team[0].evo?1.13:1)}
 if(room<0){
 couverture76+=(S.sky-couverture76)*(1-Math.exp(-dt*3));seasonView();village31(dt);seaglass.position.x=.33*Math.sin(tick);windTime.value=tick;riverTime(tick);livestock(tick);rotor.rotation.z=tick*.31
-for(let j=0;j<24;j++){let t=(tick*1.1+j/24)%1,r=.42+.53*t;goutte110.position.set(r*Math.cos(j*2.4),1.42+.69*t-1.54*t*t,r*Math.sin(j*2.4));goutte110.updateMatrix();gouttes110.setMatrixAt(j,goutte110.matrix)}gouttes110.instanceMatrix.needsUpdate=true
 smoke.visible=false
 motes.visible=opts.fx!==false&&S.sky!==2&&season()!==3&&(S.clock%1440>1110||S.clock%1440<360)
 life40.frame(dt)
@@ -7557,15 +7554,6 @@ function fountain51(a){
  }
  C(a,'#bd8b45',0,1.653,0,.124,.474,.124)
  O(a,gold,0,2.025,0,.318,.347,.319)
- for(let i=0;i<8;i++){
-  let t=i*.785
-  let pts=Array.from({length:11},(_,j)=>{
-   let r=j/10,d=.47+.524*r
-   return new T.Vector3(d*Math.sin(t),1.38+.51*r-1.33*r*r,d*Math.cos(t))
-  })
-  mesh(a,new T.TubeGeometry(new T.CatmullRomCurve3(pts),12,.024,5,false),'#b2f6f1',0,0,0,1,1,1)
-  O(a,'#c6fff7',.994*Math.sin(t),.589,.994*Math.cos(t),.186,.066,.186)
- }
 }
 function garden51(f,j){
  const hue=['#b25139','#456788','#517865','#b56842'][j],p=group(f)
@@ -7626,7 +7614,6 @@ const street51=(()=>{
   let t=(n+.5*(j%2))*Math.PI/6
   B(base,['#afa192','#d9be98','#c6ab8e'][(j+n*5)%3],.703*Math.sin(t),.108+j*.255,.703*Math.cos(t),.366,.247,.233).rotation.y=t
  }
- C(base,'#449caa',0,.46,0,1.21,.073,1.21)
  for(let s of [-1,1]){
   B(base,wood,.73*s,1.46,0,.149,1.92,.17)
   B(base,'#41807a',.477*s,2.398,0,1.216,.143,1.716).rotation.z=-s*.51
@@ -7640,7 +7627,7 @@ const street51=(()=>{
  const bucket=group(well),cord=C(well,'#e5bf7d',0,1.44,0,.033,1,.033)
  C(bucket,'#b67346',0,0,0,.392,.318,.391)
  for(let h of [-.118,.117])C(bucket,'#556267',0,h,0,.407,.056,.407)
- C(bucket,'#6edae2',0,.16,0,.359,.018,.359);batch(bucket)
+ batch(bucket)
  let t=0;block(x,z,1.67,1.56)
  const q=item(x,z+1.18,'Puiser de l’eau',()=>{if(t>0)return;t=2.66;valley49.pick();note(470,.18,.033,315)},well,1.49)
  q.site48=true;q.at48=site
@@ -7650,7 +7637,7 @@ const street51=(()=>{
   bucket.position.y=y;cord.position.y=(1.78+y)/2;cord.scale.y=1.78-y
  }
  gridCache.clear();links.clear()
- return {site,frame}
+ return {site,frame,well,bucket}
 })()
 
 const letters53=cottages48.map(([x,z,name],i)=>{

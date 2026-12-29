@@ -29,7 +29,7 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `jeu/lampes.js` | Trois vraies lampes, placées sur les flammes les plus proches |
 | `jeu/fusion.js` | Décor fixe fusionné, pour la fluidité |
 | `jeu/nature.js` | Sol détaillé et herbe dense |
-| `jeu/eau.js` | Mer animée, embruns de la cascade et poissons sauteurs |
+| `jeu/eau.js` | Mer animée, embruns de la cascade, poissons sauteurs, fontaine de la place et puits |
 | `jeu/facades.js` | Arrière des maisons : fenêtres, colombages, lierre, bûches et outils |
 | `jeu/interieurs.js` | Intérieurs : sols, papiers peints, lampes, soleil aux fenêtres et commerçants |
 | `jeu/sons.js` | Musiques de chaque lieu, cris, jingles et console de mixage (volumes, écho, limiteur) |
