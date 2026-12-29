@@ -230,7 +230,7 @@ const bruits123=(()=>{
  const pres=(x,z,r)=>{let k=Math.max(0,1-dist(pos.x,pos.z,x,z)/r);return k*k}
  let suivant=0,tic=0,pair=0,dernier=0,lieuAvant='',prochainFeu=0,orage=0,argent=null,heure=null,nomAvant=null,dehors=true
  function endroit(){
-  if(typeof mine110!=='undefined'&&mine110.visible)return mine110.pieds.y>38?'pré':'mine'
+  if(typeof mine110!=='undefined'&&mine110.visible)return typeof wagonnet136!=='undefined'&&wagonnet136.dehors?'pré':'mine'
   if(ocean78.active){let o=ocean78.etat;return o.recif?'recif':o.voile?'large':'port'}
   if(hall21)return ['grotte','glace','grotte','temple'][hall21.i]
   if(room>=0)return pieces[room]||'maison'

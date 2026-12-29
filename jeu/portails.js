@@ -401,7 +401,7 @@ const portails130=(()=>{
  const entrer=(q,rec)=>{if(!q||!rec)return;let f=q.fn;q.fn=()=>{if(room>=0||battle||flight18||!$('veil').hidden)return f();traverser(rec,f,rec.i===9?{tard:true}:{})}}
  entrer(items[11],parPorte.s11);entrer(items[12],parPorte.s12)
  for(let a of monde72.arches)entrer(a.item,a.portail130)
- entrer(items.find(q=>q.label==='Carrière des lucioles'),parPorte.mine)
+ // La carrière ne se traverse pas comme un portail : on y descend en wagonnet (jeu/wagonnet.js).
  boucles99.push(vivre)
  api={outils:{V,M,atelier,tube,champignon,embleme,arc,sur,contours,forme,palettes,galets,cristal,boite,fut,boule,petite,pointe,losange,chapeau,matiere,rondes,hz:h},apres:null,suivre(q){voyage=q},photo,lever,sonner,calme,habiller,petit,dessiner,retenir,get tenue(){return !!tenue},traverser,fermer,ouvrir,liste,parPorte,palettes,
   sanctuaire(i,action){let r=parPorte[i];r&&room<0&&(r.g.getWorldPosition(r.p),dist(pos.x,pos.z,r.p.x,r.p.z)<9)?traverser(r,action):fermer(i,action)},

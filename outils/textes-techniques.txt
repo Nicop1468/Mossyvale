@@ -174,5 +174,6 @@ saturate(#) brightness(#)
 PMREM.Background
 fight capture#
 .points# i
+RGBA#
 XYZ
 [data-m]
