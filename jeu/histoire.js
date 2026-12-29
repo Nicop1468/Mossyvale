@@ -70,7 +70,7 @@ const hist100=(()=>{
   b.style.setProperty('--ton',ton);b.innerHTML=qui==='mossy'||qui==='houle'?'<div class="oeil100">'+(qui==='houle'?livre2.houle(livre2.vers,livre2.fini):mossy(4,true))+'</div>':img
   $('panel').querySelector('h2').textContent=nom??S.name;$('panel').querySelector('.tete93 span').textContent=role;ecrire(texte)
  }
- function boutons(l){let c=$('panel').querySelector('.choix93');c.innerHTML='';for(let [t,f,k] of l){let b=document.createElement('button');b.textContent=t;b.className=k||'';b.onclick=f;c.append(b)}}
+ function boutons(l){let c=$('panel').querySelector('.choix93');c.innerHTML='';c.classList.toggle('attend93',!!scene?.attend);for(let [t,f,k] of l){let b=document.createElement('button');b.textContent=t;b.className=k||'';b.onclick=f;c.append(b)}}
  function suivant(){
   let s=scene;if(!s)return
   if(s.t){clearInterval(s.t);s.t=0;let p=$('panel').querySelector('.mots93');p.textContent=s.plein;return}
