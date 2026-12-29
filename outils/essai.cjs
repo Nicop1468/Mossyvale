@@ -73,6 +73,17 @@ async function jouer(origine){
   await attendre(()=>!locked);await images()
   await page.evaluate(()=>{if(battle)finish('Tu prends la fuite.')});await libre()
  })
+ await faire('capture : réussie puis évasion',async()=>{
+  for(let ok of [true,false]){
+   let avant=await page.evaluate(ok=>{closeUI();fight(4,false);S.bag.Cocon=3;let r=dice;dice=()=>ok?0:.9999;turn(4);dice=r;return S.caught},ok);await images()
+   if(await page.evaluate(()=>S.bag.Cocon)!==2)throw Error('cocon mal compté')
+   // Une touche accélère jusqu’au résultat.
+   await attendre(()=>cocon135.etat?.t>.4);await page.keyboard.press('Enter')
+   await attendre(ok=>!cocon135.etat&&(ok?!battle:battle&&!locked),ok)
+   let n=await page.evaluate(()=>S.caught);if(n!==avant+(ok?1:0))throw Error('capture mal comptée ('+avant+' puis '+n+')')
+   await page.evaluate(()=>{if(battle)finish('Tu prends la fuite.')});await libre()
+  }
+ })
  await faire('pass quotidien : les sept ouvertures',async()=>{
   for(let j=0;j<7;j++){
    await page.evaluate(j=>{S.guide=false;S.cadeau96={date:'2020-01-01',n:j};cadeau96()},j);await page.click('.pied124 button')
