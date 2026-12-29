@@ -39,9 +39,10 @@ CREATE OR REPLACE FUNCTION mv_prive.resume_parcours()
 AS $function$
  with n as (select * from mv_prive.parcours where not ancien and debut>now()-interval '30 days')
  select jsonb_build_object('etapes',(select jsonb_agg((select count(*) from n where faits&(1<<k)>0) order by k) from generate_series(0,9) k),
+  'lances',(select count(*) from n where faits&3074>0),'prets',(select count(*) from n where faits&2050>0),
   'minutes',(select coalesce(round(percentile_cont(.5) within group(order by minutes)),0) from n where faits&2>0),
   'anciens_nouveaux',(select count(*) from n where debut<now()-interval '1 day' and faits&2>0),'revenus',(select count(*) from n where debut<now()-interval '1 day' and faits&2>0 and jours>1),
-  'charge',(select round(percentile_cont(.5) within group(order by charge)/1000.0) from n where charge is not null),'ips',(select round(percentile_cont(.5) within group(order by ips)) from n where ips is not null),
+  'charge',(select round(percentile_cont(.5) within group(order by charge)/1000.0) from n where charge>0),'ips',(select round(percentile_cont(.5) within group(order by ips)) from n where ips>0),
   'itch',(select count(*) from n where source='itch'),'anglais',(select count(*) from n where langue='en'))
 $function$;
 
