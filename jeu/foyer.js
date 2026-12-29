@@ -283,23 +283,48 @@ globalThis.foyer140=(()=>{
  }
 
  // ---------- La porte : on entre et on sort vraiment
- // Le jardin, vu par la porte ouverte.
+ // Derrière la porte, la vraie vallée : le jardin est photographié à l’ouverture, depuis la place exacte de la caméra,
+ // avec son heure, sa saison et sa météo, puis projeté sur le sol et l’horizon qu’on aperçoit dans l’embrasure.
  const dehors=(()=>{
-  let c=document.createElement('canvas');c.width=512;c.height=512;let x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,'#7ccdf0');g.addColorStop(.55,'#e9f6df');x.fillStyle=g;x.fillRect(0,0,512,512)
-  x.fillStyle='#ffffffcc';for(let [u,v,r] of [[90,110,26],[124,100,34],[160,114,24],[380,70,24],[410,62,30]]){x.beginPath();x.arc(u,v,r,0,7);x.fill()}
-  for(let [q,y,a] of [['#9ccbaa',262,22],['#74b566',300,16]]){x.fillStyle=q;x.beginPath();x.moveTo(0,512);for(let u=0;u<=512;u+=8)x.lineTo(u,y-a*Math.sin(u*.014+y));x.lineTo(512,512);x.fill()}
-  for(let [u,v,r] of [[60,280,44],[118,292,30],[430,276,50],[372,296,28]]){x.fillStyle='#7a5234';x.fillRect(u-5,v,10,50);x.fillStyle='#4f9a48';x.beginPath();x.arc(u,v-12,r,0,7);x.fill();x.fillStyle='#8fcf5f55';x.beginPath();x.arc(u-9,v-24,r*.6,0,7);x.fill()}
-  x.fillStyle='#e9cf9b';x.beginPath();x.moveTo(236,322);x.lineTo(280,322);x.lineTo(420,512);x.lineTo(92,512);x.fill();for(let k=0;k<60;k++){let v=340+(k*37)%165,u=(k*83)%512;if(Math.abs(u-256)<30+(v-320)*.9)continue;x.fillStyle=['#ff9582','#fff3d2','#ffd24a'][k%3];x.beginPath();x.arc(u,v,3+v/160,0,7);x.fill()}
-  let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;let m=new T.Mesh(new T.PlaneGeometry(6.4,4.6),new T.MeshBasicMaterial({map:t,fog:false}));m.position.set(0,1.7,7.4);m.rotation.y=PI;interieur110.facade.add(m)
-  let s=B(interieur110.facade,'#c9a878',0,-.06,5.9,6.4,.1,3);s.castShadow=false;m.visible=s.visible=false;return {m,s}
+  const SEUIL=4.6,oeilD=new T.PerspectiveCamera(),plan=new T.Plane(),coupe=new T.Vector4(),q=new T.Vector4(),proj=new T.Matrix4(),ici=new T.Vector3()
+  let rt=null
+  const m=new T.ShaderMaterial({toneMapped:false,fog:false,side:T.DoubleSide,uniforms:{img:{value:null},vp:{value:new T.Matrix4()}},
+   vertexShader:'uniform mat4 vp;varying vec4 c;void main(){vec4 w=modelMatrix*vec4(position,1.);c=vp*w;gl_Position=projectionMatrix*viewMatrix*w;}',
+   fragmentShader:'uniform sampler2D img;varying vec4 c;void main(){gl_FragColor=vec4(texture2D(img,clamp(c.xy/c.w*.5+.5,.001,.999)).rgb,1.);}'})
+  // Le sol dehors, puis un grand écran courbe au loin.
+  const g=group(interieur110.facade),sol=new T.Mesh(new T.PlaneGeometry(26,7.4,1,1).rotateX(-PI/2),m),loin=new T.Mesh(new T.PlaneGeometry(40,24),m)
+  sol.position.set(0,-.005,SEUIL+3.7);loin.position.set(0,6,SEUIL+7.4);g.add(sol,loin);g.visible=false
+  function photographier(vue){
+   let caches=[],montrer=(o,v)=>{if(o&&o.visible!==v){caches.push([o,!v]);o.visible=v}},salle=room,c=scene_.parent,f0=c.fog,b0=c.background,d0=haze.density,r0=reflectionOn.value,cible=R.getRenderTarget(),auto=R.shadowMap.autoUpdate
+   // Le pas de la porte, à l’intérieur, correspond à celui de la vraie maison.
+   let v=fronts[0].localToWorld(new T.Vector3(0,0,2.55));ici.set(v.x,high(v.x,v.z+.4),v.z)
+   try{
+    room=-1;montrer(world,true);montrer(indoor,false);montrer(loft,false);montrer(hero,false);montrer(buddy,false);montrer(scene_,false);montrer(fronts[0],false);montrer(actors,true);montrer(dome,true);montrer(clouds,true)
+    eclairage110(0);c.fog=haze;air143(clamp((sun.intensity-.28)/1.86,0,1),ici);reflectionOn.value=0
+    sun.position.set(ici.x-12,23,ici.z+13);sun.target.position.set(ici.x,0,ici.z+4);sun.target.updateMatrixWorld()
+    let a=innerWidth/innerHeight,k=Math.min(1,1280/innerWidth)*Math.min(2,R.getPixelRatio()),w=Math.round(innerWidth*k),h=Math.round(innerHeight*k)
+    if(!rt||rt.width!==w||rt.height!==h){rt?.dispose();rt=new T.WebGLRenderTarget(w,h,{samples:4,type:T.HalfFloatType});rt.isXRRenderTarget=true;rt.texture.colorSpace=T.SRGBColorSpace;m.uniforms.img.value=rt.texture}
+    // Même point de vue que dans la pièce, un peu plus large pour suivre les petits mouvements de caméra.
+    oeilD.fov=Math.min(84,vue.fov*1.18);oeilD.aspect=a;oeilD.near=.1;oeilD.far=130;oeilD.updateProjectionMatrix()
+    oeilD.position.set(...vue.p);oeilD.lookAt(...vue.v);oeilD.updateMatrixWorld();m.uniforms.vp.value.multiplyMatrices(oeilD.projectionMatrix,oeilD.matrixWorldInverse)
+    oeilD.position.add(ici);oeilD.position.z-=SEUIL;oeilD.updateMatrixWorld()
+    // Rien de ce qui se trouve avant la porte ne doit entrer dans l’image.
+    plan.setComponents(0,0,1,-ici.z).applyMatrix4(oeilD.matrixWorldInverse);coupe.set(plan.normal.x,plan.normal.y,plan.normal.z,plan.constant);proj.copy(oeilD.projectionMatrix)
+    let e=proj.elements;q.set((Math.sign(coupe.x)+e[8])/e[0],(Math.sign(coupe.y)+e[9])/e[5],-1,(1+e[10])/e[14]);coupe.multiplyScalar(2/coupe.dot(q));e[2]=coupe.x;e[6]=coupe.y;e[10]=coupe.z+1;e[14]=coupe.w;oeilD.projectionMatrix.copy(proj);oeilD.projectionMatrixInverse.copy(proj).invert()
+    R.shadowMap.autoUpdate=true;R.setRenderTarget(rt);R.render(c,oeilD)
+   }catch(e){console.warn(e)}finally{
+    room=salle;for(let [o,v] of caches)o.visible=v;c.fog=f0;c.background=b0;haze.density=d0;reflectionOn.value=r0;R.setRenderTarget(cible);R.shadowMap.autoUpdate=auto;eclairage110(0)
+   }
+  }
+  return {g,photographier}
  })()
  const jour=new T.MeshBasicMaterial({color:'#fff1c9',transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,fog:false,map:glowTex}),flaque=new T.Mesh(new T.PlaneGeometry(4.4,5.2),jour);flaque.rotation.x=-PI/2;flaque.position.set(0,.13,3.1);interieur110.facade.add(flaque)
  let ouvert=0,butPorte=0
  function battant(dt){
-  if(!DEDANS()){ouvert=butPorte=0;interieur110.porte.rotation.y=0;dehors.m.visible=dehors.s.visible=false;jour.opacity=0;return}
+  if(!DEDANS()){ouvert=butPorte=0;interieur110.porte.rotation.y=0;dehors.g.visible=false;jour.opacity=0;return}
   if(!scene)butPorte=0
   ouvert+=(butPorte-ouvert)*(1-Math.exp(-dt*5.5));if(ouvert<.002)ouvert=0;interieur110.porte.rotation.y=-1.75*doux(ouvert)
-  dehors.m.visible=dehors.s.visible=ouvert>0;let n=interieur110.nuit();dehors.m.material.color.setRGB(1-.76*n,1-.7*n,1-.5*n);jour.opacity=ouvert*(.55-.45*n)
+  dehors.g.visible=ouvert>0;let n=interieur110.nuit();jour.opacity=ouvert*(.3-.26*n)
  }
  const seuil=()=>{let v=fronts[0].localToWorld(new T.Vector3(0,0,2.35));return [v.x,v.z]}
  function sortir(){
@@ -307,8 +332,8 @@ globalThis.foyer140=(()=>{
   if(visit33||haut76){return haut76?changer76(false):leave()}
   jouer([
    aller(0,3.45,{face:0,seul:true,image:(k,dt)=>k>.35?ecarter(dt):suivre(dt),vue:()=>({p:[1.75*Math.min(1.2,grande()),1.85,.7],v:[0,1.15,4.4],fov:52})}),
-   {d:.75,debut(){butPorte=1;bruits123.geste('porte')},image(k,dt){stride(hero,0,0);bras(.05,-1.3*Math.sin(clamp(k*1.5,0,1)*PI),0);ecarter(dt)}},
-   aller(0,6.1,{droit:true,v:2.5,image(k){nuitV.style.background='#fff4d6';nuitV.style.opacity=doux((k-.55)/.45)}}),
+   {d:.75,debut(){dehors.photographier(scene.vue);butPorte=1;bruits123.geste('porte')},image(k,dt){stride(hero,0,0);bras(.05,-1.3*Math.sin(clamp(k*1.5,0,1)*PI),0);ecarter(dt)}},
+   aller(0,6.1,{droit:true,v:2.5,image(k){nuitV.style.background='#fff4d6';nuitV.style.opacity=doux((k-.7)/.3)}}),
    {d:.02,fin(){let q=scene;leaveVrai();if(scene===q)dehorsScene()}}
   ],{fin(){nuitV.style.background='';nuitV.style.opacity=0}})
  }
@@ -332,7 +357,8 @@ globalThis.foyer140=(()=>{
  }
  function arriver(){
   if(!DEDANS()||scene)return;let [x,z]=pres(0,1.5);pos.set(0,0,4.9);buddy.position.set(.3,0,5.5);ouvert=butPorte=1
-  jouer([aller(0,3.5,{droit:true,v:2.3,vue:()=>({coupe:true,p:[1.9,1.8,-.3],v:[0,1,3.9],fov:52}),image(){nuitV.style.background='#fff4d6';nuitV.style.opacity=0}}),aller(x,z,{v:2.5,debut(){butPorte=0;bruits123.geste('porte',.7)}}),{d:.45,image(k,dt){stride(hero,dt,0);suivre(dt)}}],{fin(){nuitV.style.background='';ouvert=butPorte=0;hero.rotation.y=PI;pousser()}})
+  const vue={coupe:true,p:[1.9,1.8,-.3],v:[0,1,3.9],fov:52};dehors.photographier(vue)
+  jouer([aller(0,3.5,{droit:true,v:2.3,vue:()=>vue,image(){nuitV.style.background='#fff4d6';nuitV.style.opacity=0}}),aller(x,z,{v:2.5,debut(){butPorte=0;bruits123.geste('porte',.7)}}),{d:.45,image(k,dt){stride(hero,dt,0);suivre(dt)}}],{fin(){nuitV.style.background='';ouvert=butPorte=0;hero.rotation.y=PI;pousser()}})
  }
  {let q=items[0],f=q.fn;q.fn=()=>{let d=room<0;f();if(d&&DEDANS())arriver()}}
 

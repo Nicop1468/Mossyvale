@@ -90,7 +90,8 @@ const lumiere110=(()=>{
  const V='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}'
  const passe=(u,f)=>new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:Object.fromEntries(Object.entries(u).map(([k,x])=>[k,{value:x}])),vertexShader:V,fragmentShader:'varying vec2 v;\n'+f})
  const ao=passe({prof:null,inv:new T.Matrix4(),proj:new T.Matrix4(),pas:new T.Vector2(),rayon:.6},`uniform sampler2D prof;uniform mat4 inv,proj;uniform vec2 pas;uniform float rayon;
- vec3 vue(vec2 u){vec4 p=inv*vec4(vec3(u,texture2D(prof,u).x)*2.-1.,1.);return p.xyz/p.w;}
+ // Position lue au centre exact d'un pixel de profondeur : entre deux pixels, le sol se rayait de bandes sombres.
+ vec3 vue(vec2 u){ivec2 t=textureSize(prof,0),q=clamp(ivec2(floor(u*vec2(t)+.01)),ivec2(0),t-1);vec4 p=inv*vec4(vec3((vec2(q)+.5)/vec2(t),texelFetch(prof,q,0).x)*2.-1.,1.);return p.xyz/p.w;}
  void main(){
   float d=texture2D(prof,v).x;if(d>.99999){gl_FragColor=vec4(1.);return;}
   vec3 p=vue(v),dx1=vue(v+vec2(pas.x,0.))-p,dx2=p-vue(v-vec2(pas.x,0.)),dy1=vue(v+vec2(0.,pas.y))-p,dy2=p-vue(v-vec2(0.,pas.y));
