@@ -1763,6 +1763,12 @@ function caler110(){
  let a=t.dot(dro110),b=t.dot(hau110),da=Math.round(a/pas)*pas-a,db=Math.round(b/pas)*pas-b
  for(let v of [p,t])v.addScaledVector(dro110,da).addScaledVector(hau110,db)
 }
+// Brume, voûte et nuages autour du point p, accordés à l’heure.
+function air143(light,p){
+haze.color.set('#202942').lerp(new T.Color('#e0f2ff'),light);haze.density=.021+.031*pluieMix76
+dome.material.uniforms.rim.value.copy(haze.color);dome.material.uniforms.topTint.value.set('#142042').lerp(new T.Color(S.sky?'#88b4cb':'#69bbf6'),light)
+dome.material.uniforms.rim.value.lerp(new T.Color('#ff8a55'),globalThis.dusk||0);haze.color.lerp(new T.Color('#f7a47c'),(globalThis.dusk||0)*.6);dome.position.copy(p);clouds.position.copy(p);clouds.rotation.y=tick*.004;teinter110(light)
+}
 function camera(x,z){
 let fp=first&&!battle&&!intro,open=fp&&room<0
 hero.visible=!battle&&(!fp||tp);dome.visible=clouds.visible=open;loft.visible=fp&&!open&&!hall21&&!antre98();if(hall21)mood21()
@@ -1771,9 +1777,7 @@ scene.fog=haze;if(!open)haze.density=0
 let warm34=open||room<0&&!intro?globalThis.dusk||0:0;sun.position.set(x-12+warm34*14,23-14*warm34,z+9+warm34*(lens34&&S.clock%1440<720?-27:9));if(room>=0&&!hall21&&(room<11||room>=17))sun.position.set(x-6,13,z+6.5);sun.target.position.set(x,0,z);caler110()
 if(!fp){if(battle){stage36.camera36();lumiere110.rendre(R,scene,cam,ambiance110());return}if(intro){let r=performance.now()/12500;cam.position.set(13*Math.sin(r),20+Math.cos(r)*2,26);cam.lookAt(-1.6,.64,0)}else{cam.position.set(x+4,26,z+31);cam.lookAt(x,0,z)}reflectWater(cam,x,z);if(lumiere110.etat.pret)lumiere110.rendre(R,scene,cam,ambiance110());return}let light=clamp((sun.intensity-.28)/1.86,0,1)
 if(open){
-haze.color.set('#202942').lerp(new T.Color('#e0f2ff'),light);haze.density=.021+.031*pluieMix76
-dome.material.uniforms.rim.value.copy(haze.color);dome.material.uniforms.topTint.value.set('#142042').lerp(new T.Color(S.sky?'#88b4cb':'#69bbf6'),light)
-dome.material.uniforms.rim.value.lerp(new T.Color('#ff8a55'),globalThis.dusk||0);haze.color.lerp(new T.Color('#f7a47c'),(globalThis.dusk||0)*.6);dome.position.copy(pos);clouds.position.copy(pos);clouds.rotation.y=tick*.004;teinter110(light)}
+air143(light,pos)}
 else loft.scale.x=room==0&&home33().large?1.45:1
 eyeHeight+=((sitting?.97:ride?1.61:1.36)-eyeHeight)*.22
 eye.position.set(pos.x,eyeHeight+(sitting?0:pos.y)+hero.userData.a.position.y*(tp?.17:.052),pos.z)
