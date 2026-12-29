@@ -342,6 +342,7 @@ textes:{
 "Connexion à la vallée…":"Connecting to the valley…",
 "Adresse ou mot de passe incorrect.":"Wrong email or password.",
 "Confirme ton adresse e-mail avant de te connecter.":"Confirm your email address before signing in.",
+"Confirme d’abord ton adresse : un nouveau lien vient de partir. Pense aux indésirables.":"Confirm your address first: a new link is on its way. Check your spam folder.",
 "Envoi limité. Réessaie plus tard.":"Sending limit reached. Try again later.",
 "Inscription indisponible. Le service e-mail du jeu doit être configuré.":"Sign-up unavailable. The game’s email service needs to be set up.",
 "Essaie de te connecter avec ce compte.":"Try signing in with this account.",
