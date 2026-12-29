@@ -21,16 +21,16 @@ CREATE OR REPLACE FUNCTION public.mossyvale_pas(p_visiteur uuid, p_faits integer
  SECURITY DEFINER
  SET search_path TO ''
 AS $function$
-declare f int:=greatest(1,least(coalesce(p_faits,1),1023));
+declare f int:=greatest(1,least(coalesce(p_faits,1),4095));
 begin
  if p_visiteur is null then return; end if;
  update mv_prive.parcours set faits=faits|f, minutes=greatest(minutes,least(greatest(coalesce(p_minutes,0),0),least(100000,minutes+30))),
   jours=jours+case when (vu at time zone 'Europe/Paris')::date<(now() at time zone 'Europe/Paris')::date then 1 else 0 end,
-  vu=now(), ancien=ancien or coalesce(p_ancien,false), charge=coalesce(charge,least(greatest(p_charge,0),600000)), ips=coalesce(least(greatest(p_ips,0),500),ips) where visiteur=p_visiteur;
+  vu=now(), ancien=ancien or coalesce(p_ancien,false), charge=coalesce(nullif(charge,0),case when p_charge>0 then least(p_charge,600000) end), ips=coalesce(case when p_ips>0 then least(p_ips,500) end,nullif(ips,0)) where visiteur=p_visiteur;
  if found then return; end if;
  if (select count(*) from mv_prive.parcours where debut>now()-interval '1 hour')>=600 then return; end if;
  delete from mv_prive.parcours where vu<now()-interval '13 months';
- insert into mv_prive.parcours(visiteur,faits,ancien,source,langue) values(p_visiteur,f,coalesce(p_ancien,false),case when p_source='itch' then 'itch' else 'site' end,case when p_langue='en' then 'en' else 'fr' end) on conflict do nothing;
+ insert into mv_prive.parcours(visiteur,faits,ancien,source,langue,charge,ips) values(p_visiteur,f,coalesce(p_ancien,false),case when p_source='itch' then 'itch' else 'site' end,case when p_langue='en' then 'en' else 'fr' end,case when p_charge>0 then least(p_charge,600000) end,case when p_ips>0 then least(p_ips,500) end) on conflict do nothing;
 end $function$;
 
 CREATE OR REPLACE FUNCTION public.mossyvale_stamp()

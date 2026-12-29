@@ -994,6 +994,7 @@ const cloud25=(()=>{
   if(started)return
   const depart110=performance.now();started=true;busy=true;form.reset();el('arrival41').hidden=false;form.inert=true
   await new Promise(resolve=>setTimeout(resolve,matchMedia('(prefers-reduced-motion: reduce)').matches?20:60))
+  mesure110.lance()
   const etapes=['On réveille la vallée…','Les maisons s’installent…','L’herbe pousse…','La lumière se lève…','C’est prêt !'],avancer=v=>{let a=el('arrival41');if(!a)return;a.querySelector('u').style.transform='scaleX('+v+')';a.querySelector('small').textContent=etapes[Math.min(4,Math.floor(v*4.4))]},souffler=()=>new Promise(ok=>{let t=setTimeout(ok,70);requestAnimationFrame(()=>{clearTimeout(t);setTimeout(ok,0)})});avancer(.04);await souffler();el('arrival41').querySelector('u').style.transition='transform 2.2s cubic-bezier(.2,.6,.3,1)';avancer(.42);await souffler();await souffler()
   try{let pages=[el('game25'),...document.querySelectorAll('link[data-suite]')],fait=0;for(let page of pages){await new Promise((ok,ko)=>{let script=document.createElement('script');script.src=page.href;script.onload=ok;script.onerror=ko;document.body.append(script)});fait++;el('arrival41').querySelector('u').style.transition='';avancer(.3+.2*fait/pages.length);if(fait%4===1)await souffler()}}
   catch{el('arrival41').hidden=false;el('arrival41').querySelector('b').textContent='Chargement interrompu. Vérifie ta connexion, puis recharge la page.';throw Error('chargement')}
@@ -1314,10 +1315,10 @@ const cloud25=(()=>{
    if(!document.hidden)minutes+=.25
    if(!(faits&2)){if(loaded&&!lire('mossyvale_parti'))ancien=true;ecrire('mossyvale_parti','1')}
    let h=S.histoire100||0;faits|=2|(S.tuto93?4:0)|(S.guideLise?8:0)|(S.caught?16:0)|(S.wins?32:0)|(!S.guide&&S.caught?64:0)|(h>=1?128:0)|(h>=3?256:0)|(h>=99?512:0)
-   if(faits!==envoyes||Math.floor(minutes)>=dit+3)envoyer()
+   if(faits!==envoyes||Math.floor(minutes)>=dit+(dit<3?1:3))envoyer()
   }
   setTimeout(envoyer,1500);setInterval(regarder,15000)
-  return {pret(ms){charge=Math.round(ms)},get actif(){return !refus()},choisir(v){ecrire('mossyvale_mesure',v?null:'non');if(!v){ecrire('mossyvale_visite',null);secours=null}else envoyer()}}
+  return {lance(){faits|=1024;envoyer()},pret(ms){charge=Math.round(ms);faits|=3072;envoyer()},get actif(){return !refus()},choisir(v){ecrire('mossyvale_mesure',v?null:'non');if(!v){ecrire('mossyvale_visite',null);secours=null}else envoyer()}}
  })()
  return {identifier122,rattacher122,ouvrirCompte122,oublier122,mesure110,tableau110,avis,copies90,parcel64,backup62,get connecting(){return !!el("door25")&&busy},duel36,duelList36,visitors33:visitors.book,check33:visitors.check,get stale(){return conflict},get walk(){return walk},get initial(){return loaded},get online(){return !!uid},get db(){return uid?db:null},garder110,get status(){return uid?status:etat110()},queue,manual,flush,logout}
 })()

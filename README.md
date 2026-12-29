@@ -15,6 +15,7 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `style/vignettes.webp` | Les mêmes portraits en petit format |
 | `style/accueil.webp` | Image de l’écran d’accueil (`style/accueilen.webp` en anglais) |
 | `jeu/tour.js` | La tour de l’horizon et son classement |
+| `jeu/passe.js` | Pass quotidien : le chemin de la semaine et une ouverture animée par jour (cadeaux dans `monde.js`, aspect dans `style/passe.css`) |
 | `jeu/oeufs.js` | Nids, nurserie, couveuse et éclosion |
 | `jeu/compagnon.js` | Vie avec le compagnon : trouvailles, jeux, monture |
 | `jeu/habitants.js` | Habitants vivants : saluts, bulles et discussions |
@@ -31,7 +32,8 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `jeu/eau.js` | Mer animée, embruns de la cascade et poissons sauteurs |
 | `jeu/facades.js` | Arrière des maisons : fenêtres, colombages, lierre, bûches et outils |
 | `jeu/interieurs.js` | Intérieurs : sols, papiers peints, lampes, soleil aux fenêtres et commerçants |
-| `jeu/sons.js` | Musiques, cris et jingles |
+| `jeu/sons.js` | Musiques de chaque lieu, cris, jingles et console de mixage (volumes, écho, limiteur) |
+| `jeu/bruits.js` | Bruitages : menus, pas, outils, combats par élément, portails et ambiance de chaque lieu |
 | `jeu/illustrations.js` | Images de paysage intégrées |
 | `jeu/pictos.js` | Icônes dessinées qui remplacent les emojis |
 | `jeu/interface.js` | Interface sur PC : menu Échap, bouton Voyager, bloc en bas à gauche et barre commune aux cinq menus |

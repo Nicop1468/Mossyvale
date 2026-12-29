@@ -52,6 +52,19 @@ async function jouer(origine){
   await page.evaluate(i=>{S.clock=S.clock-S.clock%1440+720;enter(i)},i);await attendre(i=>room===i&&indoor.visible,i)
   await images();await page.evaluate(()=>{closeUI();leave()});await attendre(()=>room<0)
  })
+ await faire('traversée des portails',async()=>{
+  // Un sanctuaire, une grotte puis le départ en mer : on doit arriver, et revenir exactement au même endroit.
+  await page.evaluate(()=>{first=tp=true});await libre()
+  for(let k of ['0','s11']){
+   let avant=await page.evaluate(k=>{let r=portails130.parPorte[k],v=r.g.localToWorld(new THREE.Vector3(0,0,2.2));pos.set(v.x,groundY(v.x,v.z),v.z);r.g.getWorldPosition(r.p);return [pos.x,pos.z]},k);await images()
+   await page.evaluate(k=>k==='0'?portails130.sanctuaire(0,()=>enter(13)):items[11].fn(),k)
+   await attendre(k=>room===(k==='0'?13:11)&&!portails130.actif,k);await images();await page.evaluate(()=>{closeUI();leave()});await attendre(()=>room<0&&!portails130.actif)
+   let apres=await page.evaluate(()=>[pos.x,pos.z]);if(Math.hypot(apres[0]-avant[0],apres[1]-avant[1])>1)throw Error('retour au mauvais endroit : '+avant+' puis '+apres)
+  }
+  await page.evaluate(()=>ocean78.open());await images();await attendre(()=>ocean78.active&&!portails130.actif)
+  await page.click('#exit78')
+  await attendre(()=>!ocean78.active&&!portails130.actif)
+ })
  await faire('combat',async()=>{
   await page.evaluate(()=>{closeUI();fight(3,false)});await images()
   let pv=await page.evaluate(()=>battle.e.hp)
@@ -59,6 +72,16 @@ async function jouer(origine){
   await attendre(pv=>!battle||battle.e.hp<pv||battle.round>1,pv)
   await attendre(()=>!locked);await images()
   await page.evaluate(()=>{if(battle)finish('Tu prends la fuite.')});await libre()
+ })
+ await faire('pass quotidien : les sept ouvertures',async()=>{
+  for(let j=0;j<7;j++){
+   await page.evaluate(j=>{S.guide=false;S.cadeau96={date:'2020-01-01',n:j};cadeau96()},j);await page.click('.pied124 button')
+   // Le cadeau est acquis dès le clic, une seule fois, même si l’animation est passée.
+   await page.waitForTimeout(400);await page.click('.pied124 button');await attendre(()=>document.querySelector('.passe124').dataset.pas==='fin')
+   let n=await page.evaluate(()=>{passe124.recevoir(0);return S.cadeau96.n});if(n!==j+1)throw Error('cadeau du jour '+(j+1)+' mal compté ('+n+')')
+   await page.click('.pied124 button');await libre()
+  }
+  await page.evaluate(()=>{S.guide=true})
  })
  await faire('reprise de la partie gardée',async()=>{
   await page.evaluate(()=>{S.money=1234;save()})
