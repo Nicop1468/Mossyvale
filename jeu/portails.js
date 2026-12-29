@@ -456,5 +456,7 @@ const portails130=(()=>{
   sanctuaire(i,action){let r=parPorte[i];r&&room<0&&dist(pos.x,pos.z,r.p.x,r.p.z)<9?traverser(r,action):fermer(i,action)},
   // Lieu quitté ou rejoint, d'après le numéro de la pièce.
   lieu(n){ouvrir(n>=13?n-13:n===12?5:n===11&&monde72.porte?6+monde72.porte.i:4)},
+  // En sortant, la caméra se place face au passage : dans l'autre sens, elle finirait derrière le voile et cacherait le héros.
+  devant(k){let r=parPorte[k];if(!r)return;r.g.getWorldPosition(r.p);let x=pos.x-r.p.x,z=pos.z-r.p.z;if(Math.hypot(x,z)<9)yaw=Math.atan2(x,z)},
   film:film.uniforms,get scene(){return scene_},get actif(){return !!scene_}}
 })()
