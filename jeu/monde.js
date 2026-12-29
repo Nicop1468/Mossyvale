@@ -1878,10 +1878,10 @@ batch(loft);loft.children.forEach(m=>m.castShadow=false)
 function toggleView(){if(rowing48)return;pause76=performance.now()+170;
 if(!first){first=true;tp=true}else if(tp)tp=false;else{first=false;tp=true}target=null;grab=null;keys={}
 if(first){yaw=room<0?(Math.hypot(pos.x,pos.z)<2?-.72:Math.atan2(Math.sin(hero.rotation.y),-Math.cos(hero.rotation.y))):0;pitch=room<0?.035:-.09}
-$('view').textContent=viewLabel();msg(!first?'Vue du dessus':tp?'3e personne · clic-glissé pour tourner':'1re personne')}
+$('view').textContent=viewLabel();msg(!first?'Vue du dessus':touch24?tp?'3e personne':'1re personne':tp?'3e personne · la souris guide le regard, Tab rend le curseur':'1re personne · la souris guide le regard, Tab rend le curseur')}
 function viewLabel(){return !first?'V · 3e personne':tp?'V · 1re personne':'V · Dessus'}
 const canvas=R.domElement
-canvas.onpointerdown=e=>{dragged=false;if(first&&!battle&&$('veil').hidden){grab=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)}}
+canvas.onpointerdown=e=>{dragged=false;if(first&&!globalThis.regard120?.actif&&!battle&&$('veil').hidden){grab=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)}}
 canvas.onpointermove=e=>{if(!grab||!first||flight18?.dest)return;let x=e.clientX-grab[0],y=e.clientY-grab[1];if(!dragged&&Math.hypot(x,y)<3)return;dragged=true;grab=[e.clientX,e.clientY];let gain=e.pointerType==='touch'?clamp(470/Math.min(innerHeight,innerWidth),.9,1.55):1;yaw+=x*.005*gain*opts.sensitivity;pitch=clamp(pitch-y*.004*gain*opts.sensitivity,-1.23,1.04)}
 canvas.onpointercancel=canvas.onlostpointercapture=canvas.onpointerup=()=>grab=null
 // Les ombres restent calées sur une grille fixe : plus de contours qui grésillent en marchant.
@@ -1895,7 +1895,7 @@ function caler110(){
 function camera(x,z){
 let fp=first&&!battle&&!placing&&!intro,open=fp&&room<0
 hero.visible=!battle&&(!fp||tp);dome.visible=clouds.visible=open;loft.visible=fp&&!open&&!hall21&&!antre98();if(hall21)mood21()
-$('aim').hidden=!fp||tp||!$('veil').hidden;canvas.style.cursor=fp?'grab':'default'
+$('aim').hidden=!fp||tp&&!globalThis.regard120?.vise||!$('veil').hidden;canvas.style.cursor=globalThis.regard120?.curseur||(fp?'grab':'default')
 scene.fog=haze;if(!open)haze.density=0
 let warm34=open||room<0&&!intro?globalThis.dusk||0:0;sun.position.set(x-12+warm34*14,23-14*warm34,z+9+warm34*(lens34&&S.clock%1440<720?-27:9));if(room>=0&&!hall21&&(room<11||room>=17))sun.position.set(x-6,13,z+6.5);sun.target.position.set(x,0,z);caler110()
 if(!fp){if(battle){stage36.camera36();lumiere110.rendre(R,scene,cam,ambiance110());return}if(intro){let r=performance.now()/12500;cam.position.set(13*Math.sin(r),20+Math.cos(r)*2,26);cam.lookAt(-1.6,.64,0)}else{cam.position.set(x+4,26,z+31);cam.lookAt(x,0,z)}reflectWater(cam,x,z);if(lumiere110.etat.pret)lumiere110.rendre(R,scene,cam,ambiance110());return}let light=clamp((sun.intensity-.28)/1.86,0,1)
@@ -2835,7 +2835,7 @@ if(k=='v'&&!e.repeat&&!placing){toggleView();return}if(placing&&k=='escape'){pla
 onkeyup=e=>keys[zqsd110(e.key)]=false;onblur=()=>{keys={};if(run17){run17.aim=null;run17.buffer=0}}
 R.domElement.onwheel=e=>{if(!battle&&first&&tp)tpDist=clamp(tpDist+Math.sign(e.deltaY)*.4,2.4,7);if(!battle&&!first){zoom=clamp(zoom+Math.sign(e.deltaY)*.72,4,18);resize()}}
 R.domElement.onclick=e=>{if(tools59.busy||flight18||!$('veil').hidden||dragged)return
-let ray=new T.Raycaster();ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),first&&!placing?eye:cam)
+let ray=new T.Raycaster();ray.setFromCamera(globalThis.regard120?.vise?new T.Vector2():new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),first&&!placing?eye:cam)
 let p=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3());if(p&&!first&&room<0)for(let k=0;k<4;k++)ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-groundY(p.x,p.z)),p)
 if(rowing48)return world48.steer(p);if(!placing&&!cast&&!intro&&!hall21&&buddy.visible&&ray.intersectObject(buddy,true).length){care();return}if(grab33(ray))return;if(cloud25.walk?.social.pick(ray))return;if(hall21)return click21(ray,p);if(first&&!placing)return aimAt(ray,p);if(!p)return;if(placing&&room==0)return setPiece(p.x,p.z);if(room>=0){if(p.z<-.6)return go(0,-1,itemIn(0,-1,actions[room],service,2));if(p.z>3.32)return go(0,4,itemIn(0,4,'Sortir',leave,1.35))}
 else{
@@ -4289,7 +4289,7 @@ function tri95(dt){
 // 0.93 · Un seul objectif à la fois, du tutoriel jusqu'au dernier chapitre.
 let aussi93=[],depart93=null,vuBut93='',plie93=false
 const etapes93=[
- ['Fais tes premiers pas','Avance avec <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou clique au sol. Clique et fais glisser pour tourner la vue.'],
+ ['Fais tes premiers pas','Avance avec <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou clique au sol. La souris tourne la vue, <kbd>Tab</kbd> rend le curseur.'],
  ['Rencontre Lise','Elle a besoin d’un coup de main. Suis la flèche dorée, puis appuie sur <kbd>E</kbd> pour lui parler.'],
  ['Cueille des baies','Il t’en faut quelques-unes de plus. Approche un buisson chargé de fruits et appuie sur <kbd>E</kbd>.'],
  ['Retourne voir Lise','Appuie sur <kbd>E</kbd> devant elle pour lui donner les baies.'],
@@ -4413,13 +4413,19 @@ setInterval(()=>{
  let cle=JSON.stringify([q.petit,q.titre,q.texte,q.v,q.t,q.bouton,S.guide?0:aussi93.slice(0,4),plie93])
  if(cle!==vuBut93){
   vuBut93=cle
-  carte93.innerHTML='<small>'+q.petit+'<em></em></small><b>'+q.titre+'</b><p>'+q.texte+'</p>'+(q.t>1?'<div class="jauge93"><i style="width:'+100*q.v/q.t+'%"></i></div><span class="compte93">'+q.v+' / '+q.t+'</span>':'')+(q.bouton?'<button type="button" class="aller93'+(q.pret?' pret93':'')+'">'+q.bouton+'</button>':'')+(!S.guide&&aussi93.length?'<button type="button" class="plus93" aria-expanded="'+!plie93+'">Aujourd’hui '+(plie93?'▸':'▾')+'</button>'+(plie93?'':'<ul>'+aussi93.slice(0,4).map(l=>'<li>'+l+'</li>').join('')+'</ul>'):'')
+  carte93.innerHTML='<small>'+q.petit+'<em></em></small><b>'+q.titre+'</b><p>'+q.texte+'</p>'+(q.t>1?'<div class="jauge93"><i style="width:'+100*q.v/q.t+'%"></i></div><span class="compte93">'+q.v+' / '+q.t+'</span>':'')+(q.bouton?'<button type="button" class="aller93'+(q.pret?' pret93':'')+'"><span>'+q.bouton+'</span>'+(touch24?'':'<kbd>X</kbd>')+'</button>':'')+(!S.guide&&aussi93.length?'<button type="button" class="plus93" aria-expanded="'+!plie93+'">Aujourd’hui '+(plie93?'▸':'▾')+'</button>'+(plie93?'':'<ul>'+aussi93.slice(0,4).map(l=>'<li>'+l+'</li>').join('')+'</ul>'):'')
   let a=carte93.querySelector('.aller93'),p=carte93.querySelector('.plus93')
   if(a)a.onclick=()=>{if($('veil').hidden&&!battle)but93()?.action()}
   if(p)p.onclick=()=>{plie93=!plie93}
  }
  let em=carte93.querySelector('em'),d=cible>2&&!q.pret?cible+' m':'';if(em.textContent!==d)em.textContent=d
 },250)
+// La souris guide le regard : X fait la même chose que le bouton de la carte, sans reprendre le curseur.
+addEventListener('keydown',e=>{
+ if(e.key.toLowerCase()!=='x'||e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target.matches?.('input,textarea,select,[contenteditable]'))return
+ if(!S.name||intro||battle||cast||placing||rowing48||carte93.hidden||$('hud').hidden||!$('veil').hidden||tools59.busy||document.body.classList.contains('taking39'))return
+ let q=but93();if(q?.bouton)q.action()
+})
 // Flèche dorée au-dessus de l'objectif.
 const balise93=new T.Group();balise93.visible=false;scene.add(balise93)
 {
