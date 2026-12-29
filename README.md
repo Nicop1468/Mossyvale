@@ -31,7 +31,7 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `jeu/lampadaires.js` | Lampadaires en fonte du village et des chemins, allumés à la tombée du jour |
 | `jeu/flammes.js` | Toutes les flammes du jeu : feux de camp, brasiers, torches, cheminée, bougies |
 | `jeu/portails.js` | Portes et passages : cadres sculptés, éveil à l’approche, et l’image qui s’efface d’un lieu à l’autre |
-| `jeu/voyages.js` | Voyages : les galeries derrière chaque porte, les battants, le trajet du héros (marche, glissade, barque, escaliers), la sortie et le départ en mer |
+| `jeu/voyages.js` | Voyages : les galeries derrière chaque porte, les battants, le trajet du héros (marche, glissade, barque, escaliers), la sortie, le départ en mer, et l’entrée automatique quand le héros franchit une porte |
 | `jeu/epreuves.js` | Épreuves qui ouvrent les donjons : lueurs à raccompagner, flamme à porter, crabes à rattraper, pas du soleil, trois racines |
 | `jeu/lampes.js` | Trois vraies lampes, placées sur les flammes les plus proches |
 | `jeu/fusion.js` | Décor fixe fusionné, pour la fluidité |
