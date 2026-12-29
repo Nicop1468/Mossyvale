@@ -65,6 +65,19 @@ async function jouer(origine){
   await page.click('#exit78')
   await attendre(()=>!ocean78.active&&!portails130.actif)
  })
+ await faire('épreuves des donjons',async()=>{
+  // Chaque portail fermé montre son épreuve, la fiche d’objectif la suit, et un sanctuaire déjà ouvert le reste.
+  let avant=await page.evaluate(()=>{let g=S.guide;S.guide=false;return g})
+  for(let i=0;i<4;i++){
+   await page.evaluate(i=>{let q=shrines[i];pos.set(q.x,0,q.z);portal17(i)},i);await page.click('#panel button:has-text("Commencer l’épreuve")')
+   await attendre(i=>epreuves134.active()===i&&document.getElementById('but93').innerText.includes(epreuves134.titres[i]),i);await images()
+   let t=await page.evaluate(i=>{S.cool['sky17_'+i]=1;portal17(i);let t=epreuves134.active()+','+document.getElementById('panel').innerText.includes('Entrer dans le sanctuaire');delete S.cool['sky17_'+i];closeUI();return t},i)
+   if(t!=='-1,true')throw Error('sanctuaire ouvert mal reconnu ('+i+' : '+t+')')
+  }
+  await page.evaluate(()=>{delete S.epreuves134;S.depth=1;enter(12)});await attendre(()=>epreuves134.racines.points().length===7);await images()
+  await page.evaluate(()=>{let r=epreuves134.racines;for(let [e,n] of [[1,2],[2,0],[0,1]]){r.prendre(e);r.donner(n)}});let d=await page.evaluate(()=>S.depth);if(d!==2)throw Error('racines : salle '+d)
+  await page.evaluate(g=>{S.depth=0;S.guide=g;closeUI();leave()},avant);await libre()
+ })
  await faire('combat',async()=>{
   await page.evaluate(()=>{closeUI();fight(3,false)});await images()
   let pv=await page.evaluate(()=>battle.e.hp)
