@@ -17,8 +17,17 @@ const livre2=(()=>{
  }
  // Attend la fin d'un combat et de ses annonces, dans la vallée comme dans l'archipel.
  const apres=f=>{let n=0,t=setInterval(()=>{if(++n<20&&$('fete92')&&!$('fete92').hidden)return;let libre=!battle&&(ocean78.active?$('veil').classList.contains('mer78'):$('veil').hidden&&room<0);if(!libre)return n>400&&clearInterval(t);clearInterval(t);f()},250)}
- function duel(p,suite,perdu){
-  p.suite=g=>{if(!g)return ocean78.active?ocean78.dire(perdu):msg(perdu);etat().g=1;save();apres(suite)}
+ // Les trois grands combats : robustesse, force et manière de se battre de chaque adversaire.
+ const DUELS={
+  fanal:{i:41,e:{nom:'Fanal',vig:1.5},force:1,tact:{nom:'Gardien de lampe',txt:'Il s’abrite derrière sa lumière, puis cogne. Soigne-toi quand il se protège.',cycle:['frappe','garde','fort','frappe','charge']}},
+  etincelle:{i:19,e:{nom:'Étincelle',evo:true,vig:1.6},force:.9,tact:{nom:'Colère de Sacha',txt:'Étincelle frappe fort, un coup sur deux. Garde amortit ses gros coups.',cycle:['fort','frappe','fort','frappe','charge']}},
+  insomnie:{i:54,ombre:true,e:{nom:'Insomnie',vig:1.85},force:1,tact:{nom:'Nuits blanches',txt:'Elle endort, puis reprend des forces. Garde bloque le sommeil, un coup puissant coupe ses soins.',cycle:['frappe','sort','fort','soin','charge']}}
+ }
+ // Le niveau suit le meneur sans oublier le plus fort de l'équipe. Chaque défaite (pas une fuite) rend la revanche un peu plus douce, trois fois au plus.
+ function duel(cle,log,suite,perdu){
+  let d=DUELS[cle],doux=1-.15*Math.min(3,lu().d||0),forts=S.team.filter(a=>a.hp>0),l=forts.length?Math.max(forts[0].l+1,Math.max(...forts.map(a=>a.l))-1):1
+  let p={i:d.i,ombre:d.ombre,tact:d.tact,force:d.force*doux,e:{...d.e,l,vig:d.e.vig*doux},log}
+  p.suite=g=>{if(!g){if(!oxygene()){etat().d=(lu().d||0)+1;save()}return ocean78.active?ocean78.dire(perdu):msg(perdu)}etat().g=1;save();apres(suite)}
   ocean78.active?ocean78.duel(p):hist100.duel(p)
  }
  const oxygene=()=>S.team.some(a=>a.hp>0)
@@ -161,7 +170,7 @@ const livre2=(()=>{
      ['eglantine','Laisse-moi passer, ma chérie.'],
      ['sacha','Non. Et toi, là ! Ne prends pas sa défense ! Tu veux qu’elle parte ? Alors bats-nous d’abord !'],
      {choix:[['Je suis de ton côté, Sacha.','Je sais. … J’ai quand même besoin de taper sur quelque chose.',0],['D’accord. Viens.','Merci. Étincelle, on y va !',0]]}
-    ],()=>duel({i:19,e:{nom:'Étincelle',evo:true},log:'Sacha ne laissera passer personne !'},vers4,'Sacha croise les bras. Soigne ton équipe et reviens la voir.'))}}
+    ],()=>duel('etincelle','Sacha ne laissera passer personne !',vers4,'Sacha croise les bras. Soigne ton équipe et reviens la voir.'))}}
   ],[
    {cle:'sacha',ou:()=>[tour106.entree.x+1.8,tour106.entree.z+1.4],titre:TITRES[5],texte:'La mer est loin. Rejoins Sacha au pied de la tour de l’horizon.',joue(){jouer([
     ['sacha','Tout le village est là. Mamie a fait un planning. Avec des couleurs.',1],
@@ -191,7 +200,7 @@ const livre2=(()=>{
      ['sacha','Regarde l’eau ! Toutes ses nuits blanches… Elles ont pris une forme !'],
      ['corentin','Je connais cette chose. Elle s’assoit au bout de mon lit depuis des semaines.'],
      ['sacha','On chante. Toi, tiens bon jusqu’à la fin de la berceuse !']
-    ],()=>{chanter(2);duel({i:54,ombre:true,e:{nom:'Insomnie'},log:'Les nuits blanches de Houle se dressent devant toi !'},epilogue,'La vague te repose doucement sur la rive. Soigne ton équipe et réessaie.')})}}
+    ],()=>{chanter(2);duel('insomnie','Les nuits blanches de Houle se dressent devant toi !',epilogue,'La vague te repose doucement sur la rive. Soigne ton équipe et réessaie.')})}}
   ]
  ]
  function vers4(){jouer([
@@ -233,7 +242,7 @@ const livre2=(()=>{
      ['corentin','Je ne suis pas fatigué. Je ferme les yeux pour mieux surveiller.'],
      ['corentin','Toutes les nuits, une vague monte jusqu’en haut et souffle la flamme. Comme une bougie. Alors je garde. Fanal garde aussi.'],
      {a:'corentin',choix:[['Laissez-moi vous relayer.','Me relayer ? On ne m’a jamais proposé ça. … Montre d’abord ce que tu vaux.',0],['Fanal a l’air costaud.','Costaud ? C’est le meilleur gardien de lampe de tout l’archipel ! Essaie donc !',1]]}
-    ],()=>duel({i:41,e:{nom:'Fanal'},log:'Fanal défend la lampe !'},lampe,'Corentin : « Fanal a gagné. Moi, je… je surveille. »'))
+    ],()=>duel('fanal','Fanal défend la lampe !',lampe,'Corentin : « Fanal a gagné. Moi, je… je surveille. »'))
    }
    if(ici(1,2))return ocean78.dire('Corentin : « La lampe est là-haut. Deux allumettes, pas trois. »')
    if(ici(2))return ocean78.dire('Corentin : « La lueur vient du récif, au sud-ouest. »')
@@ -326,5 +335,5 @@ const livre2=(()=>{
   if(battle){if(battle.e.i===11&&!battle.asc&&!battle.friendly)croise=true}
   else if(croise&&$('veil').hidden){croise=false;moment(2);msg('Le Bruinette te laisse une plume. Elle a un goût de sel.')}
  },500)
- return {scene,pose,but,cible,archipel,cotier,phare:()=>surMer('phare'),recif:()=>surMer('recif'),mine,etage,houle,berceuse,generique,chantDuSoir,phareAuRepos,epilogue,actes,moment,get fini(){return lu().e===FIN},get commence(){return ouvert()&&!!S.livre2},get vers(){return vers()}}
+ return {scene,pose,but,cible,archipel,cotier,phare:()=>surMer('phare'),recif:()=>surMer('recif'),mine,etage,duel,houle,berceuse,generique,chantDuSoir,phareAuRepos,epilogue,actes,moment,get fini(){return lu().e===FIN},get commence(){return ouvert()&&!!S.livre2},get vers(){return vers()}}
 })()

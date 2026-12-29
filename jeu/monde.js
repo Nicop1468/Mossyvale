@@ -2099,7 +2099,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('sensitivity',
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.0 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.1 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -2750,7 +2750,7 @@ let prep100=null
 function fight(i,rare=dice()<.025,boss=false,w=null,copy36=false){companion35.reset();$('toast').hidden=true;
 let a=copy36?creature(S.team[0].i,5):S.team.find(a=>a.hp>0);if(!a)return msg('Équipe épuisée · va au centre de soins')
 battle={a,e:creature(i,boss?a.l+1:Math.max(1,a.l-1+Math.floor(dice()*3)),rare),boss,w,log:boss?(hall21?'Défi de '+names[i]+' !':'Défi de l’arène !'):'Un '+names[i]+' sauvage apparaît !',cd:0}
-if(prep100){let p=prep100;prep100=null;battle.suite=p.suite;battle.ombre=p.ombre;battle.asc=p.asc;Object.assign(battle.e,p.e);battle.e.hp=Math.round(max(battle.e)*(p.piege?.7:1));battle.log=p.log}
+if(prep100){let p=prep100;prep100=null;battle.suite=p.suite;battle.ombre=p.ombre;battle.asc=p.asc;battle.force=p.force;battle.tact=p.tact;Object.assign(battle.e,p.e);battle.e.hp=Math.round(max(battle.e)*(p.piege?.7:1));battle.log=p.log}
 $('hud').hidden=true;hero.visible=buddy.visible=world.visible=false;if(indoor)indoor.visible=!!hall21;arena.visible=!hall21;zoom=3.78;stage36.prepare(battle);if(battle.asc)battle.zone='Tour · étage '+battle.asc.f;resize();lineup();combat();if(!copy36){sons99.cri(battle.e,false,.35);sons99.cri(battle.a,false,1)}}
 function lineup(){duo.clear();for(let s of [-1,1]){let a=s<0?battle.a:battle.e,o=pet(duo,a.i,a.rare);grow(o,a);o.scale.setScalar(2.16);o.position.set(s*2,.11,-s*.59);o.rotation.y=-s*.85;if(s>0&&battle.ombre)o.traverse(m=>{if(!m.isMesh)return;m.material=m.material.clone();m.material.color?.lerp(new T.Color('#2e1c5c'),.78);if(m.material.emissive){m.material.emissive.set('#5a2fb0');m.material.emissiveIntensity=.32}})}}
 function stat(a,side){return '<div class="stat pill" style="'+side+':9%">'+title(a)+' · Niv. '+a.l+'<div class=bar><div style="width:'+100*a.hp/max(a)+'%"></div></div><small>'+arts74.noms[arts74.type(a)]+'　'+a.hp+' / '+max(a)+' PV</small></div>'}
@@ -4316,7 +4316,7 @@ setInterval(()=>{
  if(S.guide&&!S.tuto93&&dist(...depart93,pos.x,pos.z)>2.5){S.tuto93=1;save()}
  if(S.guide&&etape93()>4&&!battle&&!cast&&$('veil').hidden){
   S.guide=false;S.chap92=0;recompense92()
-  setTimeout(()=>astuce('hud','De nouveaux boutons sont là : accès rapide, <kbd>O</kbd> pour les outils, <kbd>F</kbd> pour le planeur et <kbd>M</kbd> pour la montgolfière.'),26000)
+  setTimeout(()=>astuce('hud','De nouveaux boutons sont là : en bas à gauche, tes outils et tes objets. Au bout de la barre, Voyager. <kbd>Échap</kbd> ouvre le menu.'),26000)
  }
  objet91=room<0&&!battle?objectif91():null
  let q=but93();carte93.hidden=!q||!!hall21||!!run17||!!flight18
@@ -5226,7 +5226,7 @@ const tactiques97={
  16:{nom:'Accumulateur',txt:'À 3 charges, il foudroie. Ta technique puissante en retire une.',cycle:['frappe']},
  0:{nom:'Gardien',txt:'Il alterne coups et concentration. Garde-toi à temps.',cycle:['frappe','fort','charge']}
 }
-const tact97=b=>b.boss?tactiques97[b.e.i]||tactiques97[0]:null
+const tact97=b=>b.tact||(b.boss?tactiques97[b.e.i]||tactiques97[0]:null)
 const haute97=b=>(b.turns||0)%4<2
 function plan97(b){
  let {e}=b,des=dice(),elem=dice()<.75,force=dice(),t='frappe'
@@ -5248,7 +5248,7 @@ function plan97(b){
 }
 function degats97(b,a,e,p,guard=false){
  if(p.t==='devaste')return Math.max(1,Math.round((b.asc?.def||1)*max(a)*(guard?.1:.6)*(b.mou97?.6:1)*(b.petal38?.6:1)))
- let d=(b.asc?.def||1)*(4+p.force*3+e.l*.68)*(p.elem?arts74.coef(e,a):1)*({fort:1.55,sort:b.boss?.9:.6}[p.t]||1)*(guard?.26:1)*(b.phase74?1.18:1)
+ let d=(b.asc?.def||b.force||1)*(4+p.force*3+e.l*.68)*(p.elem?arts74.coef(e,a):1)*({fort:1.55,sort:b.boss?.9:.6}[p.t]||1)*(guard?.26:1)*(b.phase74?1.18:1)
  if(b.boss&&e.i===17)d*=haute97(b)?1.3:.9;if(b.boss&&e.i===16)d*=.8
  return Math.max(1,Math.round((Math.round(d)-(arts74.type(a)===5?2:0))*(b.petal38?.6:1)*(b.mou97?.6:1)))
 }
@@ -8616,7 +8616,7 @@ function guide61(){
  [4,'Pour commencer','Parle à Lise. Les baies de toutes les couleurs comptent pour sa confiture. Va ensuite pêcher sur le ponton du village. Le carnet de quêtes te guide.'],
  [3,'Le marché','Au nord du grand lac, l’atelier des Deux Rives propose trois commandes par jour. Tu peux aussi l’ouvrir depuis le sac.'],
  [2,'Les créatures','Approche une créature, affaiblis-la et lance un cocon. Au centre de soins, tu peux remettre ton équipe sur pied.'],
- [5,'Partir plus loin',touch?'Ouvre Menu pour accéder au sac, à la carte et au planeur. Touche la mini-carte pour choisir une destination.':'Les touches 1 à 6 ouvrent les raccourcis. F pour le planeur, M pour la montgolfière et R pour les amis. Échap ferme les menus.']
+ [5,'Partir plus loin',touch?'Ouvre Menu pour accéder au sac, à la carte et au planeur. Touche la mini-carte pour choisir une destination.':'Les touches 1 à 5 ouvrent tes menus, la même touche les referme. 6 réunit vélo, planeur et montgolfière. Échap ouvre le menu du jeu : photo, vue, émotions, son et paramètres.']
  ]
  show('','<div class="banner60"><small>GUIDE DE LA VALLÉE</small><h2 id="hello"></h2></div>'+tips.map(([i,t,l],j)=>'<details class="tip61" '+(j===0?'open':'')+'><summary>'+art61(i)+t+'</summary><p>'+l+'</p></details>').join('')+'<div class="explore61">'+btn('Explorer',closeUI,'green')+btn('💬 Donner mon avis',()=>avis110.ouvrir())+'</div>','atelier60 guide61')
  $('hello').textContent='Bienvenue, '+S.name+' !'
@@ -9682,7 +9682,7 @@ function settingsPC82(line,toggle){
  toggle('contact34','Ombres de contact')+'</details></section><section><h2>Son et commandes</h2>'+
  line('volume','Volume général',0,1,.05)+line('musique99','Musique',0,1,.05)+line('sensitivity','Sensibilité de la caméra',.2,2,.1)+
  '<div class=row>Effets d’ambiance'+btn(opts.fx===false?'Désactivés':'Activés',()=>{preference('fx',opts.fx===false);settings()})+'</div>'+
- '<div class="keys82"><kbd>F8</kbd> Alléger l’interface<br><kbd>V</kbd> Changer de vue<br><kbd>M</kbd> Prendre la montgolfière</div>'+btn('💬 Donner mon avis',()=>avis110.ouvrir(),'avis110')+btn('💛 Soutenir le jeu',()=>avis110.soutenir(),'avis110')+(tableau110.createur?btn('📊 Tableau de bord',()=>tableau110.ouvrir(),'avis110'):'')+
+ '<div class="keys82"><kbd>Échap</kbd> Menu du jeu<br><kbd>F8</kbd> Masquer l’interface<br><kbd>V</kbd> Changer de vue</div>'+btn('💬 Donner mon avis',()=>avis110.ouvrir(),'avis110')+btn('💛 Soutenir le jeu',()=>avis110.soutenir(),'avis110')+(tableau110.createur?btn('📊 Tableau de bord',()=>tableau110.ouvrir(),'avis110'):'')+
  '<div class=row>Statistiques anonymes'+btn(cloud25.mesure110.actif?'Activées':'Désactivées',()=>{cloud25.mesure110.choisir(!cloud25.mesure110.actif);settings()})+'</div>'+
  '<div class=row>Langue<span translate="no">'+[['fr','Français'],['en','English']].map(([l,n])=>btn(n,()=>changerLangue110(l),langue110.lang===l?'green':'')).join('')+'</span></div>'+
  '<h2>Ma partie</h2><p id="cloudLabel">'+cloud25.status+'</p>'+
