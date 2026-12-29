@@ -298,12 +298,14 @@ const bruits123=(()=>{
  addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;let b=e.target.closest?.('button,summary,[role=button]');if(b===survole)return;survole=b;if(b&&!b.disabled)menu('survol',55)},{passive:true})
  // Fenêtres : elles s’ouvrent, se ferment et tournent leurs pages.
  function surveiller(){
-  const voile=$('veil'),muette=/\b(fight|battle36|title|mer78|evolution38|quarry46)\b/;let vu=!voile.hidden,classe=voile.className
-  new MutationObserver(()=>{
-   let v=!voile.hidden,n=voile.className,avant=classe;if(v===vu&&n===classe)return
+  const voile=$('veil'),muette=/\b(fight|battle36|title|mer78|evolution38|quarry46)\b/;const page=()=>voile.className+'|'+($('panel').querySelector('.scroll39')?.dataset.tab??'')
+  let vu=!voile.hidden,classe=page()
+  const oeil=new MutationObserver(()=>{
+   let v=!voile.hidden,n=page(),avant=classe;if(v===vu&&n===classe)return
    let m=muette.test(n)||muette.test(avant)&&v!==vu;if(!m&&!intro){if(v!==vu)menu(v?'ouvre':'ferme',90);else if(n!==avant)menu('page',90)}
    vu=v;classe=n
-  }).observe(voile,{attributes:true,attributeFilter:['hidden','class']})
+  })
+  oeil.observe(voile,{attributes:true,attributeFilter:['hidden','class']});oeil.observe($('panel'),{childList:true})
  }
  if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(typeof audioCtx==='undefined'||!audioCtx)return;document.hidden?audioCtx.suspend():audioCtx.resume()})
  const message=t=>{if(/^(Il te manque|Il manque|Pas assez|Plus de|Reviens|Ressources insuff|Attaque en recharge|Impossible|Trop |Équipe épuisée|Déjà|Encore )/.test(t))menu('refus',200);else if(/quipe est en (pleine )?forme !$/.test(t))sons99.air('soin');else if(/ \+\d+ PV$/.test(t))combat('potion')}
