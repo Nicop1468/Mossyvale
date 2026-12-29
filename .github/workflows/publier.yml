@@ -53,12 +53,16 @@ jobs:
         run: |
           mkdir envoi
           cp -r index.html jeu lib style envoi/
+      # Un nom par tentative : sinon, relancer une publication ratée échoue à cause du premier paquet.
       - uses: actions/upload-pages-artifact@v5
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: envoi
       - name: Publier sur GitHub Pages
         id: site
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
   itch:
     needs: [verifier, essai]
     runs-on: ubuntu-latest
