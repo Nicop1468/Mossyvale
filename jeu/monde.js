@@ -324,6 +324,7 @@ g.save();g.translate(quarry47.x,quarry47.z);oval(0,0,2.7,1.96,'#736875');oval(0,
 // 0.91 · Repères de la minimap : habitants, lieux utiles et prochain objectif.
 function objectif91(){
  if(!S.name)return null
+ if(typeof epreuves134!=='undefined'&&epreuves134.active()>=0)return epreuves134.cible()
  let pnj=i=>walkers.find(w=>w.npc&&w.i===i),proche=f=>items.filter(f).sort((a,b)=>dist(a.x,a.z,pos.x,pos.z)-dist(b.x,b.z,pos.x,pos.z))[0]
  let sauvage=()=>sauvage93()?.obj.position
  if(S.guide){let n=etape93();return n===2?proche(q=>q.label.startsWith('Cueillir')&&!(q.rid&&S.cool[q.rid]>S.clock)):n===4?sauvage():n===1||n===3?pnj(0)?.obj.position:null}
@@ -1694,7 +1695,7 @@ batch(p)}
 for(let i=0;i<4;i++){buildLand(i);wayside20(i)}
 for(let j=0;j<35;j++)O(seaglass,'#d9ffff',45.8+rand()*3,.08,rand()*22-11,.62,.034,.096)
 batch(seaglass)
-function expeditions(){show('Les chemins de la vallée','<p>Rejoins un portail et saute de poteau en poteau pour ouvrir son sanctuaire. Tu peux aussi partir à pied par les quatre sorties du village.</p>'+shrines.map((q,i)=>btn(['← Ouest','↑ Nord','→ Est','↓ Sud'][i]+' · '+lands[i]+'<br><small>'+q.label+(unlocked17(i)?' · Ouvert':' · Parcours')+(S.cool['seal'+i]?'　★':'')+'</small>',()=>{closeUI();if(room>=0)leave();go(q.x,q.z,q)})).join('')+'<p>'+btn('Revenir à la fontaine',()=>{closeUI();if(room>=0)leave();let q=items.find(a=>a.label.startsWith('Fontaine'));go(q.x,q.z,q)})+'</p>')}
+function expeditions(){show('Les chemins de la vallée','<p>Chaque portail cache une épreuve, qui ouvre son sanctuaire. Tu peux aussi partir à pied par les quatre sorties du village.</p>'+shrines.map((q,i)=>btn(['← Ouest','↑ Nord','→ Est','↓ Sud'][i]+' · '+lands[i]+'<br><small>'+q.label+(unlocked17(i)?' · Ouvert':' · Épreuve '+epreuves134.nb(i)+' / 3')+(S.cool['seal'+i]?'　★':'')+'</small>',()=>{closeUI();if(room>=0)leave();go(q.x,q.z,q)})).join('')+'<p>'+btn('Revenir à la fontaine',()=>{closeUI();if(room>=0)leave();let q=items.find(a=>a.label.startsWith('Fontaine'));go(q.x,q.z,q)})+'</p>')}
 function ordeal(i){
  if(!hall21||hall21.j!=2||!solved21(i))return
  let done=S.cool['seal'+i],n=names[guardians[i]]
@@ -1963,7 +1964,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('musique99','M
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.24 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.25 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -2202,7 +2203,7 @@ function elements94(){
 function dungeon(){
  let n=S.depth||0
  if(n===2)return lieu94('Le sanctuaire solaire','DONJON DES RACINES','Les deux portes sont ouvertes. Soléo se repose au milieu des cristaux.',[[portrait(creature(7),44),'Approcher Soléo','Une créature rare. Prévois plusieurs cocons.',()=>fight(7),'fort94']],'','#6e3a2a')
- if(n)return lieu94('La porte gravée','DONJON DES RACINES · SALLE 2 SUR 3','Une inscription brille sur la pierre : « Quel élément éteint les flammes ? »',types.map((t,i)=>[['Menthe','Baie Gonia','Poisson'][i],t,'Poser la main sur ce symbole',()=>{if(i!=2)return msg('La porte reste fermée… Relis l’inscription.');S.depth=2;actions[12]='Approcher Soléo';S.bag.Cristal+=2;save();fete92('Énigme résolue','La porte s’ouvre','<div class="butin92">'+supply('Cristal')+'<b>× 2</b></div>');dungeon()}]),'','#6e3a2a')
+ if(n)return lieu94('Les trois racines','DONJON DES RACINES · SALLE 2 SUR 3','« Le feu dévore la feuille. La feuille boit l’eau. L’eau éteint le feu. » Prends un élément sur un socle et porte-le à la racine qui le craint.',[],'<div class="bas94">'+btn('J’ai compris',closeUI,'green')+'</div>','#6e3a2a')
  lieu94('Le gardien des racines','DONJON DES RACINES · SALLE 1 SUR 3','Un gardien bloque la première porte. Bats-le ou capture-le pour avancer.',[[portrait(creature(6),44),'Défier Trèflin','Élément '+arts74.noms[arts74.type(creature(6))]+'. Soigne ton équipe avant d’entrer.',()=>fight(6),'fort94']],'','#6e3a2a')
 }
 S.friends??={};S.decor??=[];S.gifts??={}
@@ -2397,7 +2398,7 @@ function antre90(a,i,q=null){
   else for(let q of [-1,1]){C(g,wood,q*1.72,1.2,4.15,.09,1,.09);O(g,vif,q*1.72,1.85,4.15,.24,.36,.24)}
   B(g,jour,0,1.25,4.85,2.2,2.6,.06);for(let n=0;n<4;n++)B(g,sol[n%3],0,.05+n*.01,4.5-n*.3,1.7-n*.12,.08,.26)
   batch(g);g.traverse(o=>{if(o.isMesh)o.castShadow=false})}
- let hote=pet(a,q?q.hote:jade?8:7);hote.position.set(0,jade?.34:.17,jade?-2.6:-1.9);vie90[cle].push(t=>{hote.position.y=(jade?.34:.17)+.035*Math.sin(t*2.1)})
+ let hote=pet(a,q?q.hote:jade?8:7);if(!q&&!jade)a.userData.hote134=hote;hote.position.set(0,jade?.34:.17,jade?-2.6:-1.9);vie90[cle].push(t=>{hote.position.y=(jade?.34:.17)+.035*Math.sin(t*2.1)})
  for(let [x,z,k,p] of q?[[-4,-2.2,q.feux[0],9],[4,-2,q.feux[1],9],[0,1.8,q.feux[2],6]]:jade?[[-4,-2.2,'#49ffd0',9],[4,-2,'#58e8ff',9],[-3.3,1.6,'#39e0d0',6]]:[[-3.6,-2.6,'#ff9a42',9],[3.6,-2.6,'#ff9a42',9],[0,2.6,'#ffb765',6]]){let l=new T.PointLight(k,p,8);l.position.set(x,1.8,z);a.add(l);vie90[cle].push(t=>{l.intensity=p*(jade?.86+.14*Math.sin(t*1.4+x):.85+.1*Math.sin(t*9+x)+.06*Math.sin(t*17))})}
  // Poussières lumineuses.
  let pm=new T.MeshBasicMaterial({color:q?q.pous:jade?'#b9ffe9':'#ffd58a',transparent:true,opacity:.8,depthWrite:false}),pts=[]
@@ -2696,7 +2697,8 @@ for(let k=1;k<=n;k++){if(!free(x0+(u-x0)*k/n,z0+(v-z0)*k/n)){ok=false;break}}if(
 let step=route[j];smooth.unshift(step);[x0,z0]=step;route.length=j}
 return smooth}
 function pathTo(...args){let g=trajet76(...args),n=g.next();while(!n.done)n=g.next();return n.value}
-function nearby(){if(rowing48){near={fn:world48.dock};$("prompt").hidden=false;$("prompt").textContent=rowing48.back?"Retour au ponton…":"ZQSD ou clic · E pour accoster";return}if(sitting){near={fn:stand};$("prompt").hidden=false;$("prompt").textContent="E　 Se lever";return}let d=Infinity;near=null;let list=hall21?hall21.points:room<0?items:[itemIn(0,3.8,haut76?'Redescendre':'Sortir',haut76?()=>changer76(false):leave,1.35),itemIn(0,-1.23,haut76?'Aménager les combles':visit33?'Visite privée':actions[room],service,2.38)]
+function nearby(){if(rowing48){near={fn:world48.dock};$("prompt").hidden=false;$("prompt").textContent=rowing48.back?"Retour au ponton…":"ZQSD ou clic · E pour accoster";return}if(sitting){near={fn:stand};$("prompt").hidden=false;$("prompt").textContent="E　 Se lever";return}let d=Infinity;near=null;let list=hall21?hall21.points:room<0?items:[...(typeof epreuves134==='undefined'?[]:epreuves134.racines.points()),itemIn(0,3.8,haut76?'Redescendre':'Sortir',haut76?()=>changer76(false):leave,1.35),itemIn(0,-1.23,haut76?'Aménager les combles':visit33?'Visite privée':actions[room],service,2.38)]
+if(room===12&&S.depth===1)list=list.filter(q=>q.fn!==service)
 for(let q of list){let n=dist(q.x,q.z,pos.x,pos.z);if(q.obj&&!q.obj.visible&&q.obj!==crops)continue;if(n<q.r&&n<d&&!(q.until>tick)){near=q;d=n}}
 if(room<0&&!hall21&&objet91?.fn&&list.includes(objet91)&&!objet91.npc&&!(objet91.until>tick)&&dist(objet91.x,objet91.z,pos.x,pos.z)<objet91.r)near=objet91
 if(room<0)near=tools59.pick(near);let el=$('prompt');el.hidden=!near;if(near)invite93(near.npc&&jobs.some(j=>j[0]===near.label)?'Parler à '+near.label:near.label)}
@@ -3228,8 +3230,12 @@ let run17=null
 const trails17=['Les souches du vent','Les piliers de givre','La danse des marées','Les marches du soleil']
 function unlocked17(i){return S.cool['sky17_'+i]||S.cool['seal'+i]||S.cool['trial'+i]}
 function portal17(i){
- let done=unlocked17(i)
- show(trails17[i],'<p>'+sanctuaries[i]+' · '+(4+i)+' sauts</p><p>Avance avec <b>ZQSD</b> ou les flèches et saute avec <b>Espace</b>. Tu peux ajuster ta direction en vol. Relâche les touches pour freiner avant le bord.</p><p>À la souris, maintiens le clic droit pour te déplacer vers le pointeur et clique à gauche pour sauter. Après une chute, tu repars du dernier poteau.</p>'+(done?btn('Entrer dans le sanctuaire',()=>{closeUI();portails130.sanctuaire(i,()=>enter(13+i))},'green'):'<p>Premier passage réussi · 30 pièces et accès permanent</p>')+btn(done?'Rejouer le parcours':'Commencer la traversée',()=>start17(i),done?'':'green'))
+ if(!unlocked17(i))return epreuves134.panneau(i)
+ show(sanctuaries[i],'<p>Le passage est ouvert. Le gardien t’attend au bout du sanctuaire.</p>'+btn('Entrer dans le sanctuaire',()=>{closeUI();portails130.sanctuaire(i,()=>enter(13+i))},'green')+btn('Parcours de sauts · '+trails17[i],()=>sauts134(i)))
+}
+// Les poteaux n'ouvrent plus les sanctuaires : ils restent là pour le plaisir.
+function sauts134(i){
+ show(trails17[i],'<p>'+(4+i)+' sauts, pour le plaisir.</p><p>Avance avec <b>ZQSD</b> ou les flèches et saute avec <b>Espace</b>. Tu peux ajuster ta direction en vol. Relâche les touches pour freiner avant le bord.</p><p>À la souris, maintiens le clic droit pour te déplacer vers le pointeur et clique à gauche pour sauter. Après une chute, tu repars du dernier poteau.</p>'+btn('Commencer la traversée',()=>start17(i),'green'))
 }
 const board17=document.createElement('div')
 board17.style.cssText='position:fixed;inset:0;z-index:300;text-align:center;font: bold 16px Georgia;color:#4e352c;cursor:pointer'
@@ -3270,7 +3276,7 @@ function start17(i){iris20(i+13);
 function end17(win){
  let {i,miss}=run17;run17=null;board17.hidden=true;$('hud').hidden=false;keys={}
  if(win){let fresh=!unlocked17(i);S.cool['sky17_'+i]=1;if(fresh)S.money+=30;save();note(880,.6)
- show('Portail ouvert','<p>'+trails17[i]+' · '+(miss?miss+' chute'+(miss>1?'s':''):'Sans faute !')+'</p><p>'+(fresh?'Tu gagnes 30 pièces. ':'')+'Le passage vers le sanctuaire reste ouvert.</p>'+btn('Entrer · '+sanctuaries[i],()=>{closeUI();portails130.sanctuaire(i,()=>enter(13+i))},'green')+btn('Retour dans la vallée',closeUI))}
+ show('Traversée réussie','<p>'+trails17[i]+' · '+(miss?miss+' chute'+(miss>1?'s':''):'Sans faute !')+'</p><p>'+(fresh?'Tu gagnes 30 pièces. ':'')+'Le passage vers le sanctuaire reste ouvert.</p>'+btn('Entrer · '+sanctuaries[i],()=>{closeUI();portails130.sanctuaire(i,()=>enter(13+i))},'green')+btn('Retour dans la vallée',closeUI))}
 }
 $('back17').onclick=e=>{e.stopPropagation();end17(false)}
 // 0.22 • Sauts libres sur les piliers
@@ -4220,8 +4226,8 @@ function comptoir114(n){
 }
 const fatigue114=()=>{let t=S.team,v=t.reduce((n,a)=>n+a.hp,0),m=t.reduce((n,a)=>n+max(a),0);return v<m*.6}
 const soin114=()=>({texte:room===1?'Avance jusqu’au comptoir pour soigner ton équipe.':'Ton équipe est fatiguée. Passe d’abord au centre de soins, c’est gratuit.',lieu:items[1],aller:()=>comptoir114(1)})
-// Le sanctuaire déjà ouvert, sinon le parcours le plus court.
-const sanctuaire114=()=>{let l=[0,1,2,3].filter(i=>!S.cool['seal'+i]);return l.find(solved21)??l.find(unlocked17)??l[0]}
+// Le sanctuaire déjà ouvert, sinon l'épreuve commencée, sinon la première.
+const sanctuaire114=()=>{let l=[0,1,2,3].filter(i=>!S.cool['seal'+i]);return l.find(solved21)??l.find(unlocked17)??l.find(i=>epreuves134.commencee(i))??l[0]}
 function pas114(q){
  if(q.i===4){
   if(fatigue114())return soin114()
@@ -4236,7 +4242,7 @@ function pas114(q){
  if(q.i===6){
   let i=sanctuaire114(),e=shrines[i];if(!e)return null
   if(fatigue114())return soin114()
-  return {texte:'<strong class="cmd114">'+sanctuaries[i]+'</strong> <span>'+(solved21(i)?'La porte du gardien est ouverte. Va le défier.':unlocked17(i)?'Le passage est ouvert. Entre, résous l’épreuve et bats le gardien.':'Rejoins son portail et saute de poteau en poteau pour ouvrir le passage.')+'</span>',lieu:e,aller:()=>{if(room>=0)leave();go(e.x,e.z,e)}}
+  return {texte:'<strong class="cmd114">'+sanctuaries[i]+'</strong> <span>'+(solved21(i)?'La porte du gardien est ouverte. Va le défier.':unlocked17(i)?'Le passage est ouvert. Entre, résous l’épreuve et bats le gardien.':'Rejoins son portail : une épreuve ouvre le passage.')+'</span>',lieu:e,aller:()=>{if(room>=0)leave();go(e.x,e.z,e)}}
  }
  if(q.i===2){
   let p=field37().plots.filter(p=>p&&!p.id),mur=p.filter(p=>p.end<=S.clock).length,sec=p.some(p=>p.end>S.clock&&!p.wet),reste=q.t-q.v
@@ -4271,6 +4277,7 @@ function but93(){
    if(n===4){if(!S.bag.Cocon){let e=items[2];return go(e.x,e.z,e)}return vers93()}
    go23(n-1)}}
  }
+ let e=typeof epreuves134==='undefined'?null:epreuves134.but();if(e)return e
  let h=typeof hist100==='undefined'?null:hist100.but();if(h&&!chapitre92()?.pret)return h
  let q=chapitre92();if(!q)return null
  let pas=q.pret?null:pas114(q)
@@ -4291,7 +4298,7 @@ const conseils93=[
  [/[Pp]otager|Planter|Semis/,'potager','Sème une graine, arrose-la et reviens la récolter. La pluie arrose à ta place.'],
  [/^Coffre/,'coffre','Chaque région cache un coffre. Il ne s’ouvre qu’une seule fois.'],
  [/Centre de soins/,'soins','Les soins sont gratuits. Passe ici quand ton équipe est fatiguée.'],
- [/Crypte|Mine de glace|Caverne|Temple/,'sanctuaire','Réussis le parcours de poteaux pour ouvrir le sanctuaire. Son gardien est coriace !'],
+ [/Crypte|Mine de glace|Caverne|Temple/,'sanctuaire','Une phrase est gravée sur le portail. Lis-la : une épreuve ouvre le passage.'],
  [/^Abattre/,'arbre','Équipe la hache avec <kbd>O</kbd>. L’arbre repoussera dans quelques jours.']
 ]
 setInterval(()=>{
@@ -10174,7 +10181,7 @@ setInterval(()=>{
   dateVue96=date96();let n=Math.floor(Date.parse(dateVue96+'T12:00:00Z')/864e5);vedette96id=proches96.length?proches96[n*7%proches96.length]:-1;relance96()
  }
  $('time').classList.toggle('neuf96',pret96())
- if(calme96>=(S.cadeau96?3:12)&&(S.cadeau96||S.histoire100>0||(S.chap92||0)>2)&&pret96()&&room<0){calme96=0;return cadeau96()}
+ if(epreuves134.active()<0&&calme96>=(S.cadeau96?3:12)&&(S.cadeau96||S.histoire100>0||(S.chap92||0)>2)&&pret96()&&room<0){calme96=0;return cadeau96()}
  if(S.guide||calme96<2||room>=0)return
  let m=S.clock%1440,etat=m<360||m>=1140?'nuit':S.sky===2?'pluie':''
  if(etat!==moment96){moment96=etat;if(etat)astuce(etat+'96',etat==='nuit'?'La nuit, d’autres créatures se montrent. Clique sur la date, en haut, pour voir lesquelles.':'Certaines créatures n’aiment que la '+(season()===3?'neige':'pluie')+'. Clique sur la date, en haut, pour les découvrir.')}

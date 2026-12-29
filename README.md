@@ -26,6 +26,7 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `jeu/camera.js` | Caméra automatique : suivi, distance, murs contournés et fenêtre ronde quand le héros est caché |
 | `jeu/lumiere.js` | Rendu final : ombres douces, halo, couleurs, préparation au démarrage |
 | `jeu/portails.js` | Portails et passages : cadres sculptés, mondes visibles derrière les voiles, éveil à l’approche et traversées animées |
+| `jeu/epreuves.js` | Épreuves qui ouvrent les donjons : lueurs à raccompagner, flamme à porter, crabes à rattraper, pas du soleil, trois racines |
 | `jeu/lampes.js` | Trois vraies lampes, placées sur les flammes les plus proches |
 | `jeu/fusion.js` | Décor fixe fusionné, pour la fluidité |
 | `jeu/nature.js` | Sol détaillé et herbe dense |
