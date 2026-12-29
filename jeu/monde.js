@@ -328,7 +328,7 @@ function objectif91(){
  let sauvage=()=>sauvage93()?.obj.position
  if(S.guide){let n=etape93();return n===2?proche(q=>q.label.startsWith('Cueillir')&&!(q.rid&&S.cool[q.rid]>S.clock)):n===4?sauvage():n===1||n===3?pnj(0)?.obj.position:null}
  if(typeof hist100!=='undefined'&&!chapitre92()?.pret){let h=hist100.cible();if(h)return h}
- {let q=chapitre92();if(q&&!q.pret){if(q.i===1)return sauvage();let l=lieu93(q.c);if(l)return l}}
+ {let q=chapitre92();if(q&&!q.pret){if(q.i===1)return sauvage();let l=pas114(q)?.lieu||lieu93(q.c);if(l)return l}}
  for(let i=0;i<jobs.length;i++)if(S.quests[i]===1&&count27(jobs[i][1])>=jobs[i][2])return pnj(i)?.obj.position
  return null
 }
@@ -2100,7 +2100,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('sensitivity',
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.8 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.9 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 const pod=group(scene),glitter=group(scene)
 O(pod,'#efb240',0,0,0,.96,1.14,.96);C(pod,cream,0,0,0,.987,.22,.987)
@@ -2823,6 +2823,7 @@ return smooth}
 function pathTo(...args){let g=trajet76(...args),n=g.next();while(!n.done)n=g.next();return n.value}
 function nearby(){if(rowing48){near={fn:world48.dock};$("prompt").hidden=false;$("prompt").textContent=rowing48.back?"Retour au ponton…":"ZQSD ou clic · E pour accoster";return}if(sitting){near={fn:stand};$("prompt").hidden=false;$("prompt").textContent="E　 Se lever";return}let d=Infinity;near=null;let list=hall21?hall21.points:room<0?items:[itemIn(0,3.8,haut76?'Redescendre':'Sortir',haut76?()=>changer76(false):leave,1.35),itemIn(0,-1.23,haut76?'Aménager les combles':visit33?'Visite privée':actions[room],service,2.38)]
 for(let q of list){let n=dist(q.x,q.z,pos.x,pos.z);if(q.obj&&!q.obj.visible&&q.obj!==crops)continue;if(n<q.r&&n<d&&!(q.until>tick)){near=q;d=n}}
+if(room<0&&!hall21&&objet91?.fn&&list.includes(objet91)&&!objet91.npc&&!(objet91.until>tick)&&dist(objet91.x,objet91.z,pos.x,pos.z)<objet91.r)near=objet91
 if(room<0)near=tools59.pick(near);let el=$('prompt');el.hidden=!near;if(near)invite93(near.npc&&jobs.some(j=>j[0]===near.label)?'Parler à '+near.label:near.label)}
 function invite93(t){let el=$('prompt');if(invite93.t===t&&el.firstChild?.tagName==='KBD')return;invite93.t=t;let k=document.createElement('kbd');k.textContent='E';el.replaceChildren(k,' '+t)}
 function itemIn(x,z,label,fn,r){return {x,z,label,fn,r}}
@@ -4310,6 +4311,55 @@ function sauvage93(){
 }
 function vers93(){let w=sauvage93();return w?go(w.x,w.z,w):msg('Les créatures reviennent bientôt.')}
 const lieu93=c=>typeof c[5]==='string'?items.find(q=>q.label===c[5]):items[c[5]]
+// 2.7.9 · Le potager et les commandes changent d'étape en route : la carte dit toujours quoi faire maintenant.
+const objet114=items=>items.sort((a,b)=>dist(a.x,a.z,pos.x,pos.z)-dist(b.x,b.z,pos.x,pos.z))[0]
+// Endroit le plus proche où trouver une ressource, encore disponible aujourd'hui.
+function source114(k){
+ let jamais=n=>S.cool[n.daily||'wood59:'+n.x+':'+n.z]!==day()+1
+ if(k==='Bois')return objet114(tools59.nodes.filter(n=>n.label==='Couper une branche'&&jamais(n)))
+ if(k==='Morille'||k==='Menthe')return objet114(tools59.nodes.filter(n=>n.herbe89===k&&jamais(n)))
+ if(k==='Cristal')return objet114(tools59.nodes.filter(n=>n.kind===3&&S.cool['mine59:'+n.mine114]!==day()+1))
+ if(k==='Poisson')return objet114(items.filter(q=>q.label==='Ponton'))
+ if(k==='Carotte')return items.find(q=>q.label==='Potager')
+}
+// Y va, avec le bon outil déjà en main.
+function mener114(k){
+ let q=source114(k);if(!q)return msg('Il n’y en a plus aujourd’hui. Reviens demain.')
+ closeUI();if(room>=0)leave()
+ if(k==='Bois')tools59.equip(1);else if(k==='Cristal')tools59.equip(3);else tools59.equip(0)
+ go(q.x,q.z,{x:q.x,z:q.z,r:q.r-.12,label:q.label,fn:k==='Carotte'||k==='Poisson'?q.fn:()=>{}})
+}
+const ou114={
+ Bois:'Équipe la hache avec <kbd>O</kbd>, puis coupe une branche sur un arbre avec <kbd>E</kbd>.',
+ Morille:'Elles poussent au bord des chemins. Cueille-les avec <kbd>E</kbd>.',
+ Carotte:'Sème, arrose et récolte au potager, à l’ouest du village.',
+ Poisson:'Lance ta ligne depuis un ponton.'
+}
+function pas114(q){
+ if(q.i===2){
+  let p=field37().plots.filter(p=>p&&!p.id),mur=p.filter(p=>p.end<=S.clock).length,sec=p.some(p=>p.end>S.clock&&!p.wet),reste=q.t-q.v
+  if(mur)return {texte:'C’est mûr ! Ouvre le potager et récolte tes carottes.'}
+  if(sec)return {texte:'Arrose tes semis, ils pousseront bien plus vite.'}
+  if(p.length>=reste)return {texte:'Tes carottes poussent. Reste dans le coin, elles seront mûres dans quelques secondes.'}
+  if(!S.bag.Graine)return {texte:'Il te faut des graines. L’onglet Marché du potager en vend.'}
+  return {texte:p.length?'Sème encore des carottes pour en récolter trois.':q.v?'Continue : sème, arrose et récolte encore quelques carottes.':q.c[1]}
+ }
+ if(q.i===3){
+  let faites=atelier60.data().done,l=atelier60.orders().filter((o,i)=>!faites.includes(i))
+  if(!l.length)return {texte:'Tout est livré pour aujourd’hui. De nouvelles commandes arrivent demain matin.'}
+  let prete=l.find(o=>(S.bag[o.k]||0)>=o.n)
+  if(prete)return {texte:'<strong class="cmd114">'+prete.name+' · <span>'+prete.k+'</span> '+prete.n+' / '+prete.n+'</strong> <span>Tout y est ! Livre la commande à l’atelier.</span>'}
+  let o=l.filter(o=>ou114[o.k]&&source114(o.k)).sort((a,b)=>dist(source114(a.k).x,source114(a.k).z,pos.x,pos.z)-dist(source114(b.k).x,source114(b.k).z,pos.x,pos.z))[0]
+  if(!o)return null
+  return {texte:'<strong class="cmd114">'+o.name+' · <span>'+o.k+'</span> '+(S.bag[o.k]||0)+' / '+o.n+'</strong> <span>'+(o.k==='Bois'&&tools59.outil===1?'Coupe une branche sur un arbre avec <kbd>E</kbd>.':ou114[o.k])+'</span>',lieu:source114(o.k),aller:()=>mener114(o.k)}
+ }
+}
+function aller114(){
+ let q=chapitre92();if(!q)return
+ if(room>=0)leave();if(q.i===1)return vers93()
+ let pas=pas114(q);if(pas?.aller)return pas.aller()
+ let e=lieu93(q.c);if(e)go(e.x,e.z,e)
+}
 function but93(){
  if(S.guide){
   let n=etape93();if(n>4)return null
@@ -4321,7 +4371,8 @@ function but93(){
  }
  let h=typeof hist100==='undefined'?null:hist100.but();if(h&&!chapitre92()?.pret)return h
  let q=chapitre92();if(!q)return null
- return {petit:'CHAPITRE '+(q.i+1)+' / '+chapitres92.length,titre:q.c[0],texte:q.pret?'Bravo, c’est réussi !':q.c[1],v:q.v,t:q.t,pret:q.pret,bouton:q.pret?'Recevoir ma récompense':q.i===1||lieu93(q.c)?'M’y emmener':'',action:()=>{if(q.pret)return recompense92();if(room>=0)leave();if(q.i===1)return vers93();let e=lieu93(q.c);go(e.x,e.z,e)}}
+ let pas=q.pret?null:pas114(q)
+ return {petit:'CHAPITRE '+(q.i+1)+' / '+chapitres92.length,titre:q.c[0],texte:q.pret?'Bravo, c’est réussi !':pas?.texte||q.c[1],v:q.v,t:q.t,pret:q.pret,bouton:q.pret?'Recevoir ma récompense':q.i===1||lieu93(q.c)?'M’y emmener':'',action:()=>{if(q.pret)return recompense92();aller114()}}
 }
 const carte93=document.createElement('section');carte93.id='but93';carte93.setAttribute('aria-live','polite');carte93.hidden=true;$('hud').append(carte93)
 const astuce93=document.createElement('div');astuce93.id='astuce93';astuce93.hidden=true;astuce93.setAttribute('role','status');document.body.append(astuce93)
@@ -4357,19 +4408,25 @@ setInterval(()=>{
   else if(!S.guide&&a.hp<max(a)*.5)astuce('fatigue','Ton compagnon est fatigué. Donne-lui une potion avec <kbd>7</kbd> ou passe au centre de soins, c’est gratuit.')
  }
  let q=but93();carte93.hidden=!q||!!hall21||!!run17||!!flight18
- if(near?.label&&!S.guide)for(let [m,k,t] of conseils93)if(m.test(near.label)){astuce(k,t);break}
+ if(near?.label&&!S.guide)for(let [m,k,t] of conseils93)if(m.test(near.label)){if(k!=='potager'||S.chap92>2)astuce(k,t);break}
  if(!q)return
  let cible=objet91&&room<0?Math.round(dist(objet91.x,objet91.z,pos.x,pos.z)):0
  let cle=JSON.stringify([q.petit,q.titre,q.texte,q.v,q.t,q.bouton,S.guide?0:aussi93.slice(0,4),plie93])
  if(cle!==vuBut93){
   vuBut93=cle
-  carte93.innerHTML='<small>'+q.petit+'<em></em></small><b>'+q.titre+'</b><p>'+q.texte+'</p>'+(q.t>1?'<div class="jauge93"><i style="width:'+100*q.v/q.t+'%"></i></div><span class="compte93">'+q.v+' / '+q.t+'</span>':'')+(q.bouton?'<button type="button" class="aller93'+(q.pret?' pret93':'')+'">'+q.bouton+'</button>':'')+(!S.guide&&aussi93.length?'<button type="button" class="plus93" aria-expanded="'+!plie93+'">Aujourd’hui '+(plie93?'▸':'▾')+'</button>'+(plie93?'':'<ul>'+aussi93.slice(0,4).map(l=>'<li>'+l+'</li>').join('')+'</ul>'):'')
+  carte93.innerHTML='<small>'+q.petit+'<em></em></small><b>'+q.titre+'</b><p>'+q.texte+'</p>'+(q.t>1?'<div class="jauge93"><i style="width:'+100*q.v/q.t+'%"></i></div><span class="compte93">'+q.v+' / '+q.t+'</span>':'')+(q.bouton?'<button type="button" class="aller93'+(q.pret?' pret93':'')+'"><span>'+q.bouton+'</span>'+(touch24?'':'<kbd>X</kbd>')+'</button>':'')+(!S.guide&&aussi93.length?'<button type="button" class="plus93" aria-expanded="'+!plie93+'">Aujourd’hui '+(plie93?'▸':'▾')+'</button>'+(plie93?'':'<ul>'+aussi93.slice(0,4).map(l=>'<li>'+l+'</li>').join('')+'</ul>'):'')
   let a=carte93.querySelector('.aller93'),p=carte93.querySelector('.plus93')
   if(a)a.onclick=()=>{if($('veil').hidden&&!battle)but93()?.action()}
   if(p)p.onclick=()=>{plie93=!plie93}
  }
  let em=carte93.querySelector('em'),d=cible>2&&!q.pret?cible+' m':'';if(em.textContent!==d)em.textContent=d
 },250)
+// La souris guide le regard : X fait la même chose que le bouton de la carte, sans reprendre le curseur.
+addEventListener('keydown',e=>{
+ if(e.key.toLowerCase()!=='x'||e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target.matches?.('input,textarea,select,[contenteditable]'))return
+ if(!S.name||intro||battle||cast||placing||rowing48||carte93.hidden||$('hud').hidden||!$('veil').hidden||tools59.busy||document.body.classList.contains('taking39'))return
+ let q=but93();if(q?.bouton)q.action()
+})
 // Flèche dorée au-dessus de l'objectif.
 const balise93=new T.Group();balise93.visible=false;scene.add(balise93)
 {
@@ -8257,7 +8314,7 @@ const tools59=(()=>{
  }
  gridCache.clear();links.clear()
  for(const [x,z] of [[-28,-35],[-29,-31],[-18,-35],[-14,-36],[-26.8,-34],[-17,-33]]){
-  const [u,v]=filon61(x,z);node(u,v+.17,3,'Briser le filon',()=>once('mine59:'+x,u,v,()=>{atelier60.xp(2);gained('Cristal',1+atelier60.tier(2))}),world48.filons72.find(t=>t.key==='mine59:'+x).g,1.34)
+  const [u,v]=filon61(x,z);node(u,v+.17,3,'Briser le filon',()=>once('mine59:'+x,u,v,()=>{atelier60.xp(2);gained('Cristal',1+atelier60.tier(2))}),world48.filons72.find(t=>t.key==='mine59:'+x).g,1.34);nodes.at(-1).mine114=x
  }
  function pick(q){
   if(!available()||job||sitting)return q
@@ -8384,7 +8441,7 @@ const tools59=(()=>{
   if(job?.climb&&room<0)pos.copy(job.origin)
   job=null;stride(hero,0,0);arm.rotation.z=0;arm.rotation.x=0;hero.userData.limbs[0].arm.rotation.x=0;hero.userData.a.rotation.y=0;hero.userData.a.rotation.x=0;particles.visible=drops.visible=false
  }
- return {icon,frame,pick,wheel,nodes,equip,cook,gates,cancel,get busy(){return !!job},get origin(){return job?.origin}}
+ return {icon,frame,pick,wheel,nodes,equip,cook,gates,cancel,get outil(){return selected},get busy(){return !!job},get origin(){return job?.origin}}
 })()
 
 // Atelier des Deux Rives. Les prix et les demandes dépendent du jour de jeu.
@@ -8410,7 +8467,7 @@ const atelier60=(()=>{
  ]
  function data(){
   const v=S.atelier60??={xp:[0,0,0,0,0],tier:[0,0,0,0,0],rep:0}
-  if(v.day!==day()){v.day=day();v.done=[]}
+  if(v.day!==day()){v.day=day();v.done=[];v.debut=v.rep<3} // les trois premières livraisons ne demandent que des récoltes
   return v
  }
  function level(i){return thresholds.filter(x=>data().xp[i]>=x).length}
@@ -8422,7 +8479,8 @@ const atelier60=(()=>{
   return Math.round(base[k]*[1.2,.9,1,1.1,.8][(date+i*3)%5])+guild65.trade(k)
  }
  function orders(){
-  return [0,1,2].map((j)=>{let [name,k,n,job,why]=requests[(day()*2+j*4)%requests.length]
+  const debut=data().debut
+  return [0,1,2].map((j)=>{let [name,k,n,job,why]=requests[((debut?0:day()*2)+j*4)%requests.length]
    return {name,k,n,job,why,pay:price(k)*n+10+guild65.bonus(job)+Math.min(15,Math.floor(data().rep/3)*3)}
   })
  }
@@ -8468,7 +8526,7 @@ const atelier60=(()=>{
   const row=(icon,title,sub,action)=>'<div class="line60"><i>'+icon+'</i><div><b>'+title+'</b><small>'+sub+'</small></div>'+action+'</div>'
   const need=c=>Object.entries(c).map(([k,n])=>k+' '+(S.bag[k]||0)+'/'+n).join(' · ')
   let content=''
-  if(!tab)content=orders().map(({name,k,n,job,pay,why},i)=>row(supply(k),name+' · '+k+' × '+n+' <em>♥ '+guild65.rep(name)+'</em>',why+'<br>'+jobs[job]+' · En sac '+(S.bag[k]||0)+'/'+n,v.done.includes(i)?'<strong>✓ Livrée</strong>':button('Livrer · '+pay+' 🪙',()=>deliver(i,d),enough({[k]:n})))).join('')
+  if(!tab)content=orders().map(({name,k,n,job,pay,why},i)=>row(supply(k),name+' · '+k+' × '+n+' <em>♥ '+guild65.rep(name)+'</em>',why+'<br>'+jobs[job]+' · En sac '+(S.bag[k]||0)+'/'+n+(v.done.includes(i)||enough({[k]:n})?'':' · '+pay+' 🪙'),v.done.includes(i)?'<strong>✓ Livrée</strong>':enough({[k]:n})?button('Livrer · '+pay+' 🪙',()=>deliver(i,d)):recipes.some(r=>r[0]===k)?btn('Fabriquer',()=>open(1),'aller114'):btn('En trouver',()=>mener114(k),'aller114'))).join('')
   if(tab===1)content=recipes.map(([k,c,j],i)=>row(supply(k),k+' <em>× '+(S.bag[k]||0)+'</em>',need(c)+'<br>'+jobs[j],button('Fabriquer',()=>make(i),enough(c)))).join('')
   if(tab===2)content=jobs.map((name,i)=>{
    let l=level(i),t=tier(i),next=thresholds[l]||220,start=thresholds[l-1]
@@ -8595,7 +8653,7 @@ function journal61(tab=S.guide?0:3){
    let fait=!q||i<q.i,ici=q?.i===i
    if(!fait&&!ici&&i>(q?.i||0)+2)return ''
    let gain=pieces+' pièces · '+Object.entries(objets).map(([k,n])=>n+' × '+k).join(' · ')
-   return '<div class="chap92 '+(fait?'fait92':ici?'ici92':'')+'"><i>'+(fait?'✓':i+1)+'</i><div><b>'+(fait||ici?nom:'Chapitre à venir')+'</b>'+(ici?'<small>'+but+'</small><progress value="'+q.v+'" max="'+q.t+'"></progress><small>'+q.v+' / '+q.t+' · Récompense : '+gain+'</small>':fait?'':'<small>Termine le chapitre en cours pour le découvrir.</small>')+'</div>'+(ici?(q.pret?btn('Recevoir',recompense92,'green'):lieu!=null?btn('Y aller',()=>{closeUI();if(room>=0)leave();let e=items[lieu];go(e.x,e.z,e)},'go60'):''):'')+'</div>'
+   return '<div class="chap92 '+(fait?'fait92':ici?'ici92':'')+'"><i>'+(fait?'✓':i+1)+'</i><div><b>'+(fait||ici?nom:'Chapitre à venir')+'</b>'+(ici?'<small>'+but+'</small><progress value="'+q.v+'" max="'+q.t+'"></progress><small>'+q.v+' / '+q.t+' · Récompense : '+gain+'</small>':fait?'':'<small>Termine le chapitre en cours pour le découvrir.</small>')+'</div>'+(ici?(q.pret?btn('Recevoir',recompense92,'green'):lieu!=null||i===1?btn('Y aller',()=>{closeUI();aller114()},'go60'):''):'')+'</div>'
   }).join('')+(q?'':'<p>Tu as terminé toute l’aventure. La vallée te doit beaucoup, gardien !</p>')
  }else if(!tab){
   if(S.guide&&etape93()<5)body+=line(tools59.icon(0),'Première journée · '+(etape93()+1)+' / 5',etapes93[etape93()][1],btn('M’y emmener',()=>{closeUI();but93()?.action()},'go60'))

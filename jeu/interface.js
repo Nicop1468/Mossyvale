@@ -89,7 +89,7 @@ const interface120=(()=>{
    tuile('<circle cx="12" cy="12" r="10"/><path d="M9 9C9 4 18 6 14 11L12 13V14M12 17v.2"/>','Aide','',help)+
    tuile('<path d="M2 12Q12 1 22 12Q12 23 2 12ZM4 21L20 3"/>',document.body.classList.contains('zen82')?'Afficher l’interface':'Masquer l’interface','F8',()=>{closeUI();$('focus82')?.click()})+
    (tableau110.createur?tuile('<path d="M4 21V13M10 21V8M16 21V11M22 21V4"/>','Joueurs inscrits','',()=>tableau110.ouvrir()):'')+
-   '</div><div class="touches120"><span><kbd>E</kbd> Interagir</span><span><kbd>O</kbd> Outils</span><span><kbd>Maj</kbd> Courir</span><span><kbd>Espace</kbd> Sauter</span></div>'+btn('Reprendre',closeUI,'green'),'pause120')
+   '</div><div class="touches120"><span><kbd>E</kbd> Interagir</span><span><kbd>X</kbd> Objectif</span><span><kbd>O</kbd> Outils</span><span><kbd>Maj</kbd> Courir</span><span><kbd>Espace</kbd> Sauter</span></div>'+btn('Reprendre',closeUI,'green'),'pause120')
   $('panel').querySelector('button.green').focus({preventScroll:true})
  }
  const cache=id=>!$(id)||$(id).hidden
