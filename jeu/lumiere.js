@@ -82,7 +82,9 @@ const lumiere110=(()=>{
  const ciel=(()=>{let sc=new T.Scene(),m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,toneMapped:false,uniforms:{haut:{value:new T.Color()},bord:{value:new T.Color()},sol:{value:new T.Color()},astre:{value:new T.Color()},dir:{value:new T.Vector3(0,1,0)},force:{value:1}},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 d;uniform vec3 haut,bord,sol,astre,dir;uniform float force;
   float hz(vec2 q){return fract(sin(dot(q,vec2(54.27,127.51)))*4375.13);}float br(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(hz(i),hz(i+vec2(1.,0.)),f.x),mix(hz(i+vec2(0.,1.)),hz(i+vec2(1.,1.)),f.x),f.y);}
   void main(){vec3 v=normalize(d);vec3 c=mix(bord,haut,pow(clamp(v.y,0.,1.),.55));if(v.y>0.){vec2 q=v.xz/(v.y+.22)*2.2;float n=br(q)*.6+br(q*2.3)*.3+br(q*5.)*.1;c=mix(c,vec3(dot(bord,vec3(.4)))*1.9+astre*.05,smoothstep(.52,.8,n)*.6*smoothstep(0.,.3,v.y));}
-  c=mix(c,sol,smoothstep(.02,-.18,v.y));float s=max(dot(v,dir),0.);c+=astre*(pow(s,900.)*46.+pow(s,48.)*1.1+pow(s,6.)*.12);gl_FragColor=vec4(c*force,1.);}`});sc.add(new T.Mesh(new T.SphereGeometry(20,32,20),m))
+  c=mix(c,sol,smoothstep(.02,-.18,v.y));float s=max(dot(v,dir),0.);c+=astre*(pow(s,900.)*46.+pow(s,48.)*1.1+pow(s,6.)*.12);gl_FragColor=vec4(c*force,1.);}`});let voute=new T.Mesh(new T.SphereGeometry(20,32,20),m);sc.add(voute)
+  // Three.js jette puis refait son effet de fond à chaque ciel : on le garde, sinon le jeu accroche toutes les dix secondes.
+  voute.onBeforeRender=R=>{let p=R.info.programs.find(p=>p.name==='PMREM.Background');if(p&&!p.garde132){p.garde132=true;p.usedTimes++}}
   let gen=null,actuel=null,cle='',actif=false;return {get actif(){return actif},activer(){actif=true},maj(R,scene,k,regle){if(!actif||k===cle)return;cle=k;regle(m.uniforms);gen??=new T.PMREMGenerator(R);let c=R.getRenderTarget(),a=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;let r=gen.fromScene(sc,.015,.1,60);R.shadowMap.autoUpdate=a;R.setRenderTarget(c);scene.environment=r.texture;let v=actuel;actuel=r;v?.dispose()}}})()
  const quad=new T.Mesh(new T.PlaneGeometry(2,2)),plan=new T.Scene(),oeil=new T.OrthographicCamera(-1,1,1,-1,0,2);quad.frustumCulled=false;plan.add(quad)
  const V='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}'
@@ -191,6 +193,17 @@ const lumiere110=(()=>{
  // Un objet à matière manquante bloquerait la préparation : on l'écarte le temps de préparer.
  function preparables(s){let l=[];s.traverse(o=>{let m=o.material;if(m!==undefined&&(!m||typeof m!=='object'||Array.isArray(m)&&m.some(v=>!v))){l.push([o,m]);o.material=new T.MeshBasicMaterial()}});return l}
  const remettre=l=>{for(let [o,m] of l)o.material=m}
+ // Un lieu jamais vu : ses effets se préparent en parallèle, sans bloquer le jeu. Renvoie une fonction « est-ce prêt ? ».
+ function preparerLieu(R,racine,scene,camera){
+  try{
+   let ext=R.getContext().getExtension('KHR_parallel_shader_compile');if(!ext)return ()=>true
+   if(typeof lampes110!=='undefined'&&scene!==racine)lampes110.recense(racine)
+   let connus=new Set(R.info.programs),lots=preparables(racine)
+   try{R.compile(scene===racine?racine:{traverse:f=>racine.traverse(f),traverseVisible(){}},camera,scene)}finally{remettre(lots)}
+   let g=R.getContext(),p=R.info.programs.filter(q=>!connus.has(q)).map(q=>q.program),fin=performance.now()+1500
+   return ()=>{p=p.filter(q=>!g.getProgramParameter(q,ext.COMPLETION_STATUS_KHR));return !p.length||performance.now()>fin}
+  }catch(e){console.warn(e);return ()=>true}
+ }
  // Démarrage : la carte graphique prépare tous les effets en parallèle, derrière l'écran d'accueil.
  async function prechauffer(R,scene,cameras,avance){
   R.debug.checkShaderErrors=!!globalThis.verif110
@@ -200,6 +213,8 @@ const lumiere110=(()=>{
   try{
    scene.traverse(o=>{let m=o.material;if(!m)return;for(let v of Array.isArray(m)?m:[m]){let a=o.geometry?.attributes||{},k=[v.uuid,o.isInstancedMesh,!!o.instanceColor,o.receiveShadow,o.isSkinnedMesh,!!a.color,!!a.tangent,!!a.uv,o.isPoints,o.isLine].join();if(vus.has(k))continue;vus.add(k);uniques.push(o)}})
    let t=performance.now();for(let i=0;i<uniques.length;i+=5){let l=uniques.slice(i,i+5);R.compile({traverse:f=>l.forEach(f),traverseVisible(){}},cameras[0],scene);if(performance.now()-t>9){avance?.(.6*i/uniques.length);await pause();t=performance.now()}}
+   // Les effets d'image et les portraits des menus, sinon leur première apparition bloque le jeu.
+   {let c=cible(8,8,T.HalfFloatType),avant=R.getRenderTarget();try{if(choisi()){for(let m of [ao,flouAo,vif,bas,haut,objectif,rais,file,fin]){R.setRenderTarget(m===fin?null:c);quad.material=m;R.compile(plan,oeil)}}globalThis.portraits132?.()}finally{R.setRenderTarget(avant);c.dispose()}}
    // On attend que la carte graphique ait vraiment fini, sans jamais la bloquer.
    let ext=R.getContext().getExtension('KHR_parallel_shader_compile'),g=R.getContext();if(ext){let fin=performance.now()+25000,p=R.info.programs.map(p=>p.program),n=p.length;while(p.length&&performance.now()<fin){p=p.filter(q=>!g.getProgramParameter(q,ext.COMPLETION_STATUS_KHR));avance?.(.6+.35*(1-p.length/n));if(p.length)await new Promise(ok=>setTimeout(ok,30))}}
   }catch(e){console.warn(e)}
@@ -214,5 +229,5 @@ const lumiere110=(()=>{
   }catch(e){console.warn(e)}
   etat.pret=true
  }
- return {rendre,prechauffer,etat,choisi,vider,trou,trouB,ciel,relief}
+ return {rendre,prechauffer,preparerLieu,etat,choisi,vider,trou,trouB,ciel,relief}
 })()
