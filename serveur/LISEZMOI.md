@@ -9,6 +9,7 @@ Ces fichiers sont une sauvegarde : les modifier ne change pas le jeu en ligne. C
 | `02-fonctions-privees.sql` | Tableau de bord, alertes, amis, visites, duels, échanges |
 | `03-fonctions-publiques.sql` | Les fonctions que le jeu appelle |
 | `04-acces.sql` | Qui a le droit de faire quoi, et les déclencheurs |
+| `05-sauvegarde.sql` | L’accès en lecture seule de la sauvegarde de nuit |
 
 ## Ce que le jeu utilise
 
@@ -29,7 +30,7 @@ Ces fichiers sont une sauvegarde : les modifier ne change pas le jeu en ligne. C
 
 ## Restaurer dans un projet Supabase vide
 
-1. Dans l’éditeur SQL de Supabase, lancer les quatre fichiers dans l’ordre des numéros.
+1. Dans l’éditeur SQL de Supabase, lancer les cinq fichiers dans l’ordre des numéros.
 2. Créer son compte dans le jeu, puis se donner le tableau de bord :
    `insert into mv_prive.createurs (joueur) select id from auth.users where email = 'TON_ADRESSE';`
 3. Choisir un nom de canal ntfy long et impossible à deviner :
@@ -44,5 +45,5 @@ Une nouvelle table a aussi besoin de `enable row level security` et de ses règl
 
 ## Ce qui n’est pas ici
 
-Ces fichiers ne contiennent pas les parties des joueurs : elles demandent une sauvegarde à part, à ne jamais mettre dans ce dépôt public.
+Ces fichiers ne contiennent pas les parties des joueurs : elles sont copiées chaque nuit, chiffrées, dans le dépôt privé `mossyvale-sauvegardes`. Ne jamais les mettre dans ce dépôt public.
 Ne jamais envoyer ici le vrai nom du canal, une adresse e-mail ou une clé d’administration.
