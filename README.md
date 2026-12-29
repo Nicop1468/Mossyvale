@@ -10,6 +10,7 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `jeu/garderobe.js` | Apparence du héros, tenues et chapeaux |
 | `jeu/histoire.js` | L’histoire des quatre sceaux : Sacha, Églantine et Mossy |
 | `jeu/livre2.js` | Le deuxième livre, la berceuse de la mer : Houle, Corentin et les quatre vers |
+| `jeu/cocon.js` | Cocons de soie en volume et capture animée : lancer, fermeture, suspense, réussite, évasion (aspect dans `style/cocon.css`) |
 | `jeu/oeuf3d.js` | Coquilles peintes et éclosion animée |
 | `style/creatures.webp` | Les 55 portraits peints des créatures |
 | `style/vignettes.webp` | Les mêmes portraits en petit format |

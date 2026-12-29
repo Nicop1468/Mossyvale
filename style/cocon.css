@@ -1,0 +1,27 @@
+/* Capture : une bulle discrète sous la scène, trois perles pour les secousses. */
+body #veil#veil.capture135{background:radial-gradient(ellipse at 54% 42%,transparent 38%,#0f2a2566);align-items:end;justify-content:center;padding:0 0 9vh;box-sizing:border-box;cursor:pointer}
+body #veil#veil.capture135 #panel{width:auto;min-width:0;max-width:92vw;margin:0;padding:0;background:none!important;border:0!important;outline:0;box-shadow:none!important;overflow:visible;animation:none}
+#veil.capture135 #panel::before,#veil.capture135 #panel::after{display:none}
+.prise135{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:270px;box-sizing:border-box;padding:15px 30px 16px;border-radius:26px;background:#fffaeae6;border:1px solid #fff;box-shadow:0 14px 40px #0d241f55,0 2px 6px #0d241f2e;color:#28493c;transition:background .3s,color .3s}
+.mot135{font:700 21px/1.2 Georgia,serif;white-space:nowrap}
+.points135{display:flex;gap:11px}.points135 i{width:11px;height:11px;border-radius:50%;background:#28493c26;transition:background .25s,box-shadow .25s}
+.points135 .on135{background:radial-gradient(circle at 35% 30%,#fff3cf,#ff9a35 55%,#d9671b);box-shadow:0 0 0 4px #ff9a3530,0 0 14px #ff9a3590}
+.prise135[data-etat=gagne]{background:#286b50f0;color:#fff6d8;border-color:#ffe7a8}.prise135[data-etat=perdu] .points135{opacity:.35}
+#fete92 .eclos135{position:relative;height:138px}
+.eclos135>i{position:absolute;left:50%;top:50%;width:190px;height:190px;margin:-95px;border-radius:50%;background:repeating-conic-gradient(#ffc84a59 0 12deg,transparent 12deg 30deg);-webkit-mask:radial-gradient(closest-side,#000 30%,transparent);mask:radial-gradient(closest-side,#000 30%,transparent)}
+.eclos135>.portrait{position:relative}
+.eclos135>svg{position:absolute;left:50%;bottom:-6px;width:50px;height:50px;margin-left:34px;filter:drop-shadow(0 3px 4px #5a35184d)}
+body #veil#veil.battle36 #panel button.catch36 svg{width:46px;height:46px;flex:none;stroke:none;filter:drop-shadow(0 2px 3px #0a2a2066);transition:transform .25s cubic-bezier(.34,1.5,.64,1)}
+body #veil#veil.battle36 #panel button.catch36:hover:not(:disabled) svg{transform:rotate(-10deg) scale(1.12)}
+@media(max-height:620px),(max-width:760px){body #veil#veil.battle36 #panel button.catch36 svg{width:30px;height:30px}}
+@media(prefers-reduced-motion:no-preference){
+ .prise135{animation:prise135 .42s cubic-bezier(.32,.72,0,1)}
+ .points135 .on135{animation:perle135 .42s cubic-bezier(.34,1.6,.64,1)}
+ .eclos135>i{animation:rayons135 14s linear infinite}
+ .eclos135>.portrait{animation:eclos135 .7s .08s cubic-bezier(.34,1.56,.64,1) backwards}
+ .eclos135>svg{animation:eclos135 .5s .42s cubic-bezier(.34,1.56,.64,1) backwards}
+}
+@keyframes prise135{from{opacity:0;transform:translateY(22px) scale(.94)}}
+@keyframes perle135{from{transform:scale(.4)}45%{transform:scale(1.5)}}
+@keyframes rayons135{to{transform:rotate(1turn)}}
+@keyframes eclos135{from{opacity:0;transform:scale(.3) translateY(24px)}}

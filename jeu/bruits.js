@@ -119,10 +119,15 @@ const bruits123=(()=>{
   releve(o,t){souf(o,t,1800,.18,.14,{f2:600,q:.8});ton(o,t+.17,523,.08,.06,{f2:1047,type:'triangle'})},
   fuite(o,t){for(let i=0;i<5;i++)souf(o,t+i*.085,700,.05,.26*(1-i*.17),{q:.9});souf(o,t,900,.4,.1,{f2:300,q:.7})},
   phase(o,t){souf(o,t,180,1.1,.42,{f2:900,a:.35,q:.7});ton(o,t,55,1.3,.26,{f2:41,a:.05});ton(o,t+.35,233,.8,.06,{type:'sawtooth',f2:220})},
-  // Cocon : lancer, fermeture, trois secousses.
-  cocon(o,t){souf(o,t,700,.4,.15,{f2:2300,a:.12,q:.8});ton(o,t,420,.45,.05,{f2:972});ton(o,t+.53,1300,.3,.045,{f2:300});souf(o,t+.76,2400,.03,.32,{q:2});ton(o,t+.76,988,.12,.055,{type:'triangle'});for(let i=0;i<3;i++){coup(o,t+1.12+i*.42,300-i*12,.07,.15);souf(o,t+1.12+i*.42,1500,.03,.15,{q:2})}},
-  scelle(o,t){souf(o,t,2700,.03,.3,{q:2});ton(o,t,1047,.4,.07);ton(o,t,1568,.4,.05)},
-  ouvert(o,t){souf(o,t,1800,.16,.32,{f2:500,q:.7});ton(o,t,520,.24,.07,{f2:190,type:'triangle'})}
+  // Cocon : lancer, ouverture, fils de soie, fermeture, chute, secousses, puis réussite ou évasion (jeu/cocon.js donne le rythme).
+  cocon(o,t){souf(o,t,600,.42,.17,{f2:2500,a:.14,q:.8});ton(o,t,420,.46,.045,{f2:990})},
+  coconOuvre(o,t){souf(o,t,2300,.035,.2,{q:2});[784,1175,1568].forEach((f,i)=>ton(o,t+i*.045,f,.3,.038,{type:'triangle'}))},
+  coconAspire(o,t){ton(o,t,330,.52,.06,{f2:1480,a:.12,vib:16,vit:13});souf(o,t,900,.5,.13,{f2:4200,a:.28,q:1.1});for(let i=0;i<6;i++)ton(o,t+.06+i*.075,[1047,1175,1319,1568,1760,2093][i],.12,.024)},
+  coconFerme(o,t){souf(o,t,2400,.035,.36,{q:1.8});coup(o,t,240,.12,.2);ton(o,t+.02,988,.16,.055,{type:'triangle'})},
+  coconPose(o,t){coup(o,t,190,.14,.3);souf(o,t,700,.07,.2,{f2:300,q:.8});coup(o,t+.365,230,.08,.12)},
+  ...Object.fromEntries([0,1,2].map(i=>['secousse'+i,(o,t)=>{coup(o,t,270+i*26,.08,.2);souf(o,t,1500,.03,.16,{q:2});souf(o,t+.19,1300,.03,.1,{q:2});ton(o,t+.03,[523,587,698][i],.42,.05,{type:'triangle'});ton(o,t+.03,[784,880,1047][i],.34,.024)}])),
+  scelle(o,t){souf(o,t,2700,.03,.3,{q:2});coup(o,t,260,.1,.14);[1047,1319,1568,2093].forEach((f,i)=>ton(o,t+.02+i*.05,f,.5-i*.05,.055-i*.006));souf(o,t+.1,6200,.5,.035,{a:.12})},
+  ouvert(o,t){souf(o,t,1800,.18,.36,{f2:500,q:.7});coup(o,t,210,.14,.22);ton(o,t,620,.3,.07,{f2:190,type:'triangle'});for(let i=0;i<5;i++)souf(o,t+.05+i*.045,hasard(1800,3800),.02,.12,{q:2})}
  }
  function combat(nom,cote=.5){let o=sons99.sortie();if(o)combats[nom](voie(o,(cote-.5)*.8),S1())}
  // Altérations : poison, brûlure, sommeil, gel, paralysie.

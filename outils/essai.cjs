@@ -86,6 +86,17 @@ async function jouer(origine){
   await attendre(()=>!locked);await images()
   await page.evaluate(()=>{if(battle)finish('Tu prends la fuite.')});await libre()
  })
+ await faire('capture : réussie puis évasion',async()=>{
+  for(let ok of [true,false]){
+   let avant=await page.evaluate(ok=>{closeUI();fight(4,false);S.bag.Cocon=3;let r=dice;dice=()=>ok?0:.9999;turn(4);dice=r;return S.caught},ok);await images()
+   if(await page.evaluate(()=>S.bag.Cocon)!==2)throw Error('cocon mal compté')
+   // Une touche accélère jusqu’au résultat.
+   await attendre(()=>cocon135.etat?.t>.4);await page.keyboard.press('Enter')
+   await attendre(ok=>!cocon135.etat&&(ok?!battle:battle&&!locked),ok)
+   let n=await page.evaluate(()=>S.caught);if(n!==avant+(ok?1:0))throw Error('capture mal comptée ('+avant+' puis '+n+')')
+   await page.evaluate(()=>{if(battle)finish('Tu prends la fuite.')});await libre()
+  }
+ })
  // À la souris, en première puis en 3e personne : entrer, gagner un étage, choisir une bénédiction, combattre au suivant, s’arrêter.
  for(let vue of [1,3])await faire('ascension de la tour, vue '+vue,async()=>{
   await page.evaluate(vue=>{closeUI();first=true;tp=vue===3;S.guide=false;S.tour={best:0};S.team[0].l=30;S.team[0].hp=max(S.team[0]);let e=tour106.entree;pos.set(e.x,groundY(e.x,e.z+.6),e.z+.6)},vue)
