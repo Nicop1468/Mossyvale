@@ -3141,6 +3141,7 @@ textes:{
 "Donner mon avis":"Give feedback",
 "Lisière du village":"Edge of the village",
 "Clique pour passer":"Click to skip",
+"Touche pour passer":"Tap to skip",
 "Autrefois, quatre lumières veillaient sur la vallée de Mossyvale.":"Long ago, four lights watched over the valley of Mossyvale.",
 "Une nuit, il y a dix ans, elles se sont toutes éteintes.":"One night, ten years ago, they all went out.",
 "Ce matin, ¤ et toi arrivez au village.":"This morning, you and ¤ arrive in the village.",

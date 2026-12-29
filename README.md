@@ -26,7 +26,8 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `jeu/carte.js` | Minimap et grande carte en relief |
 | `jeu/camera.js` | Caméra automatique : suivi, distance, murs contournés et fenêtre ronde quand le héros est caché |
 | `jeu/lumiere.js` | Rendu final : ombres douces, halo, couleurs, préparation au démarrage |
-| `jeu/portails.js` | Portails et passages : cadres sculptés, mondes visibles derrière les voiles, éveil à l’approche et traversées animées |
+| `jeu/portails.js` | Portes et passages : cadres sculptés, éveil à l’approche, et l’image qui s’efface d’un lieu à l’autre |
+| `jeu/voyages.js` | Voyages : les galeries derrière chaque porte, les battants, le trajet du héros (marche, glissade, barque, escaliers), la sortie et le départ en mer |
 | `jeu/epreuves.js` | Épreuves qui ouvrent les donjons : lueurs à raccompagner, flamme à porter, crabes à rattraper, pas du soleil, trois racines |
 | `jeu/lampes.js` | Trois vraies lampes, placées sur les flammes les plus proches |
 | `jeu/fusion.js` | Décor fixe fusionné, pour la fluidité |

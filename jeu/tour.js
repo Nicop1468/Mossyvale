@@ -30,7 +30,7 @@ const tour106=(()=>{
   show('','<div class="tete90 tete94" style="--fond:#3d4f94"><div><small>ASCENSION</small><h2>La tour de l’horizon</h2></div></div><div class="hall106"><div class="cadran106"><small>CETTE SEMAINE</small><b>'+(t.semBest||0)+'</b><span>étage</span></div><div class="cadran106 or106"><small>MON RECORD</small><b>'+t.best+'</b><span>étage</span></div><div class="suite106"><small>PREMIERS ADVERSAIRES</small><div>'+v.map(a=>portrait(a,46)).join('')+'</div>'+(suiv?'<em>Étage '+suiv+' · '+paliers[suiv][0]+'</em>':'<em>Tu as gagné toutes les récompenses de palier !</em>')+'</div></div><p class="dit90">Les combats s’enchaînent et tes PV ne remontent pas tout seuls. Après chaque victoire, choisis une bénédiction. Un gardien t’attend tous les 5 étages. Ni potion ni capture ici ; toute l’équipe est soignée au départ et à la sortie.</p><div class="bas94">'+btn('Commencer l’ascension',debut,'green')+btn('Classement',()=>classement(true))+btn('Fermer',closeUI)+'</div>','boutique90 lieu94')
  }
  const soigner=()=>{for(let a of S.team)a.hp=max(a)}
- function debut(){if(room>=0||battle)return;soigner();run={f:1,atk:1,def:1,source:0,or:0,piege:0,gains:0,cristaux:0,dons:{}};let r=run;closeUI();portails130.fermer(9,()=>{if(run===r)monter()})}
+ function debut(){if(room>=0||battle)return;soigner();run={f:1,atk:1,def:1,source:0,or:0,piege:0,gains:0,cristaux:0,dons:{}};let r=run;closeUI();portails130.traverser(portails130.parPorte.tour,()=>{if(run===r)monter()},{tard:true})}
  function monter(){
   let a=adversaire(run.f),r=run
   if(!S.team.some(a=>a.hp>0))return fin('Ton équipe est épuisée')
