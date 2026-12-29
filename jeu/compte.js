@@ -1074,9 +1074,14 @@ const cloud25=(()=>{
   busy=true;el('arrival41').hidden=false;form.inert=true;form.querySelectorAll('button').forEach(b=>b.disabled=true)
   hint.textContent='Connexion à la vallée…'
   try{
-   const {data,error}=register?await db.auth.signUp({email,password,options:{emailRedirectTo:'https://nicop1468.github.io/Mossyvale/'}}):await db.auth.signInWithPassword({email,password})
-   if(error){hint.textContent=({invalid_credentials:'Adresse ou mot de passe incorrect.',email_not_confirmed:'Confirme ton adresse e-mail avant de te connecter.',over_email_send_rate_limit:'Envoi limité. Réessaie plus tard.',email_address_not_authorized:'Inscription indisponible. Le service e-mail du jeu doit être configuré.',user_already_exists:'Essaie de te connecter avec ce compte.',weak_password:'Choisis un mot de passe plus fort.'})[error.code]||'Connexion impossible. Vérifie ton réseau ou réessaie plus tard.';return}
-   if(!data.session){tabs(false);hint.textContent='Vérifie tes e-mails pour confirmer ton compte, puis connecte-toi ici.';return}
+   const {data,error}=register?await db.auth.signUp({email,password,options:{emailRedirectTo:site90}}):await db.auth.signInWithPassword({email,password})
+   // Compte jamais confirmé : on renvoie le lien, le premier e-mail s'est peut-être perdu.
+   if(error?.code==='email_not_confirmed'){
+    const envoi=await db.auth.resend({type:'signup',email,options:{emailRedirectTo:site90}})
+    hint.textContent=envoi.error?'Confirme ton adresse e-mail avant de te connecter.':'Confirme d’abord ton adresse : un nouveau lien vient de partir. Pense aux indésirables.';return
+   }
+   if(error){hint.textContent=({invalid_credentials:'Adresse ou mot de passe incorrect.',over_email_send_rate_limit:'Envoi limité. Réessaie plus tard.',email_address_not_authorized:'Inscription indisponible. Le service e-mail du jeu doit être configuré.',user_already_exists:'Essaie de te connecter avec ce compte.',weak_password:'Choisis un mot de passe plus fort.'})[error.code]||'Connexion impossible. Vérifie ton réseau ou réessaie plus tard.';return}
+   if(!data.session){tabs(false);hint.textContent=data.user?.identities?.length===0?'Essaie de te connecter avec ce compte.':'Vérifie tes e-mails pour confirmer ton compte, puis connecte-toi ici.';return}
    await entrer90(data.user)
   }catch{hint.textContent='Chargement impossible. Ta partie en ligne reste intacte. Réessaie.'}
   finally{if(!started){el('arrival41').hidden=true;form.inert=false}busy=false;form.querySelectorAll('button').forEach(b=>b.disabled=false)}
