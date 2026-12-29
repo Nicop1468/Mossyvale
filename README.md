@@ -39,6 +39,7 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `style/transitions.css` | Boutons souples et décor qui s’écarte |
 | `style/theme.css` | Viseur et place de la jauge de faim |
 | `jeu/film.js` | Ouverture filmée et plans de la vidéo de présentation |
+| `jeu/inscription.js` | Créer son compte en pleine partie : proposition après le premier chapitre, rappels, formulaire et confirmation de l’adresse |
 | `jeu/avis.js` | Bouton « Donner mon avis » (table `mossyvale_avis`), bouton « Soutenir le jeu » et tableau de bord du créateur |
 | `.github/workflows/publier.yml` | Vérifie le jeu à chaque mise à jour, puis le publie sur GitHub Pages et itch.io |
 | `jeu/langue.js` | Choix de la langue et traduction des textes à l’affichage |

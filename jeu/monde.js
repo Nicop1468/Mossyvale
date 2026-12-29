@@ -456,6 +456,7 @@ function map(focus=''){
     if(!peers.size){
      make(list,'p','empty30',room>=0?'Sors pour retrouver tes amis.':cloud25.online&&meet?'Aucun ami visible pour le moment.':'Connecte-toi pour retrouver tes amis.')
      if(cloud25.online&&meet)make(list,'button','primary30','Mes amis',()=>$('hud').querySelector('.postLaunch')?.click())
+     if(!cloud25.online)make(list,'button','primary30','Créer mon compte',()=>inscription122.ouvrir('amis'))
      make(list,'h3','','À découvrir')
      for(let i of [1,3,7,8,2])make(list,'button','site30',sites[i].name,()=>choose(sites[i]))
     }
@@ -2095,7 +2096,7 @@ if(k=='quality'||k==='profile63')resize()}
 function settings(){let line=(k,n,min,max,step)=>'<div class=row>'+n+'<b id="num'+k+'">'+Math.round(100*opts[k])+' %</b></div><input type=range aria-label="'+n+'" min='+min+' max='+max+' step='+step+' value="'+opts[k]+'" oninput="preference(\''+k+'\',Number(this.value));$(\'num'+k+'\').textContent=Math.round(100*this.value)+\' %\'">'
 let toggle=(k,n)=>'<div class=row>'+n+btn(opts[k]?'Activés':'Désactivés',()=>{preference(k,!opts[k]);settings()})+'</div>'
 if(!touch24&&innerWidth>=920)return settingsPC82(line,toggle)
-show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('sensitivity','Sensibilité de la caméra',.2,2,.1)+line('quality','Résolution du jeu',.5,1,.1)+(eco63()?toggle('contact34','Ombres de contact'):toggle('water','Reflets de l’eau')+toggle('contact34','Ombres de contact')+line('focus34','Flou miniature · vue du dessus',0,1.4,.05)+'<div class=row>Ombres douces'+btn(opts.shadows?'Activées':'Désactivées',()=>{preference('shadows',!opts.shadows);settings()})+'</div>')+'<p><b>Ma partie</b><br><span id="cloudLabel">'+cloud25.status+'</span></p>'+(cloud25.online&&S.name?btn('Enregistrer maintenant',cloud25.manual,'green'):'')+btn(cloud25.online?'Se déconnecter':'Retour à la connexion',cloud25.logout)+'<p><small>Pour gagner en fluidité, réduis la résolution et désactive les reflets.</small></p>'+btn(intro?'Retour au titre':'Reprendre',()=>intro?welcome():closeUI(),'green'),'settings',intro)}
+show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('sensitivity','Sensibilité de la caméra',.2,2,.1)+line('quality','Résolution du jeu',.5,1,.1)+(eco63()?toggle('contact34','Ombres de contact'):toggle('water','Reflets de l’eau')+toggle('contact34','Ombres de contact')+line('focus34','Flou miniature · vue du dessus',0,1.4,.05)+'<div class=row>Ombres douces'+btn(opts.shadows?'Activées':'Désactivées',()=>{preference('shadows',!opts.shadows);settings()})+'</div>')+'<p><b>Ma partie</b><br><span id="cloudLabel">'+cloud25.status+'</span></p>'+(cloud25.online&&S.name?btn('Enregistrer maintenant',cloud25.manual,'green'):'')+btn(cloud25.online?'Se déconnecter':'Créer un compte ou me connecter',cloud25.online||!S.name?cloud25.logout:()=>inscription122.ouvrir())+'<p><small>Pour gagner en fluidité, réduis la résolution et désactive les reflets.</small></p>'+btn(intro?'Retour au titre':'Reprendre',()=>intro?welcome():closeUI(),'green'),'settings',intro)}
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
@@ -4800,7 +4801,7 @@ function restore33(){
 }
 function demoHouse33(){visitHouse33({name:'Lilas · démo',paint:1,paper:1,rug:4,floor:2,large:true,decor:[[22,-3,0,0,4],[25,-2.7,1.57,0,1],[23,-5,3.54,0,1],[24,-1.34,.4,0,0],[26,5.9,2.52,0,6],[27,1.6,.6,0,0],[7,3,-1.4,0,1],[0,3.4,1.54,3,1],[13,-3.1,-1.39,0,0]]},'')}
 function visits33(){
- show('Visites privées','<p>Seuls les amis que tu invites peuvent visiter ta maison pendant 30 minutes. Ils voient le dernier décor sauvegardé et ne peuvent rien modifier.</p>'+btn('Visiter Lilas · démo',demoHouse33,'green')+(cloud25.online?btn('Gérer mes invitations',()=>cloud25.visitors33()):'<p>Connecte-toi pour inviter un ami.</p>'))
+ show('Visites privées','<p>Seuls les amis que tu invites peuvent visiter ta maison pendant 30 minutes. Ils voient le dernier décor sauvegardé et ne peuvent rien modifier.</p>'+btn('Visiter Lilas · démo',demoHouse33,'green')+(cloud25.online?btn('Gérer mes invitations',()=>cloud25.visitors33()):btn('Créer un compte pour inviter un ami',()=>inscription122.ouvrir('amis'))))
 }
 setInterval(async()=>{
  let v=visit33;if(!v?.code)return
@@ -5440,7 +5441,7 @@ async function duelMove36(i){
 }
 function duels36(){
  if(battle||intro||run17||cast||flight18||room>=0||placing)return msg('Les duels se jouent en plein air.')
- show('Duels amicaux','<p>Un contre un avec le premier compagnon de chaque équipe au niveau 5. Aucun objet, aucun gain ou perte de PV dans ta partie.</p>'+btn('Entraînement avec Lilas',()=>friendly36(),'green')+'<div id="list36"></div>'+btn('Retour',closeUI))
+ show('Duels amicaux','<p>Un contre un avec le premier compagnon de chaque équipe au niveau 5. Aucun objet, aucun gain ou perte de PV dans ta partie.</p>'+btn('Entraînement avec Lilas',()=>friendly36(),'green')+'<div id="list36"></div>'+(cloud25.online?'':btn('Créer un compte pour défier un ami',()=>inscription122.ouvrir('amis')))+btn('Retour',closeUI))
  if(!cloud25.online)return
  const box=$('list36')
  let busy=false,refreshTimer
@@ -9738,7 +9739,7 @@ function settingsPC82(line,toggle){
  '<div class=row>Statistiques anonymes'+btn(cloud25.mesure110.actif?'Activées':'Désactivées',()=>{cloud25.mesure110.choisir(!cloud25.mesure110.actif);settings()})+'</div>'+
  '<div class=row>Langue<span translate="no">'+[['fr','Français'],['en','English']].map(([l,n])=>btn(n,()=>changerLangue110(l),langue110.lang===l?'green':'')).join('')+'</span></div>'+
  '<h2>Ma partie</h2><p id="cloudLabel">'+cloud25.status+'</p>'+
- (cloud25.online&&S.name?btn('Enregistrer',cloud25.manual,'green'):'')+(cloud25.online&&S.name?btn('Copies de secours',cloud25.copies90):'')+btn(cloud25.online?'Se déconnecter':'Créer un compte ou me connecter',cloud25.logout)+
+ (cloud25.online&&S.name?btn('Enregistrer',cloud25.manual,'green'):'')+(cloud25.online&&S.name?btn('Copies de secours',cloud25.copies90):'')+btn(cloud25.online?'Se déconnecter':'Créer un compte ou me connecter',cloud25.online||!S.name?cloud25.logout:()=>inscription122.ouvrir())+
  '</section></div><div class="back82">'+btn(back,()=>intro?welcome():closeUI(),'green')+'</div>','settings desktop82',intro)
 }
 window.addEventListener('keydown',e=>{

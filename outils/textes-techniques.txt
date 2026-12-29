@@ -144,3 +144,4 @@ opacity .#s
 .choix# .green
 KBD
 .starters button
+button,input

@@ -1005,7 +1005,7 @@ const cloud25=(()=>{
   mesure110.pret(performance.now()-depart110);walk=walk27(uid?db:null);if(uid)friends26(db);el('door25').remove();el('name')?.focus()
  }
  el('guest25').onclick=()=>{if(!busy){uid='';loaded=lireLocal();local=ecrit=loaded?JSON.stringify(loaded):'';boot()}}
- async function entrer90(user){
+ async function entrer90(user,saisie=false){
   let result=await table().select('revision,state').eq('player',user.id).maybeSingle()
   if(result.error)throw result.error
   let row=result.data
@@ -1016,9 +1016,49 @@ const cloud25=(()=>{
   uid=user.id;rev=row?.revision||0;loaded=row?.state||invite;last=row?.state?JSON.stringify(loaded):'';reprise110=!!invite
   try{localStorage.setItem('mossyvale_compte','1')}catch{}
   if(rev)status25('Enregistrée · révision '+rev)
+  const autre=saisie&&row&&lireLocal()
   await boot()
+  let bravo=false;try{bravo=!!sessionStorage.getItem('mossyvale_rattachee');sessionStorage.removeItem('mossyvale_rattachee')}catch{}
+  if(bravo)setTimeout(()=>fete92('Compte créé','Ta partie est à l’abri','<em>Retrouve-la sur tous tes appareils.</em>',4200),900)
+  else if(autre)setTimeout(()=>msg('Partie de ton compte ouverte. L’autre reste gardée sur cet ordinateur.'),900)
  }
  let reprise110=false
+ // Depuis le jeu : créer un compte ou se connecter sans quitter la partie en cours.
+ const erreurs122={invalid_credentials:'Adresse ou mot de passe incorrect.',over_email_send_rate_limit:'Envoi limité. Réessaie plus tard.',over_request_rate_limit:'Trop d’essais. Patiente quelques minutes.',email_address_not_authorized:'Inscription indisponible. Le service e-mail du jeu doit être configuré.',user_already_exists:'Essaie de te connecter avec ce compte.',weak_password:'Choisis un mot de passe plus fort.'}
+ // Renvoie {etat:'pret'}, {etat:'mail'} quand l'adresse reste à confirmer, ou {etat:'erreur',texte}.
+ async function identifier122(email,password,creer,relancer=true){
+  try{
+   const {data,error}=creer?await db.auth.signUp({email,password,options:{emailRedirectTo:site90}}):await db.auth.signInWithPassword({email,password})
+   if(error?.code==='email_not_confirmed'){
+    if(relancer)await db.auth.resend({type:'signup',email,options:{emailRedirectTo:site90}})
+    return {etat:'mail'}
+   }
+   if(error)return {etat:'erreur',code:error.code,texte:erreurs122[error.code]||'Connexion impossible. Vérifie ton réseau ou réessaie plus tard.'}
+   if(data.session)return {etat:'pret'}
+   return data.user?.identities?.length===0?{etat:'erreur',code:'user_already_exists',texte:erreurs122.user_already_exists}:{etat:'mail'}
+  }catch{return {etat:'erreur',texte:'Connexion impossible. Vérifie ton réseau ou réessaie plus tard.'}}
+ }
+ // Range la partie en cours dans le compte. Une partie déjà en ligne n'est jamais remplacée : seul un ajout est tenté.
+ async function rattacher122(){
+  if(uid||closing||!started||!S.name)return {etat:'erreur',texte:'Reviens dans la vallée, puis réessaie.'}
+  const lire=user=>table().select('save_id').eq('player',user).abortSignal(AbortSignal.timeout(14000)).maybeSingle()
+  try{
+   const {data}=await db.auth.getSession(),user=data?.session?.user
+   if(!user)return {etat:'erreur',texte:'Connexion interrompue. Connecte-toi de nouveau.'}
+   let ligne=await lire(user.id);if(ligne.error)throw ligne.error
+   if(ligne.data)return {etat:'deja'}
+   save();garder110()
+   const id=crypto.randomUUID()
+   let envoi=null;try{envoi=await table().insert({revision:1,state:JSON.parse(local),save_id:id}).abortSignal(AbortSignal.timeout(14000))}catch{}
+   if(!envoi||envoi.error){ligne=await lire(user.id);if(ligne.error)throw ligne.error;if(!ligne.data)throw Error('envoi');if(ligne.data.save_id!==id)return {etat:'deja'}}
+   closing=true;clearTimeout(minuterie)
+   try{localStorage.removeItem(CLE);localStorage.setItem('mossyvale_compte','1');sessionStorage.setItem('mossyvale_rattachee','1')}catch{}
+   location.reload();return {etat:'fait'}
+  }catch{return {etat:'erreur',texte:'Enregistrement impossible pour le moment. Ta partie reste gardée sur cet ordinateur. Réessaie.'}}
+ }
+ // Ouvre la partie en ligne du compte ; celle de cet ordinateur reste en place.
+ function ouvrirCompte122(){save();if(!garder110())return false;closing=true;location.reload();return true}
+ const oublier122=()=>db.auth.signOut({scope:'local'}).catch(()=>{})
  const site90='https://nicop1468.github.io/Mossyvale/'
  let recup90=false
  function occupe90(v){busy=v;el('arrival41').hidden=!v;form.inert=v;form.querySelectorAll('button').forEach(b=>b.disabled=v)}
@@ -1048,6 +1088,9 @@ const cloud25=(()=>{
    if(/error_code=/.test(lien90)){montrerCompte();hint.textContent='Ce lien n’est plus valable. Demande-en un nouveau.';history.replaceState(null,'',location.pathname+location.search);return}
    const {data}=await db.auth.getSession()
    if(!data?.session||started||busy||recup90||/type=recovery/.test(lien90))return
+   if(/type=signup/.test(lien90)&&!await question110('Adresse confirmée ! Si ta partie est ouverte ailleurs (itch.io, autre onglet ou autre appareil), retournes-y pour la ranger dans ton compte. Sinon, joue ici.','Jouer ici','Je retourne à ma partie')){
+    await oublier122();hint.textContent='Ton adresse est confirmée. Tu peux fermer cet onglet et retourner à ta partie.';montrerCompte();return
+   }
    occupe90(true)
    hint.textContent='Bon retour ! Ouverture de ta partie…'
    await entrer90(data.session.user)
@@ -1082,7 +1125,7 @@ const cloud25=(()=>{
    }
    if(error){hint.textContent=({invalid_credentials:'Adresse ou mot de passe incorrect.',over_email_send_rate_limit:'Envoi limité. Réessaie plus tard.',email_address_not_authorized:'Inscription indisponible. Le service e-mail du jeu doit être configuré.',user_already_exists:'Essaie de te connecter avec ce compte.',weak_password:'Choisis un mot de passe plus fort.'})[error.code]||'Connexion impossible. Vérifie ton réseau ou réessaie plus tard.';return}
    if(!data.session){tabs(false);hint.textContent=data.user?.identities?.length===0?'Essaie de te connecter avec ce compte.':'Vérifie tes e-mails pour confirmer ton compte, puis connecte-toi ici.';return}
-   await entrer90(data.user)
+   await entrer90(data.user,true)
   }catch{hint.textContent='Chargement impossible. Ta partie en ligne reste intacte. Réessaie.'}
   finally{if(!started){el('arrival41').hidden=true;form.inert=false}busy=false;form.querySelectorAll('button').forEach(b=>b.disabled=false)}
  }
@@ -1275,7 +1318,7 @@ const cloud25=(()=>{
   setTimeout(envoyer,1500);setInterval(regarder,15000)
   return {pret(ms){charge=Math.round(ms)},get actif(){return !refus()},choisir(v){ecrire('mossyvale_mesure',v?null:'non');if(!v){ecrire('mossyvale_visite',null);secours=null}else envoyer()}}
  })()
- return {mesure110,tableau110,avis,copies90,parcel64,backup62,get connecting(){return !!el("door25")&&busy},duel36,duelList36,visitors33:visitors.book,check33:visitors.check,get stale(){return conflict},get walk(){return walk},get initial(){return loaded},get online(){return !!uid},get db(){return uid?db:null},garder110,get status(){return uid?status:etat110()},queue,manual,flush,logout}
+ return {identifier122,rattacher122,ouvrirCompte122,oublier122,mesure110,tableau110,avis,copies90,parcel64,backup62,get connecting(){return !!el("door25")&&busy},duel36,duelList36,visitors33:visitors.book,check33:visitors.check,get stale(){return conflict},get walk(){return walk},get initial(){return loaded},get online(){return !!uid},get db(){return uid?db:null},garder110,get status(){return uid?status:etat110()},queue,manual,flush,logout}
 })()
 
 ;(()=>{
