@@ -151,6 +151,15 @@ async function jouer(origine){
   })
   if(r.mal.length)throw Error('chemin encombré : '+r.mal.slice(0,8).join(' ; '));if(!r.ferme)throw Error('anciennes cultures perdues');if(r.lits)throw Error('planches hors d’atteinte : '+r.lits)
  })
+ await faire('semer et arracher un arbre',async()=>{
+  // Une planche vide se sème même l’arrosoir en main ; un arbre s’arrache en deux appuis, jamais en un seul.
+  await page.evaluate(()=>{closeUI();globalThis.avant133={f:S.farm37,g:S.bag.Graine,o:tools59.outil,s:seed37,d:S.guide};S.guide=false;let loin=S.clock+9999;S.farm37={plots:Array.from({length:12},(_,i)=>i===5?null:{id:i===4?3:0,end:loin,d:240}),stock:[0,0,0,0,0,0],hens:[0,0]};S.bag.Graine=1;seed37=0;tools59.equip(5);let [x,z]=J133.lits[5];pos.set(x,0,z+1.25);potager133.agir(5)})
+  await attendre(()=>S.farm37.plots[5]?.id===0&&S.bag.Graine===0&&!tools59.busy)
+  await page.evaluate(()=>{let [x,z]=J133.lits[4];pos.set(x,0,z+1.25)});await attendre(()=>near?.planche133===4)
+  await page.evaluate(()=>potager133.arracher(4));await images();if(await page.evaluate(()=>tools59.busy||!S.farm37.plots[4]))throw Error('arbre arraché dès le premier appui')
+  await page.evaluate(()=>potager133.arracher(4));await attendre(()=>!S.farm37.plots[4]&&S.bag.Graine===1&&!tools59.busy)
+  await page.evaluate(()=>{let a=avant133;S.farm37=a.f;S.bag.Graine=a.g;seed37=a.s;S.guide=a.d;tools59.equip(a.o);save()});await libre()
+ })
  await faire('herbe à sa place',async()=>{
   // Jamais dans le blé, sur les dalles, les pavés, les sentiers des quartiers, le sable ou au-dessus du vide ; toujours dans les prés, été comme hiver.
   // Seule la photo du sol est dessinée : c'est la seule scène dont les places sont figées.

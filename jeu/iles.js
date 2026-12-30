@@ -11,6 +11,8 @@ const iles160=(()=>{
  const forme=(cle,f)=>une('i160'+cle,f),memo={},garder=(cle,f)=>memo[cle]??=f()
  const pose=(p,cle,f,x=0,y=0,z=0,ry=0,s=1,m=mat)=>mettre(p,forme(cle,f),m,x,y,z,ry,s)
 
+ // Les rochers de buttes.js marquent leur pierre pour roche.js ; ici, tout tient dans la matière commune des objets.
+ const taillee=A=>{let g=A.fin(),r=g.attributes.roche150,q=g.attributes.genre143;for(let i=0;r&&i<r.count;i++)if(r.getX(i)>.5)q.setX(i,PIERRE);g.deleteAttribute('roche150');return g}
  // ---------- Roche : une grille de points devient une masse creusée de strates, couverte d'herbe ou de neige sur le dessus.
  function normales(Q,I){let l=Q.map(()=>new T.Vector3()),A=new T.Vector3(),B=new T.Vector3();for(let i=0;i<I.length;i+=3){let [a,b,c]=[I[i],I[i+1],I[i+2]];A.subVectors(Q[b],Q[a]).cross(B.subVectors(Q[c],Q[a]));l[a].add(A);l[b].add(A);l[c].add(A)}for(let n of l)n.normalize();return l}
  // Grille de n rangs sur m colonnes ; ferme : la dernière colonne rejoint la première.
@@ -46,7 +48,7 @@ const iles160=(()=>{
  }
  for(let s of ['sable','lave','craie','violet','brume'])ROC[s+2]={...ROC[s],pied:[{sable:'#6d7a5c',lave:'#2b2a33',craie:'#6f8a7c',violet:'#3f4470',brume:'#3f6660'}[s],.3]}
  // Un amas de rochers. l : [x, y, z, largeur, hauteur, profondeur]
- const amas=(cle,sorte,l,g=1)=>garder('amas'+cle,()=>{let A=atelier();l.forEach(([x,y,z,w,h,d],i)=>A.rocher(x,y,z,w,h,d,i*1.9+g,g*97+i*53+11,ROC[sorte]));return A.fin()})
+ const amas=(cle,sorte,l,g=1)=>garder('amas'+cle,()=>{let A=atelier();l.forEach(([x,y,z,w,h,d],i)=>A.rocher(x,y,z,w,h,d,i*1.9+g,g*97+i*53+11,ROC[sorte]));return taillee(A)})
  const TROIS=[[[0,.25,0,2.1,1.7,1.7],[.95,.1,.4,1.1,.9,1],[-.8,.05,-.5,1,.7,1.1]],[[0,.4,0,1.6,2.3,1.5],[-.85,.1,.35,1.2,1,1.1],[.5,.05,.8,.8,.6,.8]],[[0,.12,0,2.4,1.2,1.6],[.7,.3,-.3,1.2,1.5,1.1],[-1.05,.05,.35,.9,.7,.8]]]
  const recif=(p,sorte,x,y,z,t,i)=>mettre(p,amas(sorte+i%3,sorte,TROIS[i%3],i%3+1),mat,x,y,z,i*2.1,t)
  const caillou=(p,sorte,x,z,t,i)=>mettre(p,amas('c'+sorte+i%3,sorte,TROIS[i%3].map(q=>q.map(e=>e*.5)),i%3+4),mat,x,.4,z,i*1.7,t*1.7)
@@ -66,7 +68,7 @@ const iles160=(()=>{
   for(let k=0;k<26;k++){let x=-3.4+6.8*r(),z=(r()-.5)*1.5;ray.set(new T.Vector3(x,12,z),bas);let h=ray.intersectObject(toit)[0];if(!h||h.point.y<3.6)continue;let t=.38+.34*r();A.pose(O4.pousse,['#3f8640','#a9d069'],M(x,h.point.y+t*.36,z,k,[t,t,t]))
    if(k%4===0){let q=.75+.4*r();for(let j=0;j<5;j++){let a=j*1.3;A.pose(boule,['#3c7d3f','#7fb956'],M(x+.3*q*cos(a),h.point.y+.2*q+(j%2)*.16,z+.3*q*sin(a),j,[.62*q,.52*q,.62*q]))}}}
   for(let k=0;k<9;k++){let x=-2.6+5.2*(k+.5*r())/9,z=k%2?.95:-.95;ray.set(new T.Vector3(x,12,z*.8),bas);let h=ray.intersectObject(toit)[0];if(!h)continue;let L=.9+1.1*r(),y=h.point.y-.05,p=[];for(let j=0;j<=5;j++)p.push([x+.12*sin(j+k),y-L*j/5,z*(1.02+.12*sin(j*.7))]);A.pose(brin(p,.03,.014,10,4),'#4d7d3c',M(0,0,0,0,1));for(let j=1;j<9;j++){let q=j/9;A.pose(O4.pousse,['#4f9446','#9acb62'],en(x+.12*sin(q*5+k),y-L*q,z*1.08,PI*.9,j*2,0,[.2,.24,.2]))}}
-  return fondre([corps,A.fin()])
+  return fondre([corps,taillee(A)])
  })}
  const boule=new T.SphereGeometry(.5,12,8),chapeau=new T.LatheGeometry([[0,-.02],[.5,-.05],[.86,-.02],[1,.07],[.97,.2],[.8,.42],[.5,.6],[.2,.69],[0,.7]].map(q=>new T.Vector2(...q)),16)
 
