@@ -3,12 +3,10 @@ const hist100=(()=>{
  const tons=['#7cc35a','#8ad4ef','#4b8fe0','#ffc93c'],FIN=99
  const sceaux=()=>[0,1,2,3].filter(i=>S.cool['seal'+i]).length,etape=()=>S.histoire100||0
  const nuit=()=>{let m=S.clock%1440;return m<360||m>=1140}
- const cape=(col,ourlet)=>a=>{K(a,col,0,.47,-.17,.98,.96,.66);C(a,ourlet,0,.72,0,.56,.07,.5);O(a,ourlet,0,.69,.26,.13,.13,.07)}
- const queue=(k,m)=>a=>{O(a,'#e2563f',0,1.2,-.5,.18,.18,.13);for(let n=0;n<5;n++)O(a,n%2?m:k,.03*n,1.13-n*.12,-.58-.05*Math.sin(n),.28-.03*n,.25,.25-.025*n)}
  const habits={
-  sacha:['#39456f','#fff',{sac:0,peau:'#e2a274',cheveux:'#2f6f8a',meche:'#58a5bd',coiffe:'nu',pantalon:'#2a2f4a',bottes:'#7c3f35',manches:'#f3e4c3',plus(a){cape('#2f3a63','#e2563f')(a);queue('#2f6f8a','#58a5bd')(a)}}],
-  eglantine:['#f3ead4','#fff',{sac:0,peau:'#e2a274',cheveux:'#f1eef6',meche:'#ffffff',coiffe:'couronne',chignon:1,binocles:1,manches:'#d8688f',pantalon:'#8a5a6a',plus:cape('#c9577f',gold)}],
-  corentin:['#2c4a78','#fff',{sac:0,peau:'#d9935f',cheveux:'#d9d5cf',meche:'#f7f4ee',coiffe:'bonnet',barbe:1,manches:'#2c4a78',pantalon:'#4a4f66',bottes:'#2a3350',plus:cape('#e0a23a','#fff1c8')}]
+  sacha:['#39456f','#fff',{sac:0,peau:'#e2a274',cheveux:'#2f6f8a',meche:'#58a5bd',coiffe:'nu',pantalon:'#2a2f4a',bottes:'#7c3f35',manches:'#f3e4c3',coupe:'queue',cape:['#2f3a63','#e2563f']}],
+  eglantine:['#f3ead4','#fff',{sac:0,peau:'#e2a274',cheveux:'#f1eef6',meche:'#ffffff',coiffe:'couronne',chignon:1,binocles:1,manches:'#d8688f',pantalon:'#8a5a6a',cape:['#c9577f',gold]}],
+  corentin:['#2c4a78','#fff',{sac:0,peau:'#d9935f',cheveux:'#d9d5cf',meche:'#f7f4ee',coiffe:'bonnet',barbe:1,forme:'droit',manches:'#2c4a78',pantalon:'#4a4f66',bottes:'#2a3350',cape:['#e0a23a','#fff1c8']}]
  }
  const corps=(p,cle)=>cle==='moi'?garde99.batir(p):person(p,...habits[cle])
  // --- Portraits
