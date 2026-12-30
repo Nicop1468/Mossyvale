@@ -44,12 +44,12 @@ const fusion110=(()=>{
      nm.getNormalMatrix(mat4);c.copy(o.material.color);if(o.instanceColor){o.getColorAt(j,c2);c.multiply(c2)}
      let r=Math.round(Math.sqrt(Math.min(1,c.r))*255),ve=Math.round(Math.sqrt(Math.min(1,c.g))*255),b=Math.round(Math.sqrt(Math.min(1,c.b))*255),retourne=mat4.determinant()<0
      for(let i=0;i<n;i++){let t=(p+i)*3;v.fromBufferAttribute(ap,i).applyMatrix4(mat4);P[t]=v.x;P[t+1]=v.y;P[t+2]=v.z;v.fromBufferAttribute(an,i).applyMatrix3(nm).normalize();N[t]=v.x;N[t+1]=v.y;N[t+2]=v.z;K[t]=r;K[t+1]=ve;K[t+2]=b}
-     let bu=R4&&a.attributes.brin;if(bu)for(let i=a.userData.noyau;i<n;i++){let e=mat4.elements,x=bu.getX(i),y=bu.getY(i),z=bu.getZ(i),t=(p+i)*4;R4[t]=32767*clamp(e[0]*x+e[4]*y+e[8]*z,-1,1);R4[t+1]=32767*clamp(e[1]*x+e[5]*y+e[9]*z,-1,1);R4[t+2]=32767*clamp(e[2]*x+e[6]*y+e[10]*z,-1,1);R4[t+3]=Math.floor((i-a.userData.noyau)/12)}
+     let bu=R4&&a.attributes.brin;if(bu)for(let i=a.userData.noyau;i<n;i++){let e=mat4.elements,x=bu.getX(i),y=bu.getY(i),z=bu.getZ(i),t=(p+i)*4;R4[t]=32767*clamp(e[0]*x+e[4]*y+e[8]*z,-1,1);R4[t+1]=32767*clamp(e[1]*x+e[5]*y+e[9]*z,-1,1);R4[t+2]=32767*clamp(e[2]*x+e[6]*y+e[10]*z,-1,1);R4[t+3]=(i-a.userData.noyau)%12+16*(1+Math.floor((i-a.userData.noyau)/12))}
      let m=ix?ix.count:n,coeur=a.userData.noyau;if(coeur){for(let i=coeur;i<m;i+=12)(brins[(i-coeur)/12]??=[]).push(p+i);m=coeur}for(let i=0;i<m;i+=3){let x=ix?ix.getX(i):i,y=ix?ix.getX(i+1):i+1,z=ix?ix.getX(i+2):i+2;I[q]=p+x;I[q+1]=p+(retourne?z:y);I[q+2]=p+(retourne?y:z);q+=3}
      p+=n}}
    // Les feuilles passent en dernier, une par arbre à tour de rôle : on peut en dessiner moins sans dégarnir un arbre.
    let coeur=q;for(let rang of brins)for(let d of rang)for(let i=0;i<12;i++)I[q++]=d+i
-   let geo=new T.BufferGeometry();if(brins.length){geo.userData={noyau:coeur,total:q};touffes.push(geo)}geo.setAttribute('position',new T.BufferAttribute(P,3));geo.setAttribute('normal',new T.BufferAttribute(N,3));geo.setAttribute('color',new T.BufferAttribute(K,3,true));if(R4&&brins.length){let n=0,cum=brins.map(l=>[n,n+=l.length][0]);for(let i=3;i<R4.length;i+=4)R4[i]=32767*cum[R4[i]]/n;geo.setAttribute('brin',new T.BufferAttribute(R4,4,true))}geo.setIndex(new T.BufferAttribute(I,1));geo.computeBoundingSphere()
+   let geo=new T.BufferGeometry();if(brins.length){geo.userData={noyau:coeur,total:q};touffes.push(geo)}geo.setAttribute('position',new T.BufferAttribute(P,3));geo.setAttribute('normal',new T.BufferAttribute(N,3));geo.setAttribute('color',new T.BufferAttribute(K,3,true));if(R4&&brins.length){let n=0,cum=brins.map(l=>[n,n+=l.length][0]);for(let i=3;i<nv*4;i+=4){let e=R4[i];if(e)R4[i]=code(cum[(e>>4)-1]/n,COINS[e&15])}geo.setAttribute('brin',new T.BufferAttribute(R4,4,true))}geo.setIndex(new T.BufferAttribute(I,1));geo.computeBoundingSphere()
    let f=new T.Mesh(geo,matiere(l[0].material));f.castShadow=l[0].castShadow;f.receiveShadow=l[0].receiveShadow;f.userData.fusion110=true;doser(f)
    g.add(f)}
    for(let o of l)g.remove(o);gain+=l.length-1
@@ -62,41 +62,82 @@ const fusion110=(()=>{
  let dense=1
  const garnir=(e,k)=>{let {noyau:a,total:b}=e.userData;e.setDrawRange(0,k>=1?Infinity:a+Math.floor((b-a)/12*k)*12)}
  function densite(k){dense=densite110.value=k;for(let e of touffes)garnir(e,k)}
- // Une feuille qui s'en va se replie doucement sur sa tige : les arbres ne grésillent plus quand on marche.
- const densite110={value:1}
- function replier(m){
-  if(m.userData.replie)return;m.userData.replie=true;let c0=m.onBeforeCompile,k0=m.customProgramCacheKey()
-  m.onBeforeCompile=(sh,r)=>{c0.call(m,sh,r);sh.uniforms.densite110=densite110;sh.vertexShader='attribute vec4 brin;uniform float densite110;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ // Chaque feuille porte son rang et le coin du losange : elle se dessine nette, avec sa nervure,
+ // et se replie doucement sur sa tige quand elle s'éloigne, sans jamais sauter.
+ const densite110={value:1},COINS=[0,1,2,0,2,3,0,2,1,0,3,2],code=(r,c)=>4*(1+Math.min(8189,Math.floor(r*8190)))+c,habits=new Map()
+ function habiller(m0,sapin=false){
+  if(m0.userData.feuillu)return m0
+  let cle0=m0.uuid+sapin;if(habits.has(cle0))return habits.get(cle0)
+  let vif=vivants.has(m0),m=new T.MeshStandardMaterial({roughness:.9,metalness:0});m.color=m0.color;m.userData.feuillu=true;m.defines={...m.defines,FEUILLE110:'',...(sapin?{AIGUILLE110:''}:{})}
+  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{densite110,feuilles141,breeze:windTime})
+   sh.vertexShader='attribute vec4 brin;uniform float densite110,breeze;varying vec4 vFeu;varying vec3 vW;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
 #ifdef USE_INSTANCING
 vec3 lieu110=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;
 #else
 vec3 lieu110=(modelMatrix*vec4(position,1.)).xyz;
 #endif
-float garde110=projectionMatrix[3][3]>.5?1.:clamp(1.6-distance(cameraPosition,lieu110)/36.,.35,1.);
-transformed+=brin.xyz*2.*(1.-clamp((densite110*garde110*1.1-brin.w)*10.,0.,1.));`)}
-  m.customProgramCacheKey=()=>k0+'§brin';m.needsUpdate=true
+vW=lieu110;
+{float e=floor(brin.w*32767.+.5),coin=mod(e,4.),rang=(floor(e/4.)-1.)/8190.;bool feu=e>3.5&&e<32765.5;
+float loin110=projectionMatrix[3][3]>.5?0.:distance(cameraPosition,lieu110);
+#ifdef AIGUILLE110
+float garde110=clamp(1.9-loin110/40.,.6,1.)*(.4+.6*densite110);
+#else
+float garde110=clamp(1.7-loin110/40.,.4,1.)*densite110;
+#endif
+if(feu)transformed+=brin.xyz*2.*(1.-clamp((garde110*1.1-rang)*10.,0.,1.));
+vFeu=vec4(coin<.5?0.:coin>1.5&&coin<2.5?1.:.42,coin<.5||coin>1.5&&coin<2.5?0.:coin<1.5?1.:-1.,fract(rang*913.7),feu?1.:0.);}`).replace('#include <project_vertex>',vif?`
+#ifdef USE_INSTANCING
+{vec3 base=instanceMatrix[3].xyz;float gust=sin(breeze*1.9+base.x*.71+base.z*.63)+.25*sin(3.2*breeze+base.z);transformed.x+=gust*(.035+.035*position.y);}
+#endif
+#include <project_vertex>`:'#include <project_vertex>')
+   sh.fragmentShader='uniform sampler2D feuilles141;varying vec4 vFeu;varying vec3 vW;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+{vec3 X=dFdx(vW),Y=dFdy(vW);float fin110=max(fwidth(vFeu.y),fwidth(vFeu.x)*2.4),net=1.-smoothstep(.2,.75,fin110),neige=smoothstep(.62,.8,min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)));float t;
+if(vFeu.w>.5){float u=vFeu.x,v=abs(vFeu.y);
+#ifdef AIGUILLE110
+ float brins=abs(fract(u*(6.5+3.*fract(vFeu.z*5.1))-v*(2.2+1.6*vFeu.z)+vFeu.z*3.)-.5)*2.;t=mix(.56,1.44,u*u*.35+u*.65)*(.84+.32*vFeu.z);t*=mix(1.,mix(.7,1.14,smoothstep(.1,.8,brins)),net);t*=1.+.2*net*smoothstep(.16,.04,v);
+#else
+ float veine=abs(fract(u*5.-v*1.5)-.5)*2.;t=mix(.64,1.36,u)*(.8+.42*vFeu.z);t*=mix(1.,.9+.16*smoothstep(.0,.35,veine),net);t*=1.+.34*net*smoothstep(.2,.06,v);
+#endif
+ t*=vFeu.y<0.?.9:1.04;t=mix(t,.8+.3*u,neige);diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.9,1.03,.96),vec3(1.13,1.02,.82),fract(vFeu.z*7.3)),1.-neige);
+}else{
+#ifdef AIGUILLE110
+ t=.46;
+#else
+ vec3 n=abs(cross(X,Y));vec2 q,a,b;if(n.y>max(n.x,n.z)){q=vW.xz;a=X.xz;b=Y.xz;}else if(n.x>n.z){q=vW.zy;a=X.zy;b=Y.zy;}else{q=vW.xy;a=X.xy;b=Y.xy;}
+ t=.12+1.05*textureGrad(feuilles141,q*.75,a*.75,b*.75).r;
+#endif
+ t=mix(t,.74,neige);}
+diffuseColor.rgb*=t;}`)}
+  let k='feuillu'+sapin+vif;m.customProgramCacheKey=()=>k;if(vif)vivants.add(m);textured.add(m);habits.set(cle0,m);return m
  }
  // De loin, les arbres perdent peu à peu les feuilles qu'on ne distingue plus ; leur ombre se contente du volume.
  function doser(o){
   if(!o.geometry.userData.noyau)return
-  replier(o.material)
-  o.onBeforeRender=(r,s,cam,g)=>{let k=1;if(cam.isPerspectiveCamera){let b=o.boundingSphere||g.boundingSphere;if(b){v.copy(b.center).applyMatrix4(o.matrixWorld);k=clamp(1.6-(v.distanceTo(cam.position)-b.radius*o.matrixWorld.getMaxScaleOnAxis())/36,.35,1)}}garnir(g,dense*k*1.1)}
-  o.onBeforeShadow=(r,ob,cam,sh,g)=>garnir(g,dense*.4)
+  let pin='AIGUILLE110' in (o.material.defines||{}),dose=k=>pin?(.4+.6*dense)*k*1.1:dense*k*1.1
+  o.onBeforeRender=(r,s,cam,g)=>{let k=1;if(cam.isPerspectiveCamera){let b=o.boundingSphere||g.boundingSphere;if(b){v.copy(b.center).applyMatrix4(o.matrixWorld);let d=Math.max(0,v.distanceTo(cam.position)-b.radius*o.matrixWorld.getMaxScaleOnAxis());k=pin?clamp(1.9-d/40,.6,1):clamp(1.7-d/40,.4,1)}}garnir(g,dose(k))}
+  o.onBeforeShadow=(r,ob,cam,sh,g)=>garnir(g,pin?.5:dense*.4)
  }
- function touffe(nb=112,taille=1){
+ function touffe(nb=150,taille=.88){
   let g=new T.IcosahedronGeometry(.42,1),p=g.attributes.position,P=[],N=[],F=[],s=9,r=(a=1,b)=>{s=s*48271%2147483647;let q=s/2147483647;return b===undefined?q*a:a+q*(b-a)}
   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);let q=1+.07*Math.sin(v.x*13+1)*Math.sin(v.y*11)*Math.sin(v.z*12+2);P.push(v.x*q,v.y*q*.94,v.z*q);F.push(0,0,0,0);v.normalize();N.push(v.x,v.y,v.z)}
   let n=new T.Vector3(),t=new T.Vector3(),d=new T.Vector3(),w=new T.Vector3()
-  let saut=nb===112?43:23;for(let j=0;j<nb;j++){let i=j*saut%nb,y=1-(i+.5)/nb*2,a=i*2.39996,q=Math.sqrt(1-y*y);n.set(q*Math.cos(a),y,q*Math.sin(a));t.set(r(-1,1),r(-1,.35),r(-1,1)).cross(n).normalize();d.copy(n).multiplyScalar(.55).add(t).normalize();w.crossVectors(d,n).normalize()
-   let L=r(.12,.18)*taille,W=L*.32,o=n.clone().multiplyScalar(r(.37,.43)),k=[o,o.clone().addScaledVector(d,L*.5).addScaledVector(w,W),o.clone().addScaledVector(d,L),o.clone().addScaledVector(d,L*.5).addScaledVector(w,-W)]
-   n.addScaledVector(d,.35).normalize();for(let z of [0,1,2,0,2,3,0,2,1,0,3,2]){P.push(k[z].x,k[z].y,k[z].z);F.push((o.x-k[z].x)/2,(o.y-k[z].y)/2,(o.z-k[z].z)/2,j/nb);N.push(n.x,n.y,n.z)}}
+  let saut=nb>100?43:23;for(let j=0;j<nb;j++){let i=j*saut%nb,y=1-(i+.5)/nb*2,a=i*2.39996,q=Math.sqrt(1-y*y);n.set(q*Math.cos(a),y,q*Math.sin(a));t.set(r(-1,1),r(-1,.35),r(-1,1)).cross(n).normalize();d.copy(n).multiplyScalar(.55).add(t).normalize();w.crossVectors(d,n).normalize()
+   let L=r(.17,.25)*taille,W=L*.34,o=n.clone().multiplyScalar(r(.37,.43)),k=[o,o.clone().addScaledVector(d,L*.5).addScaledVector(w,W),o.clone().addScaledVector(d,L),o.clone().addScaledVector(d,L*.5).addScaledVector(w,-W)]
+   n.addScaledVector(d,.35).addScaledVector(t,r(-.3,.3)).normalize();for(let z of [0,1,2,0,2,3,0,2,1,0,3,2]){P.push(k[z].x,k[z].y,k[z].z);F.push((o.x-k[z].x)/2,(o.y-k[z].y)/2,(o.z-k[z].z)/2,code(j/nb,z)/32767);let q=z===1?.4:z===3?-.4:0;N.push(n.x+w.x*q,n.y+w.y*q,n.z+w.z*q)}}
   let e=new T.BufferGeometry();e.setAttribute('position',new T.Float32BufferAttribute(P,3));e.setAttribute('normal',new T.Float32BufferAttribute(N,3));e.setAttribute('brin',new T.BufferAttribute(Int16Array.from(F,x=>Math.round(x*32767)),4,true));e.userData={noyau:p.count,total:P.length/3};touffes.push(e);return e
  }
+ // Un étage de sapin : un cœur sombre, couvert de rameaux pliés en toit qui retombent, rang par rang.
  function sapin(){
-  let P=[],N=[],put=(a,b,c)=>{let m=new T.Vector3().subVectors(b,a).cross(new T.Vector3().subVectors(c,a)).normalize();for(let l of [[a,b,c],[a,c,b]])for(let q of l){P.push(q.x,q.y,q.z);let u=new T.Vector3(q.x,.18,q.z).normalize().lerp(m.y<0?m.clone().negate():m,.35).normalize();N.push(u.x,u.y,u.z)}},S2=20
-  for(let e=0;e<3;e++){let h0=.5-e*.3,h1=h0-.44+e*.02,r1=.2+.15*e,r0=e?.05+.05*e:.0,at=(i,r,y)=>new T.Vector3(r*Math.cos(i/S2*Math.PI*2+e),y,r*Math.sin(i/S2*Math.PI*2+e))
-   for(let i=0;i<S2;i++){let k=j=>(j%2?1:.76),y=j=>h1+(j%2?-.03:.06),a=at(i,r0,h0),b=at(i+1,r0,h0),c=at(i,r1*.62,h0+(h1-h0)*.55),d=at(i+1,r1*.62,h0+(h1-h0)*.55),x=at(i,r1*k(i),y(i)),z=at(i+1,r1*k(i+1),y(i+1));put(a,d,c);if(r0)put(a,b,d);put(c,d,x);put(d,z,x)}}
-  let e=new T.BufferGeometry();e.setAttribute('position',new T.Float32BufferAttribute(P,3));e.setAttribute('normal',new T.Float32BufferAttribute(N,3));return e
+  let P=[],N=[],F=[],s=77,r=(a,b)=>{s=s*48271%2147483647;return a+(b-a)*s/2147483647},v3=(a,q,y)=>new T.Vector3(q*Math.sin(a),y,q*Math.cos(a))
+  let S2=10,coeur=(a,b,c)=>{let m=new T.Vector3().subVectors(b,a).cross(new T.Vector3().subVectors(c,a)).normalize();for(let q of [a,b,c]){P.push(q.x,q.y,q.z);N.push(m.x,m.y,m.z);F.push(0,0,0,0)}}
+  for(let i=0;i<S2;i++){let a=i/S2*Math.PI*2,b=(i+1)/S2*Math.PI*2;coeur(v3(0,0,.44),v3(a,.32,-.36),v3(b,.32,-.36));coeur(v3(b,.32,-.36),v3(a,.32,-.36),v3(0,0,-.3));if(i%2)coeur(v3(0,0,.56),v3(a,.05,.33),v3(b+.7,.05,.33))}
+  let noyau=P.length/3,l=[]
+  for(let i=0;i<8;i++){let n=6+2*i,h=i/7;for(let j=0;j<n;j++)l.push([h,(j+(i%2)*.5+r(-.16,.16))/n*Math.PI*2,n])}
+  for(let k=l.length-1;k>0;k--){let j=Math.floor(r(0,k+1));[l[k],l[j]]=[l[j],l[k]]}
+  l.forEach(([h,a,n],j)=>{let R=(.11+.39*h)+r(-.035,.035)*(.4+h),y=.4-.74*h+r(-.015,.015),o=v3(a,R*.34,y+.12),b=v3(a+r(-.14,.14),R,y-.12-.05*h+r(-.03,.03)),t=new T.Vector3(Math.cos(a),0,-Math.sin(a)),W=Math.max(.05,Math.PI*R/n*r(.84,1.06)),m=o.clone().lerp(b,.5);m.y-=.03
+   let k=[o,m.clone().addScaledVector(t,W),b,m.clone().addScaledVector(t,-W)],e=new T.Vector3(Math.sin(a),.75,Math.cos(a)).normalize()
+   for(let z of [0,1,2,0,2,3,0,2,1,0,3,2]){P.push(k[z].x,k[z].y,k[z].z);F.push((o.x-k[z].x)/2,(o.y-k[z].y)/2,(o.z-k[z].z)/2,code(j/l.length,z)/32767);let q=z===1?.5:z===3?-.5:0;N.push(e.x+t.x*q,e.y,e.z+t.z*q)}})
+  let e=new T.BufferGeometry();e.setAttribute('position',new T.Float32BufferAttribute(P,3));e.setAttribute('normal',new T.Float32BufferAttribute(N,3));e.setAttribute('brin',new T.BufferAttribute(Int16Array.from(F,x=>Math.round(x*32767)),4,true));e.userData={noyau,total:P.length/3};touffes.push(e);return e
  }
  const hsl={},rose=new T.Color('#f59883').getHex(),givre=new T.Color('#e4faff').getHex(),roux=new Set(['#b8662f','#7d4a33'].map(c=>new T.Color(c).getHex())),vegetal=c=>{c.getHSL(hsl);return hsl.h>.17&&hsl.h<.52&&hsl.s>.2&&hsl.l<.62||c.getHex()===rose||roux.has(c.getHex())}
  let modeles=null
@@ -120,20 +161,20 @@ transformed+=brin.xyz*2.*(1.-clamp((densite110*garde110*1.1-brin.w)*10.,0.,1.));
    o.parent.remove(o)}
  }
  function feuillages(racine=world){
-  let [T1,T3,T2]=modeles??=[touffe(),touffe(54,1.35),sapin()],faits=0,l=[]
+  let [T1,T3,T2]=modeles??=[touffe(),touffe(80,1.1),sapin()],faits=0,l=[]
   racine.traverse(o=>{if(o.isInstancedMesh&&(o.geometry===low||o.geometry===cone)&&o.material.isMeshStandardMaterial&&!o.material.userData.coat&&!o.material.transparent)l.push(o)})
   for(let o of l){
    if(o.parent===actors||o.parent.userData.rig35)continue
    let bon=[],reste=[],pine=o.geometry===cone,grand=0
-   for(let j=0;j<o.count;j++){o.getMatrixAt(j,mat4);let e=mat4.elements,x=Math.hypot(e[0],e[1],e[2]),y=Math.hypot(e[4],e[5],e[6]);c.copy(o.material.color);if(o.instanceColor){o.getColorAt(j,c2);c.multiply(c2)};if(!pine)grand=Math.max(grand,x);(((pine&&c.getHex()===givre&&x<4)||vegetal(c))&&(pine?x>.42&&y>(racine===world?.42:1)&&y<x*2.6:x>.42&&y>.26)?bon:reste).push(j)}
+   for(let j=0;j<o.count;j++){o.getMatrixAt(j,mat4);let e=mat4.elements,x=Math.hypot(e[0],e[1],e[2]),y=Math.hypot(e[4],e[5],e[6]);c.copy(o.material.color);if(o.instanceColor){o.getColorAt(j,c2);c.multiply(c2)};if(!pine)grand=Math.max(grand,x);(((pine&&c.getHex()===givre&&x<4)||vegetal(c))&&(pine?x>.42&&y>(racine===world?.42:1)&&y<x*2.6:x>.38&&y>.26)?bon:reste).push(j)}
    if(!bon.length)continue;faits+=bon.length
-   let geo=pine?T2:grand>.95?T1:T3;let decoupe=bon.length*geo.attributes.position.count>40000;if(!reste.length&&!decoupe){o.geometry=geo;o.computeBoundingSphere?.();doser(o);continue}
-   let extrait=(ids,g)=>{let m=new T.InstancedMesh(g,o.material,ids.length);ids.forEach((j,i)=>{o.getMatrixAt(j,mat4);m.setMatrixAt(i,mat4);if(o.instanceColor){o.getColorAt(j,c2);m.setColorAt(i,c2)}let arbre=o.tree72?.[j];if(arbre){(m.tree72??=[])[i]=arbre;let q=arbre.parts.find(q=>q[0]===o&&q[1]===j);if(q){q[0]=m;q[1]=i}}});m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow;m.position.copy(o.position);m.quaternion.copy(o.quaternion);m.scale.copy(o.scale);m.computeBoundingSphere();doser(m);o.parent.add(m)}
+   let geo=pine?T2:grand>.95?T1:T3;let decoupe=bon.length*geo.attributes.position.count>40000;if(!reste.length&&!decoupe){o.geometry=geo;o.material=habiller(o.material,pine);o.computeBoundingSphere?.();doser(o);continue}
+   let extrait=(ids,g)=>{let m=new T.InstancedMesh(g,g===geo?habiller(o.material,pine):o.material,ids.length);ids.forEach((j,i)=>{o.getMatrixAt(j,mat4);m.setMatrixAt(i,mat4);if(o.instanceColor){o.getColorAt(j,c2);m.setColorAt(i,c2)}let arbre=o.tree72?.[j];if(arbre){(m.tree72??=[])[i]=arbre;let q=arbre.parts.find(q=>q[0]===o&&q[1]===j);if(q){q[0]=m;q[1]=i}}});m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow;m.position.copy(o.position);m.quaternion.copy(o.quaternion);m.scale.copy(o.scale);m.computeBoundingSphere();doser(m);o.parent.add(m)}
    if(decoupe){let z=new Map();for(let j of bon){o.getMatrixAt(j,mat4);let k=carre(mat4.elements[12],mat4.elements[14]);(z.get(k)||z.set(k,[]).get(k)).push(j)}let petits=[];for(let ids of z.values())if(ids.length*geo.attributes.position.count>12000)extrait(ids,geo);else petits.push(...ids);if(petits.length)extrait(petits,geo)}else extrait(bon,geo)
    if(reste.length)extrait(reste,o.geometry);o.parent.remove(o)
   }
   tailler(racine)
-  racine.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.geometry===low&&o.material.isMeshStandardMaterial&&!o.material.userData.coat&&o.scale.x>.42&&vegetal(c.copy(o.material.color))){o.geometry=o.scale.x>.95?T1:T3;doser(o);faits++}})
+  racine.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.geometry===low&&o.material.isMeshStandardMaterial&&!o.material.userData.coat&&o.scale.x>.42&&vegetal(c.copy(o.material.color))){o.geometry=o.scale.x>.95?T1:T3;o.material=habiller(o.material);doser(o);faits++}})
   return faits
  }
  // Petits animaux : les morceaux qui bougent ensemble ne font plus qu'un, avec les mêmes couleurs et le même plumage.
@@ -206,5 +247,5 @@ transformed+=brin.xyz*2.*(1.-clamp((densite110*garde110*1.1-brin.w)*10.,0.,1.));
   let l=[];root.traverse(o=>{if(o.isInstancedMesh&&o.castShadow){let r=0;for(let j=0;j<o.count;j++){o.getMatrixAt(j,mat4);let e=mat4.elements;r=Math.max(r,Math.hypot(e[0],e[1],e[2])*Math.hypot(e[4],e[5],e[6]))}l.push([r,o])}else if(o.isMesh&&o.castShadow&&!o.isInstancedMesh){let s=o.scale;l.push([s.x*s.y*.6,o])}})
   l.sort((a,b)=>b[0]-a[0]);l.slice(4).forEach(([,o])=>o.castShadow=false)
  }
- return {tout,alleger,densite,dedoubler,feuillages,touffe:()=>(modeles??=[touffe(),touffe(54,1.35),sapin()])[0]}
+ return {tout,alleger,densite,dedoubler,feuillages,habiller,touffe:()=>(modeles??=[touffe(),touffe(80,1.1),sapin()])[0]}
 })()

@@ -165,7 +165,7 @@ const arenes144=(()=>{
   vies.set(root,vie)
  }
  // Les touffes de vraies feuilles, quelle que soit la saison.
- function feuiller(o){try{let g=fusion110.touffe();if(g)o.geometry=g}catch(e){console.warn(e)}}
+ function feuiller(o){try{let g=fusion110.touffe();if(g){o.geometry=g;o.material=fusion110.habiller(o.material)}}catch(e){console.warn(e)}}
  const vies=new Map()
  boucles99.push(()=>{let r=battle?.stage;if(!r||opts.fx===false)return;for(let f of vies.get(r)||[])f(tick)})
  return {batir,LIEUX}

@@ -1022,7 +1022,7 @@ const NIVEAUX110={
 const niveau110=()=>Object.keys(NIVEAUX110).find(k=>Object.entries(NIVEAUX110[k][2]).every(([a,b])=>(opts[a]??({mouvement:true,fx:true,profile63:'auto'})[a]??null)===b))
 function choisirNiveau110(k){
  let n=NIVEAUX110[k][2];msg('Réglage des graphismes…')
- setTimeout(()=>{Object.assign(opts,n);delete opts.limite110;preference('profile63',n.profile63);if(k==='auto')lumiere110.etat.palier=globalThis.modeste110?1:2;fusion110.densite([.25,.5,1][lumiere110.choisi()]);resize();settings();msg('Graphismes : '+NIVEAUX110[k][0])},60)
+ setTimeout(()=>{Object.assign(opts,n);delete opts.limite110;preference('profile63',n.profile63);if(k==='auto')lumiere110.etat.palier=globalThis.modeste110?1:2;fusion110.densite([.35,.75,1][lumiere110.choisi()]);resize();settings();msg('Graphismes : '+NIVEAUX110[k][0])},60)
 }
 function graph110(){
  let a=niveau110()
