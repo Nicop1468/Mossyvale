@@ -2700,7 +2700,7 @@ textes:{
 "Pêcher":"Fish",
 "Retour au port":"Back to harbour",
 "Embarquer":"Board",
-"Embarquer · Le grand large":"Board · The open sea",
+"Prendre la mer":"Set sail",
 "Vers le ponton":"To the jetty",
 "Au large · ¤":"Offshore · ¤",
 "ouvre le coffre":"open the chest",

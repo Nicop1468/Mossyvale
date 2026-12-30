@@ -58,7 +58,7 @@ const embarcadere144=(()=>{
  const flotter=(x,z,cap,gite)=>{bateau.position.set(x,.06+.035*Math.sin(tick*1.7),z);bateau.rotation.set(0,cap,0);u.corps.rotation.set(.022*Math.sin(tick*1.9),0,.03*Math.sin(tick*1.4)+gite);u.fanion.rotation.y=.4*Math.sin(tick*2.6)}
  function ranger(){voiles(0);flotter(...AMARRE,PI/2,0);planche.visible=bouts[0].visible=bouts[1].visible=true;mer110g.material.uniforms.boat50.value.w=0}
  ranger()
- const entree=item(BORD[0]+.6,BORD[1],'Embarquer · Le grand large',()=>ocean78.open(),bateau,1.5);entree.site48=true;entree.at48=[49.6,QZ]
+ const entree=item(BORD[0]+.6,BORD[1],'Prendre la mer',()=>ocean78.open(),bateau,1.5);entree.site48=true;entree.at48=[49.6,QZ]
  boucles99.push(()=>{
   let pres=room<0&&dist(pos.x,pos.z,50,0)<80;bateau.visible=pres;if(!pres||voyages136.etat?.genre==='mer')return
   flotter(...AMARRE,PI/2,0);lueur.material.opacity=.75*clamp(1.25-sun.intensity,0,1)})
