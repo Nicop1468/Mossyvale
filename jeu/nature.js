@@ -32,21 +32,59 @@ const nature110=(()=>{
  // Carte des hauteurs et des zones d'herbe.
  const donnees=new Float32Array(grille*grille*4),plan=new T.DataTexture(donnees,grille,grille,T.RGBAFormat,T.FloatType);plan.minFilter=plan.magFilter=T.LinearFilter
  const toile=document.createElement('canvas');toile.width=toile.height=1600;const teinte=new T.CanvasTexture(toile);teinte.colorSpace=T.SRGBColorSpace
- let ligne=0,source=null,saison=-1
+ let ligne=0,rang=0,source=null,saison=-1
  const givre={value:0};
- function peindreTeinte(base){givre.value=season()===3?1:0;let x=toile.getContext('2d',{willReadFrequently:true}),k=16;saison=season();x.fillStyle='#8a8f6a';x.fillRect(0,0,1600,1600);x.drawImage(base||ground,(ETENDUE-32)*k,(ETENDUE-32)*k,64*k,64*k);for(let o of world.children)if(o.isMesh&&o.material.map?.image?.width===768)x.drawImage(o.material.map.image,(o.position.x-13.5+ETENDUE)*k,(o.position.z-13.5+ETENDUE)*k,27*k,27*k);teinte.needsUpdate=true}
+ function peindreTeinte(base){givre.value=season()===3?1:0;let x=toile.getContext('2d',{willReadFrequently:true}),k=16;saison=season();x.fillStyle='#8a8f6a';x.fillRect(0,0,1600,1600);x.drawImage(base||ground,(ETENDUE-32)*k,(ETENDUE-32)*k,64*k,64*k);for(let o of world.children)if(o.isMesh&&o.userData.sol145){let [u,v,w,h,a=-w/2,b=-h/2,c=w/2,d=h/2]=o.userData.sol145;x.save();x.beginPath();x.rect((u+a+ETENDUE)*k,(v+b+ETENDUE)*k,(c-a)*k,(d-b)*k);x.clip();x.drawImage(o.material.map.image,(u-w/2+ETENDUE)*k,(v-h/2+ETENDUE)*k,w*k,h*k);x.restore()}
+  // La pelouse de la maison cache le chemin peint dessous.
+  x.fillStyle='#9cc957';x.fillRect((-15.65-6.05+ETENDUE)*k,(-14.8825-4.54+ETENDUE)*k,12.1*k,9.08*k);teinte.needsUpdate=true}
+ // Où l'herbe a le droit de pousser : le sol est photographié d'en haut, au ras de terre. Elle ne vient que là où l'on voit du vert.
+ // Pavés, dalles, planches, sable, chemins de tous les quartiers, vide autour de la vallée : tout ce qui se voit autrement la repousse.
+ const FIN=1200,permis=new Uint8Array(FIN*FIN),places145=new T.DataTexture(permis,FIN,FIN,T.RedFormat,T.UnsignedByteType);places145.minFilter=places145.magFilter=T.LinearFilter;places145.unpackAlignment=1
+ // Le sol sans les couleurs de la saison, avec ses lisières de neige, de sable et de terre rouge.
+ function ete(){let c=document.createElement('canvas');c.width=c.height=2048;let x=c.getContext('2d');x.drawImage(seasonGround,0,0);x.scale(32,32);x.translate(32,32);for(let i=0;i<4;i++)terrain20(x,i,true);return c}
+ const terres=[[0,0,25,25],...districts48.map(a=>[a.x,a.z,11.4,10.9]),...bases.map(([x,z])=>[x,z,13.3,13.3])]
+ function photographier(){
+  let sc=new T.Scene(),faits=new Map(),blanc=new T.Color(1,1,1),origine=new T.CanvasTexture(ete()),sable=new Uint8Array(FIN*FIN*4);origine.colorSpace=T.SRGBColorSpace;sc.matrixWorldAutoUpdate=false
+  // Les feuillages changent de couleur avec les saisons : ils comptent toujours comme de la verdure.
+  let feuilles=new Set(['#76b941','#4ea352','#9ac743','#f59883','#539840'].map(c=>mats[c]))
+  let encre=m=>{let e=faits.get(m);if(!e){let map=m.map===tex?origine:m.map||null;faits.set(m,e=new T.ShaderMaterial({side:T.DoubleSide,vertexColors:!!m.vertexColors,defines:map?{IMAGE145:''}:{},uniforms:{plan:{value:plan},map:{value:map},teint:{value:feuilles.has(m)?new T.Color('#76b941'):m.color||blanc}},
+   vertexShader:'varying vec3 w,c;varying vec2 q;void main(){vec4 p=vec4(position,1.);c=vec3(1.);q=uv;\n#ifdef USE_COLOR\nc*=color.rgb;\n#endif\n#ifdef USE_INSTANCING_COLOR\nc*=instanceColor.rgb;\n#endif\n#ifdef USE_INSTANCING\np=instanceMatrix*p;\n#endif\np=modelMatrix*p;w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
+   fragmentShader:'varying vec3 w,c;varying vec2 q;uniform vec3 teint;uniform sampler2D plan,map;void main(){float h=w.y-texture2D(plan,(w.xz+50.)/100.).x;if(h<-.12||h>.22)discard;vec3 k=c*teint;\n#ifdef IMAGE145\nvec4 i=texture2D(map,q);if(i.a<.5)discard;k*=i.rgb;\n#endif\ngl_FragColor=vec4(pow(clamp(k,0.,1.),vec3(1./2.2)),1.);}'}))}return e}
+  let sauf=new Set([pre,actors,hero,buddy,rain,nid96,motes,smoke,waves,flutter,grass,prints,bike].flat()),voir=o=>{if(sauf.has(o)||!o.visible)return
+   if(o.isMesh&&o.geometry.attributes.position){let l=[].concat(o.material);if(l.every(m=>m.isMeshStandardMaterial||m.isMeshBasicMaterial||m.isMeshLambertMaterial||m.isMeshPhongMaterial)&&l.every(m=>m.depthWrite&&m.visible)){
+    let e=l.map(encre),d;e=Array.isArray(o.material)?e:e[0];if(o.isInstancedMesh){d=new T.InstancedMesh(o.geometry,e,0);d.instanceMatrix=o.instanceMatrix;d.instanceColor=o.instanceColor;d.count=o.count}else d=new T.Mesh(o.geometry,e)
+    d.matrixAutoUpdate=false;d.matrixWorld.copy(o.matrixWorld);d.frustumCulled=false;sc.add(d)}}
+   for(let c of o.children)voir(c)}
+  world.updateMatrixWorld();for(let o of world.children)voir(o)
+  // Vue d'en haut, haut de l'image vers les z croissants : la ligne j de l'image est la ligne j de la carte.
+  let cam=new T.OrthographicCamera(-ETENDUE,ETENDUE,ETENDUE,-ETENDUE,1,120),rt=new T.WebGLRenderTarget(FIN,FIN),avant=R.getRenderTarget(),fond=R.getClearColor(new T.Color()),a=R.getClearAlpha(),auto=R.shadowMap.autoUpdate
+  cam.position.set(0,60,0);cam.up.set(0,0,-1);cam.lookAt(0,0,0);cam.updateMatrixWorld()
+  try{R.shadowMap.autoUpdate=false;R.setRenderTarget(rt);R.setClearColor(0,0);R.clear();R.render(sc,cam);R.readRenderTargetPixels(rt,0,0,FIN,FIN,sable)}
+  finally{R.setRenderTarget(avant);R.setClearColor(fond,a);R.shadowMap.autoUpdate=auto;rt.dispose();origine.dispose();for(let m of faits.values())m.dispose();for(let d of sc.children)if(d.isInstancedMesh)d.instanceMatrix=d.instanceColor=null}
+  return sable
+ }
  function relever(ms){// quelques lignes par image, pour ne jamais bloquer
-  if(!source){let c=document.createElement('canvas');c.width=c.height=grille;let x=c.getContext('2d',{willReadFrequently:true});peindreTeinte(seasonGround);x.drawImage(toile,0,0,grille,grille);source=x.getImageData(0,0,grille,grille).data;peindreTeinte()}
   let t=performance.now()
-  while(ligne<grille&&performance.now()-t<ms){
-   for(let i=0;i<grille;i++){let x=((i+.5)/grille*2-1)*ETENDUE,z=((ligne+.5)/grille*2-1)*ETENDUE,k=(ligne*grille+i)*4,r=source[k],g=source[k+1],b=source[k+2],v=clamp((g-Math.max(r*1.02,b*1.08))/13,0,1)
-    if(v>0&&(Math.abs(x)<24&&Math.abs(z)<24?roofs(x,z,.12)||wet(x,z):blocks.some(b=>Math.abs(x-b[0])<b[2]&&Math.abs(z-b[1])<b[3])||wet(x,z)))v=0
-    if(v>0&&(x>22.6&&x<37.2&&z>11.2&&z<20.6||Math.abs(x+19.475)<1.36&&Math.abs(z+12.93)<1.36||cottages48.some(([u,w])=>Math.abs(x-u)<.95&&z>w+2&&z<w+3.5)||[-2,2].some(u=>{let q=local(3,u,3.18);return dist(x,z,...q)<1.2})))v=0
-    if(v>0&&(dans133(x,z,-.05)||dist(x,z,26,32)<8.7||dist(x,z,16,16)<4.9))v=0
-    if(v>0&&typeof tour106!=='undefined'&&dist(x,z,18.5,-22.6)<2.6)v=0
-    donnees[k]=groundY(x,z);donnees[k+1]=v;donnees[k+3]=1}
-   ligne++}
-  if(ligne>=grille){plan.needsUpdate=true;source=null;return true}
+  if(ligne<grille){
+   while(ligne<grille&&performance.now()-t<ms){for(let i=0;i<grille;i++){let k=(ligne*grille+i)*4;donnees[k]=groundY(((i+.5)/grille*2-1)*ETENDUE,((ligne+.5)/grille*2-1)*ETENDUE);donnees[k+3]=1}ligne++}
+   if(ligne>=grille){plan.needsUpdate=true;peindreTeinte()}return}
+  if(!source){try{source=photographier()}catch(e){console.warn(e);source=new Uint8Array(FIN*FIN*4)}rang=0;return}
+  while(rang<FIN&&performance.now()-t<ms){
+   let y=(FIN-1-rang)*FIN,z=((rang+.5)/FIN*2-1)*ETENDUE,murs=blocks.filter(b=>Math.abs(z-b[1])<Math.max(b[2],b[3])*1.5),la=terres.filter(q=>Math.abs(z-q[1])<q[3])
+   // La verdure de la ligne est lue deux lignes à l'avance : une tache isolée (feuille tombée, caillou moussu) ne fait pas pousser d'herbe.
+   for(let j=rang?rang+2:0;j<=rang+2&&j<FIN;j++)for(let i=0;i<FIN;i++){let k=((FIN-1-j)*FIN+i)*4,g=source[k+1];source[k+3]=255*clamp((g-Math.max(source[k]*1.02,source[k+2]*1.08))/13,0,1)}
+   for(let i=0;i<FIN;i++){let v=source[(y+i)*4+3],x=((i+.5)/FIN*2-1)*ETENDUE
+    if(v){let n=0;if(i<2||i>FIN-3||rang<2||rang>FIN-3)v=0;else for(let a=-2;a<3;a++)for(let b=-2;b<3;b++)n+=source[(y+a*FIN+i+b)*4+3]>90;if(n<11||!la.some(q=>Math.abs(x-q[0])<q[2])||interdit145(x,z,murs))v=0}
+    permis[rang*FIN+i]=v}
+   rang++}
+  if(rang>=FIN){places145.needsUpdate=true;source=null;return true}
+ }
+ // Ce que la photo ne montre pas : l'intérieur des murs et des objets posés, l'eau, les seuils.
+ function interdit145(x,z,murs){
+  if(wet(x,z)||Math.abs(x)<24&&Math.abs(z)<24&&roofs(x,z,.12))return true
+  if(murs.some(([u,v,w,h,c=1,s=0])=>Math.abs((x-u)*c-(z-v)*s)<w-.22&&Math.abs((z-v)*c+(x-u)*s)<h-.22))return true
+  if(x>22.6&&x<37.2&&z>11.2&&z<20.6||Math.abs(x+19.475)<1.36&&Math.abs(z+12.93)<1.36||cottages48.some(([u,w])=>Math.abs(x-u)<.95&&z>w+2&&z<w+3.5)||[-2,2].some(u=>{let q=local(3,u,3.18);return dist(x,z,...q)<1.2}))return true
+  return dans133(x,z,-.05)||dist(x,z,26,32)<8.7||dist(x,z,16,16)<4.9||typeof tour106!=='undefined'&&dist(x,z,18.5,-22.6)<2.6
  }
  // Un carré d'herbe qui suit la caméra ; chaque brin garde sa place dans le monde.
  const COTE=30,NB=42000,seg=3,pts=[],idx=[]
@@ -56,11 +94,11 @@ const nature110=(()=>{
  const al=new Float32Array(NB*4);for(let i=0;i<NB*4;i++)al[i]=Math.random();geo.setAttribute('brin',new T.InstancedBufferAttribute(al,4));geo.instanceCount=0
  const mat=new T.MeshStandardMaterial({roughness:.95,side:T.DoubleSide});mat.defines.FEUILLE110='';mat.defines.LISSE110=''
  mat.onBeforeCompile=sh=>{
-  Object.assign(sh.uniforms,{givre110:givre,voile110:lumiere110.etat.voile,temps110:temps,vent110:vent,pieds110:pieds,centre110:centre,plan110:{value:plan},teinte110:{value:teinte}})
-  sh.vertexShader=`attribute vec4 brin;uniform float temps110,vent110,givre110;uniform vec4 pieds110[4];uniform vec2 centre110;uniform sampler2D plan110,teinte110;varying vec3 vBrin;\n`+sh.vertexShader.replace('#include <begin_vertex>',`
+  Object.assign(sh.uniforms,{givre110:givre,voile110:lumiere110.etat.voile,temps110:temps,vent110:vent,pieds110:pieds,centre110:centre,plan110:{value:plan},places145:{value:places145},teinte110:{value:teinte}})
+  sh.vertexShader=`attribute vec4 brin;uniform float temps110,vent110,givre110;uniform vec4 pieds110[4];uniform vec2 centre110;uniform sampler2D plan110,teinte110,places145;varying vec3 vBrin;\n`+sh.vertexShader.replace('#include <begin_vertex>',`
   vec2 p110=brin.xy*${COTE}.;p110+=floor((centre110-p110)/${COTE}.+.5)*${COTE}.;
   vec2 u110=(p110+50.)/100.;vec4 d110=texture2D(plan110,u110);float t110=position.y,a110=brin.z*6.2831;
-  float bord110=1.-smoothstep(${(COTE*.5-4).toFixed(1)},${(COTE*.5).toFixed(1)},length(p110-centre110)),pousse110=smoothstep(.25,.95,d110.y)*bord110*mix(1.,.7*step(.5,fract(brin.w*11.3)),givre110);
+  float bord110=1.-smoothstep(${(COTE*.5-4).toFixed(1)},${(COTE*.5).toFixed(1)},length(p110-centre110)),pousse110=smoothstep(.25,.95,texture2D(places145,u110).r)*bord110*mix(1.,.7*step(.5,fract(brin.w*11.3)),givre110);
   if(max(abs(p110.x),abs(p110.y))>49.)pousse110=0.;
   float touffe110=.62+.75*smoothstep(-.4,.9,sin(p110.x*.83+1.3*sin(p110.y*.61))*sin(p110.y*.94+p110.x*.27)),h110=(.15+.2*brin.w)*touffe110*pousse110;
   float raf110=sin(p110.x*.42+p110.y*.31-temps110*1.7)+.5*sin(p110.x*.9-p110.y*.7-temps110*2.6),fr110=.5*sin(temps110*5.+brin.z*40.);
@@ -74,9 +112,9 @@ const nature110=(()=>{
  }
  mat.customProgramCacheKey=()=>'herbe110'
  const pre=new T.Mesh(geo,mat);pre.frustumCulled=false;pre.receiveShadow=true;pre.castShadow=false;pre.visible=false;world.add(pre)
- let pret=false
+ let pret=false,semee=false
  boucles99.push(dt=>{
-  if(!pret){if(lumiere110.etat.pret)pret=!!relever(intro?9:4);return}
+  if(!pret){if(lumiere110.etat.pret)semee=(pret=!!relever(intro?9:4))||semee;if(!semee)return}
   if(saison!==season()&&dernierSol76===season())peindreTeinte()
   let n=lumiere110.choisi(),ok=n>0&&first&&room<0&&!battle&&Math.abs(heros().x)<46&&Math.abs(heros().z)<46;pre.visible=ok;if(!ok)return
   temps.value=tick;vent.value=S.sky===2?1.7:1;geo.instanceCount=n>1?NB:NB*.38
@@ -84,7 +122,7 @@ const nature110=(()=>{
   let l=pieds.value,b=buddy;l[0].set(heros().x,heros().z,ride?1:.62,0);l[1].set(b.position.x,b.position.z,b.visible?.72:0,0);let k=2
   for(let w of walkers){if(k>3)break;if(w.obj.visible&&dist(w.x,w.z,heros().x,heros().z)<6)l[k++].set(w.obj.position.x,w.obj.position.z,.65,0)}while(k<4)l[k++].z=0
  })
- return {get active(){return pre.visible},pre,centre,detail,sol,get pret(){return pret}}
+ return {get active(){return pre.visible},pre,centre,detail,sol,get pret(){return pret},permis,FIN,revoir(){pret=false;source=null}}
 })()
 // Bulles : taille confortable à toute distance, jamais collées à l'objectif.
 {const v=new THREE.Vector3();boucles99.push(()=>{for(let b of bulles110)if(b.visible){b.getWorldPosition(v);let d=first&&room<0?v.distanceTo(eye.position):9,k=clamp(d/7.5,.26,1.15);b.scale.set(3.55*k,.7*k,1);b.material.opacity=clamp((d-1.1)/.8,0,1)*clamp((19-d)/4,0,1)}})}
