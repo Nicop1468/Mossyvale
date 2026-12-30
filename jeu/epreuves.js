@@ -171,7 +171,7 @@ const epreuves134=(()=>{
     torche.visible=flam>0
     if(flam){
      if(first&&!tp){if(torche.parent!==scene)scene.add(torche);torche.position.set(.26,-.3,-.55).applyQuaternion(eye.quaternion).add(eye.position);torche.quaternion.copy(eye.quaternion);torche.scale.setScalar(.45)}
-     else{if(torche.parent!==hero)hero.add(torche);torche.position.set(.5,.74,.12);torche.scale.setScalar(1.15);torche.rotation.set(.12,0,-.16)}
+     else{if(torche.parent!==hero)hero.add(torche);torche.position.set(.36,.62,.27);torche.scale.setScalar(1);torche.rotation.set(.12,0,-.16);heros150.main(hero,1,.35,.6,.26)}
      eclaire.intensity=3+4*flam;danse(petite,5,(.55+.65*flam)*(phase==='souffle'&&allure>.6?.55:1));petite.rotation.z-=force*.7
     }
    },

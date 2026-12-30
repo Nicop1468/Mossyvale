@@ -266,6 +266,8 @@ function walk27(db){
  }
  function add(p){
   let name=p.name||'Voyageur',model=person(world,['#ad608b','#5579b1','#c47546','#8459a1'][parseInt(p.code[0],16)%4],'#ffe7a3')
+  // Un ami qui n’a rien choisi porte la tunique, dans une couleur à lui.
+  try{garde99.ami(model,{teinte:[4,1,3,5][parseInt(p.code[0],16)%4]})}catch(e){console.warn(e)}
   let canvas=document.createElement('canvas');canvas.width=384;canvas.height=80
   let c=canvas.getContext('2d');c.font='bold 34px system-ui';c.textAlign='center'
   c.fillStyle='#194c43';c.beginPath();c.roundRect(2,2,380,76,38);c.fill();c.strokeStyle='#ffdf98';c.lineWidth=4;c.stroke()
