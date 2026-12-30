@@ -39,7 +39,7 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `jeu/nature.js` | Sol détaillé et herbe dense |
 | `jeu/eau.js` | Mer animée, embruns de la cascade, poissons sauteurs, fontaine de la place et puits |
 | `jeu/large.js` | Le grand large : eau et reflets, ciel, voilier, douze îles lointaines, vie marine (dauphins, baleine, raies…) et carnet de voyage |
-| `jeu/potager.js` | Grand potager devant la serre : planches, plantes animées, gestes de culture et étapes de quête |
+| `jeu/potager.js` | Grand potager devant la serre : douze planches (places dans `J133`, `monde.js`), larges allées, trois portes, plantes animées, gestes de culture et étapes de quête |
 | `jeu/facades.js` | Arrière des maisons : fenêtres, colombages, lierre, bûches et outils |
 | `jeu/interieurs.js` | Intérieurs : sols, papiers peints, lampes, soleil aux fenêtres et commerçants |
 | `jeu/sons.js` | Musiques de chaque lieu, cris, jingles et console de mixage (volumes, écho, limiteur) |
@@ -47,6 +47,8 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `jeu/illustrations.js` | Images de paysage intégrées |
 | `jeu/pictos.js` | Icônes dessinées qui remplacent les emojis |
 | `jeu/interface.js` | Interface sur PC : menu Échap, bouton Voyager, bloc en bas à gauche et barre commune aux cinq menus |
+| `jeu/mobilier.js` | Bibliothèque d’objets détaillés (bois, tissu, vaisselle, nourriture, plantes, livres) |
+| `jeu/salles.js` | Aménagement de chaque bâtiment, tableaux et rideaux |
 | `jeu/meubles.js` | Catalogue de la maison : cuisine, lampes, vases, tableaux, étagères murales |
 | `jeu/foyer.js` | Vivre chez soi : vue intérieure, décoration libre, repas, café, sommeil, entrée et sortie par la porte (aspect dans `style/foyer.css`) |
 | `jeu/regard.js` | Première personne sur PC : la souris guide le regard sans cliquer, Tab rend le curseur |
