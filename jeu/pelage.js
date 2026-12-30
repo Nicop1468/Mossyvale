@@ -178,10 +178,13 @@ const pelage147=(()=>{
  let force=1
  function couches(o,cam){
   if(eco63())return 0
-  let n=COUCHES;if(cam.isPerspectiveCamera){let d=v147.setFromMatrixPosition(o.matrixWorld).distanceTo(cam.position)/Math.max(.4,o.matrixWorld.getMaxScaleOnAxis())/(cam.zoom||1)*Math.tan(cam.fov*Math.PI/360)/.5;n=d<4.5?16:d<8?8:d<15?4:d<24?2:0}else if(cam===globalThis.cam147?.())n=4
+  let n=COUCHES;if(cam.isPerspectiveCamera){let d=v147.setFromMatrixPosition(o.matrixWorld).distanceTo(cam.position)/Math.max(.4,o.matrixWorld.getMaxScaleOnAxis())/(cam.zoom||1)*Math.tan(cam.fov*Math.PI/360)/.5;n=cam===eye?garde(o,d):NIVEAUX[rang(d)]}else if(cam===globalThis.cam147?.())n=4
   if(globalThis.modeste110)n=Math.min(n,8)>>(n>4?1:0)
   return n
  }
+ // On ne change d'épaisseur qu'en franchissant nettement un seuil : sinon le pelage du compagnon clignote.
+ const NIVEAUX=[16,8,4,2,0],rang=d=>d<4.5?0:d<8?1:d<15?2:d<24?3:4
+ function garde(o,d){let u=o.userData,a=u.rang147??rang(d),r=rang(d);if(r>a)r=Math.max(a,rang(d/1.12));else if(r<a)r=Math.min(a,rang(d*1.08));u.rang147=r;return NIVEAUX[r]}
  function avant(R,s,cam,g){temps.value=performance.now()/1000%3600;g.setDrawRange(0,g.userData.tranche*(1+couches(this,cam)))}
  function ombre(R,o,cam,sc,g){g.setDrawRange(0,g.userData.tranche)}
  const anime=()=>{temps.value=performance.now()/1000%3600}

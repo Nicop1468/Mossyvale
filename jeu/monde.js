@@ -1657,7 +1657,7 @@ let [cx,cz]=at(d);if(grotte98){cx=clamp(cx,room===12?-2.75:-4.3,room===12?2.75:4
 if(hall21){cx=clamp(cx,-5.43,5.43);cz=clamp(cz,-3.93,5.13);if(dist(cx,cz,pos.x,pos.z)<1.02)hero.visible=false}
 let cy=pos.y+(in_?2.6:1.18+.322*d)-Math.sin(pitch)*d*.8;cy=grotte98?clamp(cy+.75,.8,4.1):maison110?clamp(2.75-Math.sin(pitch)*3.2,.7,3.7):in_?clamp(cy,.6,3.2):Math.max(cy,groundY(cx,cz)+.45)
 eye.position.set(cx,cy,cz);globalThis.clearCam?.();if(maison110&&typeof interieur110!=='undefined')interieur110.facade.visible=cz<4.2;let avant98=grotte98?1.5:maison110?1.7:0;if(grotte98)sorties98[cle98()].visible=cz<4;eye.lookAt(pos.x+Math.sin(yaw)*avant98,pos.y+1.15+Math.sin(pitch)*1.5,pos.z-Math.cos(yaw)*avant98)}
-eye.aspect=innerWidth/innerHeight;eye.fov=(tp?66:72)+tall24()*14+large110*5;globalThis.camFilm110?.();eye.updateProjectionMatrix();reflectWater(eye,pos.x,pos.z);lumiere110.rendre(R,scene,eye,ambiance110())}
+eye.aspect=innerWidth/innerHeight;eye.fov=(tp?66:72)+tall24()*14+large110*5;/* Plan proche reculé : au loin, deux surfaces voisines ne se disputent plus le même pixel. */eye.near=tp?(room<0?.2:.12):.05;globalThis.camFilm110?.();eye.updateProjectionMatrix();reflectWater(eye,pos.x,pos.z);lumiere110.rendre(R,scene,eye,ambiance110())}
 const couleur110=new T.Color(),couleur111=new T.Color()
 // Le ciel HDR suit l'heure, la météo et le lieu.
 globalThis.ciel110=()=>{
@@ -2303,7 +2303,7 @@ if(!rooms[i]){
 let a=group(scene),c=[red,blue,gold,'#ca7466','#9382bd'][i%5],rock=i>10
 rooms[i]=a;B(a,rock?'#6c686e':'#d99d66',0,-.17,0,12,.32,9)
 furnish(a,i>=17?[2,3,7][i-17]:i,c);if(i===2||i===17)cocon135.etal(a)
-B(a,gold,0,.05,4,2,.12,.91);if(i==0){if(home33().large)for(let child of a.children){if(child===floorMesh)continue;child.scale.x*=1.45;child.position.x*=1.45}furniture()}}
+B(a,gold,0,rock?.035:.05,4,2,.12,.91);if(i==0){if(home33().large)for(let child of a.children){if(child===floorMesh)continue;child.scale.x*=1.45;child.position.x*=1.45}furniture()}}
 indoor=rooms[i];if(i==0&&home33().large){zoom=7.65;resize()}indoor.visible=true;msg(i===0?'Chez '+home33().name+(visit33?' · Visite':' · Intérieur privé'):places[i])}
 function leave(){if(room<11||room>16)fondu110();bruits123.geste(room>=11&&room<=16?'grotte':'porte',.8);if(haut76)changer76(false,true);let from72=room===11&&monde72.porte,passage=room<11||room>16?null:from72?'f'+from72.i:room>12?room-13:'s'+room;if(host48){places[10]="Chez Noé";host48=null}globalThis.foyer140?.annuler();if(hall21){hall21=null;guide21.hidden=true;near=null;jy=vy=0;}if(room>=11&&room<=16)iris20(room);yaw=room==15||room==16?0:Math.PI;pitch=-.05;placing=null;indoor.visible=false;world.visible=true;room=-1;restore33();gridCache.clear();links.clear();pos.set(S.x,0,S.z);follow();if(from72)monde72.dehors();if(passage!==null)portails130.devant(passage);zoom=8;resize();target=null}
 function collect(id,k,n){if(S.cool[id]>S.clock)return msg('Reviens dans '+Math.ceil((S.cool[id]-S.clock)/3)+' s');valley49.pick();bruits123.geste('cueille');S.cool[id]=S.clock+90;S.bag[k]+=n;save();msg('+'+n+' × '+k)}
@@ -3835,9 +3835,10 @@ function tri95(dt){
  let actif=first&&room<0&&!battle&&!flight18&&!run17&&!hall21&&!document.body.classList.contains('taking39')
  if(!actif){if(!tout95){tout95=true;for(let v of vus95)if(!v.on){v.on=true;v.o.layers.enable(0)}}return}
  if(!vus95)recense95()
- tout95=false;let {x,y,z}=eye.position,loin=eco63()?40:54,seuil=eco63()?.013:.0075
+ // On n'écarte que ce qui ne fait plus un ou deux points à l'écran, et on ne le reprend qu'un peu plus près : plus rien ne saute en marchant.
+ tout95=false;let {x,y,z}=eye.position,e=eco63(),p=e?0:lumiere110.choisi(),loin=e?44:p>1?84:70,seuil=e?.0085:p>1?.003:.004
  for(let v of vus95){
-  let d=Math.max(.1,Math.hypot(v.x-x,v.y-y,v.z-z)),on=d-v.r<loin&&(v.r>d||v.r/d>seuil)
+  let d=Math.max(.1,Math.hypot(v.x-x,v.y-y,v.z-z)),k=v.on?1.12:1,on=d-v.r<loin*k&&(v.r>d||v.r/d>seuil/k)
   if(on!==v.on){v.on=on;on?v.o.layers.enable(0):v.o.layers.disable(0)}
  }
 }

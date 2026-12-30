@@ -103,8 +103,8 @@ const lumiere110=(()=>{
    vec3 q=vue(u)-p;float l=dot(q,q);s+=max(0.,dot(q,n)-.012-.0016*-p.z)/(l+.02)*smoothstep(rayon*rayon*2.2,0.,l);}
   gl_FragColor=vec4(vec3(clamp(1.-s*.115*2.1,0.,1.)),1.);
  }`)
- const flouAo=passe({img:null,prof:null,pas:new T.Vector2()},`uniform sampler2D img,prof;uniform vec2 pas;
- void main(){float z=texture2D(prof,v).x,s=texture2D(img,v).x,w=1.;for(int i=-3;i<=3;i++){if(i==0)continue;vec2 u=v+pas*float(i);float k=exp(-abs(texture2D(prof,u).x-z)*2400.);s+=texture2D(img,u).x*k;w+=k;}gl_FragColor=vec4(vec3(s/w),1.);}`)
+ const flouAo=passe({img:null,prof:null,pas:new T.Vector2(),raide:2400},`uniform sampler2D img,prof;uniform vec2 pas;uniform float raide;
+ void main(){float z=texture2D(prof,v).x,s=texture2D(img,v).x,w=1.;for(int i=-3;i<=3;i++){if(i==0)continue;vec2 u=v+pas*float(i);float k=exp(-abs(texture2D(prof,u).x-z)*raide);s+=texture2D(img,u).x*k;w+=k;}gl_FragColor=vec4(vec3(s/w),1.);}`)
  const vif=passe({img:null,pas:new T.Vector2()},`uniform sampler2D img;uniform vec2 pas;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,i==0||i==2?-1.:1.);vec3 k=texture2D(img,v+o*pas).rgb;if(k.x+k.y+k.z<=0.||!(k.x+k.y+k.z<60.))k=vec3(0.);c+=min(k,vec3(4.))*.25;}float l=max(c.r,max(c.g,c.b)),g=max(0.,l-1.02);gl_FragColor=vec4(c*g/max(l,.001)*1.25,1.);}`)
  const bas=passe({img:null,pas:new T.Vector2()},`uniform sampler2D img;uniform vec2 pas;void main(){vec3 c=texture2D(img,v).rgb*.25;c+=(texture2D(img,v+pas*vec2(1.,1.)).rgb+texture2D(img,v+pas*vec2(-1.,1.)).rgb+texture2D(img,v+pas*vec2(1.,-1.)).rgb+texture2D(img,v-pas).rgb)*.1875;gl_FragColor=vec4(c,1.);}`)
  const haut=passe({img:null,pas:new T.Vector2(),force:1},`uniform sampler2D img;uniform vec2 pas;uniform float force;void main(){vec3 c=vec3(0.);for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)c+=texture2D(img,v+pas*vec2(x,y)).rgb*(x==0&&y==0?.25:x==0||y==0?.125:.0625);gl_FragColor=vec4(c*force,1.);}`);haut.blending=T.AdditiveBlending;haut.transparent=true
@@ -177,7 +177,7 @@ const lumiere110=(()=>{
   if(b?.isColor)scene.background=fond.copy(b).convertLinearToSRGB()
   R.setRenderTarget(rt);etat.voile.value=.25;globalThis.ouvrir110?.(camera);R.render(scene,camera);trou.value[3]=0;etat.voile.value=1;if(b)scene.background=b
   let sm=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false
-  if(p>1){let u=ao.uniforms,w=demi[0].width,h=demi[0].height;u.prof.value=rt.depthTexture;u.inv.value.copy(camera.projectionMatrixInverse);u.proj.value.copy(camera.projectionMatrix);u.pas.value.set(1/w,1/h);u.rayon.value=o.rayon||.6;tirer(R,ao,demi[0])
+  if(p>1){let u=ao.uniforms,w=demi[0].width,h=demi[0].height;u.prof.value=rt.depthTexture;u.inv.value.copy(camera.projectionMatrixInverse);u.proj.value.copy(camera.projectionMatrix);u.pas.value.set(1/w,1/h);u.rayon.value=o.rayon||.6;tirer(R,ao,demi[0]);flouAo.uniforms.raide.value=camera.isPerspectiveCamera?91.2/camera.near:2400
    let f=flouAo.uniforms;f.prof.value=rt.depthTexture;f.img.value=demi[0].texture;f.pas.value.set(1/w,0);tirer(R,flouAo,demi[1]);f.img.value=demi[1].texture;f.pas.value.set(0,1/h);tirer(R,flouAo,demi[0]);fin.uniforms.omb.value=demi[0].texture}
   let nette=rt.texture
   if(o.flou>0){net??=cible(rt.width,rt.height,T.HalfFloatType);let u=objectif.uniforms;u.img.value=rt.texture;u.prof.value=rt.depthTexture;u.bords.value.set(camera.near,camera.far);u.net.value=o.net;u.force.value=o.flou*1.9;let t=.022*Math.min(1.6,Math.max(.7,o.zoom||1));u.pas.value.set(t*rt.height/rt.width,t);tirer(R,objectif,net);nette=net.texture}
