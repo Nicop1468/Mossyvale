@@ -60,7 +60,7 @@ const animaux148=(()=>{
    p(s>0?'og':'od','poil','oreille',tache,s*.52,1.27,.76,.2,.36,.12,{rz:-s*1.75,l:.03,zone:2,t2:'#f6b7a6'})}
   p('machoire','peau','boule','#8a3f3e',0,.905,1.262,.24,.02,.03)
   oeil('tete',C,R,.62,.2,.1,.145)
-  p('cou','lustre','boule','#c9473c',0,.85,.52,.95,.13,.95,{rx:.3,v:0});p('cloche','lustre','cone','#eab545',0,.62,.95,.19,.19,.17,{v:2});p('cloche','lustre','bille','#b98326',0,.515,.95,.07,.07,.07,{v:2});p('cloche','lustre','bille','#eab545',0,.72,.95,.12,.09,.12,{v:2})
+  p('cou','lustre','boule','#c9473c',0,.85,.51,.9,.12,.86,{rx:.12,v:0});p('cloche','lustre','cone','#eab545',0,.62,.95,.19,.19,.17,{v:2});p('cloche','lustre','bille','#b98326',0,.515,.95,.07,.07,.07,{v:2});p('cloche','lustre','bille','#eab545',0,.72,.95,.12,.09,.12,{v:2})
   for(let j=0;j<4;j++)p('queue','poil','bille',c,0,1.14-j*.09,-.79-j*.025,.095-j*.008,.17,.095-j*.008,{l:.016})
   for(let j=0;j<2;j++)p('queue2','poil','bille',c,0,.79-j*.08,-.875,.07,.15,.07,{l:.016})
   p('queue2','poil','boule',tache,0,.6,-.875,.14,.26,.14,{l:.06});p('queue2','meche','boule',tache,0,.47,-.875,.11,.18,.1,{rx:PI})
