@@ -102,7 +102,7 @@ globalThis.foyer140=(()=>{
  const cam0=globalThis.camFilm110
  globalThis.camFilm110=()=>{
   cam0?.();if(film110.actif)return
-  if(DEDANS()){interieur110.facade.visible=true;if(tp||deco.ouvert)camMaison()}
+  if(DEDANS()){interieur110.facade.visible=true;if(tp||deco.ouvert)camMaison()}else if(PIECE()&&(scene||rendu>0))interieur110.facade.visible=true
   // Une scène prend la main sur la caméra, puis la rend en douceur.
   if(scene?.vue||rendu>0){
    let n=performance.now(),dt=Math.min(.1,(n-camN)/1000);camN=n
@@ -141,14 +141,15 @@ globalThis.foyer140=(()=>{
  }
  function suivante(){
   let s=scene;s.e?.fin?.();s.i++;s.t=0;s.e=s.etapes[s.i];if(!s.e)return finir()
-  s.e.debut?.(s.e);if(s.e.vue===false){s.vue=null;neuve=true}else if(s.e.vue){s.vue=typeof s.e.vue==='function'?s.e.vue():s.e.vue
+  s.e.avant?.();s.e.debut?.(s.e);if(s.e.vue===false){s.vue=null;neuve=true}else if(s.e.vue){s.vue=typeof s.e.vue==='function'?s.e.vue():s.e.vue
    // Si le nouvel angle oblige la caméra à traverser le héros, on coupe net.
    if(!neuve&&s.vue){let [x,,z]=s.vue.p,ux=x-oeil.x,uz=z-oeil.z,q=clamp(((pos.x-oeil.x)*ux+(pos.z-oeil.z)*uz)/(ux*ux+uz*uz||1),0,1);if(dist(oeil.x+ux*q,oeil.z+uz*q,pos.x,pos.z)<1.15){s.vue.coupe=neuve=true}}}
   if(!s.e.d)suivante()
  }
  function finir(){let o=scene.o;scene=null;voile.hidden=true;nuitV.style.opacity=0;heureV.textContent='';document.body.classList.remove('scene140');[first,tp]=vueAvant;keys={};relacher();if(room>=0&&!sitting)pos.y=0;o.fin?.()}
  function passer(){let s=scene;if(!s||s.passe)return;s.passe=true;let n=0;while(scene===s&&n++<40){s.e?.image?.(1,0);suivante()}rendu=0}
- function avancer(dt){let s=scene;if(!s)return;s.t+=dt;let k=Math.min(1,s.t/s.e.d);s.e.image?.(k,dt,s.t);if(k>=1&&scene===s)suivante()}
+ // Première visite : on attend que la pièce soit prête à l’écran avant de faire entrer le héros.
+ function avancer(dt){let s=scene;if(!s)return;if(room>=0&&portails130.tenue&&(s.attente=(s.attente||0)+dt)<6)return;s.t+=dt;let k=Math.min(1,s.t/s.e.d);s.e.image?.(k,dt,s.t);if(k>=1&&scene===s)suivante()}
  for(let e of ['pointerdown','pointerup','click','keydown','wheel'])window.addEventListener(e,v=>{
   if(avale&&(e==='click'||e==='pointerup')){if(e==='click')avale=false;v.stopImmediatePropagation();v.preventDefault();return}
   if(!scene||/^F\d+$/.test(v.key||''))return
@@ -158,7 +159,7 @@ globalThis.foyer140=(()=>{
  },{capture:true,passive:false})
 
  // Étapes communes
- function suivre(dt){let b=buddy.position,d=dist(b.x,b.z,pos.x,pos.z);if(d>1.05){turnTo(buddy,pos.x-b.x,pos.z-b.z,dt);let k=Math.min(1,dt*4.5)*(d-1)/d;b.x+=(pos.x-b.x)*k;b.z+=(pos.z-b.z)*k;b.y=Math.abs(Math.sin(tick*10))*.14}else b.y=0}
+ function suivre(dt){let b=buddy.position,d=dist(b.x,b.z,pos.x,pos.z),h=room<0?high(b.x,b.z):0;if(d>1.05){turnTo(buddy,pos.x-b.x,pos.z-b.z,dt);let k=Math.min(1,dt*4.5)*(d-1)/d;b.x+=(pos.x-b.x)*k;b.z+=(pos.z-b.z)*k;b.y=h+Math.abs(Math.sin(tick*10))*.14}else b.y=h}
  function aller(x,z,o={}){
   let pts,l,face=o.face
   return {vue:o.vue,debut(e){
@@ -413,7 +414,7 @@ globalThis.foyer140=(()=>{
  // Derrière la porte, la vraie vallée : le jardin est photographié à l’ouverture, depuis la place exacte de la caméra,
  // avec son heure, sa saison et sa météo, puis projeté sur le sol et l’horizon qu’on aperçoit dans l’embrasure.
  const dehors=(()=>{
-  const SEUIL=4.6,oeilD=new T.PerspectiveCamera(),plan=new T.Plane(),coupe=new T.Vector4(),q=new T.Vector4(),proj=new T.Matrix4(),ici=new T.Vector3()
+  const SEUIL=4.6,AXE=new T.Vector3(0,1,0),tourD=new T.Quaternion(),oeilD=new T.PerspectiveCamera(),plan=new T.Plane(),coupe=new T.Vector4(),q=new T.Vector4(),proj=new T.Matrix4(),ici=new T.Vector3()
   let rt=null
   const m=new T.ShaderMaterial({toneMapped:false,fog:false,side:T.DoubleSide,uniforms:{img:{value:null},vp:{value:new T.Matrix4()}},
    vertexShader:'uniform mat4 vp;varying vec4 c;void main(){vec4 w=modelMatrix*vec4(position,1.);c=vp*w;gl_Position=projectionMatrix*viewMatrix*w;}',
@@ -421,12 +422,13 @@ globalThis.foyer140=(()=>{
   // Le sol dehors, puis un grand écran courbe au loin.
   const g=group(interieur110.facade),sol=new T.Mesh(new T.PlaneGeometry(26,7.4,1,1).rotateX(-PI/2),m),loin=new T.Mesh(new T.PlaneGeometry(40,24),m)
   sol.position.set(0,-.005,SEUIL+3.7);loin.position.set(0,6,SEUIL+7.4);g.add(sol,loin);g.visible=false
-  function photographier(vue){
+  // Chaque bâtiment donne sur sa propre rue : p.g est la façade, p.v la distance de son seuil.
+  function photographier(vue,p={g:fronts[0],v:2.55}){
    let caches=[],montrer=(o,v)=>{if(o&&o.visible!==v){caches.push([o,!v]);o.visible=v}},salle=room,c=scene_.parent,f0=c.fog,b0=c.background,d0=haze.density,r0=reflectionOn.value,cible=R.getRenderTarget(),auto=R.shadowMap.autoUpdate
    // Le pas de la porte, à l’intérieur, correspond à celui de la vraie maison.
-   let v=fronts[0].localToWorld(new T.Vector3(0,0,2.55));ici.set(v.x,high(v.x,v.z+.4),v.z)
+   p.g.updateWorldMatrix(true,false);let v=p.g.localToWorld(new T.Vector3(0,0,p.v)),e0=p.g.matrixWorld.elements,tour=Math.atan2(e0[8],e0[10]),nx=Math.sin(tour),nz=Math.cos(tour);ici.set(v.x,high(v.x+nx*.4,v.z+nz*.4),v.z)
    try{
-    room=-1;montrer(world,true);montrer(indoor,false);montrer(loft,false);montrer(hero,false);montrer(buddy,false);montrer(scene_,false);montrer(fronts[0],false);montrer(actors,true);montrer(dome,true);montrer(clouds,true)
+    room=-1;montrer(world,true);montrer(indoor,false);montrer(loft,false);montrer(hero,false);montrer(buddy,false);montrer(scene_,false);if(!p.port)montrer(p.g,false);montrer(actors,true);montrer(dome,true);montrer(clouds,true)
     eclairage110(0);c.fog=haze;air143(clamp((sun.intensity-.28)/1.86,0,1),ici);reflectionOn.value=0
     sun.position.set(ici.x-12,23,ici.z+13);sun.target.position.set(ici.x,0,ici.z+4);sun.target.updateMatrixWorld()
     let a=innerWidth/innerHeight,k=Math.min(1,1280/innerWidth)*Math.min(2,R.getPixelRatio()),w=Math.round(innerWidth*k),h=Math.round(innerHeight*k)
@@ -434,9 +436,9 @@ globalThis.foyer140=(()=>{
     // Même point de vue que dans la pièce, un peu plus large pour suivre les petits mouvements de caméra.
     oeilD.fov=Math.min(84,vue.fov*1.18);oeilD.aspect=a;oeilD.near=.1;oeilD.far=130;oeilD.updateProjectionMatrix()
     oeilD.position.set(...vue.p);oeilD.lookAt(...vue.v);oeilD.updateMatrixWorld();m.uniforms.vp.value.multiplyMatrices(oeilD.projectionMatrix,oeilD.matrixWorldInverse)
-    oeilD.position.add(ici);oeilD.position.z-=SEUIL;oeilD.updateMatrixWorld()
+    oeilD.position.z-=SEUIL;tourD.setFromAxisAngle(AXE,tour);oeilD.position.applyQuaternion(tourD).add(ici);oeilD.quaternion.premultiply(tourD);oeilD.updateMatrixWorld()
     // Rien de ce qui se trouve avant la porte ne doit entrer dans l’image.
-    plan.setComponents(0,0,1,-ici.z).applyMatrix4(oeilD.matrixWorldInverse);coupe.set(plan.normal.x,plan.normal.y,plan.normal.z,plan.constant);proj.copy(oeilD.projectionMatrix)
+    plan.setComponents(nx,0,nz,-ici.x*nx-ici.z*nz).applyMatrix4(oeilD.matrixWorldInverse);coupe.set(plan.normal.x,plan.normal.y,plan.normal.z,plan.constant);proj.copy(oeilD.projectionMatrix)
     let e=proj.elements;q.set((Math.sign(coupe.x)+e[8])/e[0],(Math.sign(coupe.y)+e[9])/e[5],-1,(1+e[10])/e[14]);coupe.multiplyScalar(2/coupe.dot(q));e[2]=coupe.x;e[6]=coupe.y;e[10]=coupe.z+1;e[14]=coupe.w;oeilD.projectionMatrix.copy(proj);oeilD.projectionMatrixInverse.copy(proj).invert()
     R.shadowMap.autoUpdate=true;R.setRenderTarget(rt);R.render(c,oeilD)
    }catch(e){console.warn(e)}finally{
@@ -447,8 +449,9 @@ globalThis.foyer140=(()=>{
  })()
  const jour=new T.MeshBasicMaterial({color:'#fff1c9',transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,fog:false,map:glowTex}),flaque=new T.Mesh(new T.PlaneGeometry(4.4,5.2),jour);flaque.rotation.x=-PI/2;flaque.position.set(0,.13,3.1);interieur110.facade.add(flaque)
  let ouvert=0,butPorte=0
+ const PIECE=()=>room>=0&&(room<11||room>16)&&!hall21
  function battant(dt){
-  if(!DEDANS()){ouvert=butPorte=0;interieur110.porte.rotation.y=0;dehors.g.visible=false;jour.opacity=0;return}
+  if(!PIECE()||!DEDANS()&&!scene&&!ouvert){ouvert=butPorte=0;interieur110.porte.rotation.y=0;dehors.g.visible=false;jour.opacity=0;return}
   if(!scene)butPorte=0
   ouvert+=(butPorte-ouvert)*(1-Math.exp(-dt*5.5));if(ouvert<.002)ouvert=0;interieur110.porte.rotation.y=-1.75*doux(ouvert)
   dehors.g.visible=ouvert>0;let n=interieur110.nuit();jour.opacity=ouvert*(.3-.26*n)
@@ -480,12 +483,15 @@ globalThis.foyer140=(()=>{
   enter0(i);if(room!==0||i)return
   // Une partie reprise ailleurs apporte ses propres meubles.
   if(meuble!==decor76())furniture()
-  premiere=first;first=true;recul=2;yaw=0;pitch=-.09;let [x,z]=pres(0,1.5);pos.set(x,0,z);{let [u,v]=pres(x+1,z);buddy.position.set(u,0,v)}hero.rotation.y=PI
+  if(scene){premiere=vueAvant[0];vueAvant[0]=true}else premiere=first;first=true;recul=2;yaw=0;pitch=-.09;let [x,z]=pres(0,1.5);pos.set(x,0,z);{let [u,v]=pres(x+1,z);buddy.position.set(u,0,v)}hero.rotation.y=PI
  }
- function arriver(){
-  if(!DEDANS()||scene)return;let [x,z]=pres(0,1.5);pos.set(0,0,4.9);buddy.position.set(.3,0,5.5);ouvert=butPorte=1
-  const vue={coupe:true,p:[1.9,1.8,-.3],v:[0,1,3.9],fov:52};dehors.photographier(vue)
-  jouer([aller(0,3.5,{droit:true,v:2.3,vue:()=>vue,image(){nuitV.style.background='#fff4d6';nuitV.style.opacity=0}}),aller(x,z,{v:2.5,debut(){butPorte=0;bruits123.geste('porte',.7)}}),{d:.45,image(k,dt){stride(hero,dt,0);suivre(dt)}}],{fin(){nuitV.style.background='';ouvert=butPorte=0;hero.rotation.y=PI;pousser()}})
+ // Le héros franchit la porte, elle se referme derrière lui. p : le bâtiment d’où l’on vient ; sans lui, c’est la maison.
+ function arriver(p){
+  if(!PIECE()||scene&&!p)return;let [x,z]=DEDANS()?pres(0,1.5):[0,2.1];pos.set(0,0,4.9);buddy.position.set(.3,0,5.5);ouvert=butPorte=1
+  const debout=innerWidth<innerHeight,vue=debout?{coupe:true,p:[1.35,1.9,-1.9],v:[0,1.05,2.9],fov:56}:{coupe:true,p:[1.9,1.8,-.3],v:[0,1,3.9],fov:52};if(!scene?.passe)dehors.photographier(vue,p)
+  let etapes=[aller(0,3.5,{droit:true,v:2.3,vue:()=>vue,image(){nuitV.style.background='#fff4d6';nuitV.style.opacity=0}}),aller(x,z,{v:2.5,debut(){butPorte=0;bruits123.geste('porte',.7)}}),{d:.45,image(k,dt){stride(hero,dt,0);suivre(dt)}}],fin=()=>{nuitV.style.background='';nuitV.style.opacity=0;if(scene?.passe)ouvert=0;butPorte=0;hero.rotation.y=PI;if(DEDANS())pousser()}
+  if(!scene)return jouer(etapes,{fin})
+  etapes[0].avant=()=>{neuve=true};let f=scene.o.fin;scene.o.fin=()=>{f?.();fin()};scene.etapes.push(...etapes)
  }
  {let q=items[0],f=q.fn;q.fn=()=>{let d=room<0;f();if(d&&DEDANS())arriver()}}
 
@@ -668,5 +674,5 @@ globalThis.foyer140=(()=>{
  layout=()=>ouvrir(0)
  globalThis.catalog33=(o=0)=>{if(room===0&&!visit33)ouvrir(o===3&&!haut76?3:0)}
  globalThis.startPlace33=(id,index)=>{if(!owned33(id)||room!==0||visit33)return;let g=genre140(id);ouvrir(g==='sol'?0:g==='mur'?2:1);prendre(id,index)}
- return {image,goute,auberge,sain,auSol,agrandir,dormir,repas,cafe,sortir,arriver,asseoir,ouvrir,fermer,prendre,poser,tourner,ranger,defaire,refus,passer,boite,deco,libre,camMaison,annuler(){if(deco.ouvert)fermer()},get scene(){return scene},get occupe(){return !!scene||deco.ouvert}}
+ return {scenes:{jouer,suivre,nuitV,ajouter(...e){scene?.etapes.push(...e)}},image,goute,auberge,sain,auSol,agrandir,dormir,repas,cafe,sortir,arriver,asseoir,ouvrir,fermer,prendre,poser,tourner,ranger,defaire,refus,passer,boite,deco,libre,camMaison,annuler(){if(deco.ouvert)fermer()},get scene(){return scene},get occupe(){return !!scene||deco.ouvert}}
 })()
