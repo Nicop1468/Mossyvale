@@ -709,23 +709,6 @@ function inside66(a,f,i,t){
   }
   B(f,darkWood,0,3,-4.07,11.38,.175,.21)
  }
- if(![0,1,6,8].includes(i)){
-  for(let s of [-1,1]){
-   const x=s*1.72
-   B(f,brass,x,.66,-2.16,.045,1.01,.04)
-   B(f,darkWood,x,.2,-2.13,.14,.12,.13)
-  }
-  for(let h of [.21,1])B(f,brass,0,h,-2.146,3.5,.04,.05)
- }
- if([1,2,3,4,5,7].includes(i)){
-  for(let s of [-1,1]){
-   let x=s*1.54
-   C(f,darkWood,x,2.96,-2.43,.033,.67,.033)
-   K(f,ink,x,2.61,-2.43,.64,.317,.64)
-   C(f,brass,x,2.47,-2.43,.65,.051,.65)
-   O(f,'#fff6b8',x,2.435,-2.43,.31,.209,.31)
-  }
- }
  if(i===3||i===7||i===2||i===4){
   const c=document.createElement('canvas');c.width=640;c.height=154
   let ctx=c.getContext('2d')
@@ -739,22 +722,6 @@ function inside66(a,f,i,t){
   B(f,darkWood,0,2.53,-4.14,3.82,.97,.16)
   const plaque=new T.Mesh(new T.PlaneGeometry(3.71,.89),new T.MeshBasicMaterial({map:tex}))
   plaque.position.set(0,2.53,-4.049);a.add(plaque)
- }
- if(i===3){
-  for(let s of [-1,1]){
-   if(s===1)for(let n=0;n<3;n++)C(f,'#ffe7b0',.86,1.336+n*.06,-2.57,.54,.057,.54)
-   let x=s*3.91
-   C(f,'#73a799',x-.39,1.28,.46,.21,.34,.21)
-   for(let n=-1;n<=1;n++){
-    stem50(f,'#58874b',[x-.39,1.39,.46],[x-.39+n*.15,1.69-.08*n*n,.46],.025)
-    O(f,n?'#ffe6b5':'#f69177',x-.39+n*.15,1.69-.08*n*n,.46,.164,.158,.155)
-   }
-  }
-  O(f,'#417974',1.45,1.55,-2.68,.56,.47,.54)
-  C(f,brass,1.45,1.77,-2.68,.32,.073,.32)
-  O(f,brass,1.45,1.84,-2.68,.103,.11,.103)
-  stem50(f,'#417974',[1.61,1.52,-2.68],[1.92,1.74,-2.68],.123)
-  const handle=new T.Mesh(new T.TorusGeometry(.148,.034,6,14),mats['#417974']);handle.position.set(1.165,1.562,-2.68);f.add(handle)
  }
 }
 function window66(f,x){
@@ -784,10 +751,6 @@ function window66(f,x){
  }
  paint();const pane=new T.Mesh(new T.PlaneGeometry(2.31,1.94),mat)
  pane.position.set(x,1.88,-3.996);pane.onBeforeRender=paint;f.parent.add(pane)
- for(let s of [-1,1]){
-  B(f,'#ffe5af',x+s*1.13,1.83,-3.708,.43,.115,.087)
-  O(f,'#bb7842',x+s*1.13,1.83,-3.64,.11,.11,.08)
- }
  B(f,'#9b6244',x,.809,-3.932,2.73,.125,.51)
 }
 
@@ -2118,9 +2081,9 @@ fruits27.forEach((f,i)=>{
  supplies[f]=[tint27[i]+'33',['La préférée des farceurs.','Croquante comme un petit galet.','Un parfum de symphonie.','Dorée comme un croissant de lune.','Une douceur du verger.','Un fruit à picorer.'][i]+' '+desc,art.replace('#e24f52',tint27[i]).replace('#f17461',tint27[i]).replace('#cc3c50',tint27[i])]
 })
 function supply(k){let neuf=icones91.objets[k];return '<svg viewBox="0 0 64 64" aria-hidden="true"'+(neuf?' style="stroke:none"':'')+'>'+(neuf||supplies[k][2])+'</svg>'}
-function eat(k){if(S.food>=99.96)return msg('Tu as déjà bien mangé.');if(!use(k))return;S.food=Math.min(100,S.food+(fruits27.includes(k)?22:36));save();barUpdate();note(610,.23);bag(k)}
+function eat(k){if(S.food>=99.96)return msg('Tu as déjà bien mangé.');if(!use(k))return;S.food=Math.min(100,S.food+(fruits27.includes(k)?22:36));save();barUpdate();note(610,.23);foyer140.goute(k);bag(k)}
 function craft(out,a,b){if(!count27(a)||!count27(b))return msg('Ressources insuffisantes');use(a);use(b);S.bag[out]++;S.crafted=true;award();bag()}
-function heal(k,h){let a=S.team[0];if(a.hp==max(a))return msg('Déjà en pleine forme');if(use(k)){a.hp=Math.min(max(a),a.hp+h);save();bag()}}
+function heal(k,h){let a=S.team[0];if(a.hp==max(a))return msg('Déjà en pleine forme');if(use(k)){a.hp=Math.min(max(a),a.hp+h);save();if(fruits27.includes(k))foyer140.goute(k);bag()}}
 
 const spots=['Pré ouest','Village','Ponton','Ferme','Arène','Serre','Forêt du nord','Donjon','Grotte','Clairière du sud','Champs du sud · nuit','Rive ouest du lac · pluie','Cascade · nuit après l’arène et les deux portes du donjon','Ruines du soleil','Pics de givre','Bois des lanternes','Temple de l’aube · après le défi','Port Corail',...isles18.map(a=>a[2]),"Sud de l’arène","Rive du lac","Près du potager","Verger du nord · jour","Cascade · nuit","Sous-bois du sud-ouest","Ruines du soleil · jour","Lac · pluie","Potager · jour","Clairière du sud · nuit","Pics de givre","Bois des lanternes · pluie","Col de la carrière","Ferme · pluie","Bois des lanternes · nuit","Port Corail · jour","Port Corail","Sous-bois du sud-ouest · nuit"]
 
@@ -2228,14 +2191,14 @@ function gift(i){if(S.gifts[i]===day())return msg('Déjà un cadeau aujourd’hu
 if(!use('Baies'))return;S.gifts[i]=day();S.friends[i]=Math.min(100,(S.friends[i]||0)+20);if(S.friends[i]>=40){S.bag.Cocon+=3;msg('Un cadeau en retour · +3 cocons')}save();talk(i)}
 function cook(){let recipes=[['Soupe du potager','Carotte','Baies',15],['Truite rôtie','Poisson','Carotte',35],['Bouillon du lac','Poisson','Baies',22]]
  bonds23.forEach((v,i)=>{if(S.bond?.[i])recipes.push(v.recipe)})
- lieu94('Aux fourneaux','CUISINE','Un repas te rassasie complètement et soigne toute l’équipe.',recipes.map(([n,k,l,v])=>[k==='Baies'?'Baie Tise':k,n,'1 '+(k==='Baies'?'baie':k.toLowerCase())+' + 1 '+(l==='Baies'?'baie':l.toLowerCase())+' · rend '+v+' PV',()=>{use(k);use(l);S.food=100;for(let a of S.team)a.hp=Math.min(max(a),a.hp+v);save();barUpdate();closeUI();note(613,.25);if(room===0&&foyer140.repas(n,[k,l],v))return;msg(n+' · Bon appétit !')},'fort94',!count27(k)||!count27(l)?'Il manque : '+[k,l].filter(x=>!count27(x)).map(x=>x==='Baies'?'une baie':x.toLowerCase()).join(' et '):'']),'','#a5522f')}
+ lieu94('Aux fourneaux','CUISINE','Un repas te rassasie complètement et soigne toute l’équipe.',recipes.map(([n,k,l,v])=>[k==='Baies'?'Baie Tise':k,n,'1 '+(k==='Baies'?'baie':k.toLowerCase())+' + 1 '+(l==='Baies'?'baie':l.toLowerCase())+' · rend '+v+' PV',()=>{use(k);use(l);S.food=100;for(let a of S.team)a.hp=Math.min(max(a),a.hp+v);save();barUpdate();closeUI();note(613,.25);if(room===0&&foyer140.repas(n,[k,l],v))return;foyer140.goute(k==='Carotte'||l==='Carotte'?'Carotte':'Baies');msg(n+' · Bon appétit !')},'fort94',!count27(k)||!count27(l)?'Il manque : '+[k,l].filter(x=>!count27(x)).map(x=>x==='Baies'?'une baie':x.toLowerCase()).join(' et '):'']),'','#a5522f')}
 const designs=['Fauteuil','Table basse','Ficus','Lampe','Coussin','Canapé','Lit douillet','Bibliothèque','Chaise','Table dressée','Cheminée','Commode','Bureau','Aquarium','Coffre','Panier du compagnon','Horloge']
 let furniture,layout
 function enlarge(){if(S.large)return;if(S.money<90)return msg('Il te faut 90 pièces')
 previous33=null;S.money-=90;S.large=true;foyer140.agrandir(S.decor);save();let old=rooms[0];scene.remove(old);sides.delete(old);rooms[0]=furnishings=null;closeUI();room=-1;pos.set(S.x,0,S.z);enter(0)}
 
 
-function service(){if(haut76)return catalog33();if(host48&&room===10)return show(host48[2],"<p>"+host48[4]+"</p>"+btn("Merci !",closeUI));if(closed31(room))return hours31(room);if(in21())return door21();if(room==17)return shop();if(room==18)return cook();if(room==19)return rest();switch(room){
+function service(){if(haut76)return catalog33();if(host48&&room===10)return show(host48[2],"<p>"+host48[4]+"</p>"+btn("Merci !",closeUI));if(closed31(room))return hours31(room);if(in21())return door21();if(room==17)return shop();if(room==18)return cook();if(room==19)return foyer140.auberge(()=>rest(),0)||rest();switch(room){
 case 0:if(visit33)return show('Visite privée','<p>Tu peux explorer la maison et admirer la décoration.</p>'+btn('Quitter la maison',()=>{closeUI();leave()}));return lieu94('Chez moi','MA MAISON','Tes meubles, ton coffre et tes couleurs restent chez toi.',[
 ['menu4','Garde-robe','Coiffure, tenues et chapeaux · touche H',()=>garde99.ouvrir()],
  ['Menthe','Mon jardin','Décorer l’extérieur et relever le courrier',()=>yard43.open()],
@@ -2249,11 +2212,11 @@ case 0:if(visit33)return show('Visite privée','<p>Tu peux explorer la maison et
  ['Baie Lune','Aller se coucher','Soigne tout le monde et fait avancer la journée',()=>{closeUI();foyer140.dormir()},'fort94']],'','#7a4a2c')
 case 1:return lieu94('Centre de soins','SOINS GRATUITS','Installe-toi, on s’occupe de toute l’équipe.',S.team.map(a=>[portrait(a,44),title(a)+' · niveau '+a.l,'<span class="pv94"><i style="width:'+100*a.hp/max(a)+'%"></i></span>'+a.hp+' / '+max(a)+' PV',()=>profil94(a)]).concat([['Potion','Soigner tout le monde','Gratuit, y compris les compagnons en réserve',()=>{rest();closeUI()},'fort94']]),'','#2a8577')
 case 2:return shop()
-case 3:return lieu94('Café du pré','LE COMPTOIR DE MINA','Ça sent bon le fruit chaud. Que puis-je te servir ?',[['Brochette','Cuisiner','Utiliser les fourneaux avec tes ingrédients',cook],['Baie Tise','Goûter maison','Contre une baie · rend 20 PV à '+title(S.team[0]),()=>{if(use('Baies')){S.team[0].hp=Math.min(max(S.team[0]),S.team[0].hp+20);save();barUpdate();closeUI();msg('Miam ! +20 PV')}},'fort94',S.team[0].hp>=max(S.team[0])?title(S.team[0])+' est déjà en pleine forme':!count27('Baies')?'Il te faut une baie':''],['menu1','Parler à Mina','Prendre des nouvelles et l’aider',()=>talk(2)]],'','#a5522f')
+case 3:return lieu94('Café du pré','LE COMPTOIR DE MINA','Ça sent bon le fruit chaud. Que puis-je te servir ?',[['Brochette','Cuisiner','Utiliser les fourneaux avec tes ingrédients',cook],['Baie Tise','Goûter maison','Contre une baie · rend 20 PV à '+title(S.team[0]),()=>{if(use('Baies')){S.team[0].hp=Math.min(max(S.team[0]),S.team[0].hp+20);save();barUpdate();closeUI();foyer140.goute('Baies');msg('Miam ! +20 PV')}},'fort94',S.team[0].hp>=max(S.team[0])?title(S.team[0])+' est déjà en pleine forme':!count27('Baies')?'Il te faut une baie':''],['menu1','Parler à Mina','Prendre des nouvelles et l’aider',()=>talk(2)]],'','#a5522f')
 case 4:return lieu94('Bibliothèque','LIVRES ET CARNETS','',[['menu2','Le guide des éléments','Forces et faiblesses de chaque élément',elements94],['menu3','Le carnet d’Églantine','L’histoire des quatre sceaux',()=>hist100.carnet(),'fort94']],'','#4a5a96')
 case 5:return lieu94('Laboratoire','LES NOTES DE LÉO','Une créature brillante apparaît environ une fois sur quarante. Les cocons marchent mieux quand les PV sont bas.',[['menu2','Consulter l’Atlas',observees114().length+' espèces observées sur '+names.length,atlas],['Cristal','Parler à Léo','Il cherche toujours de beaux cristaux',()=>talk(4)]],'','#3f6f9b')
 case 6:return fight(7,false,true)
-case 7:return rest(5,360)
+case 7:return S.money<5||!foyer140.auberge(()=>rest(5,0),360)?rest(5,360):undefined
 case 8:return collect('serre','Graine',3)
 case 9:return S.guide?talk(0):oeufs103.nurserie()
 case 10:return talk(1)
@@ -2389,13 +2352,7 @@ function furnish(a,i,c){
 let f=group(a),palette=['#dd9968','#83cbc0','#f4bd63','#c56548','#648a73','#679cc7','#a0619e','#bc6472','#8ecb94','#dfa25b','#69bbce'],t=palette[i]
 function pot(x,y,z,k=leaf){C(f,red,x,y+.24,z,.54,.48,.54);C(f,'#ffb16e',x,y+.44,z,.61,.12,.61)
 for(let j=-1;j<=1;j++)O(f,k,x+j*.19,y+.79,z,.29,.86,.37).rotation.z=-j*.56}
-function bed(x,k){B(f,wood,x,.32,.35,2.1,.64,3.54);B(f,white,x,.718,.35,2,.26,3.41);B(f,k,x,.89,.82,2.02,.16,2.41);B(f,cream,x,.98,.17,2.04,.05,.22);O(f,cream,x,.97,-.74,1.64,.35,.74)}
-function bottle(x,y,z,k){C(f,k,x,y+.21,z,.29,.42,.29);C(f,cream,x,y+.47,z,.16,.12,.16);C(f,wood,x,y+.56,z,.14,.08,.14)}
-function shelf(x){B(f,wood,x,1.44,-4,2.72,2.88,.45)
-for(let h=0;h<3;h++){B(f,'#ad7546',x,.26+h*.88,-3.69,2.75,.11,.58)
-for(let j=0;j<7;j++){let u=x-1.11+j*.37,y=.32+h*.88,k=pick([blue,red,leaf,cream,gold]);if(i==2||i==5)bottle(u,y,-3.61,k);else{let l=.48+rand()*.28;B(f,k,u,y+l/2,-3.62,.29,l,.37);B(f,gold,u,y+.14,-3.42,.25,.04,.03)}}}}
-function windowPane(x){window66(f,x);B(f,wood,x,1.88,-4.18,2.61,2.21,.2);B(f,'#b3e4ed',x,1.88,-4.06,2.4,1.99,.11);B(f,cream,x,1.88,-3.96,2.37,.09,.11);B(f,cream,x,1.88,-3.96,.1,2.02,.11)
-for(let s of [-1,1])B(f,t,x+s*1.14,1.84,-3.83,.41,2.28,.19)}
+function windowPane(x){window66(f,x);B(f,wood,x,1.88,-4.18,2.61,2.21,.2);B(f,'#b3e4ed',x,1.88,-4.06,2.4,1.99,.11);B(f,cream,x,1.88,-3.96,2.37,.09,.11);B(f,cream,x,1.88,-3.96,.1,2.02,.11)}
 if(i>=13){
 let k=inks[i-13];C(f,k,0,.03,0,4,.09,4);C(f,'#504657',0,.088,0,3.54,.076,3.54)
 for(let s of [-1,1])for(let n=0;n<5;n++){let x=s*4,z=-3+n*1.52
@@ -2415,34 +2372,14 @@ pet(a,i==11?8:7).position.z=-2.6;batch(f);return}
 let back=B(a,new T.MeshStandardMaterial({color:t}),0,1.58,-4.4,12,3.2,.23)
 for(let j=0;j<15;j++)B(f,'#b58056',0,.001,j*.6-4.2,12,.012,.02)
 for(let s of [-1,1]){B(f,wood,s*5.91,.73,0,.2,1.46,9);B(f,cream,s*5.91,1.48,0,.24,.14,9)
-if([2,4,5].includes(i))shelf(s*3.48);else windowPane(s*3.46)
-if(![0,6,8].includes(i))pot(5.24*s,0,-2.61)}
+if(![2,4,5].includes(i))windowPane(s*3.46)}
 inside66(a,f,i,t);let carpet=C(a,new T.MeshStandardMaterial({color:t}),0,.024,.52,i==6?7:4.7,.04,i==6?6:3.71)
 if(!i){wall=back;rug=carpet;decorate()}
-if([1,7,9,10].includes(i))bed(-4,i==1?white:t)
-if(![0,6,8].includes(i)){B(f,i==1?white:wood,0,.6,-2.71,4,1.19,1);B(f,cream,0,1.22,-2.71,4.21,.18,1.26);B(f,t,0,.63,-2.2,3.65,.83,.052)}
+salles144.garnir(a,i)
 if([1,2,3,4,5,7].includes(i)){let clerk=person(a,c,gold,{1:'soin',2:'mode2',3:'mina',4:'livre',5:'labo',7:'hote'}[i]);clerk.position.set(0,.58,-3.56);a.userData.clerk31=clerk}
-switch(i){
-case 1:for(let y of [0,.5]){B(f,red,0,2,-4.15,1.56-y*2.31,.41+y*2.31,.18);B(f,red,0,.62,-2.13,.77-y*1.16,.19+y*1.16,.06)}
-bed(4,blue);pet(a,2).position.set(4,.98,.25);for(let j=0;j<3;j++)bottle(1.13+j*.33,1.31,-2.66,red);break
-case 2:for(let s of [-1,1])for(let z of [-.51,1.03]){B(f,wood,4*s,.41,z,1.86,.8,1.32);if(s<0)for(let j=0;j<12;j++)O(f,red,4*s-.64+j%4*.43,.87,z-.41+Math.floor(j/4)*.43,.41,.42,.42)}
-B(f,dark,1.22,1.57,-2.65,.74,.52,.65);B(f,blue,1.22,1.61,-2.31,.52,.24,.052);break
-case 3:for(let s of [-1,1]){let x=s*3.91;C(f,wood,x,.54,.48,.38,1,.38);C(f,'#edb974',x,1.04,.48,2,.15,2)
-for(let u of [-1,1]){C(f,wood,x,.29,.48+u*1.29,.74,.58,.74);C(f,red,x,.62,.48+u*1.29,.81,.15,.81);C(f,white,x,1.27,.48+u*.53,.32,.34,.32);C(f,dark,x,1.45,.48+u*.53,.26,.02,.26)}
-C(f,cream,x+.43,1.16,.48,.73,.11,.73);O(f,'#d68036',x+.43,1.28,.48,.49,.28,.34)}
-for(let j=0;j<5;j++)O(f,'#d88943',-1.74+j*.35,1.45,-2.63,.32,.31,.59);break
-case 4:for(let s of [-1,1]){B(f,wood,s*4,.43,0,2,.86,1.27);B(f,cream,s*4,.94,0,1.09,.12,.72);B(f,wood,s*4,1,0,.04,.07,.74);for(let j=0;j<5;j++)B(f,j%2?red:blue,s*4,.11+j*.17,1.48,1,.15,.66)}break
-case 5:for(let s of [-1,1]){C(f,dark,s*4,.23,0,1.94,.46,1.94);C(f,'#a6efec',s*4,.49,0,1.64,.14,1.64);let v=pet(a,s==1?6:1);v.position.set(s*4,.55,0);C(f,new T.MeshStandardMaterial({color:'#a9e3ef',transparent:true,opacity:.23}),s*4,1.45,0,1.75,2,1.75);C(f,blue,s*4,2.48,0,1.94,.25,1.94)}break
-case 6:for(let s of [-1,1]){B(f,gold,3.35*s,1.82,-3.64,1.11,3.21,.086);for(let j=0;j<3;j++)B(f,wood,(4.15+j*.51)*s,.3+j*.26,0,.54,.6+j*.52,6)}
-C(f,gold,0,.061,.52,3,.04,3);C(f,t,0,.087,.52,2.71,.04,2.71);pet(a,7).position.z=-2.51;break
-case 7:bed(4,'#649281');C(f,gold,1.31,1.41,-2.51,.36,.15,.36);O(f,gold,1.31,1.59,-2.51,.24,.24,.24);break
-case 8:for(let s of [-1,1])for(let z=-2;z<3;z+=1.38){B(f,wood,s*4,.36,z,2.31,.71,1.06);for(let j=-1;j<=1;j++)pot(s*4+j*.73,.73,z,pick([leaf,leaf,'#e58497','#8cc75c']))}
-for(let j=-2;j<=2;j++)pot(j*.88,0,-2.4);break
-case 9:for(let j=0;j<6;j++){let x=3.31+j%2*1.18,z=Math.floor(j/2)-1;C(f,'#e9b948',x,.56,z,1.07,1.04,1.07).rotation.x=1.57;C(f,wood,x,.56,z,1.094,.11,1.094).rotation.x=1.57}
-for(let j=0;j<5;j++)O(f,red,j*.51-1,1.47,-2.68,.37,.38,.38);break
-case 10:B(f,wood,4,.62,-.51,2,1.24,1.26);B(f,'#72dfe0',4,1.78,-.51,1.98,1.08,1.24)
-for(let j=0;j<4;j++)O(f,j%2?red:gold,3.36+j*.41,1.69+.22*Math.sin(j*3),.12,.34,.21,.15)
-for(let j=0;j<3;j++)C(f,wood,4.46+j*.32,1.61,1.28,.081,3.4,.081).rotation.z=-.21;break}
+if(i===1){let p=pet(a,2);p.position.set(4,.84,.35);p.rotation.y=-.5}
+if(i===5)for(let s of [-1,1])pet(a,s==1?6:1).position.set(s*4,.5,0)
+if(i===6)pet(a,7).position.set(0,.25,-3)
 batch(f)}
 
 
@@ -2974,17 +2911,17 @@ if(fl==3)for(let i=0;i<900;i++){x.fillStyle=i%2?'#c4746a':'#a95a51';x.fillRect(i
 function style10(){let set=(k,n)=>()=>{S[k]=((S[k]||0)+1)%n;decorate();save();style10()}
 show('Style de la maison','<div class=row>Couleur des murs'+btn('Changer',set('paint',8))+'</div><div class=row>Papier peint'+btn(papers[S.paper||0],set('paper',4))+'</div><div class=row>Sol'+btn(floors[S.floor||0],set('floor',4))+'</div><div class=row>Tapis'+btn('Changer',set('rug',8))+'</div>')}
 // autres bâtiments
-const themes={1:[0,2],2:[11,7],3:[9,8],4:[7,0],5:[12,7],6:[14,16],7:[6,3],8:[2,14],9:[5,10],10:[10,16]},sides=new Map()
+const Z144=3.05,themes={1:[0,2],2:[11,7],3:[9,8],4:[7,0],5:[12,7],6:[14,16],7:[0,3],8:[2,14],9:[5,10],10:[10,16]},sides=new Map()
 function dressRoom(i){let a=rooms[i];if(!a||sides.has(a))return;let g=group(a);sides.set(a,g)
-if(i>0&&i<11){(themes[i]||[]).forEach((id,k)=>{let s=k?1:-1,p=group(a,s*5.2,0,1.9);p.rotation.y=-s*Math.PI/2;piece(p,id,tints[(i+k)%7])})
-for(let s of [-1,1]){B(g,wood,s*5.82,1.02,0,.08,.12,8.6);for(let k of [-1,1]){let z=k*1.9-.6,c=tints[(i+k+s+9)%7];B(g,wood,s*5.82,2.25,z,.07,.9,1.15);B(g,cream,s*5.77,2.25,z,.05,.72,.97);O(g,c,s*5.74,2.15,z,.04,.38,.6);O(g,gold,s*5.73,2.45,z+.22,.04,.17,.17)}}}
+if(i>0&&i<11){(themes[i]||[]).forEach((id,k)=>{let s=k?1:-1,p=group(a,s*5.2,0,Z144);p.rotation.y=-s*Math.PI/2;piece(p,id,tints[(i+k)%7])})
+for(let s of [-1,1])B(g,wood,s*5.82,1.02,0,.08,.12,8.6);salles144.tableaux(g,i)}
 texturize(a)}
 // 0.13 : collisions
 for(let o of items)if(o.rid)block(o.x,o.z,1.16,.71)
 for(let [x,z] of signs)if(free(x,z))block(x,z,.2,.2)
 for(let l of lamps)if(free(l.position.x,l.position.z))block(l.position.x,l.position.z,.12,.12)
 const sizes=[[1.4,1.1],[1.3,1.3],[.8,.8],[.6,.6],[.9,.9],[2.3,1.1],[1.45,2.2],[1.6,.55],[.75,.75],[1.7,1],[1.9,.75],[1.45,.7],[1.55,.8],[1.45,.65],[1.3,.75],[1.3,1],[.75,.5]]
-const solidAt=(x,z)=>{if(room<0)return null;let list=room>0&&room<11?(themes[room]||[]).map((id,n)=>[id,n?5.2:-5.2,1.9,1]):[]
+const solidAt=(x,z)=>{if(room<0)return null;let list=room>0&&room<11?(themes[room]||[]).map((id,n)=>[id,n?5.2:-5.2,Z144,1]):[]
 return list.find(([id,u,v,r=0])=>{if(id==4)return false;let [w,d]=sizes[id];if(r%2)[w,d]=[d,w];return Math.abs(x-u)<w/2+.18&&Math.abs(z-v)<d/2+.18})||null}
 const baseFree=free;free=function(x,z){let q=solidAt(x,z);if(q&&solidAt(pos.x,pos.z)?.[1]!==q[1])return false;return baseFree(x,z)}
 gridCache.clear()
@@ -8218,7 +8155,7 @@ const atelier60=(()=>{
  }
  function consume(k){
   if(!['Tisane','Brochette'].includes(k)||!S.bag[k]||S.food>=100)return msg('Impossible pour le moment.')
-  S.food=Math.min(100,S.food+(k==='Tisane'?20:45));S.bag[k]--;save();barUpdate();bag(k)
+  S.food=Math.min(100,S.food+(k==='Tisane'?20:45));S.bag[k]--;save();barUpdate();foyer140.goute(k);bag(k)
  }
  const detail=(i,t)=>['+'+t+' bois par coupe','+'+t*10+' pièces par trésor','+'+t+' cristal par filon · carrière plus rapide','+'+t*3+' pièces par prise','Croissance restante réduite de '+(40+15*t)+' %'][i]
  function open(tab=0,feedback=''){

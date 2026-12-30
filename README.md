@@ -49,6 +49,8 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `jeu/illustrations.js` | Images de paysage intégrées |
 | `jeu/pictos.js` | Icônes dessinées qui remplacent les emojis |
 | `jeu/interface.js` | Interface sur PC : menu Échap, bouton Voyager, bloc en bas à gauche et barre commune aux cinq menus |
+| `jeu/mobilier.js` | Bibliothèque d’objets détaillés (bois, tissu, vaisselle, nourriture, plantes, livres) |
+| `jeu/salles.js` | Aménagement de chaque bâtiment, tableaux et rideaux |
 | `jeu/meubles.js` | Catalogue de la maison : cuisine, lampes, vases, tableaux, étagères murales |
 | `jeu/foyer.js` | Vivre chez soi : vue intérieure, décoration libre, repas, café, sommeil, entrée et sortie par la porte (aspect dans `style/foyer.css`) |
 | `jeu/regard.js` | Première personne sur PC : la souris guide le regard sans cliquer, Tab rend le curseur |
