@@ -68,7 +68,7 @@ const fusion110=(()=>{
  function habiller(m0,sapin=false){
   if(m0.userData.feuillu)return m0
   let cle0=m0.uuid+sapin;if(habits.has(cle0))return habits.get(cle0)
-  let vif=vivants.has(m0),m=new T.MeshStandardMaterial({roughness:.9,metalness:0});m.color=m0.color;m.userData.feuillu=true;m.defines={...m.defines,FEUILLE110:'',...(sapin?{AIGUILLE110:''}:{})}
+  let vif=vivants.has(m0),m=new T.MeshStandardMaterial({roughness:.9,metalness:0});m.color=m0.color;m.userData.feuillu=true;m.userData.sapin=sapin;m.defines={...m.defines,FEUILLE110:'',...(sapin?{AIGUILLE110:''}:{})}
   m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{densite110,feuilles141,breeze:windTime})
    sh.vertexShader='attribute vec4 brin;uniform float densite110,breeze;varying vec4 vFeu;varying vec3 vW;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
 #ifdef USE_INSTANCING
@@ -85,7 +85,7 @@ float garde110=clamp(1.9-loin110/40.,.6,1.)*(.4+.6*densite110);
 float garde110=clamp(1.7-loin110/40.,.4,1.)*densite110;
 #endif
 if(feu)transformed+=brin.xyz*2.*(1.-clamp((garde110*1.1-rang)*10.,0.,1.));
-vFeu=vec4(coin<.5?0.:coin>1.5&&coin<2.5?1.:.42,coin<.5||coin>1.5&&coin<2.5?0.:coin<1.5?1.:-1.,fract(rang*913.7),feu?1.:0.);}`).replace('#include <project_vertex>',vif?`
+bool bout=abs(coin-2.)<.5;vFeu=vec4(coin<.5?0.:bout?1.:.42,coin<.5||bout?0.:coin<1.5?1.:-1.,fract(rang*913.7),feu?1.:0.);}`).replace('#include <project_vertex>',vif?`
 #ifdef USE_INSTANCING
 {vec3 base=instanceMatrix[3].xyz;float gust=sin(breeze*1.9+base.x*.71+base.z*.63)+.25*sin(3.2*breeze+base.z);transformed.x+=gust*(.035+.035*position.y);}
 #endif
@@ -113,7 +113,7 @@ diffuseColor.rgb*=t;}`)}
  // De loin, les arbres perdent peu à peu les feuilles qu'on ne distingue plus ; leur ombre se contente du volume.
  function doser(o){
   if(!o.geometry.userData.noyau)return
-  let pin='AIGUILLE110' in (o.material.defines||{}),dose=k=>pin?(.4+.6*dense)*k*1.1:dense*k*1.1
+  let pin=!!o.material.userData.sapin,dose=k=>pin?(.4+.6*dense)*k*1.1:dense*k*1.1
   o.onBeforeRender=(r,s,cam,g)=>{let k=1;if(cam.isPerspectiveCamera){let b=o.boundingSphere||g.boundingSphere;if(b){v.copy(b.center).applyMatrix4(o.matrixWorld);let d=Math.max(0,v.distanceTo(cam.position)-b.radius*o.matrixWorld.getMaxScaleOnAxis());k=pin?clamp(1.9-d/40,.6,1):clamp(1.7-d/40,.4,1)}}garnir(g,dose(k))}
   o.onBeforeShadow=(r,ob,cam,sh,g)=>garnir(g,pin?.5:dense*.4)
  }
