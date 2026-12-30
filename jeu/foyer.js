@@ -202,9 +202,9 @@ globalThis.foyer140=(()=>{
  // Un morceau de chaque aliment, cuisiné.
  function morceau(p,k,j){return mobilier144.creer(p,'morceau'+k+j%3,()=>{let {F,G,TEINTES:c}=mobilier144
   if(k==='Carotte')for(let i=0;i<3;i++)F.disque('#ec8534',G.FRUIT,(i-1)*.036,.022+.012*(i%2),.012*(i%2),.034,.02,14,.25*(i-1),0,.2)
-  else if(k==='Baies'||k==='Mûres'||k==='Myrtilles')for(let i=0;i<5;i++)F.boule(['#c93f58','#a92f45','#7a3a78'][(i+j)%3],G.FRUIT,.036*Math.sin(i*2.4),.026+.02*(i===4),.036*Math.cos(i*2.4),.046)
+  else if(k==='Baies')for(let i=0;i<5;i++)F.boule(['#c93f58','#a92f45','#7a3a78'][(i+j)%3],G.FRUIT,.036*Math.sin(i*2.4),.026+.02*(i===4),.036*Math.cos(i*2.4),.046)
   else if(k==='Poisson'||k==='Brochette'){F.boule('#d99a5b',G.FRUIT,0,.035,0,.13,.055,.08);for(let i=-1;i<=1;i++)F.boule('#8a5426',G.UNI,i*.034,.061,0,.012,.008,.066)}
-  else if(k==='Morille'||k==='Champignon'){F.boule('#a9713f',G.PIERRE,0,.05,0,.085,.06,.085);F.disque('#f0e0c0',G.UNI,0,.02,0,.02,.04,10)}
+  else if(k==='Morille'){F.boule('#a9713f',G.PIERRE,0,.05,0,.085,.06,.085);F.disque('#f0e0c0',G.UNI,0,.02,0,.02,.04,10)}
   else F.boule('#e0b25c',G.PIERRE,0,.032,0,.1,.06,.08)
   F.feuille(j%2?c.VIF:c.VERT,.03,.012,.03,j*2,.07,.035,.5,.6,3)})}
  function garnirPlat(k){preparer();repasG.clear();repasG.scale.setScalar(1);for(let j=0;j<6;j++){let g=group(repasG,j?.105*Math.sin(j*1.257):0,.012,j?.105*Math.cos(j*1.257):0);g.rotation.y=j*1.3;morceau(g,k[j%k.length],j)}}

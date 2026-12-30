@@ -24,7 +24,7 @@ else if(g144==9.){t=.9+.16*n143(vec2(u,w)*16.);rug144=.42;lis144=.14;}
 else if(g144==10.){t=.62+.32*n143(vec2(u*7.,w*70.))+.32*n143(vec2(u*66.,w*9.));rug144=.95;}
 else{lis144=.3;}
 diffuseColor.rgb*=t;}`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=rug144;').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=met144;')
-  .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(g144==8.)totalEmissiveRadiance+=diffuseColor.rgb*1.15;').replace('*FORCE_BOSSE110*f110','*FORCE_BOSSE110*f110*lis144')
+  .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(g144==8.)totalEmissiveRadiance+=diffuseColor.rgb*1.15;').replace(/FORCE_BOSSE110\*f110/,m=>m+'*vec2(lis144).x')
  }
  mat.customProgramCacheKey=()=>'mobilier144'
  const verreM=new T.MeshStandardMaterial({vertexColors:true,transparent:true,opacity:.2,roughness:.08,metalness:.1,depthWrite:false,side:T.DoubleSide})
@@ -75,7 +75,7 @@ diffuseColor.rgb*=t;}`).replace('#include <roughnessmap_fragment>','#include <ro
  const CH='#c48a52',NOYER='#7a4a2e',SOMBRE='#54331f',MIEL='#d09a5c',CREME='#f4e8d0',LIN='#e9dcc2',LAITON='#d6a24a',FER='#4a4f55',ACIER='#c3cacd',CUIVRE='#c8794a',BLANC='#f7f3ea',TERRE='#b9643f',VERT='#4f8f4a',VIF='#76b352',ROUGE='#b8402f'
 
  // ---------- Vaisselle et nourriture
- function assiette(x,y,z,r=.2,k=BLANC,bord){rond(k,EMAIL,x,y,z,[[0,.022],[r*.6,.022],[r*.7,.027],[r,.042],[r,.034],[r*.62,0],[0,0]],26);if(bord)tore(bord,EMAIL,x,y+.04,z,r*.97,.005,PI/2)}
+ function assiette(x,y,z,r=.2,k=BLANC,bord){rond(k,EMAIL,x,y,z,[[0,0],[r*.62,0],[r,.034],[r,.042],[r*.7,.027],[r*.6,.022],[0,.022]],26);if(bord)tore(bord,EMAIL,x,y+.04,z,r*.97,.005,PI/2)}
  function tasse(x,y,z,s=1,k=BLANC,plein='#4a2a18',soucoupe=true,ry=.6){place(x,y,z,ry,s,()=>{
   if(soucoupe){assiette(0,0,0,.115,k,LAITON);}let b=soucoupe?.016:0
   rond(k,EMAIL,0,b,0,[[0,0],[.036,0],[.04,.008],[.058,.03],[.066,.07],[.067,.1],[.062,.1],[.058,.07],[.05,.034],[0,.03]],20);tore(k,EMAIL,.074,b+.058,0,.027,.0075,0,0,-PI/2,PI);disque(plein,EMAIL,0,b+.084,0,.06,.004,18)})}
@@ -145,7 +145,7 @@ diffuseColor.rgb*=t;}`).replace('#include <roughnessmap_fragment>','#include <ro
  const feuilleP=(x,y,z,w=.22,d=.3,ry=0,k='#f6efdc')=>dans(en(x,y,z,0,ry,0),()=>{pave(k,UNI,0,.002,0,w,.003,d,0,0,0,.001);for(let i=0;i<6;i++)pave('#9a8f80',UNI,-(i%3===2)*w*.12,.0042,-d*.34+i*d*.13,w*(i%3===2?.5:.74),.001,.005,0,0,0,.0003)})
 
  // ---------- Lumières
- function lampeBureau(x,y,z,k='#2f6b5a',s=1){place(x,y,z,0,s,()=>{rond(LAITON,METAL,0,0,0,[[0,0],[.1,0],[.1,.012],[.05,.03],[.016,.045],[.014,.3],[0,.3]],22);rond(k,EMAIL,0,.27,0,[[.05,.1],[.12,.075],[.17,.01],[.165,.008],[.115,.068],[.05,.09]],24,.0);disque(LAITON,METAL,0,.375,0,.052,.014,16);boule('#ffe2a0',LUEUR,0,.3,0,.09,.07,.09)})}
+ function lampeBureau(x,y,z,k='#2f6b5a',s=1){place(x,y,z,0,s,()=>{rond(LAITON,METAL,0,0,0,[[0,0],[.1,0],[.1,.012],[.05,.03],[.016,.045],[.014,.3],[0,.3]],22);rond(k,EMAIL,0,.27,0,[[.05,.1],[.12,.075],[.17,.01],[.165,.008],[.115,.068],[.05,.09]].reverse(),24,.0);disque(LAITON,METAL,0,.375,0,.052,.014,16);boule('#ffe2a0',LUEUR,0,.3,0,.09,.07,.09)})}
  function bougie(x,y,z,h=.14,s=1){place(x,y,z,0,s,()=>{rond(LAITON,METAL,0,0,0,[[0,0],[.09,0],[.1,.016],[.092,.018],[.082,.008],[.03,.01],[.03,.035],[0,.035]],20);tore(LAITON,METAL,.11,.02,0,.024,.006,PI/2);rond('#f7ecd2',EMAIL,0,.03,0,[[0,0],[.024,0],[.024,h],[.014,h+.004],[0,h-.004]],12);barre('#3a2a20',UNI,[0,.03+h-.005,0],[0,.045+h,0],.003,.003,4);boule('#ffc25a',LUEUR,0,.066+h,0,.024,.052,.024)})}
  function lanterne(x,y,z,s=1){place(x,y,z,.4,s,()=>{disque(FER,METAL,0,.012,0,.1,.024,8);disque(FER,METAL,0,.27,0,.09,.018,8);rond(FER,METAL,0,.28,0,[[.09,0],[.03,.06],[.03,.08],[0,.085]],8);for(let i=0;i<4;i++){let a=i*PI/2+.4;barre(FER,METAL,[.08*Math.sin(a),.02,.08*Math.cos(a)],[.08*Math.sin(a),.27,.08*Math.cos(a)],.006)}tore(FER,METAL,0,.4,0,.04,.006);rond('#f7ecd2',EMAIL,0,.024,0,[[0,0],[.026,0],[.026,.09],[0,.09]],10);boule('#ffc25a',LUEUR,0,.145,0,.03,.06,.03);verre(()=>rond('#ffeec4',UNI,0,.03,0,[[.076,0],[.076,.235]],8))})}
 
