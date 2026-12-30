@@ -220,22 +220,22 @@ const heros150=(()=>{
   // Poignet retourné
   let P_=o.poignet;if(P_){let [hx,hy]=cen(.93),r=(o.serre??.052)+.007;F.grille(26,7,(u,v,i,q)=>{let a=u*2*PI,pr=[[-.012,.024],[0,.026],[.004,.018],[.004,0],[.003,-.018],[-.001,-.024],[-.012,-.022],[-.02,0]][q],f=o.pelisse?1+.07*sin(a*9+q*2):1;return [hx+s*DX2*-pr[1]*2+(r+pr[0]*(o.pelisse?2:1))*f*s*sin(a),hy+pr[1]*(o.pelisse?1.2:1),(r+pr[0]*(o.pelisse?2:1))*f*cos(a),null,q>5?.6:1,a*.06,pr[1]]},{c:P_,m:o.pelisse?FOURRURE:TOILE,w:pds,inv:s<0})}
  }
- // Une main : paume, quatre doigts à demi repliés, pouce, ongles.
- function mainDetail(F,j,c,gant,pose=0){
-  let s=cote(j),x0=s*(EP[0]+DX1+DX2),y0=EP[1]-L1-L2,m=gant?CUIR:PEAU,w=()=>[[os(j,2),1]],rose=gant?c:mel(c,'#e0604c',.24),v3=(x,y,z)=>V(x0+x,y0+y,z)
-  F.grille(20,12,(u,v)=>{let a=u*2*PI,k=v,y=.03-.092*k,r=k<.25?li(.034,.03,k*4):li(.03,.041,doux(.25,.7,k))*(1-.45*doux(.8,1,k));return [x0+r*.72*sin(a),y0+y,.004+r*1.12*cos(a),null,li(.8,1,min(1,k*3))]},{c,m,w})
-  for(let i=0;i<4;i++){let z=.032-.0205*i,l=[.052,.058,.055,.045][i],p0=v3(-s*.002,-.05,z*.92),cx=-s*1,r=.0118-.0006*i
-   F.tube([p0,v3(s*.005,-.052-l*.42,z),v3(-s*.006,-.052-l*.8,z*.96),v3(-s*.022,-.052-l*.93,z*.92)],t=>r*(1-.18*t)*(t>.93?.72:1)*(1+.06*bosse(t-.38,.06)),{c,m,w,nv:12,nu:9,teinte:t=>mel(c,rose,doux(.5,1,t))})}
-  F.tube([v3(-s*.002,-.016,.03),v3(-s*.012,-.036,.05),v3(-s*.02,-.06,.052),v3(-s*.024,-.074,.045)],t=>.0142*(1-.2*t)*(t>.93?.72:1),{c,m,w,nv:10,nu:9,teinte:t=>mel(c,rose,doux(.4,1,t))})
+ // Le bout d'une moufle ou d'un pouce : une demi-boule bien ronde.
+ const rond=(t,d=.68)=>Math.sqrt(max(.02,1-Math.pow(max(0,(t-d)/(1-d)),2)))
+ // Une main de peluche : une moufle ronde et un petit pouce, sans doigts ni ongles.
+ function mainDetail(F,j,c,gant){
+  let s=cote(j),x0=s*(EP[0]+DX1+DX2),y0=EP[1]-L1-L2,m=gant?CUIR:PEAU,w=()=>[[os(j,2),1]],v3=(x,y,z)=>V(x0+x,y0+y,z)
+  F.tube([v3(0,.034,.002),v3(s*.002,-.004,.003),v3(s*.003,-.044,.003),v3(-s*.007,-.082,.002),v3(-s*.021,-.106,.001)],t=>{let g=li(.034,.05,doux(.08,.5,t))*rond(t,.55);return [g,g*.8]},{c,m,w,nv:24,nu:24,haut:V(0,0,1),ombre:t=>li(.8,1,min(1,t*4))})
+  F.tube([v3(-s*.002,-.014,.026),v3(-s*.01,-.034,.052),v3(-s*.016,-.055,.058)],t=>.0195*rond(t),{c,m,w,nv:14,nu:14})
  }
  // Le bras vu à la première personne (mine.js) : le poing se referme sur l'axe Y, l'avant-bras file vers +Z.
  function poing(c,peau,gant,cm=TOILE){
-  let F=atelier(),m=gant?CUIR:PEAU,rose=gant?mel(peau,'#201410',.12):mel(peau,'#e0604c',.24),ongle=mel(peau,'#ffe9e0',.5),P=(a,r,y)=>[r*cos(a),y,-r*sin(a)]
-  F.tube([[.052,.0,-.034],[.056,.0,.0],[.05,-.002,.05],[.03,-.004,.105],[.02,-.006,.17]],t=>[li(.074,.05,doux(.35,.8,t))*(1-.22*doux(.12,0,t)),li(.034,.046,doux(.1,.85,t))*(1-.3*doux(.12,0,t))],{c:peau,m,nv:22,nu:24,haut:V(0,1,0)})
-  for(let i=0;i<4;i++){let y=.056-.0375*i,g=[.0195,.0205,.0198,.0176][i],R=.047,fin=[3.75,3.95,3.9,3.6][i],pts=[[.066,y*.94,.018]];for(let k=0;k<=9;k++)pts.push(P(li(.12,fin,k/9),R+.012*bosse(k-1.2,1)+.004*bosse(k-5,.9),y))
-   F.tube(pts,t=>g*(1-.12*t)*(1+.09*bosse(t-.3,.05)+.07*bosse(t-.64,.05))*(t>.95?.78:1),{c:peau,m,nv:30,nu:12,haut:V(0,1,0),teinte:t=>mel(peau,rose,max(.8*bosse(t-.3,.06),.6*bosse(t-.64,.06),doux(.8,1,t)))})}
-  F.tube([[.036,.03,.075],[.004,.058,.07],[-.034,.07,.05],[-.062,.066,.018],[-.07,.058,-.012]],t=>.0235*(1-.2*t)*(1+.07*bosse(t-.58,.07))*(t>.95?.78:1),{c:peau,m,nv:20,nu:14,haut:V(0,1,0),teinte:t=>mel(peau,rose,max(.6*bosse(t-.58,.08),doux(.75,1,t)))})
-  if(!gant)F.boule(-.0845,.064,-.002,.0045,.0115,.0155,ongle,LISSE,{nu:12,nv:8,rot:[0,-.22,0]})
+  let F=atelier(),m=gant?CUIR:PEAU,P=(a,r,y)=>[r*cos(a),y,-r*sin(a)]
+  F.tube([[.05,0,-.04],[.058,0,.0],[.052,-.002,.05],[.034,-.004,.105],[.02,-.006,.17]],t=>{let k=Math.sqrt(1-Math.pow(1-min(1,t/.2),2)*.75);return [li(.094,.064,doux(.35,.85,t))*k,li(.046,.058,doux(.1,.85,t))*k]},{c:peau,m,nv:26,nu:28,haut:V(0,1,0)})
+  // La moufle fait le tour du manche d'un seul tenant, le pouce passe par-dessus.
+  let tour=[[.066,0,.03]];for(let k=0;k<=10;k++)tour.push(P(li(.05,3.85,k/10),.056+.012*doux(.75,1,k/10),-.006*k/10))
+  F.tube(tour,t=>[.09*rond(t,.6)*(1-.06*t),.036*rond(t,.74)],{c:peau,m,nv:40,nu:32,haut:V(0,1,0)})
+  F.tube([[.034,.03,.08],[.0,.064,.076],[-.04,.08,.056],[-.074,.07,.016]],t=>.036*rond(t),{c:peau,m,nv:24,nu:20,haut:V(0,1,0)})
   return {F,suite(cp){let z=[.17,.2,.3,.45,.7,1.1,1.7].map(k=>[.02-.012*doux(.17,.6,k),-.006,k])
    F.tube(z,(t,u)=>{let a=u*2*PI,q=t*1.53;return (li(.084,.128,doux(.0,.55,q)))*(1+.05*bosse(q-.13,.035)*sin(a*2+1)+.055*bosse(q-.24,.04)*sin(a*2+2.6)+.045*bosse(q-.38,.05)*sin(a*3)+.02*sin(q*38+a*2)*doux(0,.1,q))},{c,m:cm,nv:60,nu:40,haut:V(0,1,0),ru:.42,rv:.62})
    F.tube([[.02,-.006,.146],[.02,-.006,.152],[.02,-.006,.16],[.0195,-.006,.18],[.019,-.006,.2],[.019,-.006,.208],[.019,-.006,.213]],(t,u)=>(t<.02?.078:t<.12?.089:t>.95?.086:.0945)*(1+.012*sin(u*2*PI*3)),{c:cp,m:TOILE,nv:18,nu:40,haut:V(0,1,0),ru:.42,rv:.07})
