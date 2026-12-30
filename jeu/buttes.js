@@ -155,5 +155,5 @@ const buttes150=(()=>{
  }
  const plus=([x,z],y)=>[x,y,z]
  function rochers(p,nom,liste){let A=atelier();liste.forEach(([x,y,z,w,h,d],i)=>bloc(A,x,y,z,w,h,d,i,GRES[nom]));let o=new T.Mesh(A.fin(),roche150.amas);o.castShadow=o.receiveShadow=true;p.add(o);return o}
- return {poser,rochers,forme,noms:['crypte','glace','marees','temple']}
+ return {atelier,bruit,doux,brin,poser,rochers,forme,noms:['crypte','glace','marees','temple']}
 })()
