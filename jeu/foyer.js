@@ -2,7 +2,7 @@
 // et gestes du quotidien : cuisiner, manger à table, boire un café, se coucher, entrer et sortir par la porte.
 globalThis.foyer140=(()=>{
  const T=THREE,PI=Math.PI,DEDANS=()=>room===0,grande=()=>home33().large?1.45:1
- const lim=()=>haut76?{x:7.95,n:-4.06,s:4.36,sol:7.55}:{x:5.77*grande(),n:-4.27,s:4.36,sol:5.72*grande()}
+ const lim=()=>room>0?{x:5.77,n:-4.27,s:4.36,sol:5.72}:haut76?{x:7.95,n:-4.06,s:4.36,sol:7.55}:{x:5.77*grande(),n:-4.27,s:4.36,sol:5.72*grande()}
  const doux=k=>{k=clamp(k,0,1);return k*k*(3-2*k)},rond=v=>Math.round(v*1000)/1000
  const el=(t,id,h='')=>{let e=document.createElement(t);e.id=id;e.innerHTML=h;document.body.append(e);return e}
 
@@ -39,7 +39,7 @@ globalThis.foyer140=(()=>{
  let meuble=null,lampes=[],aiguilles=[],hautes=[],eteintes=new Map(),cles=new Set()
  function batir(v,parent){
   let a=group(parent,v[1],v[5]||0,v[2]),special=false;a.rotation.y=angle(v);piece(a,v[0],tints[(v[4]||0)%7])
-  a.traverse(o=>{if(o.material===mats['#ffdb83']){o.material=mEteint;o.userData.ampoule=true;special=true}if(o.userData.fish||o.userData.flame||o.userData.flamme||o.userData.aiguille)special=true})
+  a.traverse(o=>{if(o.material===mats['#ffdb83']){o.material=mEteint;o.userData.ampoule=true;special=true}if(o.userData.fish||o.userData.flame||o.userData.flamme||o.userData.aiguille||o.userData.literie)special=true})
   if(!special)batch(a);return a
  }
  furniture=function(){
@@ -113,10 +113,16 @@ globalThis.foyer140=(()=>{
    lumiere110.trou.value[3]=0
   }
  }
+ const rayVue=new T.Raycaster()
  // Un point de vue de trois quarts sur (x, z), le plus dégagé possible.
  function regarder(x,z,face,o={}){
   let {d=2.9,h=1.75,y=.95,fov=48,angle:ideal=.55}=o,l=lim(),mieux=null
-  for(let a of [.55,-.55,.3,-.3,.85,-.85,1.15,-1.15,1.5,-1.5]){let p=course(x,y,z,-(face+a),Math.atan2(h-y,d),d,true),q=[x+p[1]*p[0],Math.min(3,y+p[2]*p[0]),z+p[3]*p[0]],n=p[0]-Math.abs(Math.abs(a)-ideal)*.7;if(!mieux||n>mieux.n)mieux={n,p:q}}
+  for(let a of [.55,-.55,.3,-.3,.85,-.85,1.15,-1.15,1.5,-1.5]){let p=course(x,y,z,-(face+a),Math.atan2(h-y,d),d,true),q=[x+p[1]*p[0],Math.min(3,y+p[2]*p[0]),z+p[3]*p[0]],n=p[0]-Math.abs(Math.abs(a)-ideal)*.7
+   // Ni sur le chemin du héros ou de son compagnon, ni derrière une lampe ou un bouquet.
+   for(let [u,w] of o.evite||[])n-=1.5*Math.max(0,1.5-dist(u,w,q[0],q[2]));n-=.8*Math.max(0,1.2-dist(buddy.position.x,buddy.position.z,q[0],q[2]))
+   if(DEDANS())for(let v of decor76())if(!mural(v)&&genre140(v[0])!=='tapis'&&ecart(boite(v),q[0],q[2])<.45&&q[1]<(v[5]||0)+1.3)n-=.8
+   if(furnishings&&DEDANS()){rayVue.set(but.set(x,y,z),new T.Vector3(q[0]-x,q[1]-y,q[2]-z).normalize());rayVue.near=.35;rayVue.far=p[0];if(rayVue.intersectObject(furnishings,true)[0])n-=1.1}
+   if(!mieux||n>mieux.n)mieux={n,p:q}}
   return {p:mieux.p,v:[x,y,z],fov,...o.plus}
  }
 
@@ -135,10 +141,12 @@ globalThis.foyer140=(()=>{
  }
  function suivante(){
   let s=scene;s.e?.fin?.();s.i++;s.t=0;s.e=s.etapes[s.i];if(!s.e)return finir()
-  s.e.debut?.(s.e);if(s.e.vue)s.vue=typeof s.e.vue==='function'?s.e.vue():s.e.vue
+  s.e.debut?.(s.e);if(s.e.vue===false){s.vue=null;neuve=true}else if(s.e.vue){s.vue=typeof s.e.vue==='function'?s.e.vue():s.e.vue
+   // Si le nouvel angle oblige la caméra à traverser le héros, on coupe net.
+   if(!neuve&&s.vue){let [x,,z]=s.vue.p,ux=x-oeil.x,uz=z-oeil.z,q=clamp(((pos.x-oeil.x)*ux+(pos.z-oeil.z)*uz)/(ux*ux+uz*uz||1),0,1);if(dist(oeil.x+ux*q,oeil.z+uz*q,pos.x,pos.z)<1.15){s.vue.coupe=neuve=true}}}
   if(!s.e.d)suivante()
  }
- function finir(){let o=scene.o;scene=null;voile.hidden=true;nuitV.style.opacity=0;heureV.textContent='';document.body.classList.remove('scene140');[first,tp]=vueAvant;keys={};if(DEDANS()&&!sitting)pos.y=0;o.fin?.()}
+ function finir(){let o=scene.o;scene=null;voile.hidden=true;nuitV.style.opacity=0;heureV.textContent='';document.body.classList.remove('scene140');[first,tp]=vueAvant;keys={};relacher();if(room>=0&&!sitting)pos.y=0;o.fin?.()}
  function passer(){let s=scene;if(!s||s.passe)return;s.passe=true;let n=0;while(scene===s&&n++<40){s.e?.image?.(1,0);suivante()}rendu=0}
  function avancer(dt){let s=scene;if(!s)return;s.t+=dt;let k=Math.min(1,s.t/s.e.d);s.e.image?.(k,dt,s.t);if(k>=1&&scene===s)suivante()}
  for(let e of ['pointerdown','pointerup','click','keydown','wheel'])window.addEventListener(e,v=>{
@@ -165,6 +173,14 @@ globalThis.foyer140=(()=>{
  const membres=()=>hero.userData.limbs,corps=()=>hero.userData.a
  function jambes(a){for(let {leg} of membres()){leg.rotation.x=a;leg.position.y=.35}}
  function bras(g,d,ez=0){let [a,b]=membres();a.arm.rotation.x=g;b.arm.rotation.x=d;a.arm.rotation.z=-ez;b.arm.rotation.z=ez}
+ // Pose une main sur un point du héros : (x, y, z) dans son repère, la manche s’étire un peu si besoin.
+ const BAS1=new T.Vector3(0,-1,0),but=new T.Vector3(),EPAULE=[-.311,.311]
+ function main(j,x,y,z,k=1){let a=membres()[j].arm;but.set(x-EPAULE[j],y-.735,z);let l=but.length()||1,q=new T.Quaternion().setFromUnitVectors(BAS1,but.divideScalar(l));a.quaternion.slerp(q,k);a.scale.y=1+(clamp(l/.27,.9,1.75)-1)*k}
+ function relacher(){for(let {arm} of membres()){arm.scale.y=1;arm.rotation.set(0,0,0)}}
+ // La bouche suit la tête quand elle se penche.
+ const bouche=()=>{let a=corps().rotation.x,c=Math.cos(a),s=Math.sin(a);return [0,.875*c-.4*s,.875*s+.4*c]}
+ // Un point du repère du héros vers la pièce.
+ function monter(o,x,y,z,rx=0,ry=0){hero.updateMatrixWorld();but.set(x,y,z);hero.localToWorld(but);o.position.copy(but);o.rotation.set(rx,hero.rotation.y+ry,0,'YXZ')}
  // Vapeur, notes et petits cœurs
  const petits=[],signe=(()=>{let garde={};return (t,c)=>garde[t]??=(()=>{let q=document.createElement('canvas');q.width=q.height=96;let x=q.getContext('2d');x.font='800 70px Georgia';x.textAlign='center';x.textBaseline='middle';x.lineWidth=9;x.strokeStyle='#fff8e4';x.strokeText(t,48,50);x.fillStyle=c;x.fillText(t,48,50);let m=new T.CanvasTexture(q);m.colorSpace=T.SRGBColorSpace;return m})()})()
  function bouffee(x,y,z,o={}){
@@ -173,13 +189,25 @@ globalThis.foyer140=(()=>{
  }
  const scene_=globalThis.scene140=group(actors.parent.parent||actors.parent)
  function volutes(dt){for(let s of petits){s.t+=dt;let k=s.t/s.d;s.o.visible=k<1;if(k>=1)continue;s.o.position.set(s.x+.09*Math.sin(s.p+s.t*2.4),s.y+s.v*s.t,s.z);let g=s.g*(.55+.6*k);s.o.scale.set(g,g,1);s.o.material.opacity=s.a*Math.sin(Math.min(1,k*1.05)*PI)}}
- // Assiette, tasse et couverture
- const plat=group(scene_),repasG=group(plat),tasse=group(scene_),couette=group(scene_)
- C(plat,white,0,0,0,.4,.035,.4);C(plat,'#e0b34a',0,.012,0,.41,.012,.41)
- C(tasse,'#c65a46',0,0,0,.15,.16,.15);C(tasse,'#5b3522',0,.075,0,.125,.02,.125);{let m=new T.Mesh(new T.TorusGeometry(.05,.016,8,16),mats['#c65a46']);m.position.x=.1;tasse.add(m)}
- plat.visible=tasse.visible=couette.visible=false
- const TEINTE={Carotte:'#f08a3c',Baies:'#c93f58',Poisson:'#8fb9c9',Bois:'#a8703f',Graine:'#e2c46a',Cristal:'#7fe0ee'}
- function garnirPlat(k){repasG.clear();for(let j=0;j<7;j++)O(repasG,TEINTE[k[j%k.length]]||'#d9a05a',.11*Math.cos(j*.9)*(j?1:0),.06+.02*(j%2),.11*Math.sin(j*.9)*(j?1:0),.13,.1,.13);for(let j=0;j<3;j++)O(repasG,leaf,.08*Math.cos(j*2.1+.5),.11,.08*Math.sin(j*2.1+.5),.07,.03,.05);repasG.scale.setScalar(1)}
+ // Assiette, couverts, tasse, casse-croûte et couverture
+ const plat=group(scene_),repasG=group(plat),tasse=group(scene_),four=group(scene_),croc=group(scene_),couette=group(scene_),objets=[plat,tasse,four,croc,couette]
+ const cacher=()=>{for(let o of objets)o.visible=false};cacher()
+ let prets=false
+ function preparer(){
+  if(prets)return;prets=true;let {F,G,TEINTES:c}=mobilier144,cr=mobilier144.creer
+  cr(plat,'plat144',()=>F.assiette(0,-.012,0,.21,c.BLANC,'#e0b34a'));cr(tasse,'tasse144',()=>F.tasse(0,-.075,0,1.45,'#c65a46',c.BLANC,false))
+  cr(four,'fourchette144',()=>{F.fil(c.ACIER,G.METAL,[[0,0,-.13],[0,.004,0],[0,0,.07]],.0085,8,6);for(let i=-1;i<=1;i++)F.fil(c.ACIER,G.METAL,[[0,0,.06],[i*.018,.002,.085],[i*.018,.006,.14]],.0055,6,5)})
+ }
+ const crus={}
+ // Un morceau de chaque aliment, cuisiné.
+ function morceau(p,k,j){return mobilier144.creer(p,'morceau'+k+j%3,()=>{let {F,G,TEINTES:c}=mobilier144
+  if(k==='Carotte')for(let i=0;i<3;i++)F.disque('#ec8534',G.FRUIT,(i-1)*.036,.022+.012*(i%2),.012*(i%2),.034,.02,14,.25*(i-1),0,.2)
+  else if(k==='Baies'||k==='Mûres'||k==='Myrtilles')for(let i=0;i<5;i++)F.boule(['#c93f58','#a92f45','#7a3a78'][(i+j)%3],G.FRUIT,.036*Math.sin(i*2.4),.026+.02*(i===4),.036*Math.cos(i*2.4),.046)
+  else if(k==='Poisson'||k==='Brochette'){F.boule('#d99a5b',G.FRUIT,0,.035,0,.13,.055,.08);for(let i=-1;i<=1;i++)F.boule('#8a5426',G.UNI,i*.034,.061,0,.012,.008,.066)}
+  else if(k==='Morille'||k==='Champignon'){F.boule('#a9713f',G.PIERRE,0,.05,0,.085,.06,.085);F.disque('#f0e0c0',G.UNI,0,.02,0,.02,.04,10)}
+  else F.boule('#e0b25c',G.PIERRE,0,.032,0,.1,.06,.08)
+  F.feuille(j%2?c.VIF:c.VERT,.03,.012,.03,j*2,.07,.035,.5,.6,3)})}
+ function garnirPlat(k){preparer();repasG.clear();repasG.scale.setScalar(1);for(let j=0;j<6;j++){let g=group(repasG,j?.105*Math.sin(j*1.257):0,.012,j?.105*Math.cos(j*1.257):0);g.rotation.y=j*1.3;morceau(g,k[j%k.length],j)}}
  // Tenu devant soi, dans la direction où regarde le héros.
  function tenir(o,av,y,cote=0){let a=hero.rotation.y;o.position.set(pos.x+av*Math.sin(a)+cote*Math.cos(a),pos.y+y,pos.z+av*Math.cos(a)-cote*Math.sin(a));o.rotation.y=a}
 
@@ -203,39 +231,78 @@ globalThis.foyer140=(()=>{
   let v=cuisine();if(!v||scene)return false
   let b=boite(v),[x,z]=pres(...front(b,1.2)),dos=b.t+PI,[fx,fz]=monde(b,1.12,.0),[tx,tz]=monde(b,.4,.05),jetes=[],son=0,s
   garnirPlat(ingr)
-  const cuire={d:4.4,debut(){for(let j=0;j<5;j++){let o=O(scene_,TEINTE[ingr[j%ingr.length]]||'#d9a05a',tx,1.05,tz,.14,.12,.14);jetes.push(o)}bruits123.geste('cuit')},image(k,dt,t=99){
+  const cuire={d:4.4,debut(){preparer();for(let j=0;j<5;j++){let o=group(scene_,tx,1.05,tz);morceau(o,ingr[j%ingr.length],j);jetes.push(o)}bruits123.geste('cuit')},image(k,dt,t=99){
    stride(hero,0,0);turnTo(hero,fx-pos.x,fz-pos.z,dt||1);let tour=t*5.2;corps().rotation.x=.12+.03*Math.sin(tour);bras(-.75-.1*Math.sin(tour*.5),-1.28+.2*Math.sin(tour),.12+.2*Math.cos(tour))
    jetes.forEach((o,j)=>{let q=clamp((t-.35-j*.32)/.55,0,1);o.visible=q<1;o.position.set(tx+(fx-tx)*q,1.05+.65*Math.sin(q*PI)+.1*q,tz+(fz-tz)*q);o.rotation.set(t*7,t*5,0);if(q>=1&&!o.userData.tombe){o.userData.tombe=true;if(dt)bruits123.geste('plouf',.35)}})
    if(dt&&(son+=dt)>.22){son=0;bouffee(fx+(Math.random()-.5)*.2,1.2,fz,{g:.5,v:.55})}
    turnTo(buddy,pos.x-buddy.position.x,pos.z-buddy.position.z,dt);buddy.position.y=Math.abs(Math.sin(t*4))*.13;ecarter(dt)},fin(){for(let o of jetes)scene_.remove(o);jetes=[];corps().rotation.x=0}}
-  const servir={d:1.1,debut(){plat.visible=true;note(784,.14,.05);note(1175,.22,.05)},image(k,dt){turnTo(hero,-Math.sin(dos),-Math.cos(dos),dt||1);stride(hero,0,0);bras(-1.35,-1.35,-.1);tenir(plat,.5,.62+.1*Math.sin(k*PI));if(dt&&Math.random()<dt*7)bouffee(plat.position.x,plat.position.y+.12,plat.position.z,{g:.3,v:.4})}}
+  const servir={d:1.1,debut(){preparer();plat.visible=true;note(784,.14,.05);note(1175,.22,.05)},image(k,dt){turnTo(hero,-Math.sin(dos),-Math.cos(dos),dt||1);stride(hero,0,0);monter(plat,0,.6+.08*Math.sin(k*PI),.45);main(0,-.2,.58,.42);main(1,.2,.58,.42);if(dt&&Math.random()<dt*7)bouffee(plat.position.x,plat.position.y+.12,plat.position.z,{g:.3,v:.4})}}
   attabler([aller(x,z,{face:dos,vue:()=>regarder((x+fx)/2,(z+fz)/2,b.t,{d:3.1,h:1.95,y:.95,angle:1.15})}),cuire,servir],plat,()=>msg(nom+' · Bon appétit !'),pv)
   return true
  }
+ // Une gorgée : on souffle, on porte la tasse aux lèvres à deux mains, la tête part en arrière, puis on repose.
+ const pas=(a,b,t)=>doux((t-a)/(b-a))
+ let coup=-1
+ function boire(o,t,dt,repos){
+  let P=2.1,n=Math.floor(t/P),q=t-n*P,up=pas(.25,.75,q)*(1-pas(1.45,1.9,q)),inc=pas(.7,.98,q)*(1-pas(1.2,1.5,q))
+  corps().rotation.x=.05*pas(.1,.4,q)*(1-pas(.55,.8,q))-.2*inc;let [,by,bz]=bouche(),x=0,y=repos[1]+(by-.015-repos[1])*up,z=repos[2]+(bz+.075-repos[2])*up
+  o.visible=true;monter(o,x,y,z,-.12*up-.72*inc,Math.PI/2*0);main(0,-.085,y-.015,z);main(1,.085,y-.015,z)
+  express35(corps(),tick,inc>.2?2:q>1.4?1:0);if(dt&&inc>.4&&coup!==n){coup=n;bruits123.geste('gorgee',.8)}if(!inc&&q<.2)coup=-1
+ }
+ // Une bouchée : la fourchette pique dans l’assiette, monte à la bouche, et le morceau disparaît vraiment.
+ function mangerPlat(t,dt,s){
+  let P=1.1,n=Math.min(5,Math.floor(t/P)),q=Math.min(1,t/P-n),up=pas(.24,.5,q)*(1-pas(.66,.95,q)),lean=.1*pas(.2,.5,q)*(1-pas(.6,.9,q)),L=repasG.children,ordre=[1,4,2,5,3,0],m=L[ordre[n]]
+  let table=s?.table,ay=table?s.h-s.p.y+.03:.5,az=table?.52:.42;corps().rotation.x=lean
+  if(table){plat.position.set(s.tx,s.h+.022,s.tz);plat.rotation.set(0,s.p.face,0)}else monter(plat,0,ay,az)
+  for(let i=0;i<6;i++)L[ordre[i]].visible=i>n||i===n&&q<.27
+  let [,by,bz]=bouche(),px=m.position.x,pz=az+m.position.z,x=px*(1-up),y=ay+.05+(by-.02-ay-.05)*up,z=pz+(bz+.03-pz)*up
+  // Les dents de la fourchette sont le point visé ; la main tient le bout du manche.
+  let tilt=.75*(1-up)+.12*up,Z=z+(up>0?0:0),hx=x+.13,hy=y+.05+.1*(1-up),hz=Z+.12*up-.05*(1-up)
+  four.visible=true;hero.updateMatrixWorld();let A=hero.localToWorld(new T.Vector3(hx,hy,hz)),B=hero.localToWorld(new T.Vector3(x,y,z));four.position.copy(A);four.lookAt(B)
+  main(1,hx,hy-.02,hz);table?main(0,-.27,ay-.02,.4):main(0,-.16,ay-.03,az-.02)
+  croc.visible=q>.27&&q<.56;if(croc.visible){if(croc.userData.n!==n){croc.clear();croc.userData.n=n;let c=m.clone();c.visible=true;c.position.set(0,-.02,0);c.scale.setScalar(.7);croc.add(c)}croc.position.copy(B);croc.rotation.y=hero.rotation.y}
+  // On mâche : les joues bougent, les yeux se plissent.
+  let mache=q>.58||q<.15&&n?1:0;express35(corps(),tick,mache?1:0);corps().position.y+=mache*.008*Math.sin(t*22)
+  if(dt&&q>.55&&coup!==n){coup=n;bruits123.geste('croque',.8)}if(q<.2&&n===0)coup=-1
+ }
+ // Croquer un fruit ou une carotte, debout ou assis, où que l’on soit. k va de 0 à 1.
+ function croquer(k,t,dt,quoi){
+  let P=.72,n=Math.floor(t/P),q=t/P-n,up=.35+.65*pas(0,.3,q)*(1-pas(.6,1,q)*.8),fin=pas(.93,1,k);corps().rotation.x=.05*up;let [,by,bz]=bouche(),y=.62+(by-.03-.62)*up,z=.42+(bz+.07-.42)*up
+  if(quoi==='Tisane')return boire(tasse,t,dt,[0,.56,.37])
+  let c=croc.userData;if(c.n!==quoi){croc.clear();c.n=quoi;c.t=group(croc);mobilier144.creer(c.t,'cru'+quoi,()=>{let {F,G,TEINTES:e}=mobilier144;quoi==='Carotte'?F.carotte(0,0,.0,.3,PI,PI/2-.12):quoi==='Brochette'?(F.barre?.(),F.fil('#c99a63',G.BOIS,[[-.2,0,0],[.2,0,0]],.008,4,5),[-.11,-.03,.05,.13].forEach((x,i)=>F.boule(i%2?'#a9713f':'#d99a5b',G.FRUIT,x,0,0,.085,.08,.08))):[0,1,2].forEach(i=>{F.boule('#c93f58',G.FRUIT,(i-1)*.05,i===1?.03:0,0,.075);F.feuille(e.VERT,(i-1)*.05,.04+(i===1?.03:0),0,i*2,.05,.025,.4,.5,2)})})}
+  croc.visible=fin<1;c.t.scale.setScalar(Math.max(.02,1-.75*Math.min(1,(n+pas(.3,.4,q))*P/2.9)));monter(croc,0,y,z);main(0,-.07,y-.03,z-.01);main(1,.07,y-.03,z-.01);express35(corps(),tick,q>.4?1:0)
+  if(dt&&q>.32&&coup!==n){coup=n;bruits123.geste('croque',.6)}if(q<.2&&!n)coup=-1
+ }
+ // On rejoint sa chaise par le côté, sans faire le tour de la table.
+ function abord(s){let c=Math.cos(s.p.face),n=Math.sin(s.p.face),l=s.table?[[.78,0],[-.78,0],[.6,-.7],[-.6,-.7],[0,-.95]].map(([u,w])=>[s.p.x+u*c+w*n,s.p.z-u*n+w*c]).filter(p=>libreSeul(...p)).sort((a,b)=>dist(...a,pos.x,pos.z)-dist(...b,pos.x,pos.z)):[];return l[0]||pres(s.p.ax,s.p.az)}
  // La fin commune : porter son plat ou sa tasse jusqu’à une place, puis déguster.
  function attabler(debut,objet,fin,pv,cafe=false){
-  let s=couvert(cafe),q=s&&pres(s.p.ax,s.p.az),porte=()=>{bras(cafe?.1:-1.3,-1.3,-.08);cafe?tenir(objet,.36,.66,-.26):tenir(objet,.5,.62)},gorgee=-1,origine
-  const manger={d:cafe?4.2:4.6,vue:()=>s?regarder(s.p.x,s.p.z,s.p.face,{d:3.1,h:1.95,y:.9,fov:44,angle:.85}):regarder(pos.x,pos.z,hero.rotation.y,{d:2.4,h:1.6,y:.95,fov:44}),image(k,dt,t=99){
+  let s=couvert(cafe),q=s&&abord(s),porte=()=>{let y=cafe?.6:.58,z=cafe?.38:.44,x=cafe?.085:.2;monter(objet,0,y,z);main(0,-x,y-.02,z);main(1,x,y-.02,z)}
+  const V=()=>s?regarder(s.p.x+.2*Math.sin(s.p.face),s.p.z+.2*Math.cos(s.p.face),s.p.face,{d:2.6,h:1.6,y:1.12,fov:44,angle:s.table?1.15:.7}):regarder(pos.x,pos.z,hero.rotation.y,{d:2.4,h:1.6,y:.95,fov:44})
+  const manger={d:cafe?6.3:6.6,vue:V,debut(){hero.updateMatrixWorld()},image(k,dt,t=99){
    if(s)assis(s.p);else stride(hero,0,0)
-   let c=t*1.15,m=Math.pow(Math.max(0,Math.sin(c*PI)),1.6);corps().rotation.x=.05+.1*m
-   if(cafe){bras(.05,-1.25-.75*m,-.12);let a=hero.rotation.y,av=.36-.02*m,y=(s?.55:.6)+.3*m;objet.position.set(pos.x+av*Math.sin(a)-.14*Math.cos(a),pos.y+y,pos.z+av*Math.cos(a)+.14*Math.sin(a));objet.rotation.set(-.5*m,a,0,'YXZ')}
-   else{bras(s?.table?-.75:-1.05,-.8-1.15*m,-.08);if(s?.table)objet.position.set(s.tx,s.h+.02,s.tz);else tenir(objet,.46,.5);repasG.scale.setScalar(Math.max(.02,1-k*.98))}
-   let n=Math.floor(c);if(n!==gorgee&&dt){gorgee=n;bruits123.geste(cafe?'gorgee':'croque',.8)}
-   if(dt&&Math.random()<dt*5)bouffee(objet.position.x,objet.position.y+.12,objet.position.z,{g:.26,v:.35,a:.3})
+   if(cafe)boire(objet,t,dt,s?.table?[0,s.h-s.p.y+.075,.5]:[0,.56,.37])
+   else mangerPlat(t,dt,s)
+   if(dt&&Math.random()<dt*4)bouffee(objet.position.x,objet.position.y+.12,objet.position.z,{g:.24,v:.35,a:.28})
    turnTo(buddy,pos.x-buddy.position.x,pos.z-buddy.position.z,dt);buddy.position.y=Math.abs(Math.sin(t*3))*.06;ecarter(dt)
-  },fin(){corps().rotation.x=0;objet.visible=false;objet.rotation.set(0,0,0)}}
-  const joie={d:.9,debut(){for(let j=0;j<4;j++)bouffee(pos.x+(j-1.5)*.24,pos.y+1.35+.1*(j%2),pos.z,{t:'♥',c:'#df5f78',g:.3,v:.45,d:1.6});note(660,.12,.05);note(990,.2,.05);if(pv)pop('+'+pv+' PV',50,'#8cff9b',38)},image(){if(s)assis(s.p);else stride(hero,0,0);bras(-.4,-.4,.5);express35(corps(),tick,1)}}
-  return jouer([...debut,s&&aller(...q,{v:2.2,face:s.p.face,image:porte,vue:()=>regarder(s.p.x,s.p.z,s.p.face,{d:3.3,h:2.1})}),s&&installer(s.p,{image:porte}),manger,joie],{fin(){plat.visible=tasse.visible=false;stride(hero,0,0);if(s){sitting={origin:new T.Vector3(q[0],0,q[1])};assis(s.p)}fin()}})
+  },fin(){corps().rotation.x=0;four.visible=croc.visible=false;if(!s?.table)objet.visible=false;objet.rotation.set(0,0,0);relacher()}}
+  const joie={d:.9,debut(){for(let j=0;j<4;j++)bouffee(pos.x+(j-1.5)*.24,pos.y+1.35+.1*(j%2),pos.z,{t:'♥',c:'#df5f78',g:.3,v:.45,d:1.6});note(660,.12,.05);note(990,.2,.05);if(pv)pop('+'+pv+' PV',50,'#8cff9b',38)},image(k,dt,t=0){relacher();if(s)assis(s.p);else stride(hero,0,0);main(0,-.16,.62,.36);main(1,.16,.62,.36);express35(corps(),tick,1)}}
+  return jouer([...debut,s&&aller(...q,{v:2.2,face:s.p.face,image:porte,vue:false}),s&&installer(s.p,{image:porte}),manger,joie],{fin(){cacher();stride(hero,0,0);if(s){sitting={origin:new T.Vector3(q[0],0,q[1])};assis(s.p)}fin()}})
  }
  function cafe(v){
   if(scene)return;let b=boite(v),gd=v[0]===CUISINE140,[x,z]=pres(...front(b,gd?.55:-.2)),[mx,mz]=monde(b,gd?.35:-.22,.16),dos=b.t+PI,son=0
   // Un café par demi-journée redonne des forces ; les suivants, c’est pour le plaisir.
   let utile=!(S.cool.cafe140>S.clock);if(utile){S.cool.cafe140=S.clock+720;S.food=Math.min(100,S.food+10);for(let a of S.team)a.hp=Math.min(max(a),a.hp+10);save();barUpdate()}
-  attabler([aller(x,z,{face:dos,vue:()=>regarder((x+mx)/2,(z+mz)/2,b.t,{d:2.7,h:1.8,y:.95,angle:1.15})}),{d:2.4,debut(){tasse.visible=true;tasse.position.set(mx,(gd?1.1:1.06),mz);bruits123.geste('verse')},image(k,dt,t=99){stride(hero,0,0);turnTo(hero,mx-pos.x,mz-pos.z,dt||1);corps().rotation.x=.1;bras(-.3,-1.15-.12*Math.sin(t*3),-.05);if(dt&&(son+=dt)>.2){son=0;bouffee(mx,1.25,mz,{g:.34,v:.5})}ecarter(dt)},fin(){corps().rotation.x=0}}],tasse,()=>msg(utile?'Un bon café · +10 PV pour toute l’équipe':'Un bon café, juste pour le plaisir'),utile?10:0,true)
+  attabler([aller(x,z,{face:dos,vue:()=>regarder((x+mx)/2,(z+mz)/2,b.t,{d:2.7,h:1.8,y:.95,angle:1.15})}),{d:2.4,debut(){preparer();tasse.visible=true;tasse.position.set(mx,(gd?1.1:1.06),mz);bruits123.geste('verse')},image(k,dt,t=99){stride(hero,0,0);turnTo(hero,mx-pos.x,mz-pos.z,dt||1);corps().rotation.x=.1;main(1,.12,.8+.03*Math.sin(t*3),.42);main(0,-.12,.62,.4);if(dt&&(son+=dt)>.2){son=0;bouffee(mx,1.25,mz,{g:.34,v:.5})}ecarter(dt)},fin(){corps().rotation.x=0}}],tasse,()=>msg(utile?'Un bon café · +10 PV pour toute l’équipe':'Un bon café, juste pour le plaisir'),utile?10:0,true)
  }
  function grignoter(k){
-  if(!use(k))return;let v=cuisine();S.food=Math.min(100,S.food+30);let a=S.team[0];a.hp=Math.min(max(a),a.hp+12);save();barUpdate();closeUI();garnirPlat([k]);let b=boite(v),[x,z]=pres(...front(b,-1.1))
-  attabler([aller(x,z,{face:b.t+PI,vue:()=>regarder(b.x,b.z,b.t,{d:3.2})}),{d:.9,debut(){plat.visible=true},image(q,dt){stride(hero,0,0);bras(-1.35,-1.35,-.1);tenir(plat,.5,.62)}}],plat,()=>msg('Miam ! +12 PV'),12)
+  if(!use(k))return;let v=cuisine();S.food=Math.min(100,S.food+30);let a=S.team[0];a.hp=Math.min(max(a),a.hp+12);save();barUpdate();closeUI();preparer();let b=boite(v),[x,z]=pres(...front(b,-1.1))
+  jouer([aller(x,z,{face:b.t+PI,vue:()=>regarder(b.x,b.z,b.t,{d:3.2})}),
+   {d:.7,debut(){bruits123.geste('drap',.5)},image(q,dt){stride(hero,0,0);let u=Math.sin(q*PI);main(0,-.12,.735+.15*u,.3+.2*u);main(1,.12,.735+.15*u,.3+.2*u)}},
+   {d:.45,vue:()=>regarder(x,z,b.t,{d:2.3,h:1.5,y:.95,fov:44}),image(q,dt){relacher();stride(hero,0,0);turnTo(hero,Math.sin(b.t),Math.cos(b.t),dt||1)}},
+   {d:3.1,image(q,dt,t=99){stride(hero,0,0);turnTo(hero,Math.sin(b.t),Math.cos(b.t),dt||1);croquer(q,t,dt,k);ecarter(dt)}},
+   {d:.7,debut(){croc.visible=false;relacher();pop('+12 PV',50,'#8cff9b',38);bouffee(pos.x,1.5,pos.z,{t:'♥',c:'#df5f78',g:.3,v:.45})},image(){stride(hero,0,0);express35(corps(),tick,1)}}
+  ],{fin(){cacher();stride(hero,0,0);msg('Miam ! +12 PV')}})
  }
  function menuCuisine(){
   let bon=k=>k==='Baies'?'une baie':'une carotte',c=n=>!count27(n)
@@ -249,38 +316,98 @@ globalThis.foyer140=(()=>{
 
  // ---------- Dormir
  const LITS={6:[.68,1.02],[LIT140]:[.78,1.6]}
- let cachees=[];const DUVET=(()=>{let g=new T.SphereGeometry(.5,28,18),p=g.attributes.position,f=v=>Math.sign(v)*Math.pow(Math.abs(v)*2,.5)/2;for(let i=0;i<p.count;i++)p.setXYZ(i,f(p.getX(i)),f(p.getY(i)),f(p.getZ(i)));g.computeVertexNormals();return g})()
+ let cachees=[]
+ // La couverture : une vraie étoffe, repliée au pied puis remontée, qui épouse le corps et retombe sur les côtés.
+ const NX=44,NZ=44,etoffeM=mobilier144.mat.clone();etoffeM.onBeforeCompile=mobilier144.mat.onBeforeCompile;etoffeM.customProgramCacheKey=()=>'etoffe144';etoffeM.side=T.DoubleSide
+ function tisser(L){
+  couette.clear();let g=new T.PlaneGeometry(1,1,NX,NZ),n=g.attributes.position.count,c=new Float32Array(n*3),e=new Float32Array(n).fill(mobilier144.G.TISSU),a=new T.Color(L.k),b=new T.Color(L.bande||'#fff6e2'),q=new T.Color()
+  for(let j=0;j<=NZ;j++)for(let i=0;i<=NX;i++){let o=j*(NX+1)+i;q.copy(j<5?b:a);if(j>=5)q.multiplyScalar(i%6===4||j%6===4?.8:1);c.set([q.r,q.g,q.b],o*3)}
+  g.setAttribute('color',new T.BufferAttribute(c,3));g.setAttribute('genre143',new T.BufferAttribute(e,1));let m=new T.Mesh(g,etoffeM);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;couette.add(m)
+  couette.position.set(L.x,0,L.z);couette.rotation.y=L.t;couette.visible=true
+ }
+ // tire : 0 repliée au pied, 1 remontée jusqu’au menton. corps_ : épaisseur du dormeur dessous.
+ function draper(L,tire,corps_=0,souffle=0){
+  let m=couette.children[0];if(!m)return;let p=m.geometry.attributes.position,zp=L.d-.07,z0=(L.lg-.08)+(L.haut-(L.lg-.08))*tire,mi=L.w-.02,CH=.27
+  for(let j=0;j<=NZ;j++)for(let i=0;i<=NX;i++){
+   let v=j/NZ,s=(i/NX*2-1)*(mi+CH),a=Math.abs(s),X=a<mi?s:Math.sign(s)*(mi+.09*Math.min(1,(a-mi)*10)+.008*Math.sin(j*1.1)),bas=Math.max(0,a-mi),Z=z0+(zp-z0)*v
+   let h=.035+.014*Math.sin(i*1.3+j*.4)*Math.sin(j*.9)-bas,u=(X-L.bx)/.5,f=clamp((L.lg+.24-Z)/.3,0,1),tete=clamp((Z-(L.lg-.86))/.12,0,1)
+   h+=corps_*(.62+.022*souffle*clamp((L.lg-.3-Z)*3,0,1))*Math.exp(-u*u*u*u)*doux(f)*tete*(bas?Math.max(0,1-bas*4):1)
+   // Repliée, l’étoffe fait un gros bourrelet ; remontée, juste un ourlet.
+   h+=(1-tire)*(.17*Math.sin(Math.min(1,v*1.7)*PI)+.035*Math.sin(v*16+i*.2))*(bas?.4:1)+.03*Math.max(0,1-Math.abs(v-.05)/.06);if(!bas)h=Math.max(h,.034+.006*Math.sin(i*1.3))
+   p.setXYZ(j*(NX+1)+i,X,L.y+h,Z)
+  }
+  p.needsUpdate=true;m.geometry.computeVertexNormals()
+ }
  // Au lit, le chapeau et le sac restent sur la chaise.
  function decoiffer(oui){
   if(!oui){for(let [m,j,M] of cachees){m.setMatrixAt(j,M);m.instanceMatrix.needsUpdate=true}cachees=[];if(hero.userData.ribbon35)hero.userData.ribbon35.visible=true;return}
   let zero=new T.Matrix4().makeScale(0,0,0);for(let m of corps().children)if(m.isInstancedMesh)for(let j=0;j<m.count;j++){let M=new T.Matrix4();m.getMatrixAt(j,M);let e=M.elements;if(e[13]>1.33||e[14]<-.2&&e[13]<.95){cachees.push([m,j,M]);m.setMatrixAt(j,zero);m.instanceMatrix.needsUpdate=true}}
   if(hero.userData.ribbon35)hero.userData.ribbon35.visible=false
  }
- function coucherA(b,y,l,k=1){let [x,z]=monde(b,b.w>.9?-.42:0,l);pos.set(x,y,z);hero.rotation.set(-PI/2*k,b.t,0,'YXZ')}
+ // Une posture au lit, réglée par les hanches : lacet, inclinaison (0 assis, 1 allongé) et jambes.
+ function posture(L,x,h,z,lacet,k,jambe){
+  let [X,Z]=[L.x+x*Math.cos(L.t)+z*Math.sin(L.t),L.z-x*Math.sin(L.t)+z*Math.cos(L.t)],r=-PI/2*k;hero.rotation.set(r,lacet,0,'YXZ');pos.set(X-.35*Math.sin(r)*Math.sin(lacet),h-.35*Math.cos(r),Z-.35*Math.sin(r)*Math.cos(lacet));stride(hero,0,0);jambes(jambe)
+ }
  function dormir(v){
   if(scene||visit33)return
   v??=decor76().filter(q=>LITS[q[0]]).sort((a,b)=>dist(a[1],a[2],pos.x,pos.z)-dist(b[1],b[2],pos.x,pos.z))[0]
-  let h=S.clock%1440,duree=h>=1080?1860-h:h<300?420-h:480,c0,c1
   if(!v){msg('Il te faut un lit. Tu peux en installer un depuis Aménager.');return}
-  let b=boite(v),[y,tete]=LITS[v[0]],cote=[1,-1].map(s=>monde(b,s*(b.w+.42),-.1)).sort((p,q)=>+libreSeul(...q)-+libreSeul(...p)||dist(...p,pos.x,pos.z)-dist(...q,pos.x,pos.z))[0],[x,z]=pres(...cote),yl=y+.22,lg=1.62-b.d,tetiere=lg-.44,bas=b.d-.1
-  let panier=decor76().find(q=>q[0]===15),coin=panier?[panier[1],panier[2],.42]:null,zz=0,dep
-  let fx=x-b.x,fz=z-b.z,face=Math.atan2(fx,fz)
-  couette.clear();let t=tints[(v[4]||0)%7],w=b.w*2*.96;mesh(couette,DUVET,t,0,.14,(tetiere+bas)/2,w,.62,bas-tetiere);mesh(couette,DUVET,cream,0,.17,tetiere+.06,w*1.01,.58,.26)
-  const vue=()=>regarder(b.x,b.z,b.t,{d:3.4,h:2.75,y:.8,fov:44,angle:.55})
-  const couche=(k,dt)=>{coucherA(b,yl,lg);stride(hero,0,0);jambes(0);bras(-.12,-.12,.08);express35(corps(),tick,2);couette.position.set(b.x,y,b.z);couette.rotation.y=b.t;couette.scale.y=1+.09*Math.sin(tick*1.7)}
-  const ami=dt=>{let p=buddy.position;if(coin){p.x+=(coin[0]-p.x)*Math.min(1,dt*3);p.z+=(coin[1]-p.z)*Math.min(1,dt*3);p.y=coin[2]*clamp(1-dist(p.x,p.z,coin[0],coin[1]),0,1)}else{turnTo(buddy,b.x-p.x,b.z-p.z,dt);p.y=0}buddy.rotation.x=0;express35(buddy,tick,2);buddy.scale.y=buddy.scale.x*(.9+.03*Math.sin(tick*2))}
-  jouer([
-   aller(x,z,{vue}),
-   {d:.9,debut(){dep=pos.clone();bruits123.geste('drap')},image(k,dt){let q=doux(k),[lx,lz]=monde(b,b.w>.9?-.42:0,lg);pos.set(dep.x+(lx-dep.x)*q,yl*q+.45*Math.sin(q*PI),dep.z+(lz-dep.z)*q);stride(hero,0,0);let r=Math.atan2(Math.sin(b.t-face),Math.cos(b.t-face));hero.rotation.set(-PI/2*doux((k-.35)/.65),face+r*q,0,'YXZ');if(k>.4&&!cachees.length)decoiffer(true);ami(dt)}},
-   {d:1.1,debut(){if(!cachees.length)decoiffer(true);couette.visible=true;bruits123.geste('drap',.7)},image(k,dt){couche(k,dt);couette.scale.set(1,1,1);couette.position.y=y+.6*(1-doux(k));ami(dt);nuitV.style.opacity=.25*k}},
-   {d:4.6,debut(){c0=S.clock;c1=c0+duree;note(330,.9,.04,262)},image(k,dt,t=99){
-    couche(k,dt);ami(dt);S.clock=c0+(c1-c0)*doux(k);nuitV.style.opacity=.25+.42*Math.sin(clamp(k*1.1,0,1)*PI);let m=Math.floor(S.clock%1440);heureV.textContent=String(Math.floor(m/60)).padStart(2,'0')+' h '+String(m%60-m%10).padStart(2,'0')
-    if(dt&&(zz-=dt)<0){zz=.75;let [u,w]=monde(b,b.w>.9?-.3:.1,-tete+.15);bouffee(u,y+.65,w,{t:'z',g:.34,v:.42,d:2.2});bouffee(buddy.position.x,buddy.position.y+.85,buddy.position.z,{t:'z',g:.22,v:.35,d:1.8})}
-   },fin(){S.clock=c1;heureV.textContent='';nuitV.style.opacity=0}},
-   {d:.8,debut(){bruits123.geste('drap',.8);note(523,.18,.05);note(784,.3,.05);dep=[pos.x,pos.z]},image(k,dt){let q=doux(k);couette.visible=k<.35;if(k>.55)decoiffer(false);pos.set(dep[0]+(x-dep[0])*q,yl*(1-q)+.35*Math.sin(q*PI),dep[1]+(z-dep[1])*q);stride(hero,0,0);hero.rotation.set(-PI/2*(1-doux(k/.6)),b.t+Math.atan2(Math.sin(face-b.t),Math.cos(face-b.t))*q,0,'YXZ');ami(dt)},fin(){couette.visible=false;decoiffer(false);hero.rotation.set(0,face,0,'XYZ');pos.set(x,0,z);buddy.scale.y=buddy.scale.x;pousser()}},
-   {d:1.5,vue:()=>regarder(x,z,face,{d:2.5,h:1.6,y:1,fov:46}),image(k,dt,t=99){stride(hero,0,0);let s=Math.sin(clamp(k*1.15,0,1)*PI);bras(-2.9*s,-2.9*s,.28*s);corps().rotation.x=-.14*s;express35(corps(),tick,k<.7?2:1);buddy.position.y=k>.5?Math.abs(Math.sin(t*9))*.16:0},fin(){corps().rotation.x=0;buddy.position.y=0}}
-  ],{fin(){hero.rotation.order='XYZ';rest(0,0);barUpdate();msg('Bien dormi ! Toute l’équipe est en forme.')}})
+  let b=boite(v),h=S.clock%1440,panier=decor76().find(q=>q[0]===15),k=tints[(v[4]||0)%7],linge=furnishings?.children[decor76().indexOf(v)]?.children.find(o=>o.userData.literie)
+  nuit({x:b.x,z:b.z,t:b.t,w:v[0]===LIT140?.93:.62,d:v[0]===LIT140?1.6:.99,y:LITS[v[0]][0]+(v[0]===LIT140?-.05:-.07),bord:b.w,k,bande:vers140(k),linge,coin:panier?[panier[1],panier[2],.42]:null},h>=1080?1860-h:h<300?420-h:480,()=>{rest(0,0);barUpdate();msg('Bien dormi ! Toute l’équipe est en forme.')})
  }
+ const vers140=k=>details143.outils.vers(k,'#ffffff',.6)
+ // Une nuit au lit, de la couverture qu’on ouvre jusqu’à l’étirement du matin.
+ function nuit(L,duree,fin){
+  if(scene)return
+  let versM=(x,z)=>[L.x+x*Math.cos(L.t)+z*Math.sin(L.t),L.z-x*Math.sin(L.t)+z*Math.cos(L.t)],large=L.w>.8;L.bord??=L.w+.07;L.bx=large?-.42:0;L.lg=1.58-L.d;L.haut=L.lg-.6
+  let c0,c1,zz=0,son=false,cotes=[1,-1].map(s=>[s,versM(s*(L.bord+.42),L.lg-.35)]).sort((p,q)=>(room?0:+libreSeul(...q[1])-+libreSeul(...p[1]))||dist(...p[1],pos.x,pos.z)-dist(...q[1],pos.x,pos.z)),[S_,place]=cotes[0],[x,z]=room?place:pres(...place)
+  let hs=L.y+.11,hz=L.lg-.35,bord=S_*(L.bord-.04),dehors_=L.t+S_*PI/2,debout=[(x-L.x)*Math.cos(L.t)-(z-L.z)*Math.sin(L.t),(x-L.x)*Math.sin(L.t)+(z-L.z)*Math.cos(L.t)]
+  const vue=()=>regarder(L.x,L.z,L.t,{d:3.7,h:2.3,y:.98,fov:46,angle:.55,evite:[[x,z]]})
+  const ami=dt=>{let p=buddy.position;if(L.coin){p.x+=(L.coin[0]-p.x)*Math.min(1,dt*3);p.z+=(L.coin[1]-p.z)*Math.min(1,dt*3);p.y=L.coin[2]*clamp(1-dist(p.x,p.z,L.coin[0],L.coin[1]),0,1)}else{turnTo(buddy,L.x-p.x,L.z-p.z,dt);p.y=0}}
+  const dodo=dt=>{ami(dt);express35(buddy,tick,2);buddy.scale.y=buddy.scale.x*(.9+.03*Math.sin(tick*2))}
+  // Lever du sol jusqu’au bord du lit (q de 0 à 1), et l’inverse au matin.
+  const bordLit=q=>{let e=doux(q);posture(L,debout[0]+(bord-debout[0])*e,.35+(hs-.35)*e+.1*Math.sin(e*PI),debout[1]+(hz-debout[1])*e,dehors_,0,-1.25*e)}
+  const pivoter=q=>{let e=doux(q),d=Math.atan2(Math.sin(L.t-dehors_),Math.cos(L.t-dehors_));posture(L,bord+(L.bx-bord)*e,hs+.05*Math.sin(e*PI),hz,dehors_+d*e,0,-1.25-.17*e);bras(.55,.55,.35)}
+  const allonger=q=>posture(L,L.bx,hs+(L.y+.3-hs)*q,hz,L.t,q,-1.42*(1-q))
+  const mains=q=>{let y=L.lg+.62-(L.lg+.0);main(0,-.2,.7*q+.25*(1-q),.4);main(1,.2,.7*q+.25*(1-q),.4)}
+  const couche=()=>{allonger(1);main(0,-.2,.665,.39);main(1,.2,.665,.39);express35(corps(),tick,2);draper(L,1,1,Math.sin(tick*1.7))}
+  return jouer([
+   aller(x,z,{face:L.t-S_*PI/2,vue}),
+   // On ouvre le lit.
+   {d:.8,debut(){tisser(L);draper(L,1);if(L.linge)L.linge.visible=false;bruits123.geste('drap')},image(k,dt){let e=doux(k);pos.set(x,0,z);stride(hero,0,0);hero.rotation.set(0,L.t-S_*PI/2,0,'YXZ');corps().rotation.x=.2*Math.sin(k*PI);let u=Math.sin(Math.min(1,k*1.3)*PI/2);main(0,-.14-S_*.12*e,.7,.3+.25*u);main(1,.14-S_*.12*e,.7,.3+.25*u);draper(L,1-e);ami(dt)}},
+   // On s’assoit au bord, on pose son chapeau, on bâille.
+   {d:.75,debut(){relacher()},image(k,dt){let e=doux(k*2.4);pos.set(x,0,z);if(k<.42){stride(hero,0,0);hero.rotation.set(0,L.t-S_*PI/2+PI*e,0,'YXZ')}else{bordLit((k-.42)/.58);bras(.4,.4,.2)}draper(L,0);ami(dt)}},
+   {d:1.3,debut(){decoiffer(true)},image(k,dt,t=9){bordLit(1);let e=Math.sin(clamp(k*1.1,0,1)*PI);for(let {s,leg} of membres())leg.rotation.x=-1.2+.12*Math.sin(t*5+s);corps().rotation.x=-.12*e;let [,by,bz]=bouche();main(1,.05,.6+(by-.05-.6)*e,.3+(bz+.05-.3)*e);main(0,-.2,.5,.26);express35(corps(),tick,e>.35?2:0);ami(dt)}},
+   // Les jambes d’abord, puis le dos.
+   {d:.75,debut(){relacher();bruits123.geste('drap',.5)},image(k,dt){pivoter(k);ami(dt)}},
+   {d:.8,image(k,dt){relacher();allonger(doux(k));draper(L,.0,.0);ami(dt)}},
+   {d:1,debut(){bruits123.geste('drap',.8)},image(k,dt){let e=doux(k);allonger(1);mains(e);draper(L,e,1);express35(corps(),tick,k>.6?2:0);dodo(dt);nuitV.style.opacity=.22*k}},
+   {d:4.6,debut(){c0=S.clock;c1=c0+duree;note(330,.9,.04,262)},image(k,dt,t=99){
+    couche();dodo(dt);S.clock=c0+(c1-c0)*doux(k);nuitV.style.opacity=.22+.42*Math.sin(clamp(k*1.1,0,1)*PI);let m=Math.floor(S.clock%1440);heureV.textContent=String(Math.floor(m/60)).padStart(2,'0')+' h '+String(m%60-m%10).padStart(2,'0')
+    if(dt&&(zz-=dt)<0){zz=.75;let [u,w]=versM(L.bx+.1,L.lg-1);bouffee(u,L.y+.75,w,{t:'z',g:.34,v:.42,d:2.2});bouffee(buddy.position.x,buddy.position.y+.85,buddy.position.z,{t:'z',g:.22,v:.35,d:1.8})}
+   },fin(){S.clock=c1;heureV.textContent='';nuitV.style.opacity=0}},
+   // Au matin : on repousse la couverture, on s’assoit, on s’étire, et on se lève.
+   {d:1.1,debut(){bruits123.geste('drap',.8);note(523,.18,.05);note(784,.3,.05)},image(k,dt){let e=doux(k),r=doux(k*1.5);relacher();allonger(1-doux((k-.3)/.7));if(k<.45)mains(1-r);draper(L,1-r*.999,1-r);express35(corps(),tick,k<.5?2:0);ami(dt)}},
+   {d:1.2,image(k,dt){allonger(0);let e=Math.sin(clamp(k*1.15,0,1)*PI);bras(-2.9*e,-2.9*e,.25*e);corps().rotation.x=-.12*e;express35(corps(),tick,e>.3?2:1);draper(L,0);ami(dt)}},
+   {d:.65,image(k,dt){relacher();pivoter(1-k);draper(L,0);ami(dt)}},
+   {d:.55,debut(){relacher()},image(k,dt){bordLit(1-k);bras(.4*(1-k),.4*(1-k),.15);draper(L,0);ami(dt)},fin(){decoiffer(false)}},
+   // Le lit est refait d’un geste.
+   {d:.9,debut(){bruits123.geste('drap',.6)},image(k,dt){let a=clamp(k*3,0,1);pos.set(x,0,z);stride(hero,0,0);hero.rotation.set(0,dehors_+PI*doux(a),0,'YXZ');let e=doux((k-.3)/.7),u=Math.sin(e*PI);main(0,-.14+S_*.12*e,.72,.3+.25*u);main(1,.14+S_*.12*e,.72,.3+.25*u);draper(L,e);ami(dt)},fin(){couette.visible=false;if(L.linge)L.linge.visible=true;relacher();hero.rotation.set(0,L.t-S_*PI/2,0,'XYZ');pos.set(x,0,z);buddy.scale.y=buddy.scale.x;if(!room)pousser()}}
+  ],{fin(){decoiffer(false);cacher();if(L.linge)L.linge.visible=true;hero.rotation.order='XYZ';fin()}})
+ }
+
+ // ---------- Dehors et chez les autres : ce que l’on mange ou boit se voit, sans arrêter la partie
+ let faim=null
+ const goute=k=>{faim={k:k==='Carotte'||k==='Brochette'||k==='Tisane'?k:'Baies',t:0,d:k==='Tisane'?4.1:3}}
+ function deguster(dt){
+  if(!faim)return;if(!$('veil').hidden)return
+  if(scene||battle||ride||target||hero.userData.pace49>.2||Object.values(keys).some(Boolean)||!hero.visible&&!tp){if(faim.t)finGoute();if(battle||scene)faim=null;return}
+  if(!faim.t){preparer();if(opts.fx===false){faim=null;return}}
+  faim.t+=dt;let k=faim.t/faim.d;if(k>=1)return finGoute();turnTo(hero,eye.position.x-pos.x+.6*Math.cos(yaw),eye.position.z-pos.z+.6*Math.sin(yaw),dt*.6);croquer(k,faim.t,dt,faim.k)
+ }
+ function finGoute(){faim=null;croc.visible=tasse.visible=false;relacher();corps().rotation.x=0}
+ // L’auberge : une vraie nuit dans le lit de la chambre.
+ function auberge(fin,duree){let g=rooms[room],linge=null;g?.traverse(o=>{if(o.userData.k)linge=o});if(!linge)return false;return nuit({x:-4,z:.35,t:0,w:.93,d:1.68,y:.745,k:linge.userData.k,bande:linge.userData.bande,linge},duree,fin)!==false}
 
  // ---------- La porte : on entre et on sort vraiment
  // Derrière la porte, la vraie vallée : le jardin est photographié à l’ouverture, depuis la place exacte de la caméra,
@@ -533,7 +660,7 @@ globalThis.foyer140=(()=>{
  function image(dt){
   let actif=DEDANS()&&$('veil').hidden&&!deco.ouvert&&!scene&&!battle;homeBtn33.hidden=!actif;maison.hidden=!actif||!!visit33
   if(actif){let n=visit33?'Quitter · Chez '+visit33.name:'✦  Aménager';if(homeBtn33.textContent!==n)homeBtn33.textContent=n}
-  document.body.classList.toggle('assis140',!!sitting&&DEDANS());battant(dt);volutes(dt);if(scene)avancer(dt)
+  document.body.classList.toggle('assis140',!!sitting&&DEDANS());battant(dt);volutes(dt);if(scene)avancer(dt);deguster(dt)
   if(!DEDANS()||!furnishings)return
   eclairer();if(deco.ouvert)promener(dt)
   if(rebond){rebond.t+=dt;let k=rebond.t/.32;rebond.g.scale.setScalar(1);if(k<1)rebond.g.scale.set(1+.06*Math.sin(k*PI),1-.1*Math.sin(k*PI),1+.06*Math.sin(k*PI));else rebond=null}
@@ -541,5 +668,5 @@ globalThis.foyer140=(()=>{
  layout=()=>ouvrir(0)
  globalThis.catalog33=(o=0)=>{if(room===0&&!visit33)ouvrir(o===3&&!haut76?3:0)}
  globalThis.startPlace33=(id,index)=>{if(!owned33(id)||room!==0||visit33)return;let g=genre140(id);ouvrir(g==='sol'?0:g==='mur'?2:1);prendre(id,index)}
- return {image,sain,auSol,agrandir,dormir,repas,cafe,sortir,arriver,asseoir,ouvrir,fermer,prendre,poser,tourner,ranger,defaire,refus,passer,boite,deco,libre,camMaison,annuler(){if(deco.ouvert)fermer()},get scene(){return scene},get occupe(){return !!scene||deco.ouvert}}
+ return {image,goute,auberge,sain,auSol,agrandir,dormir,repas,cafe,sortir,arriver,asseoir,ouvrir,fermer,prendre,poser,tourner,ranger,defaire,refus,passer,boite,deco,libre,camMaison,annuler(){if(deco.ouvert)fermer()},get scene(){return scene},get occupe(){return !!scene||deco.ouvert}}
 })()
