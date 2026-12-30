@@ -135,9 +135,10 @@ const livre2=(()=>{
     ['leo','Une cloche. Pas une grosse. Une juste. Pour ça, il me faut trois étoiles bleues, et elles ne poussent qu’à côté de son cœur.'],
     ['moi','C’est profond ?'],
     ['leo','Vingt-six mètres. Tiens, des torches et de la dynamite. La dynamite, c’est pour la roche. Pas pour lui.'],
+    ['leo','Prends aussi ma bonne pioche. Commence par la vieille galerie, droit devant : elle descend déjà loin. Et tu me la rendras.'],
     ['leo','Et si creuser n’est pas ton truc, apporte-moi quatre cristaux. Je descendrai moi-même. En râlant.',1]
    ],()=>{let d=mine110.etat();d.sac[19]=(d.sac[19]||0)+10;d.sac[25]=(d.sac[25]||0)+4;moment(1,{b9:0,prof:0});msg('+10 torches et 4 dynamites pour la carrière')})}},
-   {cle:'sacha',ou:()=>[quarry47.x+2.2,quarry47.door+2.6],titre:'Trois étoiles bleues',get texte(){let l=lu();return 'Descends à 26 mètres dans la carrière et trouve 3 étoiles bleues, ou donne 4 cristaux à Léo. Profondeur : '+(l.prof||0)+' m'},get v(){return Math.min(3,lu().b9||0)},t:3,bouton:'M’y emmener',action(){mener(entree())},joue(){
+   {cle:'sacha',ou:()=>[quarry47.x+2.2,quarry47.door+2.6],titre:'Trois étoiles bleues',get texte(){let l=lu();return 'Descends à 26 mètres dans la carrière et trouve 3 étoiles bleues : la flèche t’y mène. Ou donne 4 cristaux à Léo. Profondeur : '+(l.prof||0)+' m'},get v(){return Math.min(3,lu().b9||0)},t:3,bouton:'M’y emmener',action(){mener(entree())},joue(){
     let n=S.bag.Cristal||0
     jouer([['leo','Alors, cette descente ?'],{a:'leo',choix:[['Je m’en occupe.','Garde une torche pour le retour. On oublie toujours le retour.',0],['Voilà quatre cristaux.',n>3?'Parfait. Ne bougez pas. Si je crie, c’est normal.':'Il m’en faut quatre. Les coffres et les gardiens en donnent.',n>3?1:0]]}],()=>{
      if(hist100.dernier!=='Voilà quatre cristaux.'||(S.bag.Cristal||0)<4)return
@@ -159,7 +160,10 @@ const livre2=(()=>{
     ['sacha','Merci pour l’image, mamie.'],
     ['eglantine','J’ai marqué les quatre îles sur la carte de la montgolfière. Et pour celle du clair de lune, attends la nuit.',1]
    ],()=>{for(let i=0;i<4;i++)S.cool['isle18'+i]=1;moment(1,{s:{}});semer()})}},
-   {titre:'Quatre souvenirs',get texte(){let l=lu(),r=souvenirs.filter((_,i)=>!l.s?.[i]).map(s=>s[0]);return r.length===4?'Un souvenir flotte sur chaque île du ciel. Vas-y en montgolfière ou en planeur.':'Il reste : '+r.join(', ')},get v(){return nbSouvenirs()},t:4,bouton:'Prendre la montgolfière',action(){if(room>=0)leave();travel18()}},
+   {titre:'Quatre souvenirs',get texte(){let l=lu(),r=souvenirs.filter((_,i)=>!l.s?.[i]).map(s=>s[0]);return r.length===4?'Un souvenir flotte sur chaque île du ciel. Vas-y en montgolfière ou en planeur.':'Il reste : '+r.join(', ')},get v(){return nbSouvenirs()},t:4,get bouton(){return bulles.some(b=>b.i===isle18(pos.x,pos.z))?'M’y emmener':'Prendre la montgolfière'},action(){
+    if(room>=0)leave();let b=bulles.find(b=>b.i===isle18(pos.x,pos.z));if(b)return go(b.q.x,b.q.z,b.q)
+    // L'île du clair de lune attend la nuit : elle passe en dernier.
+    let d=b=>dist(b.q.x,b.q.z,pos.x,pos.z)+(b.i===3&&!nuit()?999:0);b=[...bulles].sort((a,b)=>d(a)-d(b))[0];b?ballon18(5+b.i,()=>go(b.q.x,b.q.z,b.q)):travel18()}},
    {cle:'sacha',ou:fontaine,titre:'Pas sans moi',texte:'Églantine a pris sa lanterne. Sacha ne la laisse pas passer. Emmène une équipe en forme.',joue(){
     if(lu().g)return vers4()
     jouer([
@@ -296,7 +300,7 @@ const livre2=(()=>{
   return k==='b9'&&l.b9<=3?'Étoiles bleues pour Léo : '+l.b9+' sur 3':k==='prof'&&n===26?'Le battement est tout près…':''
  }
  function etage(f){
-  if(!ici(5,1))return;let l=etat();l.f=Math.max(l.f||0,f);if(f>=5)moment(2)
+  if(!ici(5,1))return false;let l=etat();l.f=Math.max(l.f||0,f);if(f<5)return false;moment(2);return true
  }
  // --- Suivi
  const acte=()=>{let l=lu();return ouvert()&&l.e!==FIN?actes[l.e]?.[l.p]:null}
@@ -337,5 +341,5 @@ const livre2=(()=>{
  },500)
  // Une fois en mer, la carte d'objectif de la vallée n'est plus là : le bandeau de la mer prend le relais.
  const enMer=()=>ici(1,1)?'Parle à Corentin, au pied du phare du port.':ici(1,2)?'Entre dans le phare et allume la lanterne.':ici(2)?'Va à l’Écueil des sirènes, au sud-ouest, et plonge au récif.':''
- return {enMer,scene,pose,but,cible,archipel,cotier,phare:()=>surMer('phare'),recif:()=>surMer('recif'),mine,etage,duel,houle,berceuse,generique,chantDuSoir,phareAuRepos,epilogue,actes,moment,get fini(){return lu().e===FIN},get commence(){return ouvert()&&!!S.livre2},get vers(){return vers()}}
+ return {ici,lu,enMer,scene,pose,but,cible,archipel,cotier,phare:()=>surMer('phare'),recif:()=>surMer('recif'),mine,etage,duel,houle,berceuse,generique,chantDuSoir,phareAuRepos,epilogue,actes,moment,get fini(){return lu().e===FIN},get commence(){return ouvert()&&!!S.livre2},get vers(){return vers()}}
 })()

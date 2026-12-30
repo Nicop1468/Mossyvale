@@ -1933,7 +1933,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('musique99','M
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.42 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.43 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 // La capture est tirée au sort dans turn(), puis mise en scène par jeu/cocon.js.
 function capture(ok){cocon135.lancer(ok)}
@@ -2570,7 +2570,7 @@ for(let e of ['pointerdown','keydown'])addEventListener(e,()=>{audioStart();if(a
 function free(x,z){if(in21()&&hall21)return Math.abs(x)<4.03&&z> -3.76&&z<4.64&&!hall21.solid.some(([a,b,r])=>dist(x,z,a,b)<r);if(room>=0){if(room>=11&&room<=16&&Math.abs(x)>2.98&&z<3.36)return false;if(room>=17&&Math.abs(x)>2.75&&z<2.6)return false;if(room<11&&x>2.65&&z<([3,8].includes(room)?3:2.34))return false;if([2,3,4,5,6,8].includes(room)&&x< -2.63&&z<2.88)return false;if([0,1,7,9,10].includes(room)&&Math.abs(x+4)<1.17&&Math.abs(z-.34)<1.83)return false;if([2,3].includes(room)&&Math.abs(Math.abs(x)-4)<1.14&&Math.abs(z-.5)<1.16)return false;return Math.abs(x)<5.42&&z<4.2&&z> -1.65}
 if(typeof isles18!=="undefined"&&isle18(x,z)>=0)return true;if(lakeBlock48(x,z)||wet(x,z)&&!crossing(z))return false;if(!inside(x,z))return false
 for(let b of blocks){if(b.active===false)continue;let dx=x-b[0],dz=z-b[1];if(Math.abs(dx)>5||Math.abs(dz)>5)continue;let c=b[4]??1,t=b[5]||0;if(Math.abs(dx*c-dz*t)<b[2]&&Math.abs(dz*c+dx*t)<b[3])return false}return true}
-function go(x,z,q,retries=0){if(rowing48)return msg('E · Accoste d’abord');if(room<0&&isle18(pos.x,pos.z)!=isle18(x,z))return msg('F · Planeur   ou   M · Montgolfière');stand()
+function go(x,z,q,retries=0){if(rowing48)return msg('E · Accoste d’abord');if(room<0&&isle18(pos.x,pos.z)!=isle18(x,z)){if(guide18&&retour18(x,z,q))return;return msg('F · Planeur   ou   M · Montgolfière')};stand()
 let route=direct52(pos.x,pos.z,x,z)?[[x,z]]:pathTo(x,z,q?.r||.36,pos.x,pos.z)
 if(!q&&route.length&&dist(...route[0],x,z)>.001&&direct52(...route[0],x,z))route.unshift([x,z])
 target={route,q,age:0,x,z,retries,stall:0}}
@@ -3531,7 +3531,19 @@ function skyUpdate18(dt){
 const stops18=[[0,.42,'Mossyvale'],...bases.map(([x,z],i)=>[x,z,lands[i]]),...isles18]
 function travel18(){if(rowing48)return msg('E · Accoste d’abord');
  if(room>=0||cast||placing||run17||flight18||battle||intro)return msg('Rejoins le plein air.')
- stand();lieu94('Montgolfière','OÙ VA-T-ON ?','Les îles du ciel s’ajoutent ici après ton premier atterrissage en planeur. Découvertes : '+isles18.filter((_,i)=>S.cool['isle18'+i]).length+' sur 4.',[['Poisson','Les îles nacrées','Embarquer pour l’archipel, au large de Port Corail',()=>ocean78.open(),'fort94'],...stops18.map(([x,z,n],i)=>i<5||S.cool['isle18'+(i-5)]?[['menu4','Morille','Étoile de givre','Poisson','Baie Lune','Menthe','Baie Gonia','Baie Pierre','Cristal'][i]||'menu4',n,['Retour au village','Forêt, champignons et lanternes','Neige et grands sapins','Plage, palmiers et bateaux','Désert et vieilles pierres'][i]||'Île du ciel',()=>{closeUI();begin18();flight18.dest=[x,z,n];balloon18.visible=true;note(395,.43,.08,640)}]:null)],'','#b8573a')
+ stand();lieu94('Montgolfière','OÙ VA-T-ON ?','Les îles du ciel s’ajoutent ici après ton premier atterrissage en planeur. Découvertes : '+isles18.filter((_,i)=>S.cool['isle18'+i]).length+' sur 4.',[['Poisson','Les îles nacrées','Embarquer pour l’archipel, au large de Port Corail',()=>ocean78.open(),'fort94'],...stops18.map(([x,z,n],i)=>i<5||S.cool['isle18'+(i-5)]?[['menu4','Morille','Étoile de givre','Poisson','Baie Lune','Menthe','Baie Gonia','Baie Pierre','Cristal'][i]||'menu4',n,['Retour au village','Forêt, champignons et lanternes','Neige et grands sapins','Plage, palmiers et bateaux','Désert et vieilles pierres'][i]||'Île du ciel',()=>ballon18(i)]:null)],'','#b8573a')
+}
+// 2.7.43 · Le ballon part tout seul quand l'objectif est sur une autre île ou en bas, puis la marche reprend.
+var guide18=false
+function faire93(q){guide18=true;try{q?.action?.()}finally{guide18=false}}
+function ballon18(n,suite){
+ if(room>=0||cast||placing||run17||flight18||battle||intro||rowing48)return msg('Rejoins le plein air.')
+ closeUI();begin18();flight18.dest=stops18[n];flight18.suite=suite;balloon18.visible=true;note(395,.43,.08,640)
+}
+function retour18(x,z,q){
+ let i=isle18(x,z);if(i>=0&&!S.cool['isle18'+i]||i<0&&isle18(pos.x,pos.z)<0)return false
+ let n=i>=0?5+i:[0,1,2,3,4].sort((a,b)=>dist(stops18[a][0],stops18[a][1],x,z)-dist(stops18[b][0],stops18[b][1],x,z))[0]
+ ballon18(n,()=>go(x,z,q));return true
 }
 function begin18(){
  $('toast').hidden=true;stand();save();target=null;keys={};ride=bike.visible=false;jy=vy=0
@@ -3579,7 +3591,7 @@ function fly18(dt){
  let [x,z,n]=f.dest,u=Math.min(1,t/7),p=clamp((u-.17)/.66,0,1),v=p*p*(3-2*p),h=clamp(Math.min(u,1-u)*5,0,1)
  pos.set(o.x+(x-o.x)*v,14*Math.sin(h*Math.PI/2)+high(x,z)*(u>.5?1:0),o.z+(z-o.z)*v)
  balloon18.position.copy(pos);hero.rotation.y=Math.atan2(x-o.x,z-o.z)
- if(u>=1){let [a,b]=landing18(x,z)||[x,z];stop18(a,b,n)}
+ if(u>=1){let [a,b]=landing18(x,z)||[x,z];stop18(a,b,n);f.suite?.()}
  return}
  if(f.drop){
  let [x,z]=f.drop,u=Math.min(1,t/1.26)
@@ -3998,7 +4010,17 @@ function pas114(q){
  if(q.i===5||q.i===11){
   let vues=new Set(observees114().map(Number)),ile=isle18(pos.x,pos.z),d=w=>dist(w.x,w.z,pos.x,pos.z)
   let w=walkers.filter(w=>!w.npc&&w.obj.visible&&!(w.until>tick)&&!vues.has(w.i)&&isle18(w.x,w.z)===ile).sort((a,b)=>d(a)-d(b))[0]
-  if(!w)return {texte:'Aucune espèce nouvelle dans les parages. D’autres sortent la nuit ou sous la pluie.'}
+  if(!w){
+   // 2.7.43 · Plus rien en vue : on dit où et quand chercher le reste, et on y mène.
+   let l=walkers.filter(w=>!w.npc&&!vues.has(w.i)),ciel=l.filter(w=>isle18(w.x,w.z)>=0&&available(w.i)&&!(w.until>tick)),vole=ciel.find(w=>S.cool['isle18'+isle18(w.x,w.z)])
+   if(vole)return {texte:'Il reste des espèces à voir sur les îles du ciel.',aller:()=>{if(room>=0)leave();ballon18(5+isle18(vole.x,vole.z),()=>go(vole.x,vole.z,vole))}}
+   if(ile>=0)return {texte:'Cette île n’a plus rien de nouveau à te montrer. Redescends dans la vallée.',aller:()=>ballon18(0)}
+   if(ciel.length)return {...pas114({i:8,c:q.c}),texte:'Il reste des espèces à voir sur les îles du ciel. Rejoins une colonne d’air, au coin de la vallée, puis déplie ton planeur avec <kbd>F</kbd>.'}
+   let m=S.clock%1440,nuit=m<360||m>=1140,quand=i=>i>=25?species68[i-25]?.[7]||0:i===10||i===12&&S.champ&&S.depth===2?2:i===11?3:0
+   if(!nuit&&l.some(w=>quand(w.i)===2))return {texte:'Les espèces qui te manquent sortent à la nuit tombée.',bouton:'Attendre la nuit',aller:()=>{S.clock+=1215-m;save();barUpdate();msg('La nuit tombe sur la vallée…')}}
+   if(nuit&&l.some(w=>quand(w.i)===1))return {texte:'Les espèces qui te manquent dorment encore. Elles sortent le jour.',bouton:'Attendre le jour',aller:()=>{S.clock+=(m<360?390:1830)-m;save();barUpdate();msg('Le jour se lève sur la vallée…')}}
+   return {texte:l.some(w=>quand(w.i)===3)?'Les espèces qui te manquent sortent sous la pluie. Guette les nuages !':'Aucune espèce nouvelle dans les parages. Fais un tour et reviens plus tard.'}
+  }
   return {texte:q.c[1],lieu:w.obj.position,aller:()=>{if(room>=0)leave();go(w.x,w.z,w)}}
  }
  if(q.i===6||q.i===9){
@@ -4019,7 +4041,7 @@ function pas114(q){
  if(q.i===8){
   // Une île déjà découverte se rejoint en ballon ; la première demande un vol en planeur, depuis un courant ascendant.
   if(isle18(pos.x,pos.z)>=0){let k=ropes18[isle18(pos.x,pos.z)];if(k&&!S.cool['cache18'+isle18(pos.x,pos.z)])return {texte:'Une corde descend sous l’île, vers une corniche. Le coffre est au bout.',lieu:k,aller:()=>go(k.x,k.z,k)}}
-  if([0,1,2,3].some(i=>S.cool['isle18'+i]&&!S.cool['cache18'+i]))return {texte:'Prends le ballon avec <kbd>M</kbd> et retourne sur une île du ciel déjà découverte.',aller:()=>{if(room>=0)leave();travel18()}}
+  if([0,1,2,3].some(i=>S.cool['isle18'+i]&&!S.cool['cache18'+i]))return {texte:'Reprends le ballon vers une île du ciel déjà découverte : son coffre t’attend.',aller:()=>{if(room>=0)leave();ballon18(5+[0,1,2,3].find(i=>S.cool['isle18'+i]&&!S.cool['cache18'+i]))}}
   let [x,z]=isles18.map(([a,b])=>[a*.59,b*.59]).sort((a,b)=>dist(...a,pos.x,pos.z)-dist(...b,pos.x,pos.z))[0],pres=room<0&&dist(x,z,pos.x,pos.z)<6
   return {texte:pres?'Déplie ton planeur avec <kbd>F</kbd>, monte dans la colonne d’air et vise l’île toute proche.':'Rejoins une colonne d’air, au coin de la vallée. Elle porte ton planeur jusqu’à une île du ciel.',lieu:{x,z},aller:()=>{if(room>=0)leave();pres?launch18():go(x,z)}}
  }
@@ -4058,7 +4080,7 @@ function but93(){
  let h=typeof hist100==='undefined'?null:hist100.but();if(h&&!chapitre92()?.pret)return h
  let q=chapitre92();if(!q)return null
  let pas=q.pret?null:pas114(q)
- return {petit:'CHAPITRE '+(q.i+1)+' / '+chapitres92.length,titre:q.c[0],texte:q.pret?'Bravo, c’est réussi !':pas?.texte||q.c[1],v:q.v,t:q.t,pret:q.pret,bouton:q.pret?'Recevoir ma récompense':q.i===1||pas?.aller||lieu93(q.c)?'M’y emmener':'',action:()=>{if(q.pret)return recompense92();aller114()}}
+ return {petit:'CHAPITRE '+(q.i+1)+' / '+chapitres92.length,titre:q.c[0],texte:q.pret?'Bravo, c’est réussi !':pas?.texte||q.c[1],v:q.v,t:q.t,pret:q.pret,bouton:q.pret?'Recevoir ma récompense':pas?.bouton?pas.bouton:q.i===1||pas?.aller||lieu93(q.c)?'M’y emmener':'',action:()=>{if(q.pret)return recompense92();aller114()}}
 }
 const carte93=document.createElement('section');carte93.id='but93';carte93.setAttribute('aria-live','polite');carte93.hidden=true;$('hud').append(carte93)
 const astuce93=document.createElement('div');astuce93.id='astuce93';astuce93.hidden=true;astuce93.setAttribute('role','status');document.body.append(astuce93)
@@ -4102,7 +4124,7 @@ setInterval(()=>{
   vuBut93=cle
   carte93.innerHTML='<small>'+q.petit+'<em></em></small><b>'+q.titre+'</b><p>'+q.texte+'</p>'+(q.t>1?'<div class="jauge93"><i style="width:'+100*q.v/q.t+'%"></i></div><span class="compte93">'+q.v+' / '+q.t+'</span>':'')+(q.bouton?'<button type="button" class="aller93'+(q.pret?' pret93':'')+'"><span>'+q.bouton+'</span>'+(touch24?'':'<kbd>X</kbd>')+'</button>':'')+(!S.guide&&aussi93.length?'<button type="button" class="plus93" aria-expanded="'+!plie93+'">Aujourd’hui '+(plie93?'▸':'▾')+'</button>'+(plie93?'':'<ul>'+aussi93.slice(0,4).map(l=>'<li>'+l+'</li>').join('')+'</ul>'):'')
   let a=carte93.querySelector('.aller93'),p=carte93.querySelector('.plus93')
-  if(a)a.onclick=()=>{if($('veil').hidden&&!battle)but93()?.action()}
+  if(a)a.onclick=()=>{if($('veil').hidden&&!battle)faire93(but93())}
   if(p)p.onclick=()=>{plie93=!plie93}
  }
  let em=carte93.querySelector('em'),d=cible>2&&!q.pret?cible+' m':'';if(em.textContent!==d)em.textContent=d
@@ -4111,7 +4133,7 @@ setInterval(()=>{
 addEventListener('keydown',e=>{
  if(e.key.toLowerCase()!=='x'||e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target.matches?.('input,textarea,select,[contenteditable]'))return
  if(!S.name||intro||battle||cast||placing||rowing48||carte93.hidden||$('hud').hidden||!$('veil').hidden||tools59.busy||document.body.classList.contains('taking39'))return
- let q=but93();if(q?.bouton)q.action()
+ let q=but93();if(q?.bouton)faire93(q)
 })
 // Flèche dorée au-dessus de l'objectif.
 const balise93=new T.Group();balise93.visible=false;scene.add(balise93)
@@ -8138,7 +8160,7 @@ function journal61(tab=S.guide?0:3){
    return '<div class="chap92 '+(fait?'fait92':ici?'ici92':'')+'"><i>'+(fait?'✓':i+1)+'</i><div><b>'+(fait||ici?nom:'Chapitre à venir')+'</b>'+(ici?'<small>'+but+'</small><progress value="'+q.v+'" max="'+q.t+'"></progress><small>'+q.v+' / '+q.t+' · Récompense : '+gain+'</small>':fait?'':'<small>Termine le chapitre en cours pour le découvrir.</small>')+'</div>'+(ici?(q.pret?btn('Recevoir',recompense92,'green'):lieu!=null||i===1||i===5||i===6?btn('Y aller',()=>{closeUI();aller114()},'go60'):''):'')+'</div>'
   }).join('')+(q?'':'<p>Tu as terminé toute l’aventure. La vallée te doit beaucoup, gardien !</p>')
  }else if(!tab){
-  if(S.guide&&etape93()<5)body+=line(tools59.icon(0),'Première journée · '+(etape93()+1)+' / 5',etapes93[etape93()][1],btn('M’y emmener',()=>{closeUI();but93()?.action()},'go60'))
+  if(S.guide&&etape93()<5)body+=line(tools59.icon(0),'Première journée · '+(etape93()+1)+' / 5',etapes93[etape93()][1],btn('M’y emmener',()=>{closeUI();faire93(but93())},'go60'))
   if(S.search56===day()&&S.treat56!==day()&&S.clock%1440<1320){
    const found=S.found56===day(),q=found?village56.chair:village56.catItem
    body+=line(supply('Menthe'),'Le goûter de Romane',found?'Retourne au café avant 22 h.':'Cherche Biscotte à gauche de l’étal rouge avant 22 h.',btn('Y aller',()=>{closeUI();if(room>=0)leave();go(q.x,q.z)},'go60'))

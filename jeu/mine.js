@@ -330,7 +330,7 @@ const mine110=(()=>{
  function habiller(){let [c,,q]=garde99.allure();peauM.color.set(q.gants||q.peau);mancheM.color.set(q.manches||c)}
  let tenu=null,rangTenu='',pelle=true;const outils={}
  // L’outil change tout seul : la pelle devant la terre, la pioche devant la pierre.
- function empoigner(){let d=etat(),s=barre[choix],cle=s.b?'b'+s.b:(pelle?'q':'p')+d.tier;if(cle===rangTenu)return;rangTenu=cle;if(tenu)porte.remove(tenu);if(s.b){tenu=new T.Mesh(forme(s.b),mObjet);tenu.scale.setScalar(torche(s.b)?.62:.3);tenu.rotation.set(.15,.72,0);tenu.position.set(.01,torche(s.b)?.17:.2,-.05);if(torche(s.b))flammes141.creer(tenu,0,.1,0,.5)}else{tenu=outils[cle]??=outil(d.tier,pelle);tenu.scale.setScalar(.66);if(pelle)tenu.rotation.set(-.5,.35,.62);else tenu.rotation.set(-.12,2.02,.2);tenu.position.set(-.05,.25,-.12)}porte.add(tenu)}
+ function empoigner(){let d=etat(),s=barre[choix],cle=s.b?'b'+s.b:(pelle?'q':'p')+rangOutil();if(cle===rangTenu)return;rangTenu=cle;if(tenu)porte.remove(tenu);if(s.b){tenu=new T.Mesh(forme(s.b),mObjet);tenu.scale.setScalar(torche(s.b)?.62:.3);tenu.rotation.set(.15,.72,0);tenu.position.set(.01,torche(s.b)?.17:.2,-.05);if(torche(s.b))flammes141.creer(tenu,0,.1,0,.5)}else{tenu=outils[cle]??=outil(rangOutil(),pelle);tenu.scale.setScalar(.66);if(pelle)tenu.rotation.set(-.5,.35,.62);else tenu.rotation.set(-.12,2.02,.2);tenu.position.set(-.05,.25,-.12)}porte.add(tenu)}
  // --- Sons
  let souffleB=null;function choc(genre,force=1){let sortie=sons99.sortie();if(!sortie)return;let c=audioCtx;if(!souffleB){souffleB=c.createBuffer(1,c.sampleRate*.4,c.sampleRate);let d=souffleB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
   let coups={pierre:[[1500,1.1,.085,.55],[240,1.2,.1,.8]],minerai:[[2100,1.6,.1,.5],[300,1.2,.08,.6]],terre:[[520,.8,.13,.8],[1900,.6,.2,.16]],bois:[[820,2.4,.09,.75]],feuille:[[3400,.7,.1,.3]],verre:[[4200,3,.16,.4]],boum:[[170,.6,.4,2.6]],pelle:[[950,.9,.16,.6],[330,.8,.12,.7],[2900,.7,.24,.13]],verse:[[1300,.5,.34,.2],[2600,.6,.26,.1]],eboule:[[420,.7,.32,1],[1200,.9,.2,.5],[180,.8,.3,1]]}[genre]||[[900,1,.1,.5]]
@@ -350,10 +350,25 @@ const mine110=(()=>{
  const buts=[['Enlève 12 morceaux de terre ou de roche','blocs',12,30],['Pose 4 torches pour y voir clair','torches',4,30],['Trouve 6 cuivres','b4',6,50],['Fabrique des planches avec des racines','planches',4,40],['Descends à 12 mètres','prof',12,60],['Forge les outils de fer','tier',1,80],['Ouvre un coffre dans une grotte','coffres',1,80],['Récolte 8 ors','b6',8,120],['Descends à 26 mètres','prof',26,150],['Trouve 3 étoiles bleues','b9',3,300],['Retrouve 4 souvenirs pour Léo','reliques',4,200],['Complète l’étagère de Léo','reliques',12,800]]
  const FIXES=['prof','tier','reliques'],avance=()=>{let d=etat(),q=buts[d.but];return q?[q,q[1]==='prof'?d.depth:q[1]==='tier'?d.tier:q[1]==='reliques'?d.reliques.length:d.compte[q[1]]||0]:null},compter=(k,n=1)=>{let d=etat();d.compte[k]=(d.compte[k]||0)+n;verifier();conter(k,n)},conter=(k,n)=>{let t=typeof livre2==='undefined'?'':livre2.mine(k,n);if(t)annonce(t,4)}
  function verifier(){let a=avance();if(a&&a[1]>=a[0][2]){let d=etat();d.but++;S.money+=a[0][3];sons99.air('trouve');annonce('Objectif réussi ! +'+a[0][3]+' pièces',3.4);let b=buts[d.but];if(b&&!FIXES.includes(b[1]))d.compte[b[1]]=0;save();hud(true)}}
+ // 2.7.43 · Pour la cloche de Léo : il prête sa bonne pioche, et la carte mène par la vieille galerie puis vers l'étoile bleue la plus proche.
+ const pourLeo=()=>typeof livre2!=='undefined'&&livre2.ici(3,1),rangOutil=()=>pourLeo()?Math.max(2,etat().tier):etat().tier
+ const descente=[];for(let k=0;k<34;k++){let z=C0-8-Math.min(k,18),x=k<19?C0:C0+(k-18);if(x>W-5||z<4)break;descente.push([x+.5,SOL-1-Math.floor(k*.5),z+.5])}
+ let etoile=null,cherche=0,capVu='',auFond=false
+ function etoileProche(){if(etoile&&monde[etoile.i]===9&&tick<cherche)return etoile;cherche=tick+4;let m=1e9,ancien=etoile;etoile=null;for(let i=0;i<W2*SOL;i++)if(monde[i]===9){let x=i%W+.5,y=Math.floor(i/W2)+.5,z=Math.floor(i/W)%W+.5,e=Math.hypot(x-pieds.x,y-pieds.y-1,z-pieds.z)-(ancien?.i===i?3:0);if(e<m){m=e;etoile={i,x,y,z}}}return etoile}
+ function suivreCap(){
+  let c=p.querySelector('.cap143');if(!c)return;let l=pourLeo()&&!mots&&!atelierOuvert?livre2.lu():null;c.hidden=!l;if(!l){capVu='';return}
+  let prof=SOL-Math.round(pieds.y),but=null,nom='',q=etoileProche(),e=q?Math.hypot(q.x-pieds.x,q.y-pieds.y-1,q.z-pieds.z):99
+  if(prof>16)auFond=true;else if(prof<3)auFond=false
+  if(!auFond&&e>9){let n=0,m=1e9;descente.forEach(([x,y,z],i)=>{let v=Math.hypot(x-pieds.x,(y-pieds.y)*1.5,z-pieds.z);if(v<m){m=v;n=i}});if(m<3&&n>descente.length-3)auFond=true;let v=descente[m>3.5?n:Math.min(descente.length-1,n+3)];but={x:v[0],y:v[1],z:v[2]};nom='Vieille galerie'}
+  else if((l.b9||0)<3&&q){but=q;nom='Étoile bleue'}
+  let bas=26-prof,t=but?nom+' · '+Math.round(Math.hypot(but.x-pieds.x,but.y-pieds.y-1,but.z-pieds.z))+' m':'Creuse encore '+Math.max(1,bas)+' m vers le bas',h=but?but.y-pieds.y-1:-9,droit9=nom==='Étoile bleue'&&Math.hypot(but.x-pieds.x,but.z-pieds.z)<1.1,dessous=droit9&&h<-.8,sens=nom==='Vieille galerie'||!but?'':dessous?'juste sous tes pieds':droit9&&h>.8?'juste au-dessus de toi':h<-2.5?'plus bas':h>2.5?'plus haut':'à ta hauteur'
+  if(t+sens!==capVu){capVu=t+sens;c.querySelector('b').textContent=t;c.querySelector('small').textContent=sens;c.querySelector('small').hidden=!sens}
+  c.querySelector('svg').style.transform='rotate('+(but&&!dessous?Math.atan2(but.x-pieds.x,-(but.z-pieds.z))+yaw:Math.PI)+'rad)'
+ }
  let texte='',finTexte=0,cleHud='',invite='';function annonce(t,s=2.2){let n=p.querySelector('.note110');if(n){n.textContent=t;n.hidden=false;n.style.animation='none';void n.offsetWidth;n.style.animation=''}finTexte=s}
- function hud(tout=false){if(!p.querySelector('.prof110'))return;let d=etat(),prof=Math.max(0,SOL-Math.round(pieds.y)),k=[prof,d.tier,choix,d.but,d.reliques.length,JSON.stringify(d.compte),...barre.map(s=>s.b?nombre(s.b):0),...d.stock].join();if(!tout&&k===cleHud){empoigner();return}cleHud=k;if(prof>d.depth){d.depth=prof;verifier()}conter('prof',prof)
-  p.querySelector('.prof110').innerHTML='<b>'+prof+' m</b><small>Record '+d.depth+' m</small>';let a=avance();p.querySelector('.but110').innerHTML=a?'<small>OBJECTIF '+(d.but+1)+' / '+buts.length+'</small><b>'+a[0][0]+'</b><i><u style="width:'+Math.min(100,a[1]/a[0][2]*100)+'%"></u></i><em>'+Math.min(a[1],a[0][2])+' / '+a[0][2]+' · '+a[0][3]+' pièces</em>':'<small>OBJECTIFS</small><b>Tous réussis, bravo !</b>'
-  p.querySelector('.barre110').innerHTML=barre.map((s,i)=>'<button type="button" data-c="'+i+'" class="'+(i===choix?'ici110':'')+(s.b&&!nombre(s.b)?' vide110':'')+'"><kbd>'+(i+1)+'</kbd>'+(s.b?'<img alt="" src="'+icone(s.b)+'"><b>'+nombre(s.b)+'</b>':'<img alt="" class="duo136" src="'+iconeOutil(d.tier,true)+'"><img alt="" class="duo136" src="'+iconeOutil(d.tier,false)+'">')+'</button>').join('')
+ function hud(tout=false){if(!p.querySelector('.prof110'))return;let d=etat(),prof=Math.max(0,SOL-Math.round(pieds.y)),k=[prof,rangOutil(),choix,d.but,d.reliques.length,JSON.stringify(d.compte),...barre.map(s=>s.b?nombre(s.b):0),...d.stock,pourLeo()?livre2.lu().b9||0:-1].join();if(!tout&&k===cleHud){empoigner();return}cleHud=k;if(prof>d.depth){d.depth=prof;verifier()}conter('prof',prof)
+  p.querySelector('.prof110').innerHTML='<b>'+prof+' m</b><small>Record '+d.depth+' m</small>';let a=avance(),n9=pourLeo()?Math.min(3,livre2.lu().b9||0):-1;p.querySelector('.but110').innerHTML=n9>=0?'<small>LA CLOCHE DE LÉO</small><b>'+(n9<3?'Trouve 3 étoiles bleues':'Descends à 26 mètres')+'</b><i><u style="width:'+(n9<3?n9/3:Math.min(1,prof/26))*100+'%"></u></i><em>'+(n9<3?n9+' / 3':prof+' / 26 m')+'</em>':a?'<small>OBJECTIF '+(d.but+1)+' / '+buts.length+'</small><b>'+a[0][0]+'</b><i><u style="width:'+Math.min(100,a[1]/a[0][2]*100)+'%"></u></i><em>'+Math.min(a[1],a[0][2])+' / '+a[0][2]+' · '+a[0][3]+' pièces</em>':'<small>OBJECTIFS</small><b>Tous réussis, bravo !</b>'
+  p.querySelector('.barre110').innerHTML=barre.map((s,i)=>'<button type="button" data-c="'+i+'" class="'+(i===choix?'ici110':'')+(s.b&&!nombre(s.b)?' vide110':'')+'"><kbd>'+(i+1)+'</kbd>'+(s.b?'<img alt="" src="'+icone(s.b)+'"><b>'+nombre(s.b)+'</b>':'<img alt="" class="duo136" src="'+iconeOutil(rangOutil(),true)+'"><img alt="" class="duo136" src="'+iconeOutil(rangOutil(),false)+'">')+'</button>').join('')
   p.querySelector('.tresor110').innerHTML=[4,5,6,7,8,9].filter(b=>nombre(b)).map(b=>'<span><img alt="" src="'+icone(b)+'">'+nombre(b)+'</span>').join('');empoigner()}
  // --- Atelier
  const recettes=[[15,4,{13:1},'planches'],[19,3,{13:1}],[26,4,{2:4}],[27,2,{16:2}],[24,1,{5:2,19:1}],[25,2,{4:3,16:2}]],prix={4:2,5:4,6:11,7:22,8:41,9:90},forge=[[4,4],[5,6],[6,4]];let onglet=0,atelierOuvert=false
@@ -490,7 +505,7 @@ const mine110=(()=>{
    let h=viser();visee=h;poseT-=dt;let s=barre[choix]
    if(h&&!s.b&&coup>=1){let q=h.doux&&!ROCHE[h.b];if(q!==pelle){pelle=q;equipe=Math.max(equipe,.55);empoigner()}}
    anneau.visible=!!h&&!!h.doux&&!mots;if(anneau.visible){anneau.position.copy(h.p).addScaledVector(h.n,.05);V1.copy(anneau.position).add(h.n);anneau.lookAt(V1);anneau.material.opacity=.3+.2*Math.sin(tick*4)}
-   let v=(s.b?.55:1)*[1,1.65,2.5,3.6][etat().tier]*(1+atelier60.tier(2)*.08),duree=(pelle&&!s.b?.44:.38)/(1+.12*etat().tier),avant=coup
+   let v=(s.b?.55:1)*[1,1.65,2.5,3.6][rangOutil()]*(1+atelier60.tier(2)*.08),duree=(pelle&&!s.b?.44:.38)/(1+.12*rangOutil()),avant=coup
    if(mine&&coup>=1){coup=0;fini=0}if(coup<1)coup=Math.min(1,coup+dt/duree)
    if(avant<.42&&coup>=.42&&fini&&h&&(mine||taps>0)){taps=0
     if(h.b===10){choc('pierre',.9);jaillir(3,h.p,h.n,4,.6);annonce('Cette roche-là porte la vallée. On n’y touche pas.',1.6)}
@@ -515,7 +530,7 @@ const mine110=(()=>{
   if((finTexte-=dt)<0){let n=p.querySelector('.note110');if(n&&!n.hidden)n.hidden=true}
   let nom=visee&&!mots?(visee.b===18?'Coffre · clic droit pour ouvrir':visee.b===29?'Quelque chose brille ici…':BLOCS[visee.b][0]):'';if(nom!==texte){texte=nom;p.querySelector('.nom110').textContent=nom}
   let inv=mots||atelierOuvert?'':presWagon()?'<kbd>E</kbd> Remonter en wagonnet':presLeo()?'<kbd>E</kbd> Parler à Léo':'';if(inv!==invite){invite=inv;let n=p.querySelector('.invite136');n.innerHTML=inv;n.hidden=!inv}
-  hud();rendre(dt);return true
+  suivreCap();hud();rendre(dt);return true
  }
  const presWagon=()=>dist(pieds.x,pieds.z,RAIL,ARRET)<1.75&&Math.abs(pieds.y-40)<2,presLeo=()=>dist(pieds.x,pieds.z,LEO[0],LEO[1])<2.5&&Math.abs(pieds.y-40)<2
  let rangAvant='',droit=false,versee=true
@@ -540,7 +555,7 @@ const mine110=(()=>{
   if(visible||visit33||battle||flight18||cast||hall21||run17||placing||room!==-1||dist(pos.x,pos.z,quarry47.x,quarry47.door)>1.75)return visible||msg('Rejoins l’entrée de la carrière.')
   stand();target=null;show('','','quarry46',true)
   uni.detail.value=nature110.detail.value;uni.relief.value=lumiere110.relief
-  p.innerHTML='<div class="haut110"><div class="prof110"></div><div class="but110"></div></div><div class="droite110"><button type="button" data-a="atelier">Atelier <kbd>E</kbd></button><button type="button" data-a="surface">Grande salle</button><button type="button" data-a="sortir">Remonter <kbd>Échap</kbd></button><div class="tresor110"></div></div><div class="vise110"></div><div class="nom110"></div><div class="invite136" hidden></div><div class="fiche136" hidden></div><div class="note110" hidden></div><div class="gains110"></div><div class="barre110"></div><div class="aide110"><b>ZQSD</b> marcher <b>Maj</b> courir <b>Espace</b> sauter <b>Clic gauche</b> creuser <b>Clic droit</b> poser <b>1–9</b> choisir <b>E</b> atelier</div><section class="atelier110" hidden></section><div class="parle136" hidden></div><div class="voile136"></div><div class="passer136">Clic ou <kbd>Espace</kbd> pour passer</div>'
+  p.innerHTML='<div class="haut110"><div class="prof110"></div><div class="but110"></div></div><div class="droite110"><button type="button" data-a="atelier">Atelier <kbd>E</kbd></button><button type="button" data-a="surface">Grande salle</button><button type="button" data-a="sortir">Remonter <kbd>Échap</kbd></button><div class="tresor110"></div></div><div class="vise110"></div><div class="cap143" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l7 18-7-4-7 4z"/></svg><div><b></b><small></small></div></div><div class="nom110"></div><div class="invite136" hidden></div><div class="fiche136" hidden></div><div class="note110" hidden></div><div class="gains110"></div><div class="barre110"></div><div class="aide110"><b>ZQSD</b> marcher <b>Maj</b> courir <b>Espace</b> sauter <b>Clic gauche</b> creuser <b>Clic droit</b> poser <b>1–9</b> choisir <b>E</b> atelier</div><section class="atelier110" hidden></section><div class="parle136" hidden></div><div class="voile136"></div><div class="passer136">Clic ou <kbd>Espace</kbd> pour passer</div>'
   p.hidden=false;visible=true;atelierOuvert=false;mots=null;invite='';texte='';cleHud='';p.classList.remove('souris110');if(navigator.userActivation?.isActive)capturer()
   wagonnet136.descendre()
  }
@@ -551,5 +566,5 @@ const mine110=(()=>{
  function quitter(){visible=false;p.hidden=true;p.innerHTML='';save();closeUI()}
  mine46.open=ouvrir;mine46.frame=frame
  return {ouvrir,fermer,frame,preparer,arriver,quitter,rendre,avancer,etabli,composer,gemmes,boite,modele,pose,rvb,mBloc,uni,forme,sc,eye,vivant,monde,dens,lire,champ,solide,change,poser,atelier,naitre,exploser,trouver,surprise,agir,RAIL,ARRET,TRAITS:{BOIS,METAL,PIERRE,TERRE,LUEUR},pieces:{fut,branche,galet,cerceau,bol,cristal},M:M_,
-  get sales(){return sales.size},get revele(){return revele},get wagon(){return monWagon},get nids(){return nids},get pieds(){return pieds},get visee(){return visee},get p(){return p},vue(a,b){yaw=a;pitch=b},creuser(v){mine=v},choisir,get visible(){return visible},etat,soleil,feu,mailles,get auSol(){return auSol},touches:cle}
+  get sales(){return sales.size},get revele(){return revele},get wagon(){return monWagon},get nids(){return nids},get pieds(){return pieds},get visee(){return visee},get p(){return p},vue(a,b){yaw=a;pitch=b},get cap(){return yaw},creuser(v){mine=v},choisir,get visible(){return visible},etat,soleil,feu,mailles,get auSol(){return auSol},touches:cle}
 })()
