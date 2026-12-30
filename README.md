@@ -7,6 +7,7 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `index.html` | Page, écran d’accueil et de connexion, styles de l’interface |
 | `jeu/monde.js` | Le jeu : monde 3D, créatures, combats, quêtes, menus |
 | `jeu/compte.js` | Partie sans compte, connexion, sauvegarde en ligne, amis, visites, mises à jour, mesure anonyme |
+| `jeu/heros.js` | Le héros : corps d’un seul tenant, articulations, visage, coiffures, tenues, chapeaux et étoffes |
 | `jeu/garderobe.js` | Apparence du héros, tenues et chapeaux |
 | `jeu/histoire.js` | L’histoire des quatre sceaux : Sacha, Églantine et Mossy |
 | `jeu/livre2.js` | Le deuxième livre, la berceuse de la mer : Houle, Corentin et les quatre vers |

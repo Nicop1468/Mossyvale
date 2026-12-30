@@ -7,11 +7,11 @@ const heros150=(()=>{
  let graine=7;const al=()=>(graine=graine*16807%2147483647)/2147483647,semer=n=>graine=n
  // Matières : le premier nombre de l'attribut aM choisit le grain dessiné par le shader.
  const PEAU=0,TOILE=1,POIL=2,CUIR=3,PAILLE=4,TRICOT=5,METAL=6,LISSE=7,JEAN=8,FOURRURE=9
+ // grain150 rend x : relief, y : clarté, z : rugosité, w : métal.
  const GRAIN=`varying vec4 vM150;varying vec3 vR150;
  float h150(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
  float n150(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h150(i),h150(i+vec2(1.,0.)),f.x),mix(h150(i+vec2(0.,1.)),h150(i+1.),f.x),f.y);}
  float net150(vec2 q){return clamp(1.35-max(fwidth(q.x),fwidth(q.y))*1.7,0.,1.);}
- // x : relief, y : clarté, z : rugosité, w : métal
  vec4 grain150(){int m=int(vM150.x+.5);vec2 u=vM150.yz;vec3 r=vR150;float gros=n150(vec2(r.x+r.z*.7,r.y)*11.)*.6+n150(vec2(r.x-r.z,r.y)*27.)*.4;
   if(m==0){float p=n150(vec2(r.x+r.z,r.y)*230.),k=net150(r.xy*230.);return vec4(p*.00022*k,1.07+.05*gros,.6,0.);}
   if(m==1){vec2 q=u*250.;float k=net150(q),a=sin(q.x*3.14159),b=sin(q.y*3.14159),c=mod(floor(q.x)+floor(q.y),2.);float t=mix(abs(a),abs(b),c);return vec4(t*.0007*k+gros*.004,mix(.965,.87+.18*t,k)*(.93+.14*gros)*(.96+.08*mix(.5,h150(floor(q*vec2(1.,.12))),k)),.9,0.);}
@@ -120,7 +120,7 @@ const heros150=(()=>{
  const devant=(x,y)=>{let f=Math.acos(clamp((y-CY)/RY,-1,1)),a=-1.5,b=1.5;for(let i=0;i<16;i++){let m=(a+b)/2;tete(m,f)[0]<x?a=m:b=m}return tete((a+b)/2,f)}
  function peindreTete(F,q){
   let peau=coul(q.peau),rose=mel(q.peau,'#e8584a',.56),ombre=mel(q.peau,'#a04a3a',.3)
-  F.grille(128,112,(u,v)=>{let s=u*2*PI-PI,t=s-.68*sin(s),p=tete(t,v*PI),[x,y,z]=p,c=peau;if(z>0){let j=bosse(abs(x)-.2,.05)*bosse(y-.9,.036)*.85+.2*bosse(x,.022)*bosse(y-.93,.02);c=mel(c,rose,j);c=mel(c,ombre,.42*(bosse(abs(x)-OX,.07)*bosse(y-OY-.055,.03))+.3*bosse(x,.03)*bosse(y-.899,.011))}return [x,y,z,c,1-.22*doux(.8,.7,y)]},{m:PEAU})
+  F.grille(100,88,(u,v)=>{let s=u*2*PI-PI,t=s-.68*sin(s),p=tete(t,v*PI),[x,y,z]=p,c=peau;if(z>0){let j=bosse(abs(x)-.2,.05)*bosse(y-.9,.036)*.85+.2*bosse(x,.022)*bosse(y-.93,.02);c=mel(c,rose,j);c=mel(c,ombre,.42*(bosse(abs(x)-OX,.07)*bosse(y-OY-.055,.03))+.3*bosse(x,.03)*bosse(y-.899,.011))}return [x,y,z,c,1-.22*doux(.8,.7,y)]},{m:PEAU})
   // Oreilles : pavillon, ourlet et creux.
   for(let s of [-1,1]){F.grille(18,12,(u,v)=>{let a=u*2*PI,r=v,h=.062*r*(1-.18*sin(a)*(sin(a)<0?-1.1:.2)),e=.026*sin(min(1,r*1.06)*PI*.5)+(r<.75?-.018*(1-r/.75):.004);let y=.965+h*sin(a)*1.12,z=-.01+h*cos(a)*.72;return [s*(.342+(r>.99?-.02:.03-e*.2+(r>.55?.012*sin((r-.55)/.45*PI):-.012*(1-r/.55))+.16*max(0,-z)*.25)),y,z-.012,mel(q.peau,'#d8604c',.3*(1-r)+.12)]},{m:PEAU,inv:s>0})}
   // Cou
