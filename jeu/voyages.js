@@ -235,10 +235,11 @@ const voyages136=(()=>{
   // Une partie gardée là où se dresse maintenant une colline reprend devant la porte.
   if(room<0&&!v&&!flight18&&!battle&&!run17)for(let [x,z,w,h,r] of buttes)if(Math.abs(pos.x-x)<w&&Math.abs(pos.z-z)<h){r.g.localToWorld(A_.set(0,0,2.6));pos.set(A_.x,groundY(A_.x,A_.z),A_.z);save()}
   for(let r of P.liste){if(!r.portes)continue;let libre=!r.o.ouvert||r.o.ouvert(),b=libre&&(r.traverse||r.eveil>.25)?1:0;r.ouv+=(b-r.ouv)*(1-Math.exp(-dt*(r.traverse?6:3.2)));let a=1.72*r.ouv;r.portes[0].rotation.y=a;r.portes[1].rotation.y=-a;r.marque.visible=r.trou.visible=r.galerie.visible=r.ouv>.01}})
- return {buttes,partir,sortir,pas,embarquer,percer,galerie,lieux,formes,connu,get etat(){return v},get actif(){return !!v}}
+ return {marque,trou,ranger,buttes,partir,sortir,pas,embarquer,percer,galerie,lieux,formes,connu,get etat(){return v},get actif(){return !!v}}
 })()
 
 // Franchir une porte suffit pour entrer : sanctuaires, donjon, grotte de jade et carrière.
+// Les maisons et les bâtiments s'y ajoutent dans jeu/entrees.js.
 // Les deux petites grottes de la forêt ont leur propre seuil dans monde.js, et la touche E marche toujours.
 const seuils142=(()=>{
  const P=portails130,ici=new THREE.Vector3()
@@ -247,15 +248,17 @@ const seuils142=(()=>{
   .filter(([k])=>P.parPorte[k]).map(([k,fond,entrer])=>({k,r:P.parPorte[k],fond,entrer,loin:false}))
  // Encore fermé : l'épreuve se présente une seule fois. Pendant l'épreuve, on peut frôler le portail sans être dérangé.
  function sanctuaire(i){if(unlocked17(i))P.sanctuaire(i,()=>enter(13+i));else if(!S.guide&&!epreuves134.commencee(i))portal17(i)}
- const libre=()=>S.name&&!intro&&room<0&&!battle&&!locked&&!cast&&!placing&&!flight18&&!rowing48&&!run17&&!jy&&!sitting&&!hall21&&!tools59.busy&&!ocean78.active&&!P.actif&&$('veil').hidden
+ const libre=()=>S.name&&!intro&&room<0&&!battle&&!locked&&!cast&&!placing&&!flight18&&!rowing48&&!run17&&!jy&&!sitting&&!hall21&&!tools59.busy&&!ocean78.active&&!P.actif&&!globalThis.foyer140?.occupe&&$('veil').hidden
  const marche=()=>!!target||mobile57.axis.power>0||['z','q','s','d','w','a','arrowup','arrowdown','arrowleft','arrowright'].some(k=>keys[k])
  boucles99.push(()=>{
   // En ressortant, le héros est encore sur le seuil : il doit d'abord s'en éloigner pour pouvoir entrer de nouveau.
   if(!libre()){for(let p of portes)p.loin=false;return}
   for(let p of portes){
-   let g=p.r.g;g.updateWorldMatrix(true,false);g.worldToLocal(ici.copy(pos))
-   if(Math.abs(ici.x)>1.7||ici.z>p.fond+.8||ici.z<-1.5){p.loin=true;continue}
-   if(!p.loin||Math.abs(ici.x)>1.05||ici.z>p.fond||!marche()||target?.friend28||target?.q)continue
+   // De loin, rien à calculer.
+   if(p.x!=null&&dist(p.x,p.z,pos.x,pos.z)>7){p.loin=true;continue}
+   let g=p.r.g;g.updateWorldMatrix(true,false);g.worldToLocal(ici.copy(pos));ici.z-=p.mur||0
+   if(Math.abs(ici.x)>1.7||ici.z>p.fond+(p.recul||.8)||ici.z<-1.5){p.loin=true;continue}
+   if(!p.loin||Math.abs(ici.x)>1.05||ici.z>p.fond||!marche()||p.non?.()||target?.friend28||target?.q)continue
    // Il faut marcher vers la porte, pas seulement passer devant.
    ici.set(Math.sin(hero.rotation.y),0,Math.cos(hero.rotation.y)).transformDirection(g.matrixWorld.clone().invert());if(ici.z>-.6)continue
    p.loin=false;target=null;keys={};p.entrer();return
