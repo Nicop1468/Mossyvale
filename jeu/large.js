@@ -33,31 +33,15 @@ const large143=(()=>{
  const lisse=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)}
  const ampli=d=>.03+.36*lisse(1,10,d)
  function houle(x,z){if(opts.fx===false)return .045;let t=tick;return .045+ampli(rivage(x,z))*(.5*Math.sin(.21*x+.13*z+.9*t)+.3*Math.sin(-.17*x+.33*z+1.2*t)+.2*Math.sin(.52*x+.41*z+1.7*t))}
- const COMMUN=`
- uniform float t,jour,dore;uniform vec3 soleil,zenith,horizon;uniform vec2 brume;
- float hz(vec2 q){return fract(sin(dot(mod(q,512.),vec2(54.27,127.51)))*4375.13);}
- float br(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(hz(i),hz(i+vec2(1.,0.)),f.x),mix(hz(i+vec2(0.,1.)),hz(i+vec2(1.,1.)),f.x),f.y);}
- vec3 ciel(vec3 d){
-  float y=max(d.y,0.);vec3 c=mix(horizon,zenith,pow(clamp(y*1.25,0.,1.),.55));
-  float s=max(dot(d,soleil),0.);
-  c+=vec3(1.,.48,.16)*pow(s,5.)*dore*.55*(1.-y)+vec3(1.,.9,.7)*pow(s,60.)*.3;
-  vec2 q=d.xz/(y+.16)*1.15+vec2(t*.012,t*.004);
-  float n=br(q)*.55+br(q*2.1+3.)*.3+br(q*4.3)*.15,k=smoothstep(.5,.78,n)*smoothstep(.02,.22,y);
-  c=mix(c,mix(vec3(.34,.40,.58),mix(vec3(1.),vec3(1.,.80,.66),dore),jour),k*mix(.4,.85,jour));
-  return c;
- }`
- const HOULE=`
- float ampli(float d){return .03+.36*smoothstep(1.,10.,d);}
- float houle(vec2 p){return .5*sin(.21*p.x+.13*p.y+.9*t)+.3*sin(-.17*p.x+.33*p.y+1.2*t)+.2*sin(.52*p.x+.41*p.y+1.7*t);}
- vec2 pente(vec2 p){float a=cos(.21*p.x+.13*p.y+.9*t),b=cos(-.17*p.x+.33*p.y+1.2*t),c=cos(.52*p.x+.41*p.y+1.7*t);return vec2(.105*a-.051*b+.104*c,.065*a+.099*b+.082*c);}`
- const U={t:{value:0},jour:{value:1},dore:{value:0},soleil:{value:V(0,1,0)},zenith:{value:V()},horizon:{value:V()},brume:{value:new T.Vector2(70,230)},riv:{value:null},centre:{value:new T.Vector2()},mir:{value:null},mirM:{value:new T.Matrix4()},mirOn:{value:0}}
+ // Couleurs, ciel et vagues : jeu/onde.js, la même eau que dans la vallée.
+ const {COMMUN,HOULE,RIDE}=onde148
+ const U={t:{value:0},...onde148.lumieres(),riv:{value:null},centre:{value:new T.Vector2()},mir:{value:null},mirM:{value:new T.Matrix4()},mirOn:{value:0}}
  // L’écume : deux ourlets qui respirent sur le sable, et des moutons sur les crêtes du large.
  const surface=()=>new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:U,vertexShader:`
  uniform sampler2D riv;uniform vec2 centre;uniform mat4 mirM;varying vec3 wp;varying vec4 mq;varying float am;
  uniform float t;${HOULE}
  void main(){vec2 p=position.xz+centre;float d=texture2D(riv,p/vec2(${EX*2}.,${EZ*2}.)+.5).r;am=ampli(d);wp=vec3(p.x,.045+am*houle(p),p.y);mq=mirM*vec4(p.x,.045,p.y,1.);gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`,fragmentShader:`
- uniform sampler2D riv,mir;uniform float mirOn;varying vec3 wp;varying vec4 mq;varying float am;${COMMUN}${HOULE}
- float ride(vec2 p){return br(p*1.1+vec2(.3,.42)*t)*.5+br(mat2(.8,-.6,.6,.8)*p*2.4-vec2(.5,.3)*t)*.32+br(mat2(.6,.8,-.8,.6)*p*5.3+vec2(.7,-.6)*t)*.18;}
+ uniform sampler2D riv,mir;uniform float mirOn;varying vec3 wp;varying vec4 mq;varying float am;${COMMUN}${HOULE}${RIDE}
  void main(){
   vec2 p=wp.xz;float d=texture2D(riv,p/vec2(${EX*2}.,${EZ*2}.)+.5).r;if(d<-1.2)discard;
   vec3 v=cameraPosition-wp;float l=length(v);v/=l;
@@ -526,11 +510,9 @@ const large143=(()=>{
  }
 
  // ---------- Lumière du jour, reflets et caméra
- const etat={x:0,z:0,k:0,cap:0,dome:null,miroir:null},A=new T.Color(),Bc=new T.Color(),vers=(v,a,b,c,j,g)=>{A.set(b).lerp(Bc.set(a),j).lerp(Bc.set(c),g);let h=A.clone().convertLinearToSRGB();v.set(h.r,h.g,h.b);return h}
+ const etat={x:0,z:0,k:0,cap:0,dome:null,miroir:null},A=new T.Color(),Bc=new T.Color()
  function lumiere(sea,sable){
-  let h=S.clock%1440,j=lisse(300,420,h)*(1-lisse(1140,1260,h)),g=Math.max(0,1-Math.abs(h-385)/85,1-Math.abs(h-1150)/95);g=Math.min(1,g*1.25)*(.35+.65*j)
-  U.t.value=opts.fx===false?0:tick;U.jour.value=j;U.dore.value=g;vers(U.zenith.value,'#3f9fe4','#0e1c44','#6d86c4',j,g*.8);vers(U.horizon.value,'#cdf0f3','#2b4370','#ffc79a',j,g*.85)
-  let jour=h>330&&h<1215,a=jour?(h-330)/885*PI:((h+1440-1215)%1440)/555*PI;U.soleil.value.set(Math.cos(a)*.9,Math.max(.1,Math.sin(a)*(jour?.8:.6)),-.5).normalize()
+  U.t.value=opts.fx===false?0:tick;let [j,g]=onde148.heure(U,S.clock%1440)
   sea.fog.color.setRGB(U.horizon.value.x,U.horizon.value.y,U.horizon.value.z,T.SRGBColorSpace)
   etat.hemi.intensity=.75+.96*j;etat.hemi.color.set('#8fa6ea').lerp(Bc.set('#fff9df'),j);etat.sol.intensity=.55+1.49*j;etat.sol.color.set('#a9bcff').lerp(Bc.set('#ffedc4'),j).lerp(Bc.set('#ffb067'),g*.6)
   let t=Bc.set('#4d5f94').lerp(A.set('#ffffff'),j).lerp(A.set('#ffdcc0'),g*.6);teinte.color.copy(t);for(let m of sable)m.color.copy(t);for(let c in unis)unis[c].color.set(c).multiply(t)

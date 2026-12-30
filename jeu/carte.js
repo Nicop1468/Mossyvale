@@ -12,7 +12,7 @@ const carte110=(()=>{
   let c0=S.clock,s0=S.sky,d0=haze.density,f0=scene.fog,b0=scene.background,r0=reflectionOn.value,cible=R.getRenderTarget(),auto=R.shadowMap.autoUpdate,w0=world.visible
   try{
    S.clock=Math.floor(c0/1440)*1440+625;S.sky=0;eclairage110(0)
-   haze.density=0;scene.fog=haze;world.visible=true;reflectionOn.value=0;scene.background=new T.Color('#5fb7c4');waterMat.uniforms.brightness.value=1
+   haze.density=0;scene.fog=haze;world.visible=true;reflectionOn.value=0;scene.background=new T.Color('#5fb7c4');waterMat.uniforms.brightness.value=onde148.U.meteo.value=1;onde148.heure(onde148.U,625)
    sun.position.set(cx-12,24,cz+8);sun.target.position.set(cx,0,cz);sun.target.updateMatrixWorld()
    cam.position.set(cx,90*Math.sin(PENTE),cz+90*Math.cos(PENTE));cam.lookAt(cx,0,cz);cam.updateMatrixWorld()
    if(!rt){rt=new T.WebGLRenderTarget(PX,PX,{samples:4,type:T.HalfFloatType});rt.isXRRenderTarget=true;rt.texture.colorSpace=T.SRGBColorSpace}
