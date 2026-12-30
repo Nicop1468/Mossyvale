@@ -14,7 +14,7 @@ const embarcadere144=(()=>{
   for(let i=0;i<I.length;i+=3)[I[i+1],I[i+2]]=[I[i+2],I[i+1]]
   g.setIndex(I);return g}
  {
-  let c1=new T.Color('#4dced6'),c2=new T.Color('#2a93b8'),fond=new T.Mesh(nappe(.052,(k,x)=>k.copy(c1).lerp(c2,lisse((x-49)/28))),new T.MeshStandardMaterial({vertexColors:true,transparent:true,roughness:.9,side:T.DoubleSide}));fond.receiveShadow=true;fond.renderOrder=-1;world.add(fond)
+  let c1=new T.Color('#3cb9cf'),c2=new T.Color('#1b76a8'),fond=new T.Mesh(nappe(.052,(k,x)=>k.copy(c1).lerp(c2,lisse((x-49)/28))),new T.MeshStandardMaterial({vertexColors:true,transparent:true,roughness:.9,side:T.DoubleSide}));fond.receiveShadow=true;fond.renderOrder=-1;world.add(fond)
   mer110g.geometry.dispose();mer110g.geometry=nappe(.102);mer110g.position.set(0,0,0)
   // Les deux bords tombent dans le vide en cascade : jeu/bords.js.
  }

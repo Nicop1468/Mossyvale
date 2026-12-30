@@ -46,9 +46,11 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `jeu/animaux.js` | Animaux de la vallée, de la ferme et du rivage : corps, robes, squelette, démarche et habitudes |
 | `jeu/pelage.js` | Matières des créatures : fourrure en couches, laine, plumes, écailles, peau, feuilles, nageoires, cristal, flammes, regard |
 | `jeu/nature.js` | Sol détaillé et herbe dense. L’herbe ne pousse que là où le sol, photographié d’en haut, est vert : jamais sur un chemin, des dalles, le blé ou le sable |
+| `jeu/onde.js` | L’aspect de l’eau : couleurs, vagues, ciel reflété et écume, les mêmes pour le grand large, la mer de Port Corail, le lac, l’étang et la rivière |
 | `jeu/eau.js` | Mer animée, embruns de la cascade, poissons sauteurs, fontaine de la place et puits |
 | `jeu/large.js` | Le grand large : eau et reflets, ciel, voilier, douze îles lointaines, vie marine (dauphins, baleine, raies…) et carnet de voyage |
 | `jeu/embarcadere.js` | L'embarcadère de Port Corail : baie ouverte, ponton, voilier amarré et départ en mer |
+| `jeu/bords.js` | Bords de la vallée : pelouse arrondie au-dessus du vide (tracé dans `pelouses17`, `monde.js`) et chutes de la mer, avec leur écume et leur brume |
 | `jeu/potager.js` | Grand potager devant la serre : douze planches (places dans `J133`, `monde.js`), larges allées, trois portes, plantes animées, gestes de culture et étapes de quête |
 | `jeu/facades.js` | Arrière des maisons : fenêtres, colombages, lierre, bûches et outils |
 | `jeu/interieurs.js` | Intérieurs : sols, papiers peints, lampes, soleil aux fenêtres et commerçants |

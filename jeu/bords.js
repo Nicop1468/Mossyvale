@@ -52,7 +52,7 @@ const bords151=(()=>{
 
  // ---------- Les chutes de la mer
  // L'eau glisse par-dessus le bord, s'arrondit, puis tombe en nappes qui se déchirent et se perdent dans la brume.
- const FOND=17,U={t:waterClock,jour:{value:1},brumeC:{value:haze.color},brumeD:{value:0}}
+ const FOND=17,U={t:waterClock,jour:onde148.U.jour,brumeC:{value:haze.color},brumeD:{value:0}}
  const COMMUN=`uniform float t,jour,brumeD;uniform vec3 brumeC;
  float hz(vec2 q){return fract(sin(dot(mod(q,512.),vec2(54.27,127.51)))*4375.13);}
  float br(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(hz(i),hz(i+vec2(1.,0.)),f.x),mix(hz(i+vec2(0.,1.)),hz(i+vec2(1.,1.)),f.x),f.y);}
@@ -116,7 +116,7 @@ const bords151=(()=>{
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
  }`,4)
- boucles99.push(()=>{if(room>=0||battle)return;givre.value=season()===3?1:0;U.jour.value=lisse(.36,.95,waterMat.uniforms.brightness.value);U.brumeC.value=haze.color;U.brumeD.value=haze.density
+ boucles99.push(()=>{if(room>=0||battle)return;givre.value=season()===3?1:0;U.brumeC.value=haze.color;U.brumeD.value=haze.density
   let vu=opts.fx!==false;chutes[1].visible=brumes.visible=vu&&pos.x>4;gouttes.visible=vu&&pos.x>28})
  return {dedans,hauteur,peindre,chutes}
 })()

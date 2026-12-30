@@ -1709,103 +1709,8 @@ if(p&&dist(pos.x,pos.z,p.x,p.z)<17)go(p.x,p.z);else if(near)near.fn()}
 
 
 let reflect89={x:NaN,z:NaN,yaw:NaN,pitch:NaN,first:null,zoom:0},mirrorTarget=Object.assign(new T.WebGLRenderTarget(512,320,{colorSpace:T.SRGBColorSpace,stencilBuffer:true}),{isXRRenderTarget:true}),mirrorVP=new T.Matrix4(),waterClock={value:0},reflectionOn={value:0},reflectionTime=-10,mirrorEye=eye.clone(),mirrorTop=cam.clone()
-const waterMat=new T.ShaderMaterial({uniforms:{mirrorVP:{value:mirrorVP},surface:{value:mirrorTarget.texture},waterClock,reflectionOn,boat50:{value:new T.Vector4()},big50:{value:0},mer110:{value:0},brightness:{value:1},ducks34:{value:[new T.Vector4(),new T.Vector4(),new T.Vector4()]},flow34:{value:0},gold34:{value:0},rain34:{value:0},fx34:{value:1}},vertexShader:`
-uniform mat4 mirrorVP;
-varying vec4 ref;
-varying vec3 wp;
-void main(){wp=(modelMatrix*vec4(position,1.)).xyz;ref=mirrorVP*vec4(wp,1.);gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`,fragmentShader:`
-varying vec4 ref;
-varying vec3 wp;
-uniform sampler2D surface;
-uniform vec4 boat50;uniform float big50,mer110;
-uniform float waterClock,reflectionOn,brightness,rain34,gold34,flow34,fx34;uniform vec4 ducks34[3];
-float hash34(vec2 q){return fract(sin(dot(q,vec2(54.27,127.51)))*4375.13);}
-float bruit110(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(hash34(i),hash34(i+vec2(1.,0.)),f.x),mix(hash34(i+vec2(0.,1.)),hash34(i+vec2(1.,1.)),f.x),f.y);}
-float houle110(vec2 q,float t){return bruit110(q*1.15+vec2(.21,.34)*t)*.55+bruit110(mat2(.8,-.6,.6,.8)*q*2.5-vec2(.37,.22)*t)*.3+bruit110(mat2(.6,.8,-.8,.6)*q*5.6+vec2(.5,-.4)*t)*.15;}
-float toile110(vec2 q,float t){vec2 i=floor(q),f=fract(q);float a=8.,b=8.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y));float h=hash34(i+g);vec2 o=g+.5+.38*vec2(sin(t+6.283*h),cos(t*.8+17.*h))-f;float d=dot(o,o);if(d<a){b=a;a=d;}else if(d<b)b=d;}return 1.-smoothstep(.0,.13,sqrt(b)-sqrt(a));}
-void main(){
- vec2 p=wp.xz;
- float t=waterClock;
- float river=abs(p.x-(12.12+.166*p.y+.53*sin(p.y*.64)))/1.16;
- float shore=mix(length((p-16.)/vec2(4.675,4.24)),river,flow34);
- if(big50>.5){shore=mer110>.5?1.-(p.x-44.75+.2*sin(p.y*.8+1.)+.32*sin(t*.55+p.y*.24))/8.:length(p-vec2(26.,32.))/7.94;}
- vec2 q=p-vec2(.02,.84*flow34)*t;
- float oeil110=distance(cameraPosition,wp),fin110=1.-smoothstep(9.,34.,oeil110);
- float h0=houle110(q,t),hx=houle110(q+vec2(.06,0.),t),hz=houle110(q+vec2(0.,.06),t);
- vec2 slope=vec2(hx-h0,hz-h0)*(5.2*mix(.35,1.,fin110));
- float a=clamp((h0-.5)*4.4,-1.,1.),b=clamp((bruit110(q*2.1-t*.3)-.5)*2.4,-1.,1.),c=clamp((bruit110(q*3.3+t*.4)-.5)*2.4,-1.,1.);
- float ring=0.;
- if(rain34>.0){
-  vec2 cell=p*2.35,id=floor(cell);
-  float seed=hash34(id),age=fract(t*1.29+seed*7.);
-  float d=distance(fract(cell),vec2(.32+.36*seed,.32+.36*hash34(id+3.1)));
-  ring=(1.-smoothstep(.0,.038,abs(d-age*.32)))*(1.-age);
-  slope+=ring*.62;
- }
- float wake=0.,bodyShade=0.;
- if(flow34<.5){
-  for(int i=0;i<3;i++){
-   vec2 delta=p-ducks34[i].xy;
-   float size=ducks34[i].z;
-   vec2 axis=vec2(sin(ducks34[i].w),cos(ducks34[i].w));
-   float r=length(delta+axis*.22*size)/max(.1,size);
-   float phase=fract(r*1.9-t*.94+.027*b);
-   wake+=smoothstep(.76,.98,phase)*(1.-smoothstep(.47,1.4,r))*.6;
-   bodyShade+=1.-smoothstep(.12,.67,length(delta)/max(.1,size));
-  }
-  slope+=wake*.61;
- }
- float rim=smoothstep(.57,1.04,shore+.036*a);
- vec3 vue110=normalize(cameraPosition-wp),nor110=normalize(vec3(-slope.x*.42,1.,-slope.y*.42));
- float glint=pow(max(dot(reflect(-vue110,nor110),normalize(vec3(-.38,.62,-.3))),0.),70.)*1.5+pow(max(dot(reflect(-vue110,nor110),normalize(vec3(.3,.7,.42))),0.),110.);
- vec3 water=mix(vec3(.016,.265,.334),vec3(.16,.635,.534),rim*.89+.12*a+.09*b+.13);
- float lightWeb=max(toile110(q*1.15+slope*.16,t*.9),.6*toile110(q*2.1+3.7-slope*.12,t*1.2))*(.25+.75*fin110);
- water*=.86+.3*h0;
- water+=vec3(.074,.10,.079)*lightWeb*(.23+rim)*fx34;
- vec2 uv=ref.xy/max(.001,ref.w)*.5+.5;
- float ok=smoothstep(.0,.04,min(min(uv.x,uv.y),min(1.-uv.x,1.-uv.y)));
- vec3 reflected=pow(texture2D(surface,clamp(uv+vec2(.016,.034)*slope,vec2(.002),vec2(.998))).rgb,vec3(2.2));
- float fresnel=pow(1.-clamp(normalize(cameraPosition-wp).y,0.,1.),3.);
- reflected=mix(vec3(.46,.76,.9)*brightness,reflected,reflectionOn*ok);
- float strength=.16+.13*reflectionOn*ok+.34*fresnel+.04*a;
-if(flow34<.5 && big50<.5 && fx34>.5){
- for(int i=0;i<6;i++){
-  float j=float(i),theta=t*(.34+.017*j)+1.08*j;
-  vec2 aim=vec2(cos(theta),sin(theta));
-  vec2 dv=p-vec2(16.,16.)-vec2(2.7+.66*sin(j*3.),2.29)*aim+slope*.023;
-  float u=dot(dv,vec2(-aim.y,aim.x)),v=dot(dv,aim)+.055*sin(14.*u+7.*t+j);
-  float mask=1.-smoothstep(.85,1.,length(vec2(u*2.7,v*6.4)));
-  mask=max(mask,(1.-smoothstep(.08,.14,abs(v)))*step(-.52,u)*step(u,-.28));
-  water=mix(water,mix(vec3(.016,.109,.131),vec3(.92,.44,.12),step(3.,j)),.78*mask);
- }
-}
- float beach=0.;
- if(big50>.5){
-   float edge=shore+.005*b+.009*a;
-   if(edge>1.003)discard;
-   float shallows=smoothstep(.35,1.,edge);
-   water=mix(vec3(.012,.205,.317),vec3(.18,.777,.613),shallows);
-   water+=vec3(.05,.12,.13)*lightWeb*(.24+shallows);
-   beach=(1.-smoothstep(.0,.015,abs(edge-.976-.008*sin(t*2.+a))))*.57;
-   float ripple=sin(edge*122.-t*3.+.54*b);
-   water+=vec3(.16,.27,.25)*smoothstep(.68,1.,ripple)*smoothstep(.82,.99,edge);
-   if(boat50.w>.1){
-    vec2 d=p-boat50.xy;
-    vec2 f=vec2(sin(boat50.z),cos(boat50.z));
-    float aft=-dot(d,f),side=abs(dot(d,vec2(f.y,-f.x)));
-    float trail=(1.-smoothstep(0.,.16,abs(side-.63-.39*aft+.04*a)))*smoothstep(-.35,.71,aft)*(1.-smoothstep(.7,3.3,aft));
-    beach+=trail*min(1.,boat50.w*.32)*(.76+.22*b);
-   }
-   strength*=1.33;
- }
- vec3 colour=mix(water*brightness,reflected,strength)+vec3(.71,.95,.94)*beach*brightness;
- float column=exp(-pow(abs((p.x-16.7)+.39*slope.x)*.91,2.))*(1.-flow34);
- colour+=vec3(1.,.51,.145)*gold34*column*(.095+glint*1.36+.08*a);
- colour+=brightness*(.34*glint+.23*ring+.62*smoothstep(.47,.6,bruit110(p*4.6+vec2(sin(t*.5),t*.35))*.55+smoothstep(.86,1.02,shore+.022*sin(t*1.4+p.x*2.+p.y*1.3))*.62)*(1.-step(1.06,shore)))*vec3(.88,1.,1.);
- colour=colour*(1.-.49*min(1.,bodyShade))+vec3(.39,.55,.49)*wake*brightness*fx34;gl_FragColor=vec4(colour,big50>.5?.52+.24*rim:1.);
- #include <tonemapping_fragment>
- #include <colorspace_fragment>
-}`})
+// L'aspect de l'eau est dans jeu/onde.js, le même qu'au grand large.
+const waterMat=new T.ShaderMaterial({uniforms:{...onde148.U,t:waterClock,mirrorVP:{value:mirrorVP},surface:{value:mirrorTarget.texture},reflectionOn,boat50:{value:new T.Vector4()},big50:{value:0},mer110:{value:0},brightness:{value:1},ducks34:{value:[new T.Vector4(),new T.Vector4(),new T.Vector4()]},flow34:{value:0},gold34:{value:0},rain34:{value:0},fx34:{value:1}},vertexShader:onde148.vertex,fragmentShader:onde148.fragment})
 let lakeSurface50;let lake=mesh(world,new T.CylinderGeometry(.5,.5,1,80),waterMat,16,.049,16,9.35,.055,8.48);lake.castShadow=false
 const rain=pluie76();rain.visible=false;
 function oblique110(m){
@@ -1814,8 +1719,8 @@ function oblique110(m){
 }
 function reflectWater(c,x,z){
 if(!lumiere110.etat.pret)return
-waterClock.value=performance.now()/1000;waterMat.uniforms.brightness.value=.25+sun.intensity*.35
-let active=world.visible&&!eco63()&&opts.water&&(Math.hypot(x-26,z-32)<(first?30:zoom*2+10)||Math.hypot(x-16,z-16)<(first?24:zoom*2+9)||z<14&&z> -21&&Math.abs(x-stream(z))<(first?15:zoom*1.9))
+waterClock.value=performance.now()/1000;{let b=waterMat.uniforms.brightness.value=.25+sun.intensity*.35,[j]=onde148.heure(onde148.U,S.clock%1440);onde148.U.meteo.value=clamp(b/(.36+.64*j),.62,1.08)}
+let active=world.visible&&!eco63()&&opts.water&&(Math.hypot(x-26,z-32)<(first?30:zoom*2+10)||Math.hypot(x-16,z-16)<(first?24:zoom*2+9)||x>40&&Math.abs(z)<14||z<14&&z> -21&&Math.abs(x-stream(z))<(first?15:zoom*1.9))
 if(performance.now()<pause76){reflectionOn.value=0;return}reflectionOn.value=active?1:0;if(!active)return
 let still=reflect89.first===first&&reflect89.zoom===zoom&&Math.abs(reflect89.x-x)+Math.abs(reflect89.z-z)<.013&&(!first||Math.abs(yaw-reflect89.yaw)+Math.abs(pitch-reflect89.pitch)<.002)
 if(waterClock.value-reflectionTime<(still?.26:first?.16:.125))return
@@ -1824,7 +1729,7 @@ reflectionTime=waterClock.value
 let m=c===eye?mirrorEye:mirrorTop,d=new T.Vector3();c.getWorldDirection(d);d.y=-d.y
 m.projectionMatrix.copy(c.projectionMatrix);m.position.copy(c.position);m.position.y=.154-c.position.y;m.up.set(0,-1,0);m.lookAt(d.add(m.position));m.updateMatrixWorld();mirrorVP.multiplyMatrices(m.projectionMatrix,m.matrixWorldInverse);if(m.isPerspectiveCamera)oblique110(m)
 let prev=R.getRenderTarget(),auto=R.shadowMap.autoUpdate
-if(lens34)lens34.current.visible=false;lake.visible=false;let mer110=globalThis.mer110g;if(mer110)mer110.visible=false;if(lakeSurface50)lakeSurface50.visible=false;R.shadowMap.autoUpdate=false;R.setRenderTarget(mirrorTarget);let pluieVisible=rain.visible;rain.visible=false;let foule110=globalThis.foule110g,vu110=foule110?.visible;if(foule110)foule110.visible=false;R.render(scene,m);rain.visible=pluieVisible;if(foule110)foule110.visible=vu110;R.setRenderTarget(prev);R.shadowMap.autoUpdate=auto;lake.visible=true;if(mer110)mer110.visible=true;if(lakeSurface50)lakeSurface50.visible=true;if(lens34)lens34.current.visible=true}
+if(lens34)lens34.current.visible=false;lake.visible=false;let mer110=globalThis.mer110g;if(mer110)mer110.visible=false;if(lakeSurface50)lakeSurface50.visible=false;R.shadowMap.autoUpdate=false;R.setRenderTarget(mirrorTarget);let pluieVisible=rain.visible;rain.visible=false;/* Seul le décor se reflète : le ciel est calculé avec l'eau. */let fond148=scene.background,ciel148=[dome,clouds].map(o=>[o,o.visible]),clair148=R.getClearColor(new T.Color()),alpha148=R.getClearAlpha();for(let [o] of ciel148)o.visible=false;scene.background=null;R.setClearColor(0,0);let foule110=globalThis.foule110g,vu110=foule110?.visible;if(foule110)foule110.visible=false;R.clear();R.render(scene,m);scene.background=fond148;R.setClearColor(clair148,alpha148);for(let [o,v] of ciel148)o.visible=v;rain.visible=pluieVisible;if(foule110)foule110.visible=vu110;R.setRenderTarget(prev);R.shadowMap.autoUpdate=auto;lake.visible=true;if(mer110)mer110.visible=true;if(lakeSurface50)lakeSurface50.visible=true;if(lens34)lens34.current.visible=true}
 
 
 function bar(){ $('time').textContent='☀️  09 h 20  ·  Soleil';$('coins').textContent='🪙  60';$('place').textContent='🌱 Brindoux   ·   Niv. 3'}
@@ -1864,7 +1769,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('musique99','M
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.53 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.55 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 // La capture est tirée au sort dans turn(), puis mise en scène par jeu/cocon.js.
 function capture(ok){cocon135.lancer(ok)}
@@ -6798,7 +6703,7 @@ function cascade50(){
  void main(){float chute=pow(1.-v.y,.6)*3.2+0.*v.x;vec2 q=vec2(v.x*17.+.5*sin(v.y*6.),v.y*3.4+clock*1.9);
  float filets=br(q)*.6+br(q*vec2(2.3,1.7)+7.)*.4,fin=br(vec2(v.x*46.,v.y*5.+clock*3.2));
  float ecume=smoothstep(.0,.34,.34-v.y+.2*(br(vec2(v.x*12.,v.y*8.+clock*2.6))-.5))+smoothstep(.9,1.,v.y)*.7+smoothstep(.41,.5,abs(v.x-.5)+.05*filets)*.6;
- vec3 c=mix(vec3(.03,.36,.47),vec3(.17,.68,.76),filets);c=mix(c,vec3(.86,1.,1.),smoothstep(.56,.82,filets*.72+fin*.36));c=mix(c,vec3(1.),clamp(ecume,0.,1.)*.86);
+ vec3 c=mix(vec3(.012,.23,.42),vec3(.12,.56,.78),filets);c=mix(c,vec3(.86,1.,1.),smoothstep(.56,.82,filets*.72+fin*.36));c=mix(c,vec3(1.),clamp(ecume,0.,1.)*.86);
  gl_FragColor=vec4(c*bright,1.);
  #include <colorspace_fragment>
  }`})
