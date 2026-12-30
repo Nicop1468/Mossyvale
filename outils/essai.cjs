@@ -121,6 +121,21 @@ async function jouer(origine){
   await page.evaluate(()=>{let r=epreuves134.racines;for(let [e,n] of [[1,2],[2,0],[0,1]]){r.prendre(e);r.donner(n)}});let d=await page.evaluate(()=>S.depth);if(d!==2)throw Error('racines : salle '+d)
   await page.evaluate(g=>{S.depth=0;S.guide=g;closeUI();leave()},avant);await libre()
  })
+ await faire('chemins libres et potager',async()=>{
+  // Chaque chemin peint doit laisser passer le héros, et une partie à neuf planches garder ses cultures.
+  let r=await page.evaluate(()=>{
+   let mal=[],voir=(nom,x,z,w,dx,dz)=>{if(dist(x,z,3,.2)<2.6||dist(x,z,18.5,-22.6)<3.4||crossing(z)&&wet(x,z,.3))return
+    let l=0,d=0,b=free(x,z);while(b&&l<w&&free(x-dz*l,z+dx*l))l+=.05;while(b&&d<w&&free(x+dz*d,z-dx*d))d+=.05;if(l+d<Math.min(w*1.5,1.2))mal.push(nom+' '+x.toFixed(1)+','+z.toFixed(1))}
+   let suivre=(nom,l,w)=>l.forEach((p,i)=>{let q=l[i+1]||p,o=l[i+1]?p:l[i-1],n=Math.hypot(q[0]-o[0],q[1]-o[1])||1;if(n<.8||n===1)voir(nom,...p,Array.isArray(w)?w[i]:w,(q[0]-o[0])/n,(q[1]-o[1])/n)})
+   splines49();for(let l of lanes49)suivre(l[0],l.samples.filter((_,i)=>i%3===0).map(p=>[p.x,p.z]),l[1])
+   suivre('village',roads.map(p=>[p[0],p[1]]),roads.map(p=>p[2]))
+   lines20.forEach((g,i)=>g.forEach(l=>suivre('route '+i,l.filter((_,k)=>k%4===0&&k<300).map(p=>[p.x,p.z]),.6)))
+   let garde=S.farm37,vieux=[{id:0,end:5,d:60},null,{id:3,end:9,d:200},null,null,{id:4,end:1,d:9},null,{id:1,end:3,d:8},{id:2,end:7,d:9}],avant=JSON.stringify(vieux);S.farm37={plots:vieux,stock:[1,2,3,4,5,6],hens:[0]}
+   let f=field37(),ferme=f.plots.length===J133.lits.length&&JSON.stringify(f.plots.slice(0,9))===avant&&f.stock.join()==='1,2,3,4,5,6';S.farm37=garde
+   return {mal,ferme,lits:J133.lits.filter(([x,z])=>{let l=pathTo(x+1.7,z,.4,J133.porteN,14);return !l.length||dist(...l[0],x+1.7,z)>.5}).length}
+  })
+  if(r.mal.length)throw Error('chemin encombré : '+r.mal.slice(0,8).join(' ; '));if(!r.ferme)throw Error('anciennes cultures perdues');if(r.lits)throw Error('planches hors d’atteinte : '+r.lits)
+ })
  await faire('combat',async()=>{
   await page.evaluate(()=>{closeUI();fight(3,false)});await images()
   let pv=await page.evaluate(()=>battle.e.hp)

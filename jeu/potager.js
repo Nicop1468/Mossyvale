@@ -1,7 +1,7 @@
-// Le grand potager : neuf vraies planches devant la serre. On sème, on arrose, on regarde pousser et on récolte sur place.
+// Le grand potager : douze vraies planches devant la serre, et de larges allées pour passer entre elles. On sème, on arrose, on regarde pousser et on récolte sur place.
 // Les cultures vivent dans S.farm37 (monde.js) ; ici, leur aspect et leurs gestes.
 const potager133=(()=>{
- const T=THREE,J=J133,LW=J.lw,LH=J.lh,W0=J.x-J.w,E0=J.x+J.w,N0=J.z-J.h,S0=J.z+J.h
+ const T=THREE,J=J133,NL=J.lits.length,LW=J.lw,LH=J.lh,W0=J.x-J.w,E0=J.x+J.w,N0=J.z-J.h,S0=J.z+J.h
  const NOMS=['Carotte','Tomate','Courge','Pommier','Poirier'],EMO=['🥕','🍅','🎃','🍎','🍐'],PAR=[15,8,3,1,1]
  let graine=4177;const h=(a=1,b)=>{graine=graine*48271%2147483647;let v=graine/2147483647;return b===undefined?v*a:a+v*(b-a)}
  const doux=u=>{u=clamp(u,0,1);return u*u*(3-2*u)}
@@ -78,10 +78,10 @@ const potager133=(()=>{
  #endif
  #include <project_vertex>`)};feuillage.customProgramCacheKey=()=>'feuille133'
  const chair=new T.MeshStandardMaterial({vertexColors:true,roughness:.5});chair.defines={LISSE110:''}
- const mouille={value:new Array(9).fill(0)}
+ const mouille={value:new Array(NL).fill(0)}
  const terre=new T.MeshStandardMaterial({vertexColors:true,roughness:.97})
  terre.onBeforeCompile=sh=>{sh.uniforms.mouille133=mouille
-  sh.vertexShader='attribute float lit133;uniform float mouille133[9];varying vec3 vT133;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvT133=vec3(position.xz,mouille133[int(lit133+.5)]);')
+  sh.vertexShader='attribute float lit133;uniform float mouille133['+NL+'];varying vec3 vT133;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvT133=vec3(position.xz,mouille133[int(lit133+.5)]);')
   sh.fragmentShader='varying vec3 vT133;\nfloat h133(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*4375.5);}float n133(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h133(i),h133(i+vec2(1.,0.)),f.x),mix(h133(i+vec2(0.,1.)),h133(i+vec2(1.,1.)),f.x),f.y);}\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
   float g133=n133(vT133.xy*21.)*.6+n133(vT133.xy*47.)*.4,m133=smoothstep(0.,.32,vT133.z*1.35-(n133(vT133.xy*3.4)*.7+g133*.33));
   diffuseColor.rgb*=(.74+.52*g133)*mix(vec3(1.),vec3(.47,.45,.5),m133);`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.52,m133);')}
@@ -98,8 +98,8 @@ const potager133=(()=>{
   const m=new T.Mesh(g,terre);m.receiveShadow=true;m.userData.dyn=true;lieu.add(m)}
  // Allées de terre battue et de paille, qui se fondent dans l'herbe.
  const allees=(()=>{
-  const M=.75,w=(J.w+M)*2,d=(J.h+M)*2,k=72,c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(d*k)
-  const x=c.getContext('2d'),g=new T.PlaneGeometry(w,d,52,44).rotateX(-Math.PI/2),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,groundY(J.x+p.getX(i),J.z+p.getZ(i))+.022);g.computeVertexNormals()
+  const M=.75,w=(J.w+M)*2,d=(J.h+M)*2,k=60,c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(d*k)
+  const x=c.getContext('2d'),g=new T.PlaneGeometry(w,d,64,64).rotateX(-Math.PI/2),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,Math.max(groundY(J.x+p.getX(i),J.z+p.getZ(i))+.022,J.z+p.getZ(i)>20.8?.046:0));g.computeVertexNormals()
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8
   const m=new T.Mesh(g,new T.MeshStandardMaterial({map:t,transparent:true,roughness:.96,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.position.set(J.x,0,J.z);m.receiveShadow=true;m.userData.dyn=true;m.renderOrder=-1;lieu.add(m)
   let saison=-1
@@ -109,7 +109,7 @@ const potager133=(()=>{
    x.fillStyle='#cfa36a';x.fillRect(b,b,W-2*b,H-2*b)
    // Bords effilochés, et deux seuils usés devant les portes.
    for(let i=0;i<2600;i++){let t=h(4),q=(h(-.16,.14)+h(-.16,.14))*k,s=h(.02,.1)*k;rond(t<1?h(b,W-b):t<2?h(b,W-b):t<3?b-q:W-b+q,t<1?b-q:t<2?H-b+q:h(b,H-b),s,i%3?'#cfa36a':'#c4965e')}
-   for(let [u,v] of [[(J.porteN-J.x+J.w+M)*k,b*.5],[W-b*.5,(J.porteE-J.z+J.h+M)*k]])for(let i=0;i<90;i++)rond(u+h(-.6,.6)*k,v+h(-.6,.6)*k,h(.08,.26)*k,i%2?'#cfa36a':'#d8b07a')
+   for(let [u,v] of [[(J.porteN-J.x+J.w+M)*k,b*.5],[W-b*.5,(J.porteE-J.z+J.h+M)*k],[(J.porteS-J.x+J.w+M)*k,H-b*.5]])for(let i=0;i<90;i++)rond(u+h(-.6,.6)*k,v+h(-.6,.6)*k,h(.08,.26)*k,i%2?'#cfa36a':'#d8b07a')
    for(let i=0;i<2600;i++)rond(h(b*.8,W-b*.8),h(b*.8,H-b*.8),h(.01,.09)*k,['#b9854f30','#ffe3a838','#a8743f2a','#e3bd8440'][i%4])
    x.lineCap='round';for(let i=0;i<2100;i++){let u=h(b*.7,W-b*.7),v=h(b*.7,H-b*.7),a=h(6.28),l=h(.05,.17)*k;x.strokeStyle=['#f3d58ab0','#e2b75e90','#fff0bc90','#a87a3f70'][i%4];x.lineWidth=h(1,2.4);x.beginPath();x.moveTo(u,v);x.lineTo(u+Math.cos(a)*l,v+Math.sin(a)*l);x.stroke()}
    if(saison===3)for(let i=0;i<1500;i++)rond(h(W),h(H),h(.03,.2)*k,'#eef5fb'+(i%2?'70':'a8'))
@@ -127,21 +127,41 @@ const potager133=(()=>{
     let a=B(g,i%2?'#ad6f40':chene,x+s*(LW+.03),y+.075,z,.075,.17,2*LH+.06);a.rotation.x=-r;a=B(g,clair,x+s*(LW+.03),y+.165,z,.095,.022,2*LH+.06);a.rotation.x=-r
     for(let q of [-1,1]){C(g,wood,x+s*(LW+.05),y+pente[i]*q*LH+.12,z+q*(LH+.05),.12,.32,.12);C(g,cream,x+s*(LW+.05),y+pente[i]*q*LH+.29,z+q*(LH+.05),.135,.035,.135)}}})
   // Clôture : poteaux crème et deux lisses, qui suivent la pente.
+  // Aux portes, le poteau de l'entrée remplace celui de la clôture.
+  const portes=[-.72,.72].flatMap(s=>[[J.porteN+s,N0],[E0,J.porteE+s],[J.porteS+s,S0]])
   const rang=(x1,z1,x2,z2)=>{let l=dist(x1,z1,x2,z2),n=Math.max(1,Math.round(l/.98)),cap=Math.atan2(-(z2-z1),x2-x1)
-   for(let j=0;j<=n;j++){let x=x1+(x2-x1)*j/n,z=z1+(z2-z1)*j/n,y=groundY(x,z);B(g,'#d39450',x,y+.38,z,.14,.86,.14);K(g,cream,x,y+.86,z,.21,.15,.21)
+   for(let j=0;j<=n;j++){let x=x1+(x2-x1)*j/n,z=z1+(z2-z1)*j/n,y=groundY(x,z);if(!portes.some(([u,v])=>dist(u,v,x,z)<.1)){B(g,'#d39450',x,y+.38,z,.14,.86,.14);K(g,cream,x,y+.86,z,.21,.15,.21)}
     if(j<n){let u=x+(x2-x1)/n,w=z+(z2-z1)/n,y2=groundY(u,w),q=l/n;for(let hy of [.27,.6]){let b=B(g,'#efb96c',(x+u)/2,(y+y2)/2+hy,(z+w)/2,Math.hypot(q,y2-y)+.02,.1,.06);b.rotation.set(0,cap,Math.atan2(y2-y,q),'YXZ')}
      for(let p=1;p<4;p++){let a=x+(u-x)*p/4,b=z+(w-z)*p/4;B(g,p%2?'#e2a75f':'#d99c55',a,groundY(a,b)+.42,b,Math.abs(x2-x1)>.1?.09:.035,.62,Math.abs(x2-x1)>.1?.035:.09)}}}
    block((x1+x2)/2,(z1+z2)/2,Math.abs(x2-x1)+.1,Math.abs(z2-z1)+.1)}
   const pn=J.porteN,pe=J.porteE,o=.72
-  rang(W0,N0,pn-o,N0);rang(pn+o,N0,E0,N0);rang(W0,S0,E0,S0);rang(W0,N0,W0,S0);rang(E0,N0,E0,pe-o);rang(E0,pe+o,E0,S0)
+  rang(W0,N0,pn-o,N0);rang(pn+o,N0,E0,N0);rang(W0,S0,J.porteS-o,S0);rang(J.porteS+o,S0,E0,S0);rang(W0,N0,W0,S0);rang(E0,N0,E0,pe-o);rang(E0,pe+o,E0,S0)
   // Portique d'entrée, face à la porte de la serre.
-  {const y=groundY(pn,N0),a=group(g,pn,y,N0);for(let s of [-1,1]){B(a,wood,s*o,1.12,0,.17,2.3,.17);B(a,dark,s*o,.12,0,.26,.26,.26);B(a,wood,s*.5,1.93,0,.1,.62,.1).rotation.z=s*.8;for(let k=0;k<9;k++){let t=k/8;L(a,k%2?leaf:'#76b941',s*(o+.05*Math.sin(k*2)),.35+t*1.75,.1*Math.cos(k*2.3),.26,.24,.26);if(k%2)O(a,['#ff7892',gold,white][k%3],s*(o+.1*Math.sin(k*3)),.42+t*1.75,.16,.13,.12,.13)}}
-   B(a,wood,0,2.27,0,1.95,.17,.2);B(a,'#e2a75f',0,2.38,0,2.1,.06,.3);for(let k=-4;k<=4;k++)if(k%3)L(a,k%2?leaf:'#76b941',k*.22,2.44,.04*k%3,.34,.24,.32)
+  {const y=groundY(pn,N0),a=group(g,pn,y,N0);for(let s of [-1,1]){B(a,wood,s*o,1.12,0,.17,2.3,.17);B(a,dark,s*o,.12,0,.26,.26,.26);B(a,wood,s*.5,1.93,0,.1,.62,.1).rotation.z=s*.8;}
+   B(a,wood,0,2.27,0,1.95,.17,.2);B(a,'#e2a75f',0,2.38,0,2.1,.06,.3);
    B(a,'#8b4f33',0,1.93,.02,1.12,.36,.07);B(a,cream,0,1.93,.02,1.2,.43,.045)
    let c=document.createElement('canvas');c.width=512;c.height=160;let x=c.getContext('2d');x.fillStyle='#8b4f33';x.fillRect(0,0,512,160);x.strokeStyle='#ffdf9b';x.lineWidth=6;x.strokeRect(12,12,488,136);x.font='bold 84px Georgia';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#ffecb3';x.fillText('Potager',256,84,440)
    let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;for(let s of [-1,1]){let p=mesh(lieu,new T.PlaneGeometry(1.12,.35),new T.MeshStandardMaterial({map:t,roughness:.85}),pn,y+1.93,N0+.02+s*.043,1,1,1);p.rotation.y=s<0?Math.PI:0;p.castShadow=false;p.userData.dyn=true}
    for(let s of [-1,1])block(pn+s*o,N0,.1,.1)}
-  for(let s of [-1,1]){let z=pe+s*o,y=groundY(E0,z);B(g,wood,E0,y+.6,z,.18,1.24,.18);K(g,cream,E0,y+1.29,z,.28,.2,.28)}
+  for(let s of [-1,1])for(let [x,z] of [[E0,pe+s*o],[J.porteS+s*o,S0]]){let y=groundY(x,z);B(g,wood,x,y+.6,z,.18,1.24,.18);K(g,cream,x,y+1.29,z,.28,.2,.28);}
+  // Pas de pierre dans les deux grandes allées, d'une porte à l'autre.
+  {const pas=(x,z,i)=>{let y=Math.max(groundY(x,z)+.02,z>20.8?.045:0),t=.62+.12*Math.sin(i*2.7);C(g,['#cdbd9c','#bfae8f','#d8c9a8'][i%3],x+.1*Math.sin(i*5.1),y+.012,z,t,.035,t*.82).rotation.y=i*1.9;C(g,'#a9987b',x+.1*Math.sin(i*5.1),y+.004,z,t+.07,.03,t*.82+.07).rotation.y=i*1.9}
+   let i=0;for(let z=N0+.5;z<S0-.2;z+=.82)pas(J.porteS,z,i++);for(let x=E0-.5;x>W0+.7;x-=.82)if(Math.abs(x-J.porteS)>.55)pas(x,pe,i++)}
+  // Tournesols et lavande contre la clôture, hors du passage.
+  for(let i=0;i<13;i++){const z=N0+1.6+i*.76,x=W0-.36+.08*Math.sin(i*4),y=groundY(x,z),H=1.15+.35*Math.abs(Math.sin(i*2.3)),a=group(g,x,y,z)
+   if(i%3===2){for(let k=0;k<7;k++){let u=.2*Math.sin(k*2.4),v=.22*Math.cos(k*2.4);C(a,'#7da35a',u,.2,v,.03,.4,.03);O(a,k%2?'#a884d8':'#8f6cc8',u,.47,v,.09,.26,.09)}L(a,leaf,0,.1,0,.5,.24,.5);continue}
+   C(a,'#6f9a45',0,H/2,0,.055,H,.055);for(let s of [-1,1])L(a,s>0?'#76b941':leaf,.04,H*(.42+.1*s),s*.17,.13,.07,.36).rotation.x=s*-.4
+   let t=group(a,.05,H,0);t.rotation.z=-1.15;for(let k=0;k<11;k++){let c=k*.5712,q=L(t,k%2?'#ffc93c':'#ffb02e',Math.cos(c)*.2,0,Math.sin(c)*.2,.2,.035,.12);q.rotation.y=-c}C(t,'#6b4028',0,.02,0,.25,.07,.25);C(t,'#8a5636',0,.05,0,.15,.05,.15)}
+  // Brouette garée dans l'angle, chargée de paille.
+  {const x=E0-.62,z=S0-.75,a=group(g,x,groundY(x,z),z);a.rotation.y=.35;B(a,'#3f8fa3',0,.42,0,.56,.28,.74);B(a,'#357c8e',0,.57,0,.64,.05,.82);O(a,'#f0cd72',0,.6,0,.5,.34,.66);for(let k=0;k<6;k++)C(a,'#e2b75e',.16*Math.sin(k*2),.72+.02*(k%3),.2*Math.cos(k*2),.022,.36,.022).rotation.z=1.2+k*.3
+   for(let s of [-1,1]){let m=C(a,wood,s*.25,.4,-.62,.05,.72,.05);m.rotation.x=1.45;B(a,wood,s*.22,.17,-.26,.06,.36,.06)}let q=C(a,dark,0,.19,.5,.38,.08,.38);q.rotation.z=1.57;q=C(a,gold,0,.19,.5,.13,.1,.13);q.rotation.z=1.57;block(x,z,.3,.4)}
+  // Rosiers grimpants : une tige qui s'enroule autour de chaque poteau, de vraies feuilles et des fleurs à pétales.
+  {const v=atelier(),fleur=(x,y,z,cap,c,t)=>{for(let k=0;k<5;k++)v.feuille(x+Math.sin(cap)*.03,y,z+Math.cos(cap)*.03,cap+(k-2)*1.05,.5+.35*Math.cos(k*2.5),t,t*.95,c,'#fff1ea');v.poser(petite,'#ffd35c',v.M(x+Math.sin(cap)*.055,y+.03,z+Math.cos(cap)*.055,.05,.045,.05))}
+   const grimper=(x,z,y0,haut,r,n)=>{let q=null;for(let k=0;k<=n;k++){let t=k/n,a=t*haut*5.4+x+z,p=[x+Math.sin(a)*r,y0+.04+t*haut,z+Math.cos(a)*r];if(q)v.tige(q,p,.017-.008*t,'#6f7f3a');q=p;for(let j=0;j<2;j++)v.feuille(...p,a+(j-.5)*1.5,h(-.1,.5),h(.13,.2),h(.09,.13),k%2?'#3f8a3b':'#4f9a3a',k%3?'#8cc653':'#a9d862');if(k%4===2)fleur(...p,a,['#ff7f98','#ffd5dd','#ffb04a'][(k>>2)%3],.1)}}
+   const y=groundY(pn,N0);for(let s of [-1,1])grimper(pn+s*o,N0,y+.25,1.95,.13,26)
+   for(let k=0;k<46;k++){let u=(k/45*2-1)*1.02,w=h(-.13,.13);v.feuille(pn+u,y+2.42+h(0,.05),N0+w,h(6.28),h(-.5,.7),h(.15,.23),h(.1,.15),k%2?'#3f8a3b':'#58a03f',k%3?'#8cc653':'#b2de68');if(k%5===2)fleur(pn+u,y+2.47,N0+(k%2?.15:-.15),k%2?0:Math.PI,['#ff7f98','#ffd5dd','#ffb04a'][k%3],.11)}
+   for(let s of [-1,1])for(let [x,z] of [[E0,pe+s*o],[J.porteS+s*o,S0]])grimper(x,z,groundY(x,z)+.05,1.05,.13,14)
+   const m=new T.Mesh(v.fin(),Object.assign(new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.86}),{defines:{FEUILLE110:'',LISSE110:''}}));m.castShadow=m.receiveShadow=true;m.userData.dyn=true;lieu.add(m)}
   // Établi du jardinier : graines, outils et caisses.
   {const [x,z]=J.stand,a=crops;a.position.set(x,groundY(x,z),z);const zz=N0+.36-z
    for(let s of [-1,1])for(let k of [-1,1])B(a,wood,s*.72,.34,zz+k*.16,.09,.7,.09)
@@ -157,18 +177,18 @@ const potager133=(()=>{
   for(let q of blocks.slice(-1))q.active??=true
  }
  // Épouvantail : il penche avec le vent et tourne la tête vers le héros.
- const gardien=(()=>{const x=J.x-1.375,z=19.62,a=group(lieu,x,groundY(x,z),z);C(a,wood,0,.75,0,.09,1.5,.09);let c=group(a,0,.75,0);B(c,wood,0,.36,0,1.24,.08,.08);O(c,'#3f7fa0',0,.18,0,.5,.62,.34);B(c,'#d9694a',0,.02,.15,.18,.18,.05);for(let s of [-1,1]){let m=C(c,'#3f7fa0',s*.38,.36,0,.2,.44,.2);m.rotation.z=1.57;for(let k=0;k<4;k++)C(c,'#f0cd72',s*.66,.36+.03*(k-1.5),.03*Math.sin(k*2),.022,.2,.022).rotation.z=1.57+.22*(k-1.5)}for(let k=0;k<7;k++)C(c,'#f0cd72',.15*Math.sin(k*.9),-.17,.1*Math.cos(k*.9),.022,.2,.022).rotation.z=.2*Math.sin(k);C(c,'#e55f3f',0,.5,0,.3,.07,.26)
+ const gardien=(()=>{const x=W0+.5,z=S0-.5,a=group(lieu,x,groundY(x,z),z);C(a,wood,0,.75,0,.09,1.5,.09);let c=group(a,0,.75,0);B(c,wood,0,.36,0,1.24,.08,.08);O(c,'#3f7fa0',0,.18,0,.5,.62,.34);B(c,'#d9694a',0,.02,.15,.18,.18,.05);for(let s of [-1,1]){let m=C(c,'#3f7fa0',s*.38,.36,0,.2,.44,.2);m.rotation.z=1.57;for(let k=0;k<4;k++)C(c,'#f0cd72',s*.66,.36+.03*(k-1.5),.03*Math.sin(k*2),.022,.2,.022).rotation.z=1.57+.22*(k-1.5)}for(let k=0;k<7;k++)C(c,'#f0cd72',.15*Math.sin(k*.9),-.17,.1*Math.cos(k*.9),.022,.2,.022).rotation.z=.2*Math.sin(k);C(c,'#e55f3f',0,.5,0,.3,.07,.26)
   let t=group(c,0,.7,0);O(t,'#f4d695',0,0,0,.4,.4,.38);for(let s of [-1,1])O(t,dark,s*.08,.03,.175,.045,.06,.03);O(t,'#e88b67',0,-.03,.19,.05,.05,.05);for(let k=-2;k<=2;k++)B(t,'#8a5636',k*.035,-.1+.006*k*k,.172,.025,.014,.02);C(t,'#d99c45',0,.16,0,.62,.035,.6);K(t,'#e3aa50',0,.29,0,.34,.28,.34);C(t,'#d0603f',0,.19,0,.35,.05,.35);for(let m of [a]){let d=m.children.filter(o=>o.isMesh)}batch(t);let l=c.children.filter(o=>o.isMesh),q=group(c);for(let o of l)q.add(o);batch(q);for(let g of [t,q])for(let o of g.children)o.userData.dyn=true;block(x,z,.06,.06);return {c,t,x,z}})()
 
  // --- Les plantes. Chaque planche garde sa croissance affichée, qui rattrape la vraie avec un petit rebond.
  const M4=new T.Matrix4(),Q=new T.Quaternion(),EU=new T.Euler(),PO=new T.Vector3(),EC=new T.Vector3(),CO=new T.Color(),nul=new T.Matrix4().makeScale(0,0,0)
  const semis=(id,n)=>{let l=[];if(!id)for(let k=0;k<3;k++)for(let j=0;j<5;j++)l.push([(j-2)*.41,(k-1)*.45]);else if(id===1)for(let k=0;k<2;k++)for(let j=0;j<4;j++)l.push([(j-1.5)*.52,(k-.5)*.62]);else if(id===2)l.push([-.68,-.05],[.02,.12],[.7,-.08]);else l.push([0,0]);return l}
- const PLACES=NOMS.map((_,id)=>semis(id)),hasard=Array.from({length:9*15},()=>[h(-.045,.045),h(-.04,.04),h(6.28),h(.88,1.12),h()])
- const instances=(g,m,n,ombre=true,couleur=false)=>{let o=new T.InstancedMesh(g,m,n);for(let i=0;i<n;i++)o.setMatrixAt(i,nul);if(couleur)for(let i=0;i<n;i++)o.setColorAt(i,CO.set('#fff'));o.boundingSphere=new T.Sphere(new T.Vector3(J.x,.8,J.z),6.2);o.castShadow=ombre;o.receiveShadow=true;o.userData.dyn=true;lieu.add(o);return o}
- const mCorps=corps.map((g,id)=>instances(g,feuillage,9*PAR[id])),mFruit=brut.map((g,id)=>instances(g,chair,9*PAR[id],id>0,true)),mPousse=instances(pousse,feuillage,135,false),mMotte=instances(motte,feuillage,135,false),mTuteur=instances(tuteur,feuillage,72)
+ const PLACES=NOMS.map((_,id)=>semis(id)),hasard=Array.from({length:NL*15},()=>[h(-.045,.045),h(-.04,.04),h(6.28),h(.88,1.12),h()])
+ const instances=(g,m,n,ombre=true,couleur=false)=>{let o=new T.InstancedMesh(g,m,n);for(let i=0;i<n;i++)o.setMatrixAt(i,nul);if(couleur)for(let i=0;i<n;i++)o.setColorAt(i,CO.set('#fff'));o.boundingSphere=new T.Sphere(new T.Vector3(J.x,.8,J.z),8.6);o.castShadow=ombre;o.receiveShadow=true;o.userData.dyn=true;lieu.add(o);return o}
+ const mCorps=corps.map((g,id)=>instances(g,feuillage,NL*PAR[id])),mFruit=brut.map((g,id)=>instances(g,chair,NL*PAR[id],id>0,true)),mPousse=instances(pousse,feuillage,NL*15,false),mMotte=instances(motte,feuillage,NL*15,false),mTuteur=instances(tuteur,feuillage,NL*8)
  const VERT=['#d9a05a','#8fbf4f','#6f9a45','#9cc65a','#7fae4a'].map(c=>new T.Color(c)),MUR=['#ff8126','#f23a26','#ff8a17','#e22f38','#c9d63f'].map(c=>new T.Color(c)),FLEUR=new T.Color('#ffe3ea')
  // g : taille du pied ; f : fruits ; m : mottes ; vg, vf : vitesses ; sec : secousse.
- const etats=Array.from({length:9},()=>({id:-1,g:0,vg:0,f:0,vf:0,mur:0,m:0,eau:0,sec:0,t0:0,pret:false,neuf:true}))
+ const etats=Array.from({length:NL},()=>({id:-1,g:0,vg:0,f:0,vf:0,mur:0,m:0,eau:0,sec:0,t0:0,pret:false,neuf:true}))
  function cible(p){
   if(!p)return {g:0,f:0,mur:0}
   let d=p.d||harvest37[p.id][2],k=clamp(1-(p.end-S.clock)/d,0,1),fin=p.end<=S.clock
@@ -221,7 +241,7 @@ const potager133=(()=>{
    jet({x:x0,y:y0,z:z0,vx:(X+u-x0)/vol,vz:(Z+v-z0)/vol,vy:bec?(sol-y0)/vol+4.5*vol:-.8,s:.034,e:1.9,v:1.2,c:k%3?'#8bdff2':'#d6f6ff',sol,r,fin:p=>{if(k%2)jet({x:p.x,y:p.sol+.01,z:p.z,vx:Math.random()-.5,vy:.9,vz:Math.random()-.5,s:.02,v:.28,c:'#d6f6ff'})}})}
  }
  // Légumes qui sautent de terre et filent dans le sac.
- const vols=cueilli.map(g=>{let o=instances(g,chair,6,true,true);o.boundingSphere.radius=9;return {o,l:[]}})
+ const vols=cueilli.map(g=>{let o=instances(g,chair,6,true,true);o.boundingSphere.radius=11;return {o,l:[]}})
  function envoyer(i,id,n){
   let [X,Z]=J.lits[i],m=vols[id].o;for(let k=0;k<6;k++)m.setColorAt(k,MUR[id]);m.instanceColor.needsUpdate=true
   vols[id].l=Array.from({length:Math.min(6,n)},(_,k)=>{let u=id>=3?Math.sin(k*2.4)*.55:(k-(n-1)/2)*.5,v=id>=3?Math.cos(k*2.4)*.5:.25*Math.sin(k*2.2);return {t:-k*.085,x:X+u,z:Z+v,y:SOL[i]+(id>=3?1.45:.1),tour:Math.random()*6}})
@@ -286,7 +306,7 @@ const potager133=(()=>{
  const rayon=new T.Vector3(),plan=new T.Plane(new T.Vector3(0,1,0),0)
  function vers(i){let [x,z]=J.lits[i];return {x,z,r:1.16,label:'',fn:()=>{hero.rotation.y=Math.atan2(x-pos.x,z-pos.z);agir(i)}}}
  function clic(ray){
-  if(room>=0||S.guide)return null;for(let i=0;i<9;i++){plan.constant=-(SOL[i]+.12);let p=ray.ray.intersectPlane(plan,rayon),[x,z]=J.lits[i];if(p&&Math.abs(p.x-x)<LW&&Math.abs(p.z-z)<LH&&dist(p.x,p.z,pos.x,pos.z)<22)return vers(i)}
+  if(room>=0||S.guide)return null;for(let i=0;i<NL;i++){plan.constant=-(SOL[i]+.12);let p=ray.ray.intersectPlane(plan,rayon),[x,z]=J.lits[i];if(p&&Math.abs(p.x-x)<LW&&Math.abs(p.z-z)<LH&&dist(p.x,p.z,pos.x,pos.z)<22)return vers(i)}
   return null
  }
 
@@ -297,7 +317,7 @@ const potager133=(()=>{
   const va=(i,texte,avant)=>({texte,lieu:{x:J.lits[i][0],z:J.lits[i][1],y:0},aller:()=>{if(room>=0)leave();avant?.();let v=vers(i);go(v.x,v.z,v)}})
   if(mur!==undefined)return va(mur,'C’est mûr ! Approche la planche et récolte tes carottes avec <kbd>E</kbd>.')
   if(sec!==undefined)return va(sec,'Arrose tes semis avec <kbd>E</kbd>, ils pousseront bien plus vite.')
-  if(c.length&&(c.length*3>=reste||libre===undefined))return {texte:'Tes carottes poussent sous tes yeux. Encore quelques secondes !',lieu:{x:J.lits[c[0]][0],z:J.lits[c[0]][1],y:0},aller:()=>{if(room>=0)leave();go(J.x,17.84)}}
+  if(c.length&&(c.length*3>=reste||libre===undefined))return {texte:'Tes carottes poussent sous tes yeux. Encore quelques secondes !',lieu:{x:J.lits[c[0]][0],z:J.lits[c[0]][1],y:0},aller:()=>{if(room>=0)leave();go(J.porteS,J.porteE)}}
   if(!S.bag.Graine||libre===undefined){let s=stand();return {texte:S.bag.Graine?'Toutes tes planches sont prises. Récolte ou retire un arbre pour semer des carottes.':'Il te faut des graines. L’établi du potager en vend.',lieu:s,aller:()=>{if(room>=0)leave();go(s.x,s.z,{x:s.x,z:s.z,r:s.r,label:s.label,fn:()=>farm37(S.bag.Graine?0:2)})}}}
   return va(libre,c.length?'Sème encore des carottes pour en récolter trois.':q?.v?'Continue : sème, arrose et récolte encore quelques carottes.':q?.c?.[1]||'',()=>{seed37=0;barre()})
  }
@@ -325,7 +345,7 @@ const potager133=(()=>{
   let montre=i>=0&&!f[i]&&S.bag.Graine>0&&!(tools59.outil===5&&tousSecs().length>1);if(choix.hidden===montre)choix.hidden=!montre;if(montre)barre()
   if(!dehors||loin>60)return
   temps.value=tick;vent.value=riche()?S.sky===2?2:1:.3;pieds.value[0].set(pos.x,pos.z,jy?.2:1);pieds.value[1].set(buddy.position.x,buddy.position.z,buddy.visible?1:0)
-  for(let k=0;k<9;k++){
+  for(let k=0;k<NL;k++){
    let p=f[k],e=etats[k],c=cible(p),id=p?p.id:-1,neuf=e.neuf
    if(id!==e.id){e.id=id;if(p&&!neuf&&c.g<.5){e.g=e.f=e.vg=e.vf=0;e.m=0}e.pret=!!c.fin}
    if(neuf){Object.assign(e,{neuf:false,g:c.g,f:c.f,mur:c.mur,m:p?1:0,eau:p?.wet?1:0,vg:0,vf:0,pret:!!c.fin,vu:undefined});mouille.value[k]=e.eau;ecrire(k);continue}

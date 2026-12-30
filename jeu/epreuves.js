@@ -47,7 +47,9 @@ const epreuves134=(()=>{
  const racine=group(world);racine.name='epreuves134'
  const poses=[]
  function place(x,z,r=.7){
-  for(let d=0;d<7;d+=.35)for(let k=0;k<(d?14:1);k++){let u=x+d*Math.cos(k*.449),v=z+d*Math.sin(k*.449);if([[0,0],[r,0],[-r,0],[0,r],[0,-r],[r*.7,r*.7],[-r*.7,r*.7],[r*.7,-r*.7],[-r*.7,-r*.7]].every(([a,b])=>free(u+a,v+b))&&!items.some(q=>dist(q.x,q.z,u,v)<1.7)&&!poses.some(p=>dist(p[0],p[1],u,v)<2)){poses.push([u,v]);return [u,v]}}
+  // Un chemin reste un chemin : rien ne se pose au milieu du passage.
+  const passage=(u,v)=>!off44(u,v,.3,.3,.05)||!clearLane30(u,v,.3,.3,.05)||!verge49(u,v,.35)
+  for(let d=0;d<7;d+=.35)for(let k=0;k<(d?14:1);k++){let u=x+d*Math.cos(k*.449),v=z+d*Math.sin(k*.449);if(!passage(u,v)&&[[0,0],[r,0],[-r,0],[0,r],[0,-r],[r*.7,r*.7],[-r*.7,r*.7],[r*.7,-r*.7],[-r*.7,-r*.7]].every(([a,b])=>free(u+a,v+b))&&!items.some(q=>dist(q.x,q.z,u,v)<1.7)&&!poses.some(p=>dist(p[0],p[1],u,v)<2)){poses.push([u,v]);return [u,v]}}
   return [x,z]
  }
  const eclat=(k,op=1)=>new T.MeshBasicMaterial(op<1?{color:k,transparent:true,opacity:op,depthWrite:false}:{color:k})
