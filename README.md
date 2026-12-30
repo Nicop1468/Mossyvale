@@ -42,6 +42,7 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `jeu/lampes.js` | Trois vraies lampes, placées sur les flammes les plus proches |
 | `jeu/fusion.js` | Décor fixe fusionné, pour la fluidité |
 | `jeu/creatures.js` | Les 55 créatures : corps, signes distinctifs et matière de chaque pièce, forme évoluée, démarche, gestes et expressions |
+| `jeu/animaux.js` | Animaux de la vallée, de la ferme et du rivage : corps, robes, squelette, démarche et habitudes |
 | `jeu/pelage.js` | Matières des créatures : fourrure en couches, laine, plumes, écailles, peau, feuilles, nageoires, cristal, flammes, regard |
 | `jeu/nature.js` | Sol détaillé et herbe dense. L’herbe ne pousse que là où le sol, photographié d’en haut, est vert : jamais sur un chemin, des dalles, le blé ou le sable |
 | `jeu/eau.js` | Mer animée, embruns de la cascade, poissons sauteurs, fontaine de la place et puits |
