@@ -51,12 +51,13 @@ const bords151=(()=>{
  const peindre=(x,k,E)=>{for(let i=-E;i<E;i+=.5)for(let j=-E;j<E;j+=.5)if(dedans(i+.25,j+.25)>-1){x.fillStyle='#'+couleur(i+.25,j+.25).getHexString();x.fillRect((i+E)*k,(j+E)*k,k*.5+1,k*.5+1)}}
 
  // ---------- Les chutes de la mer
+ // Les plis viennent de larges lobes qui restent en place, et de paquets d'eau qui descendent.
  // L'eau glisse par-dessus le bord, s'arrondit, puis tombe en nappes qui se déchirent et se perdent dans la brume.
- const FOND=17,U={t:waterClock,jour:onde148.U.jour,brumeC:{value:haze.color},brumeD:{value:0}}
- const COMMUN=`uniform float t,jour,brumeD;uniform vec3 brumeC;
+ const FOND=17,U={t:waterClock,jour:onde148.U.jour,dore:onde148.U.dore,brumeC:{value:haze.color},brumeD:{value:0}}
+ const COMMUN=`uniform float t,jour,dore,brumeD;uniform vec3 brumeC;
  float hz(vec2 q){return fract(sin(dot(mod(q,512.),vec2(54.27,127.51)))*4375.13);}
  float br(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(hz(i),hz(i+vec2(1.,0.)),f.x),mix(hz(i+vec2(0.,1.)),hz(i+vec2(1.,1.)),f.x),f.y);}
- vec3 ombre(){return mix(vec3(.17,.25,.42),vec3(1.),jour);}
+ vec3 ombre(){vec3 c=mix(vec3(.17,.25,.42),vec3(1.),jour);return mix(c,c*vec3(.86,.70,.68),dore);}
  float air(float l){float d=l*brumeD;return 1.-exp(-d*d);}
 `
  // Le tracé du bord : points réguliers, serrés près de la côte, espacés au loin, avec la direction du vide.
@@ -67,7 +68,6 @@ const bords151=(()=>{
   for(let s of [-1,1])trace.forEach(([x,z,a,b,u],i)=>{profil.forEach(([o,y,L],j)=>{let q=o+avance*lisse(.9,4,L);P.push(x+a*q,y,s*(z+b*q));N.push(a,0,s*b);V.push(u+(s>0?300:0),L);if(i&&j){let d=P.length/3-1,c=d-1,f=d-n,e=f-1;I.push(e,c,d,e,d,f)}})})
   let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('uv',new T.Float32BufferAttribute(V,2));g.setIndex(I);return g}
  const eau=voile=>new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:!voile,uniforms:U,defines:voile?{VOILE:''}:{},vertexShader:'varying vec2 q;varying vec3 m;varying float creux;\n'+COMMUN+`
- // Les plis : de larges lobes qui restent en place, et des vagues d'eau qui descendent.
  void main(){q=uv;float D=q.y,k=smoothstep(1.,5.,D);
   float lobe=br(vec2(q.x*.42,D*.05))-.5+.5*(br(vec2(q.x*1.15+3.,D*.09))-.5),paquet=br(vec2(q.x*.9,sqrt(D+.3)*2.1-t*1.15))-.5;
   creux=lobe+.35*paquet;
@@ -80,7 +80,6 @@ const bords151=(()=>{
   float brin=gros*.45+moy*.35+mix(.5,fil,fin)*.2,chute=smoothstep(1.,7.,D);
   vec3 n=normalize(cross(dFdx(m),dFdy(m)));if(dot(n,cameraPosition-m)<0.)n=-n;
   float lum=.72+.4*max(dot(n,normalize(vec3(-.38,.62,-.3))),0.)+.75*creux*smoothstep(1.,4.,D);
-  // Bleu profond venu du large, turquoise là où l'eau s'amincit en basculant, puis blanc.
   vec3 c=mix(vec3(.035,.43,.62),vec3(.10,.66,.76),smoothstep(.5,1.6,D)*(1.-.75*chute));
   c=mix(c,vec3(.03,.33,.52),chute*(1.-gros)*.8);c*=lum;
   float ec=smoothstep(mix(.70,.47,chute),mix(.86,.68,chute),brin);
