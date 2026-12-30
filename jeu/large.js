@@ -333,109 +333,123 @@ const large143=(()=>{
  // ---------- Les douze îles lointaines
  const hasard=(()=>{let s=4711;return ()=>((s=s*16807%2147483647)/2147483647)})()
  const jourJeu=()=>Math.floor(S.clock/1440)
- function plateau(g,r,i,retrait,h,couleur,bord){
-  let n=96,p=[0,h,0],c=[],ix=[],q=new T.Color(couleur);c.push(q.r,q.g,q.b)
-  for(let k=0;k<2;k++)for(let j=0;j<n;j++){let a=j/n*PI*2,d=Math.max(.5,rive82(r,a,i)-retrait+.35*Math.sin(a*7+i)+(k?.5:0));p.push(d*Math.cos(a),h-(k?.02:0),d*Math.sin(a));q.set(k?bord:couleur);c.push(q.r,q.g,q.b);let A=1+k*n+j,B=1+k*n+(j+1)%n;k?ix.push(A-n,B-n,A,A,B-n,B):ix.push(0,B,A)}
-  let o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(p,3));o.setAttribute('color',new T.Float32BufferAttribute(c,3));o.setIndex(ix);o.computeVertexNormals();g.add(new T.Mesh(o,teinte))
- }
- const unis={},new_=c=>unis[c]??=new T.MeshBasicMaterial({color:c}),rondelle=new T.CircleGeometry(1,24).rotateX(-PI/2),ombrage=new T.MeshBasicMaterial({color:'#2b3a2a',transparent:true,opacity:.2,depthWrite:false})
- const teinte=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
+ const I6=iles160,O4=ornements144
+ const ombrage=new T.MeshBasicMaterial({map:glowTex,color:'#22342c',transparent:true,opacity:.62,depthWrite:false}),rondelle=new T.PlaneGeometry(2,2).rotateX(-PI/2)
+ const teinte=I6.grain(new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}))
  const lueur=(couleur,f=1.2)=>{let m=new T.MeshStandardMaterial({color:couleur,emissive:couleur,emissiveIntensity:.15,roughness:.25});m.userData.f=f;brillants.push(m);return m}
  function halo(p,x,y,z,t,couleur){let s=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:couleur,transparent:true,opacity:0,depthWrite:false}));s.position.set(x,y,z);s.scale.set(t,t,1);s.renderOrder=5;p.add(s);halos.push(s)}
- const halos=[],mobiles=[],reperes=[]
- function* construire(terrain,pins,obstacles){
+ const halos=[],mobiles=[],reperes=[],proches=[]
+ // Ce qui est posé dans « pres » (herbes, fleurs, petits objets) n'est dessiné que de près.
+ function* construire(terrain,pins,obstacles,port){
+  // Le soir, les fanaux des pontons et les maisons du port s'éclairent.
+  for(let [u,v,r] of port)halo(terrain,u-.66,1.66,v+r+2.4,1.9,'#ffc873');for(let [x,y,z,t] of [[-4.65,1.6,-.7,3],[-1.38,1.6,-.7,3],[4.1,1.7,-1.2,1.6],[-3,1.7,5.4,2.4],[-1.4,1.4,-4.6,1.5],[.4,1.4,-4.8,1.5],[2.1,1.4,-4.6,1.5]])halo(terrain,x,y,z,t,'#ffc873')
   for(let [n,[u,v,r]] of iles.entries()){
    yield
-   let i=n+5,vie=group(terrain,u,0,v),a=group(vie);reperes[i]=vie
-   const ombre=(x,z,l)=>{let o=mesh(a,rondelle,ombrage,x+l*.18,.468,z+l*.12,l,1,l*.8);o.castShadow=o.receiveShadow=false},obst=(x,z,l)=>{obstacles.push([u+x,v+z,l]);if(l>.35)ombre(x,z,l*1.35)},pin=(x,z,t,f)=>pins.push([u+x,v+z,t,f])
+   let i=n+5,vie=group(terrain,u,0,v),a=group(vie),pres=group(vie),bande=group(vie);reperes[i]=vie;proches[i]=[pres,bande]
+   const ombre=(x,z,l)=>{let o=mesh(pres,rondelle,ombrage,x+l*.2,.468,z+l*.14,l*1.7,1,l*1.45);o.castShadow=o.receiveShadow=false},obst=(x,z,l)=>{obstacles.push([u+x,v+z,l]);if(l>.2)ombre(x,z,l*1.2)},pin=(x,z,t,f)=>pins.push([u+x,v+z,t,f])
    const semer=(nb,f,de=1.5,a_=r-2.4)=>{for(let k=0,e=0;k<nb&&e<nb*9;e++){let t=hasard()*PI*2,d=de+(a_-de)*Math.sqrt(hasard()),x=Math.cos(t)*d,z=Math.sin(t)*d;if(Math.abs(x)<1.3&&z>0)continue;if(obstacles.some(([X,Z,l])=>Math.hypot(X-u-x,Z-v-z)<l+.25))continue;f(x,z,k++)}}
-   const rocher=(x,z,t,c='#8d9aa0')=>{L(a,c,x,.35+t*.25,z,t*1.5,t*1.25,t*1.3).rotation.y=x*3;L(a,c,x+t*.6,.35,z+t*.3,t*.8,t*.7,t*.8).rotation.y=z;obst(x,z,t*.85+.2)}
+   const rocher=(x,z,t,sorte='gris')=>{I6.caillou(a,sorte,x,z,t,Math.floor(hasard()*9));obst(x,z,t*.85+.2)}
    const palmier=(x,z)=>{details143.palmier(a,x,.45,z,x*2+z,1.1);obst(x,z,.55)}
    const coffre=(x,z,nb)=>{details143.coffre(a,x,.45,z,'#3fa8a0');obst(x,z,.75);pin(x,z+.9,'Ouvrir le coffre',()=>api.tresor('large143_'+n,nb))}
    const cueillir=(x,z,t,o,nb)=>pin(x,z,t,()=>{let c=carnet(),k='j'+n;if(c[k]===jourJeu())return dire('Reviens demain, ça repousse doucement.');c[k]=jourJeu();S.bag[o]=(S.bag[o]||0)+nb;save();sons99.air('trouve');dire('+'+nb+' '+o)})
-   const herbe=(c1,c2)=>{plateau(vie,r,i,2.1,.452,c1,c2);let c=new T.Color(c1),f='#'+c.clone().offsetHSL(0,.02,-.07).getHexString(),k='#'+c.clone().offsetHSL(.015,.03,.05).getHexString()
-    semer(16,(x,z)=>{let q=.5+hasard()*.9;mesh(a,rondelle,new_(k),x,.456,z,q*1.5,1,q)},1.5,r-3.4);semer(90,(x,z)=>{for(let j=-1;j<2;j++)K(a,j?f:k,x+j*.09,.56,z,.09,.3+.08*hasard(),.09).rotation.z=-j*.4},1.2,r-2.9)}
-   let dock=group(a,0,0,r);for(let j=0;j<10;j++)B(dock,j%2?'#c98650':'#da9a5c',0,.49,-.8+j*.36,2.03,.14,.33);for(let s of [-1,1])for(let j of [0,1.2,2.4]){C(dock,wood,s*.98,.4,j,.2,1.07,.2);C(dock,cream,s*.98,.79,j,.22,.11,.22)}
-   {let q=group(a,1.35,.45,r-1.2);C(q,wood,0,.55,0,.12,1.1,.12);B(q,'#d9a068',0,1.05,.05,.95,.46,.1);B(q,cream,0,1.05,.11,.8,.32,.02)}
+   let cote=()=>r-2,verts=[]
+   const terre=(retrait,tons,bord,chemin='#ecc98a')=>{cote=I6.sol(vie,teinte,r,i,retrait,tons,bord,chemin)}
+   const touffe=(x,z,t,k)=>mesh(pres,O4.pousse,verts[k%3],x,.44+t*.42,z,t,t,t).rotation.set(0,x*9+z*5,0)
+   const herbe=(c1,c2,nb=120)=>{let c=new T.Color(c1);verts=[[0,.04,-.12],[.01,.04,-.05],[.02,.06,.04]].map(q=>'#'+c.clone().offsetHSL(...q).getHexString());terre(2.1,['#'+c.clone().offsetHSL(.01,.05,-.06).getHexString(),c1,'#'+c.clone().offsetHSL(-.015,.04,.05).getHexString()],c2)
+    semer(nb,(x,z,k)=>{let t=.24+.24*hasard();touffe(x,z,t,k);if(k%3===0)touffe(x+.2,z+.1,t*.75,k+1)},1.2,r-2.7)
+    for(let k=0;k<70;k++){let b=k/70*PI*2+.05*hasard(),d=cote(b)-.1-.25*hasard(),x=Math.cos(b)*d,z=Math.sin(b)*d;if(Math.abs(x)<1.6&&z>0)continue;touffe(x,z,.26+.2*hasard(),k)}}
+   const plante=(c,x,z,t,k)=>I6.mettre(pres,I6.fleur(c,k),I6.mat,x,.45,z,k*2.4,t)
+   let dock=group(a,0,0,r);I6.ponton(dock);halo(vie,-.66,1.66,r+2.4,1.9,'#ffc873');I6.panneau(a,n,1.5,r-1.25);ombre(1.5,r-1.25,.42)
    if(n===0){ // Mille fleurs : un tapis coloré, des ruches et des papillons.
-    herbe('#8fd06a','#b9dd83');let tons=['#ff7d8c','#ffd24f','#fff7f0','#b493ff','#ff9f4d','#7fc4ff'];coffre(-4.6,-4.4,30)
-    for(let [x,z] of [[-5.2,.6],[4.9,-3.6],[1.2,-6]]){let g=group(a,x,.45,z);C(g,'#a06a42',0,.95,0,.55,1.9,.55);for(let j=0;j<16;j++)L(g,j%3?'#ffb3c9':'#ffd6e1',Math.cos(j*2.4)*(.4+j*.06),2.5+Math.sin(j*1.7)*.55,Math.sin(j*2.4)*(.4+j*.06),1.15,.95,1.1);obst(x,z,.8)}
-    for(let [x,z] of [[3.1,1.8],[4.3,1.2]]){let g=group(a,x,.45,z);for(let j=0;j<5;j++)C(g,j%2?'#e9b04b':'#f5c969',0,.25+j*.2,0,.85-j*j*.035,.22,.85-j*j*.035);O(g,'#6b4327',0,.35,.42,.22,.22,.08);obst(x,z,.65)}
-    semer(260,(x,z,k)=>{let c=tons[Math.floor(hasard()*6)],h=.18+hasard()*.22;C(a,'#4f9a4b',x,.45+h/2,z,.035,h,.035);O(a,c,x,.47+h,z,.2,.1,.2);O(a,'#ffe28a',x,.51+h,z,.08,.07,.08)})
+    herbe('#86cb5f','#b9dd83',90);let tons=['#ff7d8c','#ffd24f','#fff7f0','#b493ff','#ff9f4d','#7fc4ff'];coffre(-4.6,-4.4,30)
+    for(let [x,z,t] of [[-5.2,.6,1.32],[4.9,-3.6,1.5],[1.2,-6,1.42]]){let g=group(a,x,.45,z);g.rotation.y=x;g.scale.setScalar(t);details143.cerisier(g);obst(x,z,.8)}
+    I6.ruche(a,3.1,1.8,0);obst(3.1,1.8,.65);I6.ruche(a,4.3,1.2,1);obst(4.3,1.2,.65);I6.tonnelle(a,r-3);for(let s of [-1,1])obst(s*1.45,r-3,.28)
+    I6.maison(a,'miel',{w:2,d:1.7,h:1.45,g:.95,mur:['#f8e6bd','#f0d79e'],toit:'#c9764a',porte:'#5f9a6a',volet:'#5f9a6a',graine:21},-2.4,-6.1,.3);obst(-2.4,-6.1,1.35);halo(vie,-2.2,1.6,-4.9,2.6,'#ffc873');rocher(5.9,-.6,.6);yield
+    semer(230,(x,z,k)=>plante(tons[Math.floor(hasard()*6)],x,z,.62+hasard()*.5,k),1.2,r-2.3)
     for(let k=0;k<9;k++){let g=group(vie);for(let s of [-1,1]){let q=group(g);O(q,tons[k%6],s*.12,0,0,.22,.02,.17);q.userData.s=s}mobiles.push([i,t=>{let b=t*.35+k*2.1;g.position.set(Math.cos(b)*(2+k*.6),1.3+.4*Math.sin(t*1.7+k),Math.sin(b*1.3)*(2+k*.55));g.rotation.y=-b;g.children.forEach(q=>q.rotation.z=q.userData.s*(.5+.7*Math.sin(t*15+k)))}])}
     cueillir(-1.9,-2.2,'Cueillir des graines','Graine',3)
    }else if(n===1){ // Banquise : glace, igloo, manchots et phoques.
-    plateau(vie,r,i,1,.452,'#d6ebff','#a9d6f2');coffre(-4.8,-3.6,35)
-    let ig=group(a,3.4,.45,-3.4);for(let j=0;j<6;j++)for(let k=0;k<14;k++){let q=j/6*PI/2,b=k/14*PI*2+(j%2)*.2;if(Math.sin(b)>.86&&j<3)continue;let o=B(ig,(j+k)%2?'#c3def5':'#dcecff',Math.cos(b)*1.9*Math.cos(q),1.9*Math.sin(q)+.15,Math.sin(b)*1.9*Math.cos(q),.82*Math.cos(q)+.08,.46,.34);o.rotation.y=PI/2-b}O(ig,'#cfe6fa',0,1.8,0,1.3,.5,1.3);obst(3.4,-3.4,2.25)
-    semer(16,(x,z)=>{let t=.35+hasard()*.6;K(a,hasard()<.5?'#a9def2':'#d8f3fd',x,.45+t*.6,z,t*.7,t*1.5,t*.7).rotation.z=(hasard()-.5)*.5;obst(x,z,t*.4)},5)
-    for(let k=0;k<8;k++){let t=k<3?.62:1,g=manchot(vie,t),X=-2.8+(k%4)*1.05,Z=.2+Math.floor(k/4)*1.3-(k%2)*.4;mobiles.push([i,w=>{let b=w*.5+k*1.9,m=Math.max(0,Math.sin(b*.7));g.position.set(X+Math.cos(b)*.32,.45+.04*Math.abs(Math.sin(w*7))*m,Z+Math.sin(b)*.32);g.rotation.set(0,Math.sin(b)*1.2,.1*Math.sin(w*7)*m)}])}
+    terre(1,['#bfe0f5','#dff0fc','#f8fcff'],'#a4d8ee',0);coffre(-4.8,-3.6,35)
+    I6.igloo(a,3.4,-3.4);obst(3.4,-3.4,2.3);I6.traineau(a,.2,-4.6);obst(.2,-4.6,.8);I6.recif(a,'glace',-2.2,.3,-6,.95,0);obst(-2.2,-6,1.5);I6.recif(a,'glace',-6.4,.3,-.4,.8,1);obst(-6.4,-.4,1.2)
+    semer(14,(x,z)=>{let t=.35+hasard()*.6;details143.cristaux(a,x,.45,z,t*1.9,hasard()<.5?0:1);obst(x,z,t*.4)},5);semer(26,(x,z)=>mesh(pres,ball,'#f4fbff',x,.44,z,.9+hasard(),.12+.1*hasard(),.7+.5*hasard()),2)
+    for(let k=0;k<8;k++){let t=k<3?.62:1,g=manchot(bande,t),X=-2.8+(k%4)*1.05,Z=.2+Math.floor(k/4)*1.3-(k%2)*.4;mobiles.push([i,w=>{let b=w*.5+k*1.9,m=Math.max(0,Math.sin(b*.7));g.position.set(X+Math.cos(b)*.32,.45+.04*Math.abs(Math.sin(w*7))*m,Z+Math.sin(b)*.32);g.rotation.set(0,Math.sin(b)*1.2,.1*Math.sin(w*7)*m)}])}
     pin(-1.6,1.9,'Saluer les manchots',()=>{voir('manchot');note(880,.09,.05,1200);dire('Les manchots battent des ailes. Tu as été adopté !')})
-    for(let k=0;k<4;k++){let b=.5+k*1.75,X=Math.cos(b)*(r+7),Z=Math.sin(b)*(r+7);rocs.push([u+X,v+Z,1.9]);let q=group(vie,X,0,Z);O(q,'#d3e9ff',0,.06,0,4,.5,3.3);O(q,'#a5dcec',0,-.12,0,4.1,.5,3.4);let g=phoque(q);g.position.y=.26;g.rotation.y=b*2;mobiles.push([i,t=>{q.position.y=houle(u+X,v+Z);q.rotation.z=.03*Math.sin(t+k);g.rotation.x=-.06*Math.max(0,Math.sin(t*.8+k*2))}])}
+    for(let k=0;k<4;k++){let b=.5+k*1.75,X=Math.cos(b)*(r+7),Z=Math.sin(b)*(r+7);rocs.push([u+X,v+Z,1.9]);let q=group(vie,X,0,Z);I6.floe(q,k);let g=phoque(q);g.position.y=.3;g.rotation.y=b*2;mobiles.push([i,t=>{q.position.y=houle(u+X,v+Z);q.rotation.z=.03*Math.sin(t+k);g.rotation.x=-.06*Math.max(0,Math.sin(t*.8+k*2))}])}
    }else if(n===2){ // Volcan : lave, fumée et source chaude.
-    herbe('#7fb35c','#a9b873');let P=[],K_=[],I=[],m=40,q=new T.Color();for(let j=0;j<=12;j++)for(let k=0;k<=m;k++){let h=j/12,b=k/m*PI*2,d=(5.6*Math.pow(1-h,1.45)+1.35)*(1+.09*Math.sin(b*5)+.05*Math.sin(b*11+j)),c=j===12?.92:1;P.push(Math.cos(b)*d*c,h*8.6+.1*Math.sin(b*7),Math.sin(b)*d*c);q.set(h>.9?'#5a3d44':(j+k)%5===0?'#8a6660':h<.25?'#7c7d5c':'#73535a');K_.push(q.r,q.g,q.b);if(j&&k<m){let A=j*(m+1)+k,B_=A-m-1;I.push(B_,A,B_+1,B_+1,A,A+1)}}
-    let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(K_,3));g.setIndex(I);g.computeVertexNormals();let mont=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.95,flatShading:true}));mont.position.set(-.6,.4,-4.4);vie.add(mont);obst(-.6,-4.4,6)
-    let lave=lueur('#ff6a2b',2.2);lave.userData.min=.9;mesh(a,tube,lave,-.6,8.75,-4.4,2.5,.12,2.5);for(let [b,l] of [[1.15,.12],[2.1,.36],[.35,.3]]){let c=[];for(let k=0;k<=12;k++){let h=1.01-k/12*(1-l),w=b+.13*Math.sin(k*.9+b*4),d=(5.6*Math.pow(Math.max(0,1-h),1.45)+1.35)*(1+.09*Math.sin(w*5))+.04;c.push(V(Math.cos(w)*d-.6,h*8.6+.4,Math.sin(w)*d-4.4))}mesh(a,new T.TubeGeometry(new T.CatmullRomCurve3(c),40,.26,7),lave,0,0,0,1,1,1)}
+    herbe('#7cb457','#b3b26e',100);yield;I6.mettre(a,I6.volcan(),I6.mat,-.6,.4,-4.4);obst(-.6,-4.4,6);yield
+    let lave=lueur('#ff6a2b',2.2);lave.userData.min=.9;mesh(a,tube,lave,-.6,8.62,-4.4,2.1,.1,2.1);for(let j=0;j<4;j++)I6.mettre(a,I6.lave(j),lave,-.6,.4,-4.4)
     halo(vie,-.6,9.4,-4.4,9,'#ff8a3d');let fum=Array.from({length:9},(_,k)=>{let s=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:'#dcd6da',transparent:true,depthWrite:false}));s.renderOrder=5;vie.add(s);return s});mobiles.push([i,t=>fum.forEach((s,k)=>{let w=(t*.09+k/9)%1;s.position.set(-.6+w*3.2+.5*Math.sin(k*3+t*.3),9.3+w*8.5,-4.4);let e=2.4+w*6;s.scale.set(e,e,1);s.material.opacity=.55*Math.sin(PI*w)})])
     for(let [x,z] of [[8,1],[-8.2,1.6],[6.6,4.4],[-6,5.2]])palmier(x,z)
-    O(a,'#b7a58e',4.7,.45,2.6,3.6,.3,3);O(a,'#79e0dc',4.7,.53,2.6,3,.2,2.4);for(let k=0;k<11;k++)L(a,'#9a8f8a',4.7+Math.cos(k*.571)*1.75,.52,2.6+Math.sin(k*.571)*1.45,.6,.5,.55);obst(4.7,2.6,1.5)
+    I6.source(a,4.7,2.6);obst(4.7,2.6,1.7);for(let [x,z,t] of [[-7.4,-1.6,1],[6.9,-2.6,1.1],[-3.4,5.9,.6],[2.4,-9.6,.9]])rocher(x,z,t,'lave')
+    let vap=Array.from({length:5},(_,k)=>{let s=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:'#f2fffb',transparent:true,depthWrite:false}));s.renderOrder=5;vie.add(s);return s});mobiles.push([i,t=>vap.forEach((s,k)=>{let w=(t*.16+k/5)%1;s.position.set(4.7+.8*Math.sin(k*2.4),.7+w*1.7,2.6+.6*Math.cos(k*2.4));let e=.9+w*1.3;s.scale.set(e,e,1);s.material.opacity=.32*Math.sin(PI*w)})])
     pin(3,3.1,'Se baigner à la source chaude',()=>{api.soigner();gicler(u+4.7,v+2.6,10,1.6,.6,.6)});coffre(-5.6,2.9,45);cueillir(6.9,.2,'Casser un cristal de lave','Cristal',1)
    }else if(n===3){ // Tortues : nids et bébés à raccompagner.
-    plateau(vie,r,i,4.2,.452,'#9ccf6f','#cfd993');for(let [x,z] of [[-1.4,-2.6],[2.2,-2.2],[.6,-3.6],[-4.2,-3.6]])palmier(x,z);coffre(4.1,-2.8,30)
+    let c=['#8fca62','#7fbb58','#a9d873'];verts=c;terre(4.2,['#7dbb5a','#97cd6b','#b4dc82'],'#cfd993',0);for(let [x,z] of [[-1.4,-2.6],[2.2,-2.2],[.6,-3.6],[-4.2,-3.6]])palmier(x,z);coffre(4.1,-2.8,30)
+    semer(46,(x,z,k)=>touffe(x,z,.24+.2*hasard(),k),.8,3.4);I6.abri(a,3.9,1.5,-.6,.95);for(let [x,z] of [[-.9,-.75],[.9,-.75],[-.9,.75],[.9,.75]])obst(3.9+x*.95*Math.cos(.6)-z*.95*Math.sin(.6),1.5+x*.95*Math.sin(.6)+z*.95*Math.cos(.6),.2);I6.flotte(a,-5.3,-1.3,1.2);obst(-5.3,-1.3,.6);rocher(-2.6,-5.6,.8,'sable');rocher(5.6,-.8,.5,'sable')
     for(let k=0;k<3;k++){let g=tortue(vie,1.25-.15*k);mobiles.push([i,t=>{let b=t*.05+k*2.1;g.position.set(Math.cos(b)*(r-2.1),.55,Math.sin(b)*(r-2.1)-.8);g.rotation.y=-b+(0);for(let [q,s] of g.userData.pattes)q.rotation.y=s*.35*Math.sin(t*1.4+k)}])}
-    for(let k=0;k<3;k++){let x=-3.6+k*.9,z=1.5+(k%2)*.5;O(a,'#dcb97a',x,.45,z,.85,.22,.85);for(let j=0;j<4;j++)O(a,'#fffaf0',x+Math.cos(j*1.6)*.17,.56,z+Math.sin(j*1.6)*.17,.19,.2,.19)}
+    for(let k=0;k<3;k++)I6.nid(a,-3.6+k*.95,1.5+(k%2)*.5,k)
     let petits=Array.from({length:7},()=>{let g=tortue(vie,.27);g.visible=false;return g}),debut=-99
     mobiles.push([i,t=>{let w=t-debut;petits.forEach((g,k)=>{let q=(w-k*.35)*.62;g.visible=q>0&&q<8;if(!g.visible)return;g.position.set(-3.6+(k%3)*.7-q*.55,q>4.6?.05:.52,1.7+q*.75+.12*Math.sin(q*6+k));g.rotation.y=-.63;for(let [p,s] of g.userData.pattes)p.rotation.y=s*.6*Math.sin(t*12+k)})}])
     pin(-2.7,2.9,'Raccompagner les bébés tortues',()=>{debut=tick;voir('tortue');note(660,.1,.05,990);let c=carnet();if(c.bebes!==jourJeu()){c.bebes=jourJeu();S.money+=10;save();dire('Les bébés filent vers la mer ! +10 pièces')}else dire('Bonne route, les petites !')})
    }else if(n===4){ // Cité engloutie : colonnes, arche et statues sous l’eau.
-    herbe('#a7c477','#d6cf98');const colonne=(p,x,y,z,h,c='#efe6cf')=>{C(p,c,x,y+h/2,z,.62,h,.62);for(let e of [0,h])B(p,'#d9cba9',x,y+e,z,.95,.22,.95)}
-    for(let k=0;k<7;k++){let b=PI+k*PI/6,h=[3.4,1.6,3.4,3.4,2.2,3.4,1.1][k],x=Math.cos(b)*4.4,z=Math.sin(b)*4.4;colonne(a,x,.45,z,h);obst(x,z,.65)}
-    B(a,'#d9cba9',-1.05,4.05,-4.3,2.6,.42,1);B(a,'#e8dcc0',0,.5,-1.6,4,.18,3.2);B(a,'#d9cba9',0,.68,-1.8,2.9,.2,2.2);let st=group(a,0,.75,-1.9);B(st,'#e8dcc0',0,.35,0,1.1,.7,1.1);let da=dauphin(vie);da.position.set(0,2.15,-1.9);da.rotation.x=-.75;da.traverse(o=>{if(o.isMesh)o.material=statue});C(st,'#d9cba9',0,.95,0,.3,.6,.3);obst(0,-1.9,1.5)
-    for(let k=0;k<9;k++){let b=.4+k*.7,d=r+3.4+(k%3)*1.5,x=Math.cos(b)*d,z=Math.sin(b)*d;if(Math.abs(x)<3&&z>0)continue;colonne(a,x,-1.9,z,1.2+(k%4)*.95,'#b9cfc0');rocs.push([u+x,v+z,.7])}
-    pin(0,.35,'Lire la fresque',()=>dire('« Ici, on parlait aux dauphins. Ils n’ont rien oublié. »'));coffre(5.4,.4,40);semer(9,(x,z)=>rocher(x,z,.4,'#cfc3a4'),5.4);palmier(-6,1.4);palmier(5.6,-3.4)
+    herbe('#a3c470','#d6cf98',110);let col=[]
+    for(let k=0;k<7;k++){let b=PI+k*PI/6,h=[3.4,1.6,3.4,3.4,2.2,3.4,1.1][k],x=Math.cos(b)*4.4,z=Math.sin(b)*4.4;I6.colonne(a,x,.45,z,h,h<3);obst(x,z,.65);col.push([x,z])}
+    I6.architrave(a,col[2],col[3],3.83);I6.socle(a,0,-1.8);let da=dauphin(vie);da.position.set(0,2.35,-1.9);da.rotation.x=-.75;da.traverse(o=>{if(o.isMesh)o.material=statue});mesh(a,tube,statue,0,1.72,-1.9,.3,.5,.3);obst(0,-1.9,1.5);I6.mosaique(a,0,2.4);yield
+    for(let k=0;k<9;k++){let b=.4+k*.7,d=r+3.4+(k%3)*1.5,x=Math.cos(b)*d,z=Math.sin(b)*d;if(Math.abs(x)<3&&z>0)continue;I6.colonne(a,x,-1.9,z,1.9+(k%4)*.95,k%3!==0,1);rocs.push([u+x,v+z,.7])}
+    I6.tambour(a,3,1.9,.5);obst(3.3,1.8,.75);I6.tambour(a,-3.6,2.7,2.2);obst(-3.7,2.5,.75)
+    for(let k of [0,2,5]){let [x,z]=col[k];O4.lierre(a,x+.02,.75,z+.37,0,.95)}
+    pin(0,.35,'Lire la fresque',()=>dire('« Ici, on parlait aux dauphins. Ils n’ont rien oublié. »'));coffre(5.4,.4,40);semer(9,(x,z)=>rocher(x,z,.4,'sable'),5.4);palmier(-6,1.4);palmier(5.6,-3.4)
    }else if(n===5){ // Champignons : l’un d’eux fait rebondir.
-    herbe('#6fb58a','#9acb8f');const champi=(x,z,h,t,c)=>{C(a,'#fff0dc',x,.45+h/2,z,t*.34,h,t*.34);O(a,'#ffe3cf',x,.45+h,z,t*1.02,t*.22,t*1.02);O(a,c,x,.5+h,z,t*1.15,t*.75,t*1.15);for(let k=0;k<7;k++)O(a,'#fffaf0',x+Math.cos(k*2.4)*t*(.2+k*.035),.5+h+t*(.35-.02*k),z+Math.sin(k*2.4)*t*(.2+k*.035),t*.17,t*.09,t*.17);obst(x,z,t*.24+.3)}
-    champi(-4.3,-3.4,4.6,4.2,'#e4573f');champi(3.7,-4.6,3.6,3.4,'#9a6fd0');champi(-5.4,1.7,2.4,2.3,'#ffa94d');champi(5.6,.2,2.8,2.6,'#5db7c9');champi(.2,-6.2,2.7,2.4,'#ff8fa3')
-    let lu=lueur('#8ff5d0',1.6);semer(38,(x,z)=>{let h=.14+hasard()*.3;C(a,'#f4ffe9',x,.45+h/2,z,.07,h,.07);mesh(a,ball,lu,x,.46+h,z,.25,.17,.25)});C(a,'#fff0dc',2.6,.7,1.6,.7,.5,.7);O(a,'#ff6f61',2.6,.98,1.6,1.9,.5,1.9);obst(2.6,1.6,.8)
+    herbe('#62b07c','#9acb8f');let l=[[-4.3,-3.4,4.6,4.2,'#e4573f'],[3.7,-4.6,3.6,3.4,'#9a6fd0'],[-5.4,1.7,2.4,2.3,'#ffa94d'],[5.6,.2,2.8,2.6,'#3fb0c4'],[.2,-6.2,2.7,2.4,'#ff8fa3']];I6.champignons(a,l);for(let [x,z,,t] of l)obst(x,z,t*.24+.35);yield
+    let lu=lueur('#8ff5d0',1.6);semer(38,(x,z)=>{let h=.14+hasard()*.3,o=mesh(pres,I6.veilleuse(),lu,x,.44+h,z,1,1,1);I6.pied(pres,x,z,h);if(hasard()<.5){mesh(pres,I6.veilleuse(),lu,x+.16,.44+h*.6,z+.08,.7,.7,.7);I6.pied(pres,x+.16,z+.08,h*.6)}});semer(14,(x,z,k)=>{for(let j=0;j<5;j++){let b=j*1.257+x;mesh(pres,O4.fronde,verts[j%3],x+.24*Math.sin(b),.58,z+.24*Math.cos(b),.34,.4,.66).rotation.set(-.35,b,0,'YXZ')}},2.5);I6.rebond(a,2.6,1.6);obst(2.6,1.6,.9);halo(vie,-4,1.75,-2.2,3,'#ffd27a')
+    for(let [x,z,t] of [[-2.2,4.6,.55],[6.3,-2.2,.6]])rocher(x,z,t,'brume')
     pin(1.5,2,'Rebondir',()=>{saut=tick;note(300,.2,.06,900)});cueillir(-2.6,-.4,'Cueillir des baies','Baies',4);coffre(-1.6,-4,35)
    }else if(n===6){ // Pirates : épave, tentes et croix rouge.
-    herbe('#a3c063','#dccf8c');for(let [x,z] of [[-6,-1.4],[-4.6,-4.4],[5.8,-2.6],[4.6,3.6]])palmier(x,z);let g=group(a,.4,.5,-4.6);g.rotation.set(.12,.5,.24);for(let k=-6;k<=6;k++)for(let s of [-1,1]){let w=1.55*Math.sqrt(Math.max(.05,1-(k/7)**2));for(let j=0;j<4;j++)B(g,(k+j)%2?'#7d4f33':'#936040',s*w*(.62+j*.13),.2+j*.45,k*.58,.14,.42,.56)}B(g,'#a87448',0,1,-.4,2.4,.12,5.2);C(g,'#7d4f33',0,3.2,.3,.24,5,.24);B(g,'#7d4f33',0,4.3,.3,3.1,.14,.14);for(let j=0;j<6;j++)B(g,'#39404d',(j-2.5)*.44,3.3+.1*Math.sin(j*2),.38,.42,1.8+.35*Math.sin(j*3),.05);O(g,'#fffaf0',0,3.5,.43,.62,.58,.06);for(let s of [-1,1]){O(g,'#39404d',s*.13,3.55,.47,.14,.16,.05);B(g,'#fffaf0',0,3.12,.43,.95,.1,.05).rotation.z=s*.5}obst(.4,-4.6,3)
-    let te=group(a,-3.6,.45,1.4);for(let s of [-1,1])B(te,s>0?'#e4573f':'#fff1cf',s*.5,.75,0,.07,1.85,1.9).rotation.z=s*.6;obst(-3.6,1.4,1.1);let f=group(a,3.2,.45,.6);for(let k=0;k<7;k++)L(f,'#8d9aa0',Math.cos(k*.9)*.55,.08,Math.sin(k*.9)*.55,.3,.26,.3);for(let k=0;k<3;k++)C(f,wood,0,.18,0,.13,.85,.13).rotation.set(PI/2,0,k*1.05);let fe=lueur('#ffa53d',1.6);fe.userData.min=1;let fl=group(vie,3.2,.72,.6);mesh(fl,cone,fe,0,.2,0,.5,.8,.5);mobiles.push([i,t=>fl.scale.set(1+.12*Math.sin(t*9),1+.2*Math.sin(t*13),1)]);halo(vie,3.2,1.1,.6,4,'#ffb35c');obst(3.2,.6,.8)
-    for(let s of [-1,1])B(a,'#d8402f',-2.3,.47,-1.3,1.15,.03,.24).rotation.y=s*PI/4;pin(-2.3,-1.3,'Creuser sous la croix',()=>api.tresor('large143_6',60));for(let k=0;k<4;k++){C(a,'#9a5d36',5.1+k%2*.75,.85,-.2-Math.floor(k/2)*.75,.65,.8,.65);C(a,'#3e4a54',5.1+k%2*.75,.95,-.2-Math.floor(k/2)*.75,.68,.08,.68)}obst(5.5,-.55,1.05)
+    herbe('#9bbd58','#dccf8c');for(let [x,z] of [[-6,-1.4],[-4.6,-4.4],[5.8,-2.6],[4.6,3.6]])palmier(x,z);yield;let g=I6.mettre(a,I6.vaisseau(),I6.mat,.4,.5,-4.6);g.rotation.set(.12,.5,.24);obst(.4,-4.6,3);halo(vie,-1.3,3.6,-7.6,3,'#ffc26a')
+    I6.tente(a,-3.6,1.4);obst(-3.6,1.4,1.2);I6.feu(a,3.2,.6)
+    let fe=lueur('#ffa53d',1.6);fe.userData.min=1;let fl=group(vie,3.2,.72,.6);mesh(fl,cone,fe,0,.2,0,.5,.8,.5);mobiles.push([i,t=>fl.scale.set(1+.12*Math.sin(t*9),1+.2*Math.sin(t*13),1)]);halo(vie,3.2,1.1,.6,4,'#ffb35c');obst(3.2,.6,.9)
+    I6.croix(a,-2.3,-1.3);pin(-2.3,-1.3,'Creuser sous la croix',()=>api.tresor('large143_6',60));I6.reserve(a,5.5,-.6);obst(5.5,-.55,1.05);rocher(-5.9,3,.6,'sable');rocher(6.4,1.4,.5,'sable')
    }else if(n===7){ // Un arbre immense, visible de très loin.
-    herbe('#6fbf63','#a3d07c');let x=0,z=-4.2,g=group(a,x,.4,z);{let p=[];for(let j=0;j<=14;j++){let q=j/14;p.push(new T.Vector2(.75+2.1*Math.pow(1-q,2.6),q*10.4))}let tr=new T.LatheGeometry(p,22),b=tr.attributes.position;for(let k=0;k<b.count;k++){let x=b.getX(k),z=b.getZ(k),e=1+.09*Math.sin(Math.atan2(z,x)*7+b.getY(k)*.35);b.setX(k,x*e+.03*b.getY(k)*Math.sin(b.getY(k)*.4));b.setZ(k,z*e)}tr.computeVertexNormals();mesh(g,tr,'#8f603c',0,0,0,1,1,1)}for(let k=0;k<9;k++){let b=k*.7;O(g,'#8a5c3b',Math.cos(b)*2,.15,Math.sin(b)*2,2.6,.7,.8).rotation.y=-b}
-    for(let k=0;k<46;k++){let b=k*2.4,d=Math.sqrt(k/46)*6.4,y=10.8+3.1*Math.sqrt(Math.max(0,1-(d/7)**2))-(k%3)*.8;O(g,['#4f9f52','#66b659','#83c764','#5aab63'][k%4],Math.cos(b)*d,y,Math.sin(b)*d,4.2-d*.22,3.1,4.2-d*.22)}obst(x,z,2.7)
-    let lu=lueur('#ffe07a',1.8);for(let k=0;k<20;k++){let b=k*2.4,d=2.6+(k%5)*.75,y=7.4+(k%4)*.55;C(g,'#e3c48b',Math.cos(b)*d,y+1,Math.sin(b)*d,.025,2,.025);mesh(g,ball,lu,Math.cos(b)*d,y,Math.sin(b)*d,.3,.36,.3)}halo(vie,0,8,-3,13,'#ffdf8a')
-    semer(60,(x,z)=>{O(a,hasard()<.5?'#5dab55':'#8acb6b',x,.52,z,.4,.3,.4);if(hasard()<.4)O(a,'#fff7f0',x+.1,.7,z,.14,.1,.14)},3.2,r-3);cueillir(-2.6,-1.3,'Ramasser des baies dorées','Baies',5);pin(2.7,-1.6,'Écouter le grand arbre',()=>{for(let k of [0,4,7,11])setTimeout(()=>note(330*2**(k/12),.7,.04),k*90);dire('Le vent chante dans les feuilles. Tout est calme.')});coffre(5.8,1.4,40)
+    herbe('#66b95a','#a3d07c');let x=0,z=-4.2;I6.mettre(a,I6.arbre(),I6.mat,x,.4,z);yield;I6.feuillage(a,x,z);obst(x,z,2.9);yield
+    let g=group(a,x,.4,z),lu=lueur('#ffe07a',1.8);for(let k=0;k<20;k++){let b=k*2.4,d=3+(k%5)*.75,y=7.4+(k%4)*.55;C(g,'#e3c48b',Math.cos(b)*d,y+1.2,Math.sin(b)*d,.025,2.4,.025);mesh(g,ball,lu,Math.cos(b)*d,y,Math.sin(b)*d,.3,.36,.3);C(g,wood,Math.cos(b)*d,y+.2,Math.sin(b)*d,.16,.07,.16);C(g,wood,Math.cos(b)*d,y-.19,Math.sin(b)*d,.12,.05,.12)}halo(vie,0,8,-3,13,'#ffdf8a');halo(vie,.6,6.6,-1.6,3,'#ffd27a')
+    semer(16,(x,z,k)=>{I6.buisson(a,x,z,.42+.2*hasard(),k);obst(x,z,.3)},4.4,r-3);semer(46,(x,z,k)=>plante(['#fff7f0','#ffe08a','#ffc4d2'][k%3],x,z,.6+.3*hasard(),k),3.2,r-3);for(let [x,z,t] of [[-6.4,-3.6,1],[6.6,-3.4,.9],[-5.9,4.2,.6]])rocher(x,z,t)
+    cueillir(-2.6,-1.3,'Ramasser des baies dorées','Baies',5);pin(2.7,-1.6,'Écouter le grand arbre',()=>{for(let k of [0,4,7,11])setTimeout(()=>note(330*2**(k/12),.7,.04),k*90);dire('Le vent chante dans les feuilles. Tout est calme.')});coffre(5.8,1.4,40)
    }else if(n===8){ // Cristaux, qui brillent la nuit et chantent.
-    plateau(vie,r,i,1.8,.452,'#8a86c4','#b9b2dc');let ms=[lueur('#8deaff',1.5),lueur('#c29bff',1.5),lueur('#ff9fdc',1.4)];const amas=(x,z,t)=>{for(let k=0;k<7;k++){let b=k*2.4,h=t*(1.9-.2*k);let o=mesh(a,pointe,ms[k%3],x+Math.cos(b)*t*.12*k,.4+h*.42,z+Math.sin(b)*t*.12*k,t*.42,h,t*.42);o.rotation.set(Math.sin(b)*.09*k,b,-Math.cos(b)*.09*k)}obst(x,z,t*.62)}
+    terre(1.8,['#6f69ad','#8d88cb','#aea6e2'],'#b9b2dc','#c9bfe8');let ms=[lueur('#6fdcf5',.62),lueur('#a77df0',.62),lueur('#f583cb',.58)];for(let m of ms)m.vertexColors=true
+    const amas=(x,z,t)=>{let N=t>1?11:6;for(let k=0;k<N;k++){let b=k*2.4+x,h=t*(k<7?1.95-.2*k:.7-.04*k),e=t*.1*Math.min(k,8),w=t*(k<7?.4:.24),o=mesh(t>1?a:pres,I6.prisme(),ms[k%3],x+Math.cos(b)*e,.38,z+Math.sin(b)*e,w,h,w);o.rotation.set(Math.sin(b)*.075*Math.min(k,7),b,-Math.cos(b)*.075*Math.min(k,7))}if(t>1)I6.caillou(a,'violet',x-.3*t,z+.3*t,t*.42,Math.floor(t*7));obst(x,z,t*.62)}
     for(let [x,z,t] of [[-3.8,-3.6,2.7],[3.6,-4.4,2.2],[0,-6,1.8],[-5.6,1,1.4],[5.5,.8,1.6]])amas(x,z,t);semer(22,(x,z)=>amas(x,z,.32+hasard()*.3),3.4);halo(vie,-3.8,2.6,-3.4,9,'#a9b8ff');halo(vie,3.6,2.2,-4.2,8,'#d8a6ff')
     pin(0,-1.2,'Faire chanter les cristaux',()=>[0,7,12,16,19].forEach((k,j)=>setTimeout(()=>{note(523*2**(k/12),.9,.05);gicler(u-3.8+j*1.8,v-3.4,4,2,.3,1.5)},j*190)));cueillir(3.3,-1.7,'Prendre un éclat','Cristal',1);coffre(-3,1.4,45)
+    let c=['#7a72bd','#9a90dc','#b9aef0'];verts=c;semer(60,(x,z,k)=>touffe(x,z,.2+.2*hasard(),k),1.4,r-2.4)
    }else if(n===9){ // Moulin et champs de blé, avec Nola.
-    herbe('#a9cf6a','#d5d98a');let g=group(a,-2.8,.45,-4.3);for(let j=0;j<7;j++)C(g,j%2?'#fff4dc':'#f3e2c2',0,.4+j*.75,0,3.3-j*.2,.77,3.3-j*.2);K(g,'#d9573f',0,6.4,0,2.7,1.8,2.7);B(g,'#8a5230',0,.75,1.62,.9,1.5,.12);for(let y of [2.4,4])B(g,'#ffdb83',0,y,1.42-y*.05,.5,.6,.1);obst(-2.8,-4.3,2)
-    let ai=group(vie,-2.8,5,-2.75);for(let k=0;k<4;k++){let q=group(ai);q.rotation.z=k*PI/2;B(q,'#8a5230',0,1.6,0,.13,3.2,.1);for(let j=0;j<6;j++)B(q,j%2?'#fff7e4':'#ffd9b0',.42,.75+j*.45,.02,.75,.41,.04)}O(ai,gold,0,0,.1,.4,.4,.3);mobiles.push([i,t=>ai.rotation.z=-t*.55])
-    for(let k=0;k<150;k++){let x=2.1+(k%15)*.36,z=-5.2+Math.floor(k/15)*.42,h=.62+hasard()*.2;C(a,'#d9ab45',x,.45+h/2,z,.06,h,.06);O(a,'#f6cf62',x,.5+h,z,.24,.5,.24);K(a,'#cfae4e',x+.12,.6,z,.12,.5,.12)}obst(4.6,-3.3,1.6);obst(3.1,-3.3,1.4);obst(6.2,-3.3,1.4)
+    herbe('#a0ca60','#d5d98a',110);let g=group(a,-2.8,.45,-4.3);g.scale.setScalar(1.36);O4.moulin(g);obst(-2.8,-4.3,2.1);yield
+    let ai=group(vie,-2.8,.45+3.8*1.36,-4.3+1.42*1.36);ai.scale.setScalar(1.3);O4.ailes(ai);mobiles.push([i,t=>ai.rotation.z=-t*.55])
+    for(let k=0;k<77;k++)O4.ble(a,2.1+(k%11)*.49+.1*Math.sin(k*5),.42,-5.2+Math.floor(k/11)*.6+.1*Math.cos(k*3),k,1.25+.2*Math.sin(k*7));obst(4.6,-3.3,1.6);obst(3.1,-3.3,1.4);obst(6.2,-3.3,1.4);I6.epouvantail(a,4.5,-1.15);obst(4.5,-1.15,.35);I6.cloture(a,'ble',[[1.65,-1.5],[1.65,-5.8],[7.3,-5.8]]);yield
+    I6.maison(a,'nola',{w:2.2,d:1.9,h:1.5,g:1.05,mur:['#fff3da','#f8e6c2'],toit:'#d9ab58',chaume:1,porte:'#4f86a8',volet:'#4f86a8',graine:87},.4,-7.2,.1);obst(.4,-7.2,1.5);halo(vie,.6,1.6,-5.9,2.6,'#ffc873');I6.foin(a,6.1,.9,.5);obst(6.1,.9,.6);I6.foin(a,5.8,2.6,1.7);obst(5.8,2.6,.6);semer(30,(x,z,k)=>plante(['#ff7d6c','#fff7f0','#7fa8ff'][k%3],x,z,.65+.3*hasard(),k),2,r-2.5)
     let m=person(vie,'#5b8fc0','#ffe08a','nola');m.position.set(-.5,.45,-1.6);obst(-.5,-1.6,.5);pin(-.5,-.6,'Parler à Nola',()=>{let c=carnet(),q=c.i.length;dire(q>=12?'Nola : « Toutes les îles ? Tu navigues mieux que les goélands ! »':'Nola : « Le vent m’a parlé d’une terre '+(piste()||'au loin')+'. »')})
     coffre(4.6,1.6,35);cueillir(3.2,-.9,'Glaner des carottes','Carotte',2);palmier(-6.4,.8);rocher(-5.4,3.2,.7)
    }else if(n===10){ // Falaises blanches, nids et longue-vue.
-    plateau(vie,r,i,2.4,.452,'#b7c987','#dcd9ac');for(let [x,z,t,h] of [[-2.6,-3.6,2.6,6.4],[2.7,-3.8,2.1,4.6],[-4.8,-.8,1.4,2.7]]){for(let j=0;j<6;j++)L(a,j%2?'#e9e6da':'#d6d4c8',x+.2*Math.sin(j*2),.3+h*(j+.4)/6,z,t*(1.35-j*.1),h/4.2,t*(1.3-j*.1)).rotation.y=j*1.3;O(a,'#b08a55',x,.55+h,z,1.2,.35,1.2);for(let k=0;k<3;k++)O(a,'#dff0f2',x+Math.cos(k*2.1)*.22,.75+h,z+Math.sin(k*2.1)*.22,.24,.32,.24);obst(x,z,t*.78)}
+    let c=['#9fbd72','#b7cf85','#c9dc98'];verts=c;terre(2.4,['#9dba70','#b9cd88','#d3e0a6'],'#dcd9ac');let k=0;for(let [x,z,t,h] of [[-2.6,-3.6,2.6,6.4],[2.7,-3.8,2.1,4.6],[-4.8,-.8,1.4,2.7]]){I6.aiguille(a,x,z,t*.68,h,++k);I6.perchoir(a,x+.12*Math.sin((h+.3)*.8+k),.68+h,z+.1*Math.sin((h+.3)*.6),k);obst(x,z,t*.8)}yield
+    for(let [x,z,t] of [[0,-5.4,.9],[4.9,-1.9,.6],[-3.2,1.4,.45]])rocher(x,z,t,'craie');semer(56,(x,z,k)=>touffe(x,z,.24+.2*hasard(),k),1.2,r-2.6);semer(24,(x,z,k)=>plante(['#fff7f0','#ffb3c4'][k%2],x,z,.6+.2*hasard(),k),1.4,r-2.8)
     for(let k=0;k<12;k++){let g=goeland(vie);g.scale.setScalar(1.5);mobiles.push([i,t=>{let b=t*(.32+.03*(k%4))+k*.9,d=4+(k%5)*1.7;g.position.set(Math.cos(b)*d,5.5+(k%4)*1.3+.5*Math.sin(t+k),Math.sin(b)*d-1.5);g.rotation.set(0,-b,-.25);battre(g,t,k)}])}
-    let q=group(a,2.4,.45,1.2);for(let k=0;k<3;k++)C(q,wood,Math.cos(k*2.1)*.24,.5,Math.sin(k*2.1)*.24,.08,1.1,.08).rotation.set(Math.sin(k*2.1)*-.4,0,Math.cos(k*2.1)*.4);C(q,gold,0,1.2,.1,.26,1,.26).rotation.x=1.35;obst(2.4,1.2,.6);pin(2.4,2.2,'Regarder dans la longue-vue',()=>{let p=piste();dire(p?'Une terre inconnue '+p+' !':'Tu reconnais toutes les îles de l’horizon.')});coffre(4,-.8,35)
+    I6.lunette(a,2.4,1.2);obst(2.4,1.2,.6);pin(2.4,2.2,'Regarder dans la longue-vue',()=>{let p=piste();dire(p?'Une terre inconnue '+p+' !':'Tu reconnais toutes les îles de l’horizon.')});coffre(4,-.8,35)
    }else{ // Bout du Monde : des arches d’os blancs et la conque des baleines.
-    herbe('#7fb8a4','#c4d8b4');for(let k=0;k<6;k++)for(let s of [-1,1])for(let j=0;j<8;j++){let b=j/8*PI/2;C(a,'#fff8e6',s*2.9*Math.cos(b)*(1-k*.07),.5+3.4*Math.sin(b)*(1-k*.09),-1.2-k*1.1,.3-j*.018,.68,.3-j*.018).rotation.z=s*b}for(let k=0;k<6;k++)obst(0,-2-k,k>2?1:.01);for(let k=0;k<9;k++)O(a,'#f1e6cc',0,3.95-k*.24,-1.1-k*.75,.65,.5,.8)
-    let g=group(a,2.2,.45,.8);B(g,'#a9b7b0',0,.35,0,1.1,.7,1.1);for(let k=0;k<7;k++)O(g,k%2?'#ffd2b8':'#fff0dc',-.42+k*.15,1-.05*k,0,.2+k*.1,.2+k*.1,.2+k*.1);O(g,'#ff9f94',.62,.75,.1,.3,.5,.45);obst(2.2,.8,.8)
-    pin(2.2,1.8,'Souffler dans la conque',()=>{bruit('conque',.12);appel=tick+1.6;dire('Un long chant répond, tout au fond de la mer…')});coffre(-4.2,.6,80);semer(8,(x,z)=>rocher(x,z,.45,'#b9c6c0'),5);let lu=lueur('#9fe8ff',1.5);semer(30,(x,z)=>{C(a,'#5d9f7d',x,.6,z,.04,.3,.04);mesh(a,ball,lu,x,.78,z,.16,.16,.16)},3.2)
+    herbe('#6fb09a','#c4d8b4');I6.baleine(a,0,-1.2);for(let k=0;k<6;k++)obst(0,-2-k,k>2?1:.01);I6.autel(a,2.2,.8);obst(2.2,.8,.85);yield
+    pin(2.2,1.8,'Souffler dans la conque',()=>{bruit('conque',.12);appel=tick+1.6;dire('Un long chant répond, tout au fond de la mer…')});coffre(-4.2,.6,80);semer(8,(x,z)=>rocher(x,z,.45,'brume'),5);let lu=lueur('#9fe8ff',1.5);semer(30,(x,z,k)=>{touffe(x,z,.3,k);C(pres,'#5d9f7d',x,.6,z,.03,.34,.03);mesh(pres,O4.lotus,lu,x,.8,z,.2,.18,.2)},3.2);semer(12,(x,z,k)=>I6.eponge(pres,x,z,k),3)
    }
-   // Quelques récifs autour de chaque île.
-   if(n!==1)for(let k=0;k<5;k++){let b=n+k*1.31,d=r+4.6+(k*7%4),x=Math.cos(b)*d,z=Math.sin(b)*d;if(Math.abs(x)<4&&z>0)continue;let t=.55+(k%3)*.3;L(a,['#7c8b92','#8f9b98','#6f8088'][k%3],x,.05,z,t*2.2,t*2.4,t*2);L(a,'#6fae7c',x,.05+t*.85,z,t*1.3,t*.8,t*1.2);rocs.push([u+x,v+z,t*1.25])}
-   batch(a)
+   yield
+   // Sur la plage : cailloux, coquillages et étoiles de mer.
+   if(n!==1)for(let k=0;k<26;k++){let b=k*2.4+n,d=rive82(r,b,i)-.55-.75*hasard(),x=Math.cos(b)*d,z=Math.sin(b)*d;if(Math.abs(x)<1.7&&z>0||d<cote(b)+.2)continue;k%5===0?I6.etoile(pres,x,z,k):k%3===0?I6.coquille(pres,x,z,k):mesh(pres,O4.galet,['#cbbd9f','#a9a598','#e3d6b8'][k%3],x,.46,z,.2+.16*hasard(),.12,.18+.1*hasard()).rotation.y=k}
+   // Des récifs de la même pierre que l'île.
+   if(n!==1)for(let k=0;k<5;k++){let b=n+k*1.31,d=r+4.6+(k*7%4),x=Math.cos(b)*d,z=Math.sin(b)*d;if(Math.abs(x)<4&&z>0)continue;let t=.55+(k%3)*.3;I6.recif(a,['recif','','lave2','sable2','sable2','recif','recif','recif','violet2','recif','craie2','brume2'][n],x,.02,z,t*1.15,k);rocs.push([u+x,v+z,t*1.25])}
+   batch(a);yield;batch(pres)
   }
   yield
   // Icebergs et arches de pierre au milieu de l’eau.
-  let g=group(terrain);for(let [x,z,t] of [[2,-118,3],[58,-138,4.2],[12,-178,3.4],[60,-172,2.6],[-8,-150,2.4],[88,-128,2.2]]){L(g,'#cfe7fd',x,t*.35,z,t*1.7,t*1.7,t*1.4).rotation.set(.2,x,.1);L(g,'#a5d2ee',x+t*.6,t*.15,z+t*.3,t*1.1,t*1.1,t);L(g,'#8fd4e8',x,-.3,z,t*2,t*.8,t*1.7);rocs.push([x,z,t*1.05])}
-  for(let [x,z,t,b] of [[-42,-52,1,.4],[118,-22,1.3,1.2],[-112,20,1.2,-.5],[20,112,1.1,.2],[-120,140,1.2,1.4],[190,120,1.3,.7]]){let q=group(g,x,0,z);q.rotation.y=b;for(let j=0;j<=10;j++){let w=j/10*PI;L(q,j%2?'#9fa79f':'#8b958f',Math.cos(w)*4*t,Math.sin(w)*5.2*t-.1,0,2*t,1.9*t,1.9*t).rotation.y=j}for(let j=3;j<8;j++){let w=j/10*PI;O(q,'#7cba6c',Math.cos(w)*4.1*t,Math.sin(w)*5.4*t+.75*t,0,1.7*t,.6*t,1.6*t)}for(let s of [-1,1])rocs.push([x+Math.cos(b)*4*t*s,z-Math.sin(b)*4*t*s,1.35*t])}
+  let g=group(terrain);for(let [k,[x,z,t]] of [[2,-118,3],[58,-138,4.2],[12,-178,3.4],[60,-172,2.6],[-8,-150,2.4],[88,-128,2.2]].entries()){I6.recif(g,'glace',x,.1,z,t*.92,k);rocs.push([x,z,t*1.05])}
+  for(let [k,[x,z,t,b]] of [[-42,-52,1,.4],[118,-22,1.3,1.2],[-112,20,1.2,-.5],[20,112,1.1,.2],[-120,140,1.2,1.4],[190,120,1.3,.7]].entries()){yield;I6.mettre(g,I6.arche(k%3),I6.mat,x,0,z,b,t);for(let s of [-1,1])rocs.push([x+Math.cos(b)*4*t*s,z-Math.sin(b)*4*t*s,1.5*t])}
   batch(g)
  }
- const pointe=new T.ConeGeometry(.5,1,6),statue=new T.MeshStandardMaterial({color:'#e6dcc4',roughness:.9})
+ const statue=new T.MeshStandardMaterial({color:'#e6dcc4',roughness:.9})
  let saut=-9,appel=0
  // Direction de l’île inconnue la plus proche, en mots.
  const vents=['à l’est','au sud-est','au sud','au sud-ouest','à l’ouest','au nord-ouest','au nord','au nord-est']
@@ -533,7 +547,7 @@ const large143=(()=>{
   let jour=h>330&&h<1215,a=jour?(h-330)/885*PI:((h+1440-1215)%1440)/555*PI;U.soleil.value.set(Math.cos(a)*.9,Math.max(.1,Math.sin(a)*(jour?.8:.6)),-.5).normalize()
   sea.fog.color.setRGB(U.horizon.value.x,U.horizon.value.y,U.horizon.value.z,T.SRGBColorSpace)
   etat.hemi.intensity=.75+.96*j;etat.hemi.color.set('#8fa6ea').lerp(Bc.set('#fff9df'),j);etat.sol.intensity=.55+1.49*j;etat.sol.color.set('#a9bcff').lerp(Bc.set('#ffedc4'),j).lerp(Bc.set('#ffb067'),g*.6)
-  let t=Bc.set('#4d5f94').lerp(A.set('#ffffff'),j).lerp(A.set('#ffdcc0'),g*.6);teinte.color.copy(t);for(let m of sable)m.color.copy(t);for(let c in unis)unis[c].color.set(c).multiply(t)
+  let t=Bc.set('#4d5f94').lerp(A.set('#ffffff'),j).lerp(A.set('#ffdcc0'),g*.6);teinte.color.copy(t);for(let m of sable)m.color.copy(t)
   for(let m of brillants)m.emissiveIntensity=Math.max(m.userData.min||.12,m.userData.f*(1-j));for(let s of halos)s.material.opacity=.7*(1-j)
  }
  function* installer(sea,terrain,hemi,sol,isl){
@@ -568,7 +582,7 @@ const large143=(()=>{
  }
  function cadreMer(sea,cam,dt,o){
   Object.assign(etat,{x:o.x,z:o.z});where_=false;lumiere(sea,o.sable);let d=cadrer(cam,dt,o.x,o.z,o.cap,o.vit,o.voile,o.zoom,o.couper);sea.fog.near=d+60;sea.fog.far=d+235
-  for(let i=5;i<reperes.length;i++){let [u,v]=iles[i-5];reperes[i].visible=Math.hypot(u-o.x,v-o.z)<275}
+  for(let i=5;i<reperes.length;i++){let [u,v]=iles[i-5];let d=Math.hypot(u-o.x,v-o.z);reperes[i].visible=d<275;for(let g of proches[i])g.visible=d<75}
   for(let [i,f] of mobiles)if(reperes[i].visible&&Math.hypot(iles[i-5][0]-o.x,iles[i-5][1]-o.z)<110)f(tick)
   flotter(o.ship,o.sx,o.sz,o.scap,o.vit,o.vire,dt);vivre(dt,o.x,o.z,o.cap,o.vit,o.voile);majEffets(dt,o.x,o.z,o.cap,o.vit,o.voile)
   // Une île se découvre en s’en approchant.

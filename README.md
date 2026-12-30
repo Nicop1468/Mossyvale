@@ -47,6 +47,7 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `jeu/pelage.js` | Matières des créatures : fourrure en couches, laine, plumes, écailles, peau, feuilles, nageoires, cristal, flammes, regard |
 | `jeu/nature.js` | Sol détaillé et herbe dense. L’herbe ne pousse que là où le sol, photographié d’en haut, est vert : jamais sur un chemin, des dalles, le blé ou le sable |
 | `jeu/eau.js` | Mer animée, embruns de la cascade, poissons sauteurs, fontaine de la place et puits |
+| `jeu/iles.js` | Modèles des îles du large : arches, récifs, sols, pontons, maisons, phare, étal, igloo, volcan, temple, champignons, vaisseau pirate, grand arbre, moulin, falaises, squelette de baleine |
 | `jeu/large.js` | Le grand large : eau et reflets, ciel, voilier, douze îles lointaines, vie marine (dauphins, baleine, raies…) et carnet de voyage |
 | `jeu/embarcadere.js` | L'embarcadère de Port Corail : baie ouverte, ponton, voilier amarré et départ en mer |
 | `jeu/potager.js` | Grand potager devant la serre : douze planches (places dans `J133`, `monde.js`), larges allées, trois portes, plantes animées, gestes de culture et étapes de quête |

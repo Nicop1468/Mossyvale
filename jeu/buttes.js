@@ -140,5 +140,5 @@ const buttes150=(()=>{
  // Les rochers en bordure du port et des ruines : du grès en couches, un seul dessin par région. liste : [x, y, z, largeur, hauteur, profondeur].
  const GRES={port:{roc:['#dcb680','#cda571','#e8cd9c','#c59a68'],strates:2,detail:6,couvert:{seuil:.8,epais:.04,tons:['#e6c88c','#f6e2b0']}},ruines:{roc:['#c27a4c','#ad6540','#d18d5a','#b87048'],strates:2.2,detail:6,couvert:{seuil:.8,epais:.04,tons:['#cf8f56','#e6b075']}}}
  function rochers(p,nom,liste){let A=atelier();liste.forEach(([x,y,z,w,h,d],i)=>A.rocher(x,y,z,w,h,d,i*1.9,1301+i*53,GRES[nom]));let o=new T.Mesh(A.fin(),mat);o.castShadow=o.receiveShadow=true;p.add(o);return o}
- return {poser,rochers,forme,noms:['crypte','glace','marees','temple']}
+ return {atelier,bruit,doux,brin,poser,rochers,forme,noms:['crypte','glace','marees','temple']}
 })()
