@@ -9,7 +9,7 @@ const animaux148=(()=>{
  const q0=new T.Quaternion(),q1=new T.Quaternion(),axeY=new T.Vector3(0,1,0),e0=new T.Euler(0,0,0,'YXZ'),v0=new T.Vector3(),s0=new T.Vector3(),M0=new T.Matrix4()
  function monter(parent,cle,espece,...options){
   let g=new T.Group();parent.add(g)
-  let d=espece(...options),parts=pelage147.creer(g,'animal'+cle,()=>d.pieces),os={}
+  let d=espece(...options),parts=pelage147.creer(g,'animal'+cle,()=>d.pieces,d.taille),os={}
   for(let n in d.os){let [p,x=0,y=0,z=0]=d.os[n];os[n]={p:os[p]||null,x,y,z,rx:0,ry:0,rz:0,dx:0,dy:0,dz:0,sx:1,sy:1,sz:1,M:new T.Matrix4()}}
   for(let q of parts){let [n,sorte]=q.kind.split('.');q.os=os[n];q.oeil=sorte==='oeil'}
   g.userData.limbs=[];g.userData.squelette148={os,parts:parts.filter(q=>q.os),lots:[...new Set(parts.map(q=>q.m))],ouvert:1}
@@ -133,7 +133,9 @@ const animaux148=(()=>{
    for(let j=0;j<4;j++)penne(a,j%2?aile:c,s*(.11+j*.062),.046-j*.001,.03,.2,.085,s*.04*j,0,{d:.012})
    for(let j=0;j<6;j++)penne(b,j%2?aile:bout,s*(.32+j*.032),.047-j*.0015,.03,.21+j*.018,.066,s*(.18+j*.235),0,{d:.011})
    p(q,'peau','tube',k===3?'#f0a23a':'#a8643a',s*.045,-.1,-.02,.014,.07,.014);for(let j=-1;j<=1;j++)p(q,'peau','bille',k===3?'#f0a23a':'#a8643a',s*.045+j*.014,-.137,.005,.014,.012,.06,{ry:j*.45})}
-  return {os,pieces:l}
+  // Tout petits : des formes simples suffisent, et il y en a beaucoup dans le ciel.
+  for(let q of l)if(q.m==='penne')q.forme='plumette';else if(q.f==='boule'&&q.m==='plume'&&Math.max(q.w,q.h,q.d)<.31&&q.c!==c)q.forme='bille'
+  return {os,pieces:l,taille:.3}
  }
 
  // --- Lapin et écureuil.
@@ -148,7 +150,7 @@ const animaux148=(()=>{
    p(g?'arg':'ard','poil','boule',c,s*.18,.18,-.14,.2,.3,.34,{l:f*.8});p(g?'arg2':'ard2','poil','bille',v,s*.19,.045,-.06,.12,.085,.34,{l:.012,zone:3})}
   if(roux){p('queue','poil','boule',c,0,.3,-.38,.22,.36,.24,{l:.07,rx:.5,zone:6});p('queue2','poil','boule',c,0,.6,-.45,.28,.44,.28,{l:.09,zone:6});p('queue2','poil','boule','#e9a465',0,.83,-.38,.26,.28,.28,{l:.09,rx:-.5,zone:6})}
   else p('queue','poil','boule',v,0,.28,-.36,.2,.2,.2,{l:.07})
-  return {os,pieces:l}
+  return {os,pieces:l,taille:.6}
  }
 
  // --- Chat endormi dans son panier.

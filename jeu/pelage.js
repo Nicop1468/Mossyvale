@@ -150,7 +150,7 @@ const pelage147=(()=>{
   corps:new T.SphereGeometry(.5,44,30),boule:new T.SphereGeometry(.5,20,14),bille:new T.SphereGeometry(.5,12,8),tube,cone:new T.CylinderGeometry(.09,.5,1,16,4),boite:box,get gemme(){return gem90},
   oreille:oreille110,
   feuille:sculpter((v,t)=>{let k=Math.sin(Math.PI*Math.pow(t,.8))/Math.max(.05,Math.sqrt(1-4*v.y*v.y));v.x*=Math.min(1.1,k);v.z=v.z*.3*Math.min(1,k)+.16*(t-.5)**2-.22*v.x*v.x},16,14),
-  penne:sculpter((v,t)=>{v.x*=.62+.45*t;v.z=v.z*.32+.1*(t-.5)**2-.12*v.x*v.x},14,12),
+  penne:sculpter((v,t)=>{v.x*=.62+.45*t;v.z=v.z*.32+.1*(t-.5)**2-.12*v.x*v.x},10,8),plumette:sculpter((v,t)=>{v.x*=.62+.45*t;v.z=v.z*.32+.1*(t-.5)**2-.12*v.x*v.x},6,5),
   nageoire:sculpter((v,t)=>{v.x*=.45+.75*t;v.y*=1-.12*Math.cos(v.x*26)*t*t;v.z*=.34},22,12),
   bec:sculpter((v,t)=>{let k=1-.62*t;v.x*=k*1.15;v.z*=k;v.z+=.1*t*t},16,12),
   petale:sculpter((v,t)=>{let k=.35+.75*Math.pow(t,.7);v.x*=k;v.z=v.z*.34+.14*t*t-.2*v.x*v.x},14,12),
@@ -182,8 +182,8 @@ const pelage147=(()=>{
  function couches(o,cam){
   if(eco63())return 0
   // Hauteur de monde visible à l'écran, rapportée à la taille de l'animal : la même règle vaut pour la vue du dessus et pour les portraits.
-  let e=Math.max(.4,o.matrixWorld.getMaxScaleOnAxis())*(cam.zoom||1),d=cam.isPerspectiveCamera?v147.setFromMatrixPosition(o.matrixWorld).distanceTo(cam.position)/e*Math.tan(cam.fov*Math.PI/360)/.5:(cam.top-cam.bottom)/e
-  let n=d<4.5?16:d<8?8:d<15?4:d<24?2:0
+  let e=Math.max(.4,o.matrixWorld.getMaxScaleOnAxis())*(o.userData.taille147||1)*(cam.zoom||1),d=cam.isPerspectiveCamera?v147.setFromMatrixPosition(o.matrixWorld).distanceTo(cam.position)/e*Math.tan(cam.fov*Math.PI/360)/.5:(cam.top-cam.bottom)/e
+  let n=d<4.5?16:d<7?8:d<11?4:d<24?2:0
   if(globalThis.modeste110)n=Math.min(n,8)>>(n>4?1:0)
   return n
  }
@@ -206,7 +206,7 @@ const pelage147=(()=>{
   let lots=new Map()
   for(let p of pieces){
    let poil=POILUES.has(p.m),nom=p.forme||(p.f==='boule'||p.f==='cone'&&p.m==='flamme'?FORMES[p.m]:null)||p.f
-   if(nom==='boule'&&!poil&&Math.max(p.w,p.h,p.d)<.13&&p.m!=='oeil')nom='bille'
+   if(nom==='boule'&&!poil&&Math.max(p.w,p.h,p.d)<(p.m==='oeil'?.06:.13))nom='bille'
    let k=nom+poil;if(!lots.has(k))lots.set(k,{nom,poil,l:[]});let M=new T.Matrix4();q0.setFromEuler(p.rotation)
    if(TRIEES.has(nom)&&!p.fixe)orienter(p,M);else M.compose(X.set(p.x,p.y,p.z),q0,Y.set(p.w,p.h,p.d))
    lots.get(k).l.push([p,M])
@@ -222,16 +222,16 @@ const pelage147=(()=>{
   })
  }
  const sphere=new T.Sphere(new T.Vector3(0,.6,0),1.6)
- function monter(racine,lots){
+ function monter(racine,lots,taille=1){
   let parts=[]
   for(let q of lots){
-   let m=new T.InstancedMesh(q.g,mats147[+q.poil],0);m.count=q.n;m.instanceMatrix=new T.InstancedBufferAttribute(q.mm.slice(),16);m.instanceColor=q.c;m.boundingSphere=sphere.clone()
+   let m=new T.InstancedMesh(q.g,mats147[+q.poil],0);m.count=q.n;m.instanceMatrix=new T.InstancedBufferAttribute(q.mm.slice(),16);m.instanceColor=q.c;m.boundingSphere=sphere.clone();m.userData.taille147=taille
    if(q.poil){m.onBeforeRender=avant;m.onBeforeShadow=ombre}else m.onBeforeRender=anime
    m.castShadow=q.gros>.03;m.receiveShadow=true;racine.add(m);for(let r of q.rig)parts.push({...r,m})
   }
   return parts
  }
  const modeles=new Map()
- function creer(racine,cle,dessiner){let l=modeles.get(cle);if(!l)modeles.set(cle,l=modele(dessiner()));return monter(racine,l)}
+ function creer(racine,cle,dessiner,taille){let l=modeles.get(cle);if(!l)modeles.set(cle,l=modele(dessiner()));return monter(racine,l,taille)}
  return {creer,mats:mats147,modeles,temps}
 })()
