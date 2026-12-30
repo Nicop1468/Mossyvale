@@ -325,10 +325,11 @@ g.save();g.translate(quarry47.x,quarry47.z);oval(0,0,2.7,1.96,'#736875');oval(0,
 function objectif91(){
  if(!S.name)return null
  if(typeof epreuves134!=='undefined'&&epreuves134.active()>=0)return epreuves134.cible()
+ if(epuisee114())return items[1]
  let pnj=i=>walkers.find(w=>w.npc&&w.i===i),proche=f=>items.filter(f).sort((a,b)=>dist(a.x,a.z,pos.x,pos.z)-dist(b.x,b.z,pos.x,pos.z))[0]
  let sauvage=()=>sauvage93()?.obj.position
  if(S.guide){let n=etape93();return n===2?proche(q=>q.label.startsWith('Cueillir')&&!(q.rid&&S.cool[q.rid]>S.clock)):n===4?sauvage():n===1||n===3?pnj(0)?.obj.position:null}
- if(typeof hist100!=='undefined'&&!chapitre92()?.pret){let h=hist100.cible();if(h)return h}
+ if(typeof hist100!=='undefined'&&!epuisee114()&&!chapitre92()?.pret){let h=hist100.cible();if(h)return h}
  {let q=chapitre92();if(q&&!q.pret){if(q.i===1)return sauvage();let l=pas114(q)?.lieu||lieu93(q.c);if(l)return l}}
  for(let i=0;i<jobs.length;i++)if(S.quests[i]===1&&count27(jobs[i][1])>=jobs[i][2])return pnj(i)?.obj.position
  return null
@@ -1932,7 +1933,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('musique99','M
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.35 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.42 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 // La capture est tirée au sort dans turn(), puis mise en scène par jeu/cocon.js.
 function capture(ok){cocon135.lancer(ok)}
@@ -2535,7 +2536,7 @@ if(prep100){let p=prep100;prep100=null;battle.suite=p.suite;battle.ombre=p.ombre
 $('hud').hidden=true;hero.visible=buddy.visible=world.visible=false;if(indoor)indoor.visible=!!hall21;arena.visible=!hall21;zoom=3.78;stage36.prepare(battle);if(battle.asc)battle.zone='Tour · étage '+battle.asc.f;resize();lineup();combat();if(!copy36){sons99.cri(battle.e,false,.35);sons99.cri(battle.a,false,1)}}
 function lineup(){duo.clear();for(let s of [-1,1]){let a=s<0?battle.a:battle.e,o=pet(duo,a.i,a.rare);grow(o,a);o.scale.setScalar(2.16);o.position.set(s*2,.11,-s*.59);o.rotation.y=-s*.85;if(s>0&&battle.ombre)o.traverse(m=>{if(!m.isMesh)return;m.material=m.material.clone();m.material.color?.lerp(new T.Color('#2e1c5c'),.78);if(m.material.emissive){m.material.emissive.set('#5a2fb0');m.material.emissiveIntensity=.32}})}}
 function stat(a,side){return '<div class="stat pill" style="'+side+':9%">'+title(a)+' · Niv. '+a.l+'<div class=bar><div style="width:'+100*a.hp/max(a)+'%"></div></div><small>'+arts74.noms[arts74.type(a)]+'　'+a.hp+' / '+max(a)+' PV</small></div>'}
-function finish(t){if(!battle||locked&&t=='Tu prends la fuite.')return;if(/^(Défaite|Le gardien a tenu)/.test(t)||battle.asc&&!battle.gagne)sons99.air('defaite');else if(/^Victoire en duo/.test(t))sons99.air('gardien');else if(/^Duel remporté/.test(t))sons99.air('victoire');else if(t==='Tu prends la fuite.')bruits123.combat('fuite',0);stage36.end(battle);let w=battle.w,suite100=battle.suite,gagne100=battle.gagne,w0asc=battle.asc;if(w){w.until=tick+(w.i==9?95:16);w.obj.visible=false}battle=null;sparks.visible=false;locked=false;arena.visible=false;duo.clear();world.visible=room<0;if(room>=0)indoor.visible=true;hero.visible=true;$('hud').hidden=false;zoom=room<0?8:hall21?6.75:5.8;resize();follow();closeUI();if(hall21)sync21();msg(t);award();ocean78.resume(t);if(suite100)setTimeout(()=>suite100(!!gagne100),w0asc?260:900)}
+function finish(t){if(!battle||locked&&t=='Tu prends la fuite.')return;if(/^(Défaite|Le gardien a tenu)/.test(t)||battle.asc&&!battle.gagne)sons99.air('defaite');else if(/^Victoire en duo/.test(t))sons99.air('gardien');else if(/^Duel remporté/.test(t))sons99.air('victoire');else if(t==='Tu prends la fuite.')bruits123.combat('fuite',0);stage36.end(battle);let w=battle.w,suite100=battle.suite,gagne100=battle.gagne,w0asc=battle.asc;if(w){w.until=tick+(w.i==9?95:16);w.obj.visible=false}battle=null;sparks.visible=false;locked=false;arena.visible=false;duo.clear();world.visible=room<0;if(room>=0)indoor.visible=true;hero.visible=true;$('hud').hidden=false;zoom=room<0?8:hall21?6.75:5.8;resize();follow();closeUI();if(hall21)sync21();msg(t);award();ocean78.resume(t);if(suite100)hist100.pause(1200),setTimeout(()=>suite100(!!gagne100),w0asc?260:900)}
 function win(capture){battle.gagne=true;if(room>=13&&room<=16&&battle.boss){S.cool['seal'+(room-13)]=1;S.bag.Cristal+=2;actions[room]='Insigne obtenu · Rencontrer le gardien'}if(room==12&&battle.e.i==6){S.depth=1;actions[12]='Lire l’inscription'}let {a,e,boss}=battle;let xp=Math.ceil((9+e.l*2)*(a.aff>=50?1.25:1));a.xp+=xp;let monte92=a.xp>=10*a.l,log=' +'+xp+' XP'
 while(a.xp>=10*a.l){a.xp-=10*a.l;a.l++;a.hp=max(a);log+=' · Niveau '+a.l;let new74=arts74.liste(a).filter(m=>m.lv===a.l);if(new74.length)log+=' · Appris : '+new74.map(m=>m.nom).join(', ')}
 if(capture){e.hp=max(e);(S.team.length<5?S.team:S.box).push(e);S.seen[e.i]=Math.max(S.seen[e.i]||0,e.rare?2:1);S.caught++}
@@ -3711,136 +3712,44 @@ function build21(i,j){
  let glow=new T.MeshBasicMaterial({color:light}),warm=new T.MeshBasicMaterial({color:'#ffdd87'}),accent=new T.MeshBasicMaterial({color:flower})
  function spot(x,z,label,fn,r=1.6,obj=null,radius=0){
   let q={x,z,label,fn,r,obj};points.push(q);if(radius)solid.push([x,z,radius]);return q}
- function disc(g,c,x,y,z,r,h=.07){return C(g,c,x,y,z,2*r,h,2*r)}
  function hoop(g,c,x,y,z,r,w=.03,flat=false){
   let mat=typeof c=='string'?mats[c]??=new T.MeshStandardMaterial({color:c}):c
   let a=new T.Mesh(new T.TorusGeometry(r,w,6,56),mat);g.add(a);a.position.set(x,y,z);if(flat)a.rotation.x=Math.PI/2;return a}
  function beam(g,c,a,b,w=.055){let u=new T.Vector3(...a),v=new T.Vector3(...b),dir=v.clone().sub(u),m=C(g,c,...u.clone().lerp(v,.5).toArray(),w,dir.length(),w);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());return m}
- function lamp(g,x,y,z){
-  C(g,deep,x,y,z,.54,.23,.54);C(g,gold,x,y+.14,z,.45,.08,.45)
-  O(g,warm,x,y+.41,z,.39,.61,.39);K(g,stone,x,y+.77,z,.64,.34,.64)
-  for(let s of [-1,1])B(g,deep,x+s*.21,y+.42,z,.053,.51,.061)}
  function glyph(g,x,y,z,n,c=glow){let a=group(g,x,y,z);a.scale.setScalar(n)
   if(i==0){O(a,c,0,-.17,0,.33,.72,.24);O(a,c,0,.17,0,1.08,.56,.27);for(let l=-1;l<=1;l++)O(a,deep,l*.25,.23-Math.abs(l)*.1,.135,.126,.112,.04)}
   if(i==1)for(let k=0;k<6;k++){let b=group(a);b.rotation.z=k*Math.PI/3;B(b,c,0,.29,0,.066,.58,.047);for(let s of [-1,1])beam(b,c,[0,.27,0],[.16*s,.43,0],.065)}
   if(i==2){O(a,c,0,-.14,0,.81,.82,.22);K(a,c,0,.24,0,.75,.73,.19);O(a,white,-.17,-.23,.12,.1,.18,.04)}
   if(i==3){O(a,c,0,0,0,.62,.62,.13);for(let k=0;k<10;k++){let b=group(a);b.rotation.z=k*Math.PI/5;K(b,c,0,.47,0,.13,.25,.1)}}
  }
- function garden(g,x,z,h,k){
-  if(i==0){mushroom(g,x,z,h,k%2?'#de6aab':'#b995ef');L(g,'#548457',x,.13,z,1.15,.49,.93);O(g,accent,x,h*.55,z+.07,.25,.16,.28)}
-  if(i==1){K(g,k%2?'#76cbf1':'#94adff',x,h*.5,z,h*.39,h,h*.4).rotation.z=.22*Math.sin(k);L(g,'#edfaff',x,.1,z,.84,.42,.94)}
-  if(i==2){for(let s of [-1,1]){beam(g,'#e88878',[x,0,z],[x+s*.21,h*.58,z],.17);beam(g,'#ffb888',[x+s*.21,h*.58,z],[x+s*.28,h*.82,z],.123);O(g,accent,x+s*.28,h*.84,z,.146,.19,.146)}
-  O(g,'#499b8e',x+.31,h*.32,z+.16,.39,h*.85,.19).rotation.z=-.42}
-  if(i==3){C(g,stone,x,h*.46,z,.56,h*.92,.56);B(g,'#ffbd68',x,h*.96,z,.64,.16,.65);K(g,warm,x,h+.33,z,.27,.68,.28)}
- }
- // Dalles, corniches et voûte
- B(p,deep,0,-.28,0,15,.53,12)
- for(let a=-5;a<=5;a++)for(let b=-4;b<=4;b++){
-  let u=a*1.16,v=b*1.16
-  B(p,(a*a+b*7)%4?rock:tile,u,-.091,v,1.144,.18,1.144)
-  if(Math.abs(a)<=3&&Math.abs(b)<=3){
-   for(let n=0;n<3;n++)L(p,(a*a+b*7)%4?tile:rock,u+.39*Math.sin(18*a+2*n),.003,v+.39*Math.cos(b+7*n),.07+n*.029,.009,.057)
-   if(Math.abs(a)==3&&b%2==0)B(p,stone,u,.006,v,.3,.018,.3).rotation.y=.785
-  }
-  if(Math.abs(a)>3&&j!=3)B(p,i==2?'#217b8a':tile,u,.006,v,1.12,.025,1.12)}
- for(let s of [-1,1]){
-  B(p,stone,s*4.04,.024,0,.16,.08,10.36)
-  B(p,light,s*3.86,.015,0,.044,.038,10.21)
-  for(let l=-4;l<=4;l++)B(p,stone,s*3.58,.023,l*1.12,.18,.033,.18).rotation.y=.785
-  for(let k=0;k<8;k++){let z=-4.41+k*1.3,h=1.42+.73*Math.sin(1.7*k+s)
-   if(!(j==0&&s==1&&Math.abs(z)<1.9))garden(p,5.08*s,z,h,k)
-   L(p,tile,s*5.87,.24,z,1.39,.86,1.68)}
-  for(let z of [-3.88,3.98]){B(p,stone,s*4.76,.41,z,1.16,.84,1.17);lamp(p,s*4.76,.92,z)}
-  B(walls,deep,s*6.38,2.95,0,.41,6.6,12)
-  for(let l=-2;l<3;l++){B(walls,rock,s*6.1,2.6,l*2.35,.49,5.83,2.15);B(walls,stone,s*5.89,2.51,l*2.35+1.14,.36,5.66,.26)}
- }
- B(walls,deep,0,6.16,0,14,.37,13)
- B(rear,rock,0,2.82,5.86,14,6.33,.47)
- B(rear,deep,0,1.63,5.55,3.04,3.53,.145)
- for(let s of [-1,1]){B(rear,stone,s*1.62,1.68,5.46,.33,3.53,.52);lamp(rear,2.05*s,1.51,5.31)}
- B(rear,stone,0,3.38,5.41,3.62,.36,.53)
- B(p,deep,0,2.76,-5.64,14,6.44,.68)
- for(let l=-5;l<=5;l++){
-  let x=l*1.15
-  for(let k=0;k<6;k++)B(p,(k+l)%4?rock:tile,x,k*.95+.46,-5.28,1.13,.91,.38)
-  if(Math.abs(l)>1){K(p,tile,x,5.49,-4.75,.71,1.12+Math.sin(l)*.85,.79).rotation.z=Math.PI
-   garden(p,x,-4.56,1.63+.82*Math.cos(l*4),Math.abs(l))}
- }
- for(let s of [-1,1]){
-  let x=2.27*s
-  B(p,deep,x,2.39,-4.85,.91,4.78,.93)
-  for(let n=0;n<5;n++)B(p,n%2?stone:tile,x,.51+n*.83,-4.69,.75,.79,.88)
-  for(let y of [.28,3.98,4.36])B(p,gold,x,y,-4.73,1.02,.12,1.09)
-  lamp(p,x,1.64,-4.04)
-  B(p,deep,s*3.56,2.78,-4.88,1.5,3.72,.22)
-  B(p,stone,s*3.56,2.77,-4.74,1.28,3.5,.1)
-  B(p,gold,s*3.56,4.57,-4.68,1.69,.11,.14)
-  glyph(p,s*3.56,3.16,-4.63,.93)
-  for(let l=-1;l<=1;l++)B(p,glow,s*3.56+l*.27,1.94,-4.64,.072,l?.41:.84,.05)
- }
+ // Murs, sol, voûte et plates-bandes : sanctuaires.js
+ let vie=sanctuaires145.salle(i,j,group(root),walls,rear)
+ for(let s of [-1,1]){glyph(p,s*3.6,3.3,-4.74,.8);for(let l=-1;l<=1;l++)B(p,glow,s*3.6+l*.2,2.4,-4.76,.05,l?.3:.55,.03)}
  let portal=group(root,0,0,-4.58)
- B(portal,deep,0,1.26,0,3.36,2.51,.3)
- O(portal,deep,0,2.42,0,3.38,3.4,.31)
- for(let k=0;k<13;k++){let t=Math.PI*(k+.5)/13
-  B(portal,k%2?tile:stone,1.83*Math.cos(t),2.37+1.83*Math.sin(t),.1,.46,.441,.78).rotation.z=t
-  B(portal,k%2?warm:glow,1.85*Math.cos(t),2.37+1.85*Math.sin(t),.5,.108,.13,.06).rotation.z=t+.785}
- for(let s of [-1,1])B(portal,stone,s*1.8,1.19,.1,.35,2.42,.78)
- batch(portal)
- for(let k=-3;k<=3;k++)B(bars,stone,k*.441,1.34,-4.25,.126,2.73,.21)
- for(let y of [.63,2.26])B(bars,gold,0,y,-4.22,3.2,.12,.16)
- O(bars,rock,0,1.49,-4.08,1.25,1.25,.31);glyph(bars,0,1.48,-3.87,.84,warm)
- batch(bars)
+ sanctuaires145.porte(portal,i);sanctuaires145.grille(bars,i)
+ glyph(bars,0,1.48,-3.93,.84,warm)
  let whirl=group(root,0,2.03,-4.19) // porte ouverte : la galerie de voyages.js se voit derrière
  for(let k=0;k<3;k++)for(let s of [-1,1])B(p,glow,s*.14,.028,3.86+.25*k,.08,.037,.39).rotation.y=-s*.94
- B(p,stone,0,.023,4.86,2.67,.08,.31)
  spot(0,4.31,j==0?'Sortir du sanctuaire':j==2?'Retour à l’épreuve':'Retour à l’entrée',()=>voyages136.pas(0,()=>j==0?leave():change21(j==2?1:0,true)),1.21)
- function base(g,r){disc(g,deep,0,.1,0,r,.2);disc(g,stone,0,.23,0,r*.91,.15);disc(g,gold,0,.31,0,r*.84,.054)}
  let door=spot(0,-3.47,'',door21,1.47,portal)
  let crack,mask
  if(j==0){
   let book=group(root,-2.87,0,-.84)
-  base(book,.78);C(book,tile,0,.71,0,.77,.89,.77);B(book,gold,0,1.18,0,1.37,.11,.98)
-  for(let s of [-1,1]){
-   let page=group(book,s*.32,1.29,0);page.rotation.z=s*.19
-   B(page,cream,0,0,0,.63,.1,.83)
-   for(let l=-2;l<=2;l++)B(page,wood,0,.053,l*.121,.41,.026,.032)}
-  glyph(book,0,1.99,0,.72);batch(book)
+  sanctuaires145.socle(book,.82,i,.3);sanctuaires145.grimoire(book,i)
+  glyph(book,0,2.05,0,.62);batch(book)
   spot(-2.87,-.84,'Lire le grimoire',clue21,1.74,book,1.02)
   let panel=group(root,4.65,0,-.14)
-  B(panel,deep,.55,1.37,0,.72,2.72,2.5)
-  for(let s of [-1,1])B(panel,tile,.26,1.23,s*1.19,.8,2.51,.36)
-  B(panel,stone,.34,2.53,0,.8,.41,2.63)
-  for(let n=0;n<3;n++)B(panel,glow,-.22,.056,n*.36-.36,.79,.06,.062)
-  batch(panel)
-  for(let n=0;n<3;n++)L(secret,stone,4.68,1.14,.72*n-.86,1.37,2.56,1.43)
-  for(let n=0;n<4;n++)beam(secret,glow,[4.09,.22+n*.44,-.16+n%2*.31],[4.09,.66+n*.44,.15-n%2*.31],.058)
-  for(let k=0;k<4;k++)B(secret,warm,3.96,2.3,-.13,.076,.57,.066).rotation.x=.785*k
-  batch(secret)
+  sanctuaires145.passage(panel,i);sanctuaires145.eboulis(secret,i)
   crack=spot(4.04,-.14,'',secret21,1.78,panel)
-  let floor=group(root);hoop(floor,glow,0,.032,0,1.59,.033,true);hoop(floor,stone,0,.032,0,1.84,.063,true)
-  for(let k=0;k<8;k++){let n=group(p);n.rotation.y=k*.785;B(n,stone,0,.028,1,.28,.036,.28).rotation.y=.785;B(n,light,0,.028,.62,.043,.039,.41)}
+  sanctuaires145.rosace(p,i)
  }
  if(j==1){
   for(let k=0;k<3;k++){
    let x=(k-1)*2.87,z=k==1?.84:-.53,obj=group(root,x,0,z),device=group(obj)
-   base(obj,.83)
-   let halo=hoop(obj,glow,0,.044,0,.964,.042,true)
-   if(i==0){mushroom(device,0,.32,0,[1.78,.85,1.32][k],['#bd71e5','#f18ab9','#f2a74f'][k])}
-   if(i==1){for(let s of [-1,1])K(device,stone,s*.41,.71,0,.33,.83,.41).rotation.z=-s*.49
-    let h=k==1?.73:1.28
-    for(let s of [-1,1])K(device,k==1?'#8fbdff':'#58d8f6',0,1.34+s*h*.245,0,.92,h*.53,.92).rotation.z=s>0?0:Math.PI}
-   if(i==2){
-    C(device,stone,0,.89,0,.71,1.03,.66);hoop(device,k==2?red:gold,0,1.19,.33,.58,.075)
-    for(let t=0;t<3;t++)B(device,gold,0,1.19,.33,.097,1.13,.072).rotation.z=t*1.047
-    O(device,rock,0,1.19,.37,.31,.31,.14)
-    for(let t=0;t<3-k;t++)O(device,glow,(t-1+k*.5)*.24,2.03,0,.16,.16,.16)
-   }
-   if(i==3){
-    C(obj,stone,0,.78,0,.48,1,.48);O(obj,'#583244',0,1.43,0,1.32,1.32,.2)
-    hoop(obj,gold,0,1.43,.1,.68,.061)
-    device.position.set(0,1.43,.2)
-    B(device,warm,0,-.11,0,.122,.69,.07);K(device,warm,0,.31,0,.451,.42,.096)
-   }
+   sanctuaires145.socle(obj,.86,i)
+   let halo=hoop(obj,glow,0,.05,0,.99,.042,true)
+   if(i==3)device.position.set(0,1.43,.1)
+   sanctuaires145.instrument(obj,device,i,k)
    let lit=group(obj)
    for(let n=0;n<3;n++)O(lit,glow,(n-1)*.27,2.26+.2*(n%2),0,.097,.097,.097)
    if(i==3)beam(lit,warm,[0,1.55,0],[-x,3.95,-4.08-z],.055)
@@ -3851,78 +3760,20 @@ function build21(i,j){
   if(i==3)O(p,warm,0,3.95,-4.03,.48,.48,.16)
  }
  if(j>=2){
-  let floor=group(root)
-  for(let r of [2.26,2.68,3.48])hoop(floor,r==2.68?glow:stone,0,.045,-.66,r,.04,true)
-  for(let n=0;n<16;n++){let a=group(p,0,0,-.66);a.rotation.y=n*Math.PI/8
-   B(a,n%2?stone:light,0,.03,3.05,.34,.058,.34).rotation.y=.785}
-  for(let s of [-1,1])for(let n=0;n<3;n++)garden(p,s*(2.49+n*.47),-2.37+n*.66,1.29+n*.48,n)
+  sanctuaires145.cercle(p,i)
   door.x=0;door.z=-1.24;door.r=2.42
-  disc(p,deep,0,.071,-1.24,1.63,.142);disc(p,stone,0,.179,-1.24,1.49,.08);disc(p,rock,0,.24,-1.24,1.33,.06)
-  hoop(floor,warm,0,.28,-1.24,1.36,.041,true)
+  sanctuaires145.socle(group(p,0,0,-1.24),1.63,i,.28);hoop(p,warm,0,.29,-1.24,1.1,.03,true)
   solid.push([0,-1.24,1.67])
   if(j==2){
    guardian=pet(root,guardians[i]);guardian.position.set(0,.29,-1.24);door.obj=guardian
   }else{
-   chest.position.set(0,.28,-1.24);B(chest,wood,0,.49,0,1.86,.96,1.05);B(chest,gold,0,.81,0,1.92,.14,1.12)
-   for(let s of [-1,1])B(chest,gold,s*.68,.5,0,.13,1.07,1.11)
-   B(chest,glow,0,.61,.65,.34,.34,.19).rotation.z=.785
-   mask=group(chest,0,.93,-.5);B(mask,wood,0,.126,.51,1.87,.31,1.07)
-   for(let s of [-1,1])B(mask,gold,s*.68,.135,.51,.14,.33,1.12)
-   for(let k=0;k<18;k++)O(chest,k%3?gold:light,.71*Math.sin(7*k),.99,.39*Math.cos(k),.22,.14,.21)
+   chest.position.set(0,.28,-1.24);mask=group(chest,0,.93,-.5);sanctuaires145.coffre(chest,mask,i)
    door.obj=chest
   }
  }
- // Décors propres aux quatre sanctuaires
- for(let side of [-1,1]){
-  if(i==0){
-   for(let l=0;l<2;l++){
-    let u=side*(4.41+l*.64),v=-3.85+l*.45
-    beam(p,wood,[u,0,v],[u-side*.26,3.54,v],.44)
-    beam(p,wood,[u-side*.26,3.5,v],[u-side*1.6,4.59,v-.38],.32)
-    for(let n=0;n<6;n++){
-     let x=u-side*.61*n+.22*l,h=4.81+.4*Math.sin(n+l)
-     L(p,n%2?'#376557':'#508351',x,h,v,1.77,1.17,1.63)
-     if(n%2==0){beam(p,leaf,[x,h,v],[x,h-1.28,v],.065)
-      for(let d=0;d<3;d++)O(p,'#89cd65',x+(d%2?.1:-.1),h-.71-d*.29,v,.28,.41,.13).rotation.z=d%2?-.62:.62
-      O(p,accent,x,h-1.44,v,.2,.26,.18)}
-    }
-   }
-  }
-  if(i==1)for(let l=0;l<5;l++){
-   let x=side*(2.87+.62*l),v=-3.33-.58*Math.cos(l)
-   K(p,l%2?'#79c8df':'#8dbde9',x,5.25,v,.54,1.77+Math.sin(l*7),.48).rotation.z=Math.PI
-   L(p,'#d7f6fc',x,5.83,v,1.36,.62,1.32)
-  }
-  if(i==2){
-   for(let k=0;k<8;k++){
-    let x=side*(4.57+.35*Math.cos(k*11)),v=k*1.21-4.1
-    O(p,'#268797',x,.031,v,1.03,.053,1.27)
-    for(let l=0;l<3;l++)O(p,'#78dbdd',x+.19*l,.061,v+Math.sin(l*7+k)*.47,.36,.025,.073)
-    if(k%2==1)for(let m=0;m<3;m++)O(p,cream,x+m*.18,.12,v+.21*m,.17,.17,.17)
-   }
-   for(let l=0;l<8;l++){
-    let x=side*(1.26+l*.58),h=4.84+.24*Math.cos(l*.81)
-    L(p,'#0e5c70',x,h,-4.13,1.35,.86,.54)
-    O(p,'#52b2b5',x,h-.28,-4.06,.78,.28,.31)
-    O(p,glow,x,h-.39,-3.96,.14,.14,.14)
-   }
-  }
-  if(i==3)for(let l=0;l<4;l++){
-   let x=side*5.38,z=-3.2+l*2.35
-   C(p,'#bc6740',x,2.4,z,.75,4.8,.75)
-   for(let y of [.39,.73,3.82,4.12])C(p,gold,x,y,z,.92,.16,.92)
-   B(p,stone,x,4.52,z,1.37,.52,1.41)
-   for(let n=0;n<3;n++)B(p,warm,x-side*.41,2.07+n*.44,z,.078,.22,.22).rotation.x=.785
-  }
- }
- if(i==3)for(let n=0;n<17;n++){
-  let a=group(p,0,2.41,-4.66);a.rotation.z=(n-8)*.16
-  K(a,n%2?gold:warm,0,2.59,.01,.28,n%2?1.23:.82,.19)
- }
-
- batch(p);if(!eco63())try{fusion110.feuillages(p)}catch(e){console.warn(e)}batch(walls);batch(rear);for(let part of [...walls.children,...rear.children])part.castShadow=false
+ batch(p)
  let dust=new T.InstancedMesh(low,glow,55);dust.frustumCulled=false;root.add(dust)
- return {root,i,j,rear,points,solid,walls,door,bars,whirl,guardian,crack,secret,mask,controls,animated,dust}
+ return {root,i,j,rear,points,solid,walls,door,bars,whirl,guardian,crack,secret,mask,controls,animated,dust,vie}
 }
 
 const guide21=document.createElement('div')
@@ -3980,6 +3831,7 @@ function scene21(dt){
  whirl.visible=!shut;whirl.rotation.z=tick*.27
  secret.position.y+=((p.secret?-3.2:0)-secret.position.y)*Math.min(1,dt*5)
  secret.visible=secret.position.y> -3
+ if(opts.fx!==false)for(let f of hall21.vie)f(tick)
  if(guardian){guardian.visible=!battle;guardian.position.y=.35+.095*Math.sin(2*tick);guardian.rotation.y=.27*Math.sin(tick);motion(guardian,guardians[i],tick,1.93)}
  for(let n=0;n<55;n++){
  let t=(n*.683+tick*.103)%1
@@ -4130,22 +3982,26 @@ function comptoir114(n){
  if(room===0&&!n)return service();if(room===n)return go(0,-1,itemIn(0,-1,actions[n],service,2))
  if(room>=0)leave();let e=items[n];go(e.x,e.z,e)
 }
+let suivie114=''
 const fatigue114=()=>{let t=S.team,v=t.reduce((n,a)=>n+a.hp,0),m=t.reduce((n,a)=>n+max(a),0);return v<m*.6}
 const soin114=()=>({texte:room===1?'Avance jusqu’au comptoir pour soigner ton équipe.':'Ton équipe est fatiguée. Passe d’abord au centre de soins, c’est gratuit.',lieu:items[1],aller:()=>comptoir114(1)})
 // Le sanctuaire déjà ouvert, sinon l'épreuve commencée, sinon la première.
 const sanctuaire114=()=>{let l=[0,1,2,3].filter(i=>!S.cool['seal'+i]);return l.find(solved21)??l.find(unlocked17)??l.find(i=>epreuves134.commencee(i))??l[0]}
+// Plus personne ne tient debout : avant tout le reste, le centre de soins.
+const epuisee114=()=>S.team.length>0&&!S.team.some(a=>a.hp>0)
 function pas114(q){
+ if(epuisee114())return soin114()
  if(q.i===4){
   if(fatigue114())return soin114()
   return {texte:room===6?'Avance jusqu’au comptoir et défie la championne.':q.c[1],lieu:items[6],aller:()=>comptoir114(6)}
  }
- if(q.i===5){
+ if(q.i===5||q.i===11){
   let vues=new Set(observees114().map(Number)),ile=isle18(pos.x,pos.z),d=w=>dist(w.x,w.z,pos.x,pos.z)
   let w=walkers.filter(w=>!w.npc&&w.obj.visible&&!(w.until>tick)&&!vues.has(w.i)&&isle18(w.x,w.z)===ile).sort((a,b)=>d(a)-d(b))[0]
   if(!w)return {texte:'Aucune espèce nouvelle dans les parages. D’autres sortent la nuit ou sous la pluie.'}
   return {texte:q.c[1],lieu:w.obj.position,aller:()=>{if(room>=0)leave();go(w.x,w.z,w)}}
  }
- if(q.i===6){
+ if(q.i===6||q.i===9){
   let i=sanctuaire114(),e=shrines[i];if(!e)return null
   if(fatigue114())return soin114()
   return {texte:'<strong class="cmd114">'+sanctuaries[i]+'</strong> <span>'+(solved21(i)?'La porte du gardien est ouverte. Va le défier.':unlocked17(i)?'Le passage est ouvert. Entre, résous l’épreuve et bats le gardien.':'Rejoins son portail : une épreuve ouvre le passage.')+'</span>',lieu:e,aller:()=>{if(room>=0)leave();go(e.x,e.z,e)}}
@@ -4153,13 +4009,32 @@ function pas114(q){
  if(q.i===2){
   return potager133.etape(q)
  }
+ // 2.7.42 · Ces chapitres laissaient chercher seul : la carte dit maintenant comment avancer, et y mène.
+ if(q.i===7){
+  let a=[...S.team].filter(a=>!a.evo).sort((a,b)=>Math.min(b.l,5)/5+Math.min(b.aff||0,40)/40-Math.min(a.l,5)/5-Math.min(a.aff||0,40)/40)[0];if(!a)return null
+  let tete=()=>{let k=S.team.indexOf(a);if(k>0){S.team.splice(k,1);S.team.unshift(a);save();barUpdate()}}
+  let petit=a.l<5,froid=(a.aff||0)<40
+  return {texte:'<strong class="cmd114">'+title(a)+' · ♥ '+Math.min(40,a.aff||0)+' / 40</strong> <span>'+(petit?'Gagne quelques combats pour atteindre le niveau 5.':froid?'Caresse ton compagnon ou offre-lui des baies, depuis sa fiche.':'C’est le moment ! Fais-le évoluer depuis sa fiche.')+'</span>',aller:petit?vers93:()=>{tete();care()}}
+ }
+ if(q.i===8){
+  // Une île déjà découverte se rejoint en ballon ; la première demande un vol en planeur, depuis un courant ascendant.
+  if(isle18(pos.x,pos.z)>=0){let k=ropes18[isle18(pos.x,pos.z)];if(k&&!S.cool['cache18'+isle18(pos.x,pos.z)])return {texte:'Une corde descend sous l’île, vers une corniche. Le coffre est au bout.',lieu:k,aller:()=>go(k.x,k.z,k)}}
+  if([0,1,2,3].some(i=>S.cool['isle18'+i]&&!S.cool['cache18'+i]))return {texte:'Prends le ballon avec <kbd>M</kbd> et retourne sur une île du ciel déjà découverte.',aller:()=>{if(room>=0)leave();travel18()}}
+  let [x,z]=isles18.map(([a,b])=>[a*.59,b*.59]).sort((a,b)=>dist(...a,pos.x,pos.z)-dist(...b,pos.x,pos.z))[0],pres=room<0&&dist(x,z,pos.x,pos.z)<6
+  return {texte:pres?'Déplie ton planeur avec <kbd>F</kbd>, monte dans la colonne d’air et vise l’île toute proche.':'Rejoins une colonne d’air, au coin de la vallée. Elle porte ton planeur jusqu’à une île du ciel.',lieu:{x,z},aller:()=>{if(room>=0)leave();pres?launch18():go(x,z)}}
+ }
+ if(q.i===10){let a=[...S.team].sort((a,b)=>b.l-a.l)[0];return {texte:'<strong class="cmd114">'+title(a)+' · niveau '+a.l+' / 12</strong> <span>Chaque victoire donne de l’expérience. Les créatures fortes en donnent plus.</span>',aller:fatigue114()?soin114().aller:vers93}}
+ if(q.i===12)return fatigue114()?soin114():{texte:q.c[1],lieu:tour106.entree,aller:tour106.aller}
  if(q.i===3){
   let faites=atelier60.data().done,l=atelier60.orders().filter((o,i)=>!faites.includes(i))
   if(!l.length)return {texte:'Tout est livré pour aujourd’hui. De nouvelles commandes arrivent demain matin.'}
   let prete=l.find(o=>(S.bag[o.k]||0)>=o.n)
   if(prete)return {texte:'<strong class="cmd114">'+prete.name+' · <span>'+prete.k+'</span> '+prete.n+' / '+prete.n+'</strong> <span>Tout y est ! Livre la commande à l’atelier.</span>'}
-  let o=l.filter(o=>ou114[o.k]&&source114(o.k)).sort((a,b)=>dist(source114(a.k).x,source114(a.k).z,pos.x,pos.z)-dist(source114(b.k).x,source114(b.k).z,pos.x,pos.z))[0]
+  // On garde la même commande jusqu'au bout, sinon l'objectif saute d'une récolte à l'autre.
+  l=l.filter(o=>ou114[o.k]&&source114(o.k));let part=o=>(S.bag[o.k]||0)/o.n
+  let o=l.find(o=>o.k+o.n===suivie114)||l.sort((a,b)=>part(b)-part(a)||dist(source114(a.k).x,source114(a.k).z,pos.x,pos.z)-dist(source114(b.k).x,source114(b.k).z,pos.x,pos.z))[0]
   if(!o)return null
+  suivie114=o.k+o.n
   return {texte:'<strong class="cmd114">'+o.name+' · <span>'+o.k+'</span> '+(S.bag[o.k]||0)+' / '+o.n+'</strong> <span>'+(o.k==='Bois'&&tools59.outil===1?'Coupe une branche sur un arbre avec <kbd>E</kbd>.':ou114[o.k])+'</span>',lieu:source114(o.k),aller:()=>mener114(o.k)}
  }
 }
@@ -4170,6 +4045,7 @@ function aller114(){
  let e=lieu93(q.c);if(e)go(e.x,e.z,e)
 }
 function but93(){
+ if(epuisee114()){let p=soin114();return {petit:'CENTRE DE SOINS',titre:'Ton équipe est épuisée',texte:p.texte,v:0,t:0,bouton:'M’y emmener',action:p.aller}}
  if(S.guide){
   let n=etape93();if(n>4)return null
   let [titre,texte]=etapes93[n]
@@ -4871,10 +4747,11 @@ const stage36=(()=>{
  ['Pré des trèfles','#b3a34e','#e9c877','#b8662f','#f2b04a','#7d4a33']]
  const cache=new Map()
  function build(id){
-  const [,soil,pad,pine,accent,deep]=palettes[id],root=group(scene),a=group(root)
-  let seed=127+id,r=()=>((seed=seed*16807%2147483647)/2147483647)
-  const glow=new T.MeshBasicMaterial({color:accent})
-  if(id===7)terrasse110(a);else C(a,soil,0,-.22,0,45,.4,45)
+  const [,,pad,,accent,deep]=palettes[id],root=group(scene)
+  // Chaque lieu a son terrain, bâti dans arenes.js. Seule la terrasse de la tour se construit ici.
+  if(id!==7){arenes144.batir(root,id);cache.set(id,root);root.visible=false;return root}
+  const a=group(root)
+  terrasse110(a)
   for(const s of [-1,1]){
    let z=-s*.59
    C(a,deep,s*2,.011,z,3.98,.08,3.29)
@@ -4885,41 +4762,7 @@ const stage36=(()=>{
     if(j%5===0)B(a,cream,s*2+h,.117,z+k,.13,.025,.13).rotation.y=.785
    }
   }
-  if(id!==7)for(let j=0;j<22;j++){
-   let x=(j-10.5)*.81,z=-5.4-r()*1.7,y=r()*1.4
-   L(a,deep,x,.26,z,2.4,1.8+y,2.15)
-   if(id===5||id===4){
-    for(let k=-1;k<=1;k++){let h=.7+r()*2;K(a,k===0?accent:pine,x+k*.31,h*.46,z+.95,.66,h,.63).rotation.z=-k*.22}
-   }else if(id===3){
-    L(a,pad,x,.45,z,2.6,1.71,2.4)
-    if(j%3===0){C(a,wood,x,1.43,z,.31,2.94,.31);for(let n=0;n<7;n++){let q=n*.897;O(a,pine,x+.69*Math.sin(q),2.85,z+.69*Math.cos(q),.81,.31,2.15).rotation.y=q}}
-   }else{
-    C(a,wood,x,1,z,.31,2,.31)
-    for(let k=0;k<3;k++){
-     if(id===2)K(a,k%2?pine:pad,x,1.33+y+k*.63,z,2.34-k*.4,2.6,2.34-k*.4)
-     else L(a,k%2?pine:deep,x+.32*Math.sin(k*2),1.34+y+k*.61,z,2.9-k*.34,2.38,2.51)
-    }
-   }
-  }
-  if(id!==7)for(let j=0;j<144;j++){
-   let x=r()*17-8.5,z=-4.5+r()*8.9
-   if(Math.abs(x)<4.4&&z> -2.52&&z<2.64)continue
-   if(id===3){O(a,'#9fefde',x,.006,z,.22+r()*.71,.025,.047);continue}
-   L(a,j%2?pine:deep,x,.035,z,.31,.16+r()*.26,.26)
-   if(j%3){C(a,pine,x,.15,z,.05,.32,.05);for(let k=0;k<4;k++)O(a,j%2?cream:accent,x+.08*Math.cos(k*1.57),.3,z+.08*Math.sin(k*1.57),.14,.11,.14);O(a,gold,x,.36,z,.102,.09,.102)}
-  }
-  if(id!==7)for(let s of [-1,1])for(let n=0;n<3;n++){
-   let x=s*(4.68+n*.91),z=-2.3+n*1.17
-   L(a,deep,x,.18,z,1.31,.84,1.2);L(a,pine,x,.53,z,1.4,.84,1.41)
-   C(a,wood,x,1,z,.16,2,.16);C(a,glow,x,2,z,.49,.59,.49)
-   K(a,deep,x,2.41,z,.83,.44,.83);O(a,gold,x,2.66,z,.17,.17,.17)
-   if(!n){B(a,accent,x-s*.49,1.27,z,.9,1.12,.08);B(a,cream,x-s*.49,1.32,z+.054,.38,.38,.05).rotation.z=.785}
-  }
-  if(id===6||id===4)for(let k=-2;k<=2;k++){
-   let x=k*1.76
-   C(a,cream,x,1.11,-4.24,.6,2.25,.6);C(a,gold,x,2.25,-4.24,.76,.17,.76);K(a,deep,x,2.62,-4.24,1.09,.73,1.09)
-  }
-  if(id!==7)terrain70(a,id,accent,deep,pad,glow);batch(a);if(!eco63())try{fusion110.feuillages(a)}catch(e){console.warn(e)}texturize(a);cache.set(id,root);root.visible=false;return root
+  batch(a);if(!eco63())try{fusion110.feuillages(a)}catch(e){console.warn(e)}texturize(a);cache.set(id,root);root.visible=false;return root
  }
  // Le sommet de la tour : une terrasse de pierre au-dessus des nuages.
  function terrasse110(a){
@@ -8631,30 +8474,6 @@ function maison70(a,i,s,roof){
   for(let n of [-1,1])B(a,wood,s*2.74,2.105,n*.54,.36,.076,.085).rotation.z=s*.56
  }
 }
-function terrain70(a,id,accent,deep,pad,glow){
- for(let s of [-1,1]){
-  for(let j=0;j<24;j++){
-   let t=j*Math.PI/12
-   B(a,j%6?deep:accent,2*s+1.67*Math.sin(t),.118,-s*.59+1.36*Math.cos(t),j%6?.155:.24,.024,j%6?.043:.16).rotation.y=t+.785*(j%6===0)
-  }
-  for(let j=0;j<3;j++){
-   let x=s*(2.8+j*.9),z=-4.92-j*.21
-   if(id===2||id===5){
-    K(a,j===1?glow:pad,x,1.37,z,1.06,3.8+j*.43,1.02).rotation.z=-s*.29
-   }else{
-    C(a,deep,x,1.85,z,.135,3.7,.135)
-    K(a,accent,x,3.92,z,.39,.53,.39)
-    B(a,j%2?pad:accent,x,2.88,z,.63,1.46,.085)
-    B(a,cream,x,2.96,z+.06,.35,.35,.05).rotation.z=.785
-   }
-  }
- }
- if(id!==2&&id!==5)for(let j=-10;j<=10;j++){
-  let x=j*.28,y=3.09+.62*(j/10)**2
-  B(a,deep,x,y,-4.9,.31,.05,.05).rotation.z=.044*j
-  if(j%2===0){C(a,deep,x,y-.14,-4.9,.047,.29,.047);O(a,j%4?glow:cream,x,y-.34,-4.9,.24,.31,.24)}
- }
-}
 
 // Les souches gardent la collision du tronc et le même identifiant à chaque chargement.
 const monde72=(()=>{
@@ -8943,10 +8762,7 @@ const ocean78=(()=>{
   const disc=(p,c,x,y,z,r,h=.04)=>C(p,c,x,y,z,r*2,h,r*2)
   function shadow(p,x,z,r){O(p,'#d7ad72',x+.19,.438,z-.09,r*2,.03,r*1.35)}
   function palm(p,x,z,ang){
-   let a=group(p,x,.45,z);a.rotation.y=ang;shadow(p,x,z,1.05)
-   for(let j=0;j<8;j++)C(a,j%2?'#bc7a46':'#d99b58',j*j*.008,.18+j*.32,0,.37-j*.014,.35,.37-j*.014).rotation.z=-j*.046
-   for(let j=0;j<9;j++){let v=group(a,.48,2.51,0);v.rotation.y=j*2.4;L(v,['#419550','#83bd54','#51ae6c'][j%3],.84,.12*Math.sin(j),0,2.22,.31,.74).rotation.z=.34*Math.sin(j)-.19}
-   for(let s of [-1,1])O(a,wood,.44+s*.18,2.19,.15,.41,.42,.42)
+   shadow(p,x,z,1.05);details143.palmier(terrain,p.position.x+x,.43,p.position.z+z,-ang+.6,.78+.1*Math.sin(ang*5))
    obstacles.push([p.position.x+x,p.position.z+z,.59])
   }
   let seed=873,rand=()=>((seed=seed*16807%2147483647)/2147483647)
@@ -8975,8 +8791,7 @@ const ocean78=(()=>{
     C(dock,wood,s*.98,.4,j,.2,1.07,.2);C(dock,cream,s*.98,.79,j,.22,.11,.22)
    }
    if(i===4){
-    for(let s of [-1,1]){L(a,'#46536b',s*1.53,1.14,-1.7,2.25,3,2.25);K(a,'#f67976',s*1.49,2.36,-1.26,.66,1.52,.68)}
-    L(a,'#687799',0,2.66,-1.75,4.36,1.42,2.23);O(a,'#1d334a',0,1.32,-1.82,2.66,2.8,1.46)
+    recif146.entree(group(terrain,u,0,v))
     pins.push([u,v-.18,'Plonger au récif',()=>enter('Récif englouti')]);obstacles.push([u,v-1.94,1.77])
    }else for(let j=0;j<3;j++){
     let X=u+(i?(j-1)*2.27:[-4.9,4.9,2.62][j]),Z=v+(i?(j===1?-1:1.27):[1.45,2,5.31][j])
@@ -9030,10 +8845,7 @@ const ocean78=(()=>{
   for(let s of [-1,1])B(stall,wood,s*1.32,1,0,.12,2,.12)
   obstacles.push([-3,4.61,1.38]);pins.push([-3,5.85,'Vendre 1 poisson · 8 pièces',sell],[-3,3.42,'Vendre 1 poisson · 8 pièces',sell])
   for(let [u,v] of [[-11,2],[9,-9],[6,14]]){
-   let a=group(g,u,0,v);a.rotation.z=.21;O(a,wood,0,-.17,0,1.66,.68,3.3);B(a,dark,0,.04,-1.49,1.6,.47,.21)
-   for(let s of [-1,1])B(a,wood,s*.73,.04,0,.17,.89,3.2);for(let k=-3;k<=3;k++)B(a,k%2?wood:'#b47549',0,.12,k*.38,1.35,.15,.35)
-   B(a,dark,0,.95,0,.16,3.41,.2);B(a,wood,0,1.96,0,2.16,.16,.17)
-   for(let j=0;j<5;j++)B(a,cream,(j-2)*.34,1.54,0,.35,.9-rand()*.55,.08)
+   let a=group(terrain,u,.12,v);a.rotation.set(-.07,u*.3,.2);recif146.epave(a,u)
    pins.push([u,v,'Fouiller l’épave',()=>loot('wreck'+u,12),true])
   }
   for(let j=0;j<2;j++){
@@ -9103,64 +8915,18 @@ const ocean78=(()=>{
   reset()
   if(!where)back=[x,z]
   if(pearls[stage])pearls[stage].visible=unlocked<stage
-  sea.background.set(land===4?['#103c55','#272052','#153754','#15555b'][stage]:'#5ec7ce');where=n;terrain.visible=false;inside.visible=true;x=0;z=2.7
+  sea.background.set(land===4?['#103c55','#272052','#153754','#15555b'][stage]:'#5ec7ce');where=n;large143.cacher(land!==4);terrain.visible=false;inside.visible=true;x=0;z=2.7
   let cave=land===4,key=cave?stage:'tower'
   inside.clear()
   if(rooms78[key]){inside.add(rooms78[key]);rooms78[key].visible=true;return}
   let a=rooms78[key]=group(inside)
-  C(a,cave?'#337888':'#b26b49',0,.21,0,10,.43,10)
-  C(a,cave?['#519c9d','#7974a9','#35778a','#4eaca5'][stage]:'#edb974',0,.42,0,9.5,.04,9.5)
   if(cave){
-   let decor=group(a)
-   for(let s of [-1,1]){
-    let p=group(decor,s*2.85,.45,-1.47)
-    if(stage===1){
-     for(let j=0;j<6;j++)K(p,j%2?'#b9a2ff':'#8deaff',Math.sin(j)*.41,.63,Math.cos(j)*.37,.59,1.4+Math.sin(j*3.1),.6).rotation.z=Math.sin(j)*.31
-    }else if(stage>=2){
-     C(p,'#42788a',0,1.16,0,.76,2.4,.76)
-     for(let n=0;n<3;n++)C(p,n===1?gold:'#a9d8bd',0,.17+1.08*n,0,.95,.21,.95)
-     O(p,'#f8cb6a',0,2.67,0,.63,.63,.63)
-    }else for(let j=0;j<4;j++)L(p,'#66bf9a',.26*j-.42,.56,0,.33,1.64,.34).rotation.z=.21*Math.sin(j)
-   }
-   if(stage===1||stage===2){
-    let pad=group(a,stage===1?-2.36:2.36,.46,1.19)
-    C(pad,teal,0,.04,0,1.12,.08,1.12)
-    C(pad,gold,0,.091,0,.91,.06,.91)
-    O(pad,'#fffad3',0,.34,0,.49,.5,.49)
-    pearls[stage]=pad
-   }
-   for(let j=0;j<105;j++){
-
-    let t=j*2.4,r=1.3+3.25*(j%19)/19
-    O(decor,['#6ab6ac','#61aba1','#418f94'][j%3],r*Math.cos(t),.447,r*Math.sin(t),.33,.012,.16)
-   }
-   for(let i=0;i<12;i++){
-    let b=group(decor,3.31*Math.sin(i*.52),.47,3.31*Math.cos(i*.52))
-    for(let j=0;j<5;j++)L(b,i%2?'#fa9866':'#ffe698',.13*Math.sin(j*1.257),0,.13*Math.cos(j*1.257),.13,.089,.37).rotation.y=j*1.257
-   }
-   batch(decor)
-  }
-  for(let i=0;i<27;i++){
-   let t=(i-13)*.173,b=group(a,4.7*Math.sin(t),.45,-4.7*Math.cos(t));b.rotation.y=-t
-   if(cave){
-    L(b,i%2?'#28516a':'#39637e',0,.44,0,1.35,1.4+Math.cos(i)*.78,1.2)
-    for(let k=-1;k<=1;k++)K(b,i%3?'#fe8378':'#94efcc',.23*k,1.21,-.12,.29,1.23-k*.35,.27).rotation.z=-k*.32
-   }else{
-    B(b,cream,0,.62,0,.9,1.24,.32);B(b,wood,0,1.26,0,.9,.13,.43)
-    // Rambarde posée sur le muret, avec une boule dorée à chaque bout.
-    if(i%3===1||i===0||i===26){C(b,teal,0,1.72,0,.15,.86,.15);O(b,gold,0,2.24,0,.27,.27,.27)}
-    B(b,teal,0,2.08,0,.86,.13,.17);B(b,teal,0,1.7,0,.86,.07,.09)
-   }
-  }
-  if(!cave){
-   C(a,teal,0,1,-1.7,1.9,1.18,1.9)
-   for(let j=0;j<7;j++)C(a,j%2?gold:'#fff1ab',0,1.68+j*.2,-1.7,1.48,.21,1.48)
-   K(a,coral,0,3.39,-1.7,2.2,.82,2.2)
-   for(let j=0;j<6;j++)B(a,wood,-3.3+j*.24,.54+j*.16,-j*.49,1.44,.24,.55)
-  }else if(stage===3){B(a,wood,0,.84,-1.7,1.7,.78,1.02);C(a,'#b0673a',0,1.23,-1.7,1.02,1.7,1.02).rotation.z=Math.PI/2;for(let s of [-1,0,1]){let u=C(a,gold,s*.74,1.23,-1.7,1.09,s?.16:.2,1.09);u.rotation.z=Math.PI/2;B(a,gold,s*.74,.84,-1.18,s?.16:.2,.8,.05)}B(a,gold,0,1.22,-1.17,1.74,.12,.05);B(a,'#fff1ab',0,1.12,-1.13,.34,.38,.08);O(a,teal,0,1.12,-1.08,.13,.18,.05)}
-  else{let m=pet(a,52+stage);m.position.set(0,.45,-1.7);m.scale.setScalar(1.86)}
+   recif146.salle(a,stage)
+   if(stage===1||stage===2){let pad=pearls[stage]=group(a,stage===1?-2.36:2.36,.46,1.19);recif146.perle(pad)}
+   if(stage<3){let m=pet(a,52+stage);m.position.set(0,.45,-1.7);m.scale.setScalar(1.86)}
+  }else recif146.phare(a)
  }
- function leaveRoom(){sea.background.set('#4cb7c0');where='';terrain.visible=true;inside.visible=false;[x,z]=back;reset();saute=true}
+ function leaveRoom(){large143.cacher(false);sea.background.set('#4cb7c0');where='';terrain.visible=true;inside.visible=false;[x,z]=back;reset();saute=true}
  function display(){
   show('','','mer78',true);$('map57').style.display='none';$('hud').hidden=true;$('toast').hidden=true;ui.hidden=false;reset()
  }
@@ -9171,7 +8937,7 @@ const ocean78=(()=>{
  function partir(){
   if(active||battle||room>=0)return
   build();sea.background.set('#4cb7c0')
-  closeUI();stand();active=true;where='';stage=0;unlocked=0;terrain.visible=true;inside.visible=false;zoom78=1;saute=true;compagnon();display()
+  closeUI();stand();active=true;where='';large143.cacher(false);stage=0;unlocked=0;terrain.visible=true;inside.visible=false;zoom78=1;saute=true;compagnon();display()
   // On est déjà à la barre : le port de l'archipel est juste derrière.
   land=-1;x=0;z=islands[0][2]+11;cap=0;vit=5.5;portails130.ouvrir(2,{mer:true})
  }
@@ -9204,7 +8970,7 @@ const ocean78=(()=>{
   }
   use.textContent=(coarse63?'':'E · ')+current[0];mode.textContent=alt[0]
   ui.querySelector('b').textContent=(where&&land===4?titles82[stage]:where)||(land<0?'Au large · '+(large143.connue(nearest)?islands[nearest][3]:'Terre inconnue'):islands[land][3])
-  hint.textContent=where?(land===4?stage+'/3 gardiens · '+(stage===3?'ouvre le coffre':unlocked<stage?'trouve la perle dorée':'approche du centre'):'Le cœur du phare est au nord'):(coarse63?'Glisse pour avancer':'ZQSD ou clic')+' · '+S.money+' pièces · '+S.bag.Poisson+(S.bag.Poisson>1?' poissons':' poisson')
+  hint.textContent=where?(land===4?stage+'/3 gardiens · '+(stage===3?'ouvre le coffre':unlocked<stage?'trouve la perle dorée':'approche du centre'):'Le cœur du phare est au nord'):typeof livre2!=='undefined'&&livre2.enMer()||(coarse63?'Glisse pour avancer':'ZQSD ou clic')+' · '+S.money+' pièces · '+S.bag.Poisson+(S.bag.Poisson>1?' poissons':' poisson')
  }
  function ouvrirCarnet(){figer();large143.ouvrirCarnet()}
  function action(){goal=null;actions();current[1]()}
@@ -9362,7 +9128,7 @@ const ocean78=(()=>{
   Object.assign(camera78,{left:-h*aspect,right:h*aspect,top:h,bottom:-h});camera78.position.set(0,25,19);camera78.lookAt(0,.6,0);camera78.updateProjectionMatrix()
   if(!portails130.retenir(R,sea,camera78))R.render(sea,camera78);portails130.dessiner(()=>R.render(sea,camera78));return true
  }
- return {open,preparer,frame,resume,duel,figer,dire:tell,pins,can,get active(){return active},get etat(){return {recif:!!where&&land===4,voile:land<0}},get marin(){return {x,z,cap,vit,land,proche}},placer(a,b,c=0){land=-1;x=a;z=b;cap=c;saute=true},poser(i){reset();land=i;let [u,v,r]=islands[i];x=u;z=v+r-.48;saute=true}}
+ return {open,preparer,frame,resume,duel,figer,dire:tell,pins,can,visiter(n){if(where)leaveRoom();land=n<0?0:4;stage=Math.max(0,n);unlocked=0;enter(n<0?'Phare des embruns':'Récif englouti')},get active(){return active},get etat(){return {recif:!!where&&land===4,voile:land<0}},get marin(){return {x,z,cap,vit,land,proche}},placer(a,b,c=0){land=-1;x=a;z=b;cap=c;saute=true},poser(i){reset();land=i;let [u,v,r]=islands[i];x=u;z=v+r-.48;saute=true}}
 })()
 
 if(matchMedia('(pointer:fine)').matches){

@@ -53,7 +53,11 @@ const hist100=(()=>{
  // --- Scènes dialoguées : [qui, texte, humeur] ou {choix:[[réponse, réplique]]}
  const voix={sacha:['Sacha','Exploratrice','#aeb8e6'],moi:[null,'','#a9dcc8'],leo:['Léo','Lapidaire','#f6d58c'],eglantine:['Églantine','Dernière gardienne','#f4bccd'],mossy:['Mossy','Gardien endormi','#b9dc9a'],village:['','Au village','#f1dcae'],mina:['Mina','Cuisinière','#cdb4ea'],corentin:['Corentin','Gardien du phare','#f3d08e'],houle:['Houle','Gardienne de la mer','#8fc7dc']}
  let scene=null
+ // Entre la fin d'un duel et la scène qui suit, plus rien ne se relance.
+ let attente=0
+ const pause=ms=>{attente=performance.now()+ms}
  function jouer(lignes,fin){
+  if(attente>performance.now())return
   if(room>=0||battle)return;stand();target=null;keys={};if(ocean78.active)ocean78.figer()
   scene={l:[...lignes],i:-1,fin};sons99.air('histoire')
   show('','<div class="buste93"></div><div class="dit93"><div class="tete93"><h2></h2><span></span></div><p class="mots93" aria-live="polite"></p><div class="choix93"></div></div>','parle93 scene100')
@@ -85,7 +89,7 @@ const hist100=(()=>{
  // --- Combats de l'histoire
  function duel(p){if(!S.team.some(a=>a.hp>0))return msg('Ton équipe est épuisée. Passe au centre de soins, l’histoire t’attend.');prep100=p;fight(p.i,false,true)}
  const apres=f=>{let n=0,t=setInterval(()=>{if(++n<20&&$('fete92')&&!$('fete92').hidden)return;if(!$('veil').hidden||battle||room>=0)return n>400&&clearInterval(t);clearInterval(t);f()},250)}
- const gagne=f=>{S.gagne100=etape();save();apres(f)}
+ const gagne=f=>{S.gagne100=etape();save();pause(20000);apres(()=>{attente=0;f()})}
  const avance=n=>{S.histoire100=n;save();placer()}
  // --- Le récit
  const recit=[
@@ -191,5 +195,5 @@ const hist100=(()=>{
   let e=etape(),r=recit[e];if(e===FIN&&!S.guide&&typeof livre2!=='undefined')return livre2.but(presents);if(S.guide||e===FIN||!r||!r.quand()||!presents.length)return null
   return {petit:'L’HISTOIRE · '+(e+1)+' / '+recit.length,titre:r.titre,texte:e===6&&nuit()?'La nuit est là. Rejoins Sacha à la fontaine.':r.texte,v:0,t:0,bouton:'M’y emmener',action:()=>{if(room>=0)leave();let q=presents[0]?.q;if(q)go(q.x,q.z,q)}}
  }
- return {but,cible:()=>but()&&(etape()===FIN?livre2.cible(presents):presents[0]),corps,mossy,duel,get dernier(){return dernier},carnet,page,jouer,suivant,recit,placer,generique,epilogue,get scene(){return scene},get presents(){return presents}}
+ return {pause,but,cible:()=>but()&&(etape()===FIN?livre2.cible(presents):presents[0]),corps,mossy,duel,get dernier(){return dernier},carnet,page,jouer,suivant,recit,placer,generique,epilogue,get scene(){return scene},get presents(){return presents}}
 })()
