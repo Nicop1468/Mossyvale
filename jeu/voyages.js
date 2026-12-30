@@ -107,15 +107,6 @@ const voyages136=(()=>{
    A.pose(new T.TorusGeometry(.13,.03,6,18),or,M(c*(.2-W),H*.36,.05));return A.fin()})
   batt.set(i,r={g:r,W});return r
  }
- // Derrière les quatre sanctuaires, la colline où la galerie s'enfonce.
- function colline(i){
-  let A=atelier(),g=new T.SphereGeometry(1,22,12,0,PI*2,0,PI*.52),p=g.attributes.position,k=new Float32Array(p.count*3),tons=[['#4f7d48','#6f9f58','#5b5566'],['#dcefff','#f7fcff','#8fb8d8'],['#e2c48a','#f0d9a4','#4a8f90'],['#c9693f','#e59a5c','#a8553a']][i].map(q=>new T.Color(q))
-  if(i===3){for(let q=0;q<4;q++)A.pose(boite,['#a8553a','#c9693f','#dd8350','#eaa062'][q],M(0,.55+q*.98,-2.3,0,0,0,4.9-q*.95,1.1,3.5-q*.62));for(let q=0;q<4;q++)A.pose(boite,'#ffc549',M(0,1.08+q*.98,-2.3,0,0,0,4.98-q*.95,.08,3.58-q*.62))}
-  else{for(let j=0;j<p.count;j++){let x=p.getX(j),y=p.getY(j),z=p.getZ(j),r=.93+.14*hz(Math.round(x*40)*3+Math.round(y*40)*7+Math.round(z*40)*11);p.setXYZ(j,x*2.75*r,y*[3.5,3.7,3.3][i]*r-.05,Math.min(z*2.1*r,1.75)-2.25);let c=tons[y>.35?hz(j)>.5?1:0:hz(j*3)>.55?2:0];k.set([c.r,c.g,c.b],j*3)}g.setAttribute('color',new T.BufferAttribute(k,3));A.pose(g,null,ID,true)
-   for(let q=0;q<13;q++){let a=PI*(1.02+.96*q/12);A.pose(galets[q%4],tons[q%3],M(2.7*Math.cos(a),.12,-2.1+2.1*Math.sin(a),0,q,0,.9+.5*hz(q),.6+.5*hz(q*3),.9),true)}}
-  return A.fin()
- }
-
  // ---------- Percer un passage : le voile disparaît, une vraie ouverture le remplace.
  const buttes=[]
  function percer(r){
@@ -125,7 +116,7 @@ const voyages136=(()=>{
   r.marque=mk(f,marque,49);r.trou=mk(f,trou,50);r.trou.position.copy(r.marque.position.copy(r.voile.position));r.galerie=mk(g.geo,materiau(i,true),51);r.galerie.position.z=r.voile.position.z-.005
   if(r.sol)r.sol.removeFromParent(),r.sol=null
   if(bois[i]&&!r.o.petit){let b=battants(i);r.portes=b.g.map((q,k)=>{let p=new T.Group();p.position.set(k?b.W:-b.W,0,r.voile.position.z-.02);r.g.add(p);let m=new T.Mesh(q,matiere);m.castShadow=m.receiveShadow=true;m.renderOrder=52;p.add(m);p.renderOrder=0;return p});r.ouv=0}
-  if(i<4&&!r.o.petit){let m=new T.Mesh(colline(i),matiere);m.castShadow=m.receiveShadow=true;r.g.add(m);r.g.updateWorldMatrix(true,false);let c=r.g.localToWorld(V(0,0,-2.4)),z=r.g.localToWorld(V(1,0,-2.4)).sub(c),x=Math.abs(z.x)>.5;buttes.push([c.x,c.z,x?2.3:1.6,x?1.6:2.3,r]);block(c.x,c.z,x?4.6:3.2,x?3.2:4.6)}
+  if(i<4&&!r.o.petit){buttes150.poser(r.g,buttes150.noms[i]);r.g.updateWorldMatrix(true,false);let c=r.g.localToWorld(V(0,0,-2.4)),z=r.g.localToWorld(V(1,0,-2.4)).sub(c),x=Math.abs(z.x)>.5;buttes.push([c.x,c.z,x?2.7:1.95,x?1.95:2.7,r]);block(c.x,c.z,x?5.4:3.9,x?3.9:5.4)}
  }
  for(let r of P.liste)percer(r);gridCache.clear();links.clear();P.apres=percer
 

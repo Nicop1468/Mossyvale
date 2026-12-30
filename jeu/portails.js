@@ -6,7 +6,7 @@ const portails130=(()=>{
   const P=[],N=[],C=[],a=new T.Color(),b=new T.Color(),c=new T.Color(),v=new T.Vector3(),n=new T.Vector3(),nm=new T.Matrix3()
   // teinte : une couleur, ou [bas, haut] pour un dégradé.
   function pose(geo,teinte,m,net=false){
-   let g=geo.index?geo.toNonIndexed():geo.clone();if(net){g.deleteAttribute('normal');g.computeVertexNormals()}
+   let g=geo.index?geo.toNonIndexed():geo.clone();if(net&&!geo.userData.doux){g.deleteAttribute('normal');g.computeVertexNormals()}
    let p=g.attributes.position,q=g.attributes.normal,k=g.attributes.color,bas=1e9,haut=-1e9,deux=Array.isArray(teinte);a.set(deux?teinte[0]:teinte||'#fff');if(deux){b.set(teinte[1]);for(let i=0;i<p.count;i++){let y=p.getY(i);bas=Math.min(bas,y);haut=Math.max(haut,y)}}
    nm.getNormalMatrix(m)
    for(let i=0;i<p.count;i++){
@@ -22,11 +22,12 @@ const portails130=(()=>{
  // Place une forme debout sur un point, tournée vers une direction.
  const vers=(p,d,sx=1,sy=sx,sz=sx,tour=0)=>new T.Matrix4().compose(p,new T.Quaternion().setFromUnitVectors(V(0,1,0),d.clone().normalize()).multiply(new T.Quaternion().setFromAxisAngle(V(0,1,0),tour)),V(sx,sy,sz))
  const h=n=>{let s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s)}
- const boule=new T.SphereGeometry(.5,14,10),petite=new T.SphereGeometry(.5,8,6),ico=new T.IcosahedronGeometry(.5,1),boite=new T.BoxGeometry(1,1,1),fut=new T.CylinderGeometry(.5,.5,1,14),pointe=new T.ConeGeometry(.5,1,8),losange=new T.OctahedronGeometry(.5)
+ const boule=new T.SphereGeometry(.5,14,10),petite=new T.SphereGeometry(.5,8,6),boite=new T.BoxGeometry(1,1,1),fut=new T.CylinderGeometry(.5,.5,1,14),pointe=new T.ConeGeometry(.5,1,8),losange=new T.OctahedronGeometry(.5)
  const cristal=new T.LatheGeometry([[0,0],[.34,0],[.5,.5],[.4,.74],[0,1]].map(([x,y])=>new T.Vector2(x,y)),6)
  const chapeau=new T.LatheGeometry([[0,-.02],[.5,-.05],[.86,-.02],[1,.07],[.97,.2],[.8,.42],[.5,.6],[.2,.69],[0,.7]].map(([x,y])=>new T.Vector2(x,y)),26)
- function galet(g){let k=ico.clone(),p=k.attributes.position;for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i),r=.8+.42*h(Math.round(x*50)*3+Math.round(y*50)*7+Math.round(z*50)*13+g*31);p.setXYZ(i,x*r,y*r,z*r)}return k}
- const galets=[1,2,3,4].map(galet)
+ // Pierres taillées aux arêtes émoussées. Elles gardent leur lumière douce, même quand le reste du cadre est à facettes.
+ function galet(g){let k=ornements144.caillou[g%2].clone();if(g>1)k.applyMatrix4(new T.Matrix4().makeRotationFromEuler(new T.Euler(g*1.3,g*2.1,.7)));k.scale(1.12,1.12,1.12);k.userData.doux=true;return k}
+ const galets=[0,1,2,3].map(galet)
  // Tuyau dont l'épaisseur et la couleur varient de bout en bout.
  function tube(pts,rayon,teintes,seg=26,rad=8){
   let courbe=new T.CatmullRomCurve3(pts.map(p=>Array.isArray(p)?V(...p):p)),g=new T.TubeGeometry(courbe,seg,1,rad),p=g.attributes.position,col=new Float32Array(p.count*3),l=teintes.map(t=>new T.Color(t)),c=new T.Color()

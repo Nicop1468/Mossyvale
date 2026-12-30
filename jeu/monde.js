@@ -1236,7 +1236,8 @@ function detail89(root,i){
 function house(i,x,z){
 let a=group(world,x,0,z);fronts.push(a);let c=[red,'#359f99',gold,'#d86871','#768bcc',blue,'#995686',red,'#a8e1cd',red,'#7f99a5'][i]
 block(x,z,i===0?4.72:5.15,i===0?3.02:3.98);blocks.at(-1).push(Math.cos(turns[i]),Math.sin(turns[i]))
-if(i>10){for(let k=0;k<16;k++)L(a,k%2?'#768889':'#97a49c',Math.sin(k)*1.75,1,Math.cos(k)*1.25,2,2+rand()*2.9,1.66);O(a,'#282337',0,.75,2,2.2,2.87,.52);for(let s of [-1,1])K(a,'#70e1ce',s*1.4,.51,2,.56,1.32,.55);return}
+if(i>10){for(let k=0;k<16;k++)rand(); // Le reste de la carte dépend de ces tirages.
+buttes150.poser(a,i===11?'jade':'racines');O(a,'#282337',0,.75,2,2.2,2.87,.52);for(let s of [-1,1])K(a,'#70e1ce',s*1.4,.51,2,.56,1.32,.55);return}
 B(a,(['#fff1c8','#f4f6df','#f2bf75','#ffd7b1','#fde9c1','#cae2db','#e5bfa6','#fcdeb0','#afe8d6','#cc6644','#bad6cd'])[i],0,1.32,0,5,2.64,3.8);B(a,'#ac7752',0,.22,0,5.13,.44,3.94)
 for(let s of [-1,1]){
 B(a,wood,s*2.39,1.43,1.914,.18,2.81,.16)
@@ -1550,6 +1551,7 @@ function buildLand(i){
 let [x,z]=bases[i],p=group(world,x,0,z),k=inks[i],soil=['#709579','#d4e6f4','#f3d38c','#ce975b'][i]
 B(p,soil,0,-.43,0,27,.77,27);floors20(i)
 for(let j=0;j<360;j++){let u=rand()*26-13,v=rand()*26-13;L(p,i==1?'#e7fafd':i==2?'#ffe4ab':i==3?'#dfab67':'#82a678',u,.021,v,.12+rand()*.28,.033,.19)}
+let bord=[],caillou150=(...q)=>{bord.push(q);let o=new T.Object3D();o.position.set(q[0],q[1],q[2]);p.add(o)} // Rochers du port et des ruines (buttes.js) : un repère garde leur place libre.
 for(let j=-12;j<=12;j+=2.37)for(let s of [-1,1])for(let b of [0,1]){
 let u=b?j:12.41*s,v=b?12.4*s:j
 if(i==2&&u>8||Math.abs(j)<2.57&&(i==0&&u>12||i==2&&u< -12||i==1&&v>12||i==3&&v< -12))continue
@@ -1557,12 +1559,12 @@ let border=(i==0&&u>12||i==2&&u< -12||i==1&&v>12||i==3&&v< -12)
 if(border&&Math.abs(j)<9){rand();continue}
 if(i==1){let h=3+rand()*5;for(let s of [-1,1]){let dx=s*(1.17+.28*Math.sin(j+v)),dz=.74*Math.cos(j+u);L(p,s<0?"#789099":"#9dabb8",u+dx,h*.21,v+dz,2.77,h*.71,2.89).rotation.z=-s*.22;L(p,"#e7faff",u+dx*1.16,h*.51,v+dz,1.94,h*.27,2.22)}details143.montagne(p,u,-.1,v,6.4,h*1.1,6.4,'#8397ac','#f7fcff',.4)}
 else if(i==0){let h=v>11&&u>1&&u<11?1.28+rand()*.82:3.6+rand()*2.9,q=plantation142.placer('pin',x+u,z+v,h,{ecart:.8});if(q)pine(p,q.x-x,q.z-z,h*q.k,false)}
-else{let h=rand();if(i===2&&v>11&&x+u<37.4||i===3&&Math.abs(u)>12&&j%5<3)continue;let low=v>12&&Math.abs(u+(i==2?4:0))<5.7;L(p,i==3?'#bc794e':'#d7ae77',u,low?.06:.52,v,2.51,low?.53+h*.43:1.55+h*1.52,2.68)}}
+else{let h=rand();if(i===2&&v>11&&x+u<37.4||i===3&&Math.abs(u)>12&&j%5<3)continue;let low=v>12&&Math.abs(u+(i==2?4:0))<5.7;caillou150(u,low?.06:.52,v,2.51,low?.53+h*.43:1.55+h*1.52,2.68)}}
 for(let s of [-1,1]){
 if(i<2)for(let j=0;j<7;j++){let u=s*(5.68+rand()*4.82),v=-9+j*2.83;if(Math.abs(v)<1.55)continue;if(i===0&&reserve45(u,v)){rand();continue}if(i===0&&Math.abs(u+4.2)<3.65&&Math.abs(v-4.6)<2.78){rand();continue}let h=2.91+rand()*2,q=plantation142.placer('pin',x+u,z+v,h);if(q){pine(p,q.x-x,q.z-z,h*q.k,i==1);block(q.x,q.z,.53,.53)}}
 if(i==0)for(let j=0;j<15;j++){let u=s*(2+rand()*7),v=(j%2?1:-1)*(2.06+rand()*7.65);if(reserve45(u,v)){rand();continue}if(Math.abs(u+4.2)<3.1&&Math.abs(v-4.6)<2.35){rand();continue}mushroom(p,u,v,.77+rand()*1.46,j%2?'#cf69ae':'#8666b5')}
 if(i==1)for(let j=0;j<12;j++){let u=s*(2.45+rand()*6.97),v=rand()*17-8;details143.cristaux(p,u,0,v,1.55+.55*Math.abs(Math.sin(j*3)),j)}
-if(i==3)for(let j=0;j<6;j++){let u=s*(4+.74*Math.cos(j)),v=-8+3.36*j;column(p,u,v,1.2+rand()*2.78);block(x+u,z+v,.95,.95);L(p,'#ba7442',u+s*2,.68,v,2,1.61,1.52)}
+if(i==3)for(let j=0;j<6;j++){let u=s*(4+.74*Math.cos(j)),v=-8+3.36*j;column(p,u,v,1.2+rand()*2.78);block(x+u,z+v,.95,.95);caillou150(u+s*2,.6,v,2,1.61,1.52)}
 }
 if(i==2){
 B(p,'#4dced6',13,-.04,0,8.35,.17,26);for(let j=0;j<50;j++)O(p,'#a4f5ea',9.01,.058,j*.52-13,1.24,.058,1.08)
@@ -1578,6 +1580,7 @@ block(x+u,z+v,4.5,1.35)
 let q=item(x+u,z+v+(i>=2?-1:1)*1.8,sanctuaries[i],()=>portal17(i),gate);q.building=true;shrines.push(q)
 if(!i)forest45(p);restStop44(p,i,x,z);const chestZ=i==3?.94:2.56;item(x+2,z+chestZ,'Coffre de '+lands[i],()=>{let id='land'+i;if(S.cool[id])return msg('Coffre déjà ouvert');S.cool[id]=1;S.money+=20;S.bag.Cocon+=2;save();msg('20 pièces et deux cocons !')})
 details143.coffre(p,2,0,chestZ,inks[i])
+if(bord.length)buttes150.rochers(p,i===2?'port':'ruines',bord)
 batch(p)}
 for(let i=0;i<4;i++){buildLand(i);wayside20(i)}
 for(let j=0;j<35;j++)O(seaglass,'#d9ffff',45.8+rand()*3,.08,rand()*22-11,.62,.034,.096)
