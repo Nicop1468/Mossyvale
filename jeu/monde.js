@@ -3167,7 +3167,7 @@ function edge17(x,z,u,v,k){
  K(cliffs,'#756382',a,-h-.72,b,2.24,3+r17()*3,2.24).rotation.z=Math.PI
  L(cliffs,k,a,-.17,b,w+.53,.72+r17()*.4,w+.5)
  if(j%2===0){let s=Math.sin(j*13+x),r=Math.cos(j*13+x);L(cliffs,"#987276",a+s*1.32,-h*.35,b+r*1.32,1.81,h*.71,1.83).rotation.z=s*.21;L(cliffs,k,a+s*1.27,-.32,b+r*1.27,1.62,.63,1.71)}if(j%3==0)L(cliffs,k,a,.12,b,.9,.51+r17()*.72,1.16)
- if(j%4==0)for(let l=0;l<3;l++)O(cliffs,'#549570',a+1.65*Math.sin(l*2),-.4,b+1.65*Math.cos(l*2),.38,1+r17()*2.9,.38)
+ if(j%4==0)for(let l=0;l<3;l++){let h=.7+r17()*1.1;ornements144.pose(cliffs,ornements144.pousse,['#549570','#6aa85c','#47855a'][l],a+1.65*Math.sin(l*2),-.15+h/2,b+1.65*Math.cos(l*2),.75+h*.25,h,.75+h*.25).rotation.y=j+l*2}
  }}
 for(let s of [-1,1]){
  let a=s*25,b=s<0?-49:49,k=s<0?'#d9f4f8':'#da9a5e'
