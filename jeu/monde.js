@@ -56,21 +56,21 @@ function buildMarket48(decor){
  B(decor,wood,x,y,12.96,.33,.044,.048)
  if(j%2)K(decor,['#ef7555','#ffce52','#439891'][j%3],x,y-.21,12.96,.36,.42,.094).rotation.z=Math.PI}
 }
-const portRoad48=[[35,11.3],[35,9.65],[35.8,7.8],[36.32,6.45],[36.44,4.2],[36.03,2.65],[35.8,.8]]
+const portRoad48=[[35.3,11.3],[35.55,9.65],[36.05,7.8],[36.32,6.45],[36.44,4.2],[36.03,2.65],[35.8,.8]]
 
 // Une seule empreinte des chemins, échantillonnée en coordonnées du monde.
 // Les largeurs sont des demi-largeurs. Chaque entrée du hameau part du seuil.
 const lanes49=[
  ['Col des lucioles',.74,[[-8.93,-19.5],[-10.4,-20.68],[-12.6,-21.76],[-15.1,-24.68],[-19.8,-27.25],[-22.65,-30.68],[-23,-32.2]]],
- ['Rue des Pommiers',.72,[[19,-19.6],[19.1,-21.44],[20.7,-23.02],[23.42,-23.48],[26,-23.13],[27.83,-23.52],[30.45,-22.86],[32.54,-22.51],[33.31,-22.75]]],
+ ['Rue des Pommiers',.72,[[19.05,-16.6],[20.2,-18],[21.45,-19.5],[21.85,-21.2],[23.42,-23.48],[26,-23.13],[27.83,-23.52],[30.45,-22.86],[32.54,-22.51],[33.31,-22.75]]],
  ['Traverse du verger',.7,[[27.83,-23.52],[28.17,-25.34],[27.91,-28.64],[27.4,-31.06],[26.24,-32.46]]],
  ['Haut du hameau',.65,[[20,-34.06],[22.19,-33.16],[24.35,-33.2],[26.24,-32.46],[29.21,-32.12],[31,-32.72]]],
  ['Alba',.466,[[20,-35.51],[20,-34.62],[20.18,-33.94],[20.88,-33.54]]],
  ['Éloi',.466,[[31,-34.51],[31,-33.64],[30.92,-32.72],[30.38,-32.34]]],
  ['Iris',.49,[[24,-25.51],[24,-25.07],[23.92,-24.08],[23.42,-23.48]]],
  ['Robin',.47,[[34,-24.51],[34,-24.1],[33.83,-23.21],[33.31,-22.75]]],
- ['Bois des murmures',.69,[[-11.65,20],[-12.05,21.5],[-14.3,25.15],[-19.9,28.08],[-22,32],[-20.14,36.1],[-23.8,38.85],[-27,40]]],
- ['Géode ouest',.35,[[-19.9,28.08],[-22.2,26.8],[-24.5,26.22],[-27.96,28]]],
+ ['Bois des murmures',.69,[[-11.15,20],[-11.3,21.65],[-11.6,25.2],[-12.9,27.55],[-16.6,28.3],[-19.9,28.08],[-22,32],[-20.14,36.1],[-23.8,38.85],[-27,40]]],
+ ['Géode ouest',.35,[[-19.9,28.08],[-22.2,27.35],[-24.6,27.2],[-27.96,28]]],
  ['Géode est',.35,[[-20.14,36.1],[-16.4,35.22],[-14.48,36.3],[-13,38]]],
  ['Rive nord',.74,[[21.09,19.4],[21,20.87],[22.52,21.98],[24.28,22.17],[25.83,22.83],[26,24.07]]],
  ['Promenade du lac',.63,[[21,20.87],[19.89,22.78],[18,26.6],[17.31,29.24],[16.93,32.62],[17.64,35.37],[19.62,38.25],[22,40.16],[25.08,40.94],[26,40.1]]],
@@ -1308,8 +1308,10 @@ function stride(root,dt,speed,cycle=false){step35(root,dt,speed,cycle)}
 
 const places=['Chez moi','Centre de soins','Boutique','Café du pré','Bibliothèque','Laboratoire','Arène','Auberge','Serre','Ferme de Lise','Chez Noé','Grotte de jade','Donjon des racines']
 const coords=[[-15.65,-17.35],[5.27,-5.35],[-9.65,4.62],[7.94,3.97],[-4.8,-5.32],[18.1,-5.51],[-.36,-18.48],[-5.87,-13.37],[-17.85,10.05],[-19.1,-4.08],[15.12,-14.4],[19,5],[-.65,16.9]]
-// Le grand potager, dans le pré devant la serre. x et z : le centre ; w et h : la moitié de sa largeur et de sa profondeur.
-const J133={x:-17.45,z:18.4,w:4.35,h:3.3,porteN:-17.3,porteE:18.75,stand:[-20.35,15.95],lits:Array.from({length:9},(_,i)=>[-17.45+(i%3-1)*2.75,16.95+Math.floor(i/3)*1.77]),lw:1.1,lh:.675}
+// Le grand potager, du pré de la serre jusqu'à l'orée de la forêt. x et z : le centre ; w et h : la moitié de sa largeur et de sa profondeur.
+// Douze planches, quatre rangs de trois. Les neuf premières gardent leur numéro : les cultures déjà semées restent en place.
+// Entre deux planches, l'allée laisse un bon mètre : on y marche, à pied comme à vélo, sans piétiner.
+const J133={x:-18.7,z:20.725,w:5.58,h:5.625,porteN:-17.1,porteE:18.525,porteS:-16.975,stand:[-20.35,15.95],lits:Array.from({length:12},(_,i)=>[-18.7+(i%3-1)*3.45,17.3+Math.floor(i/3)*2.45]),lw:1.1,lh:.675}
 const dans133=(x,z,m=0)=>Math.abs(x-J133.x)<J133.w+m&&Math.abs(z-J133.z)<J133.h+m
 let arbors=[],fronts=[],lamps=[];let fixed=group(world),blocks=[],items=[],walkers=[],outside=group(world),hero=person(scene,'#24977e','#ffcc64'),buddy,room=-1,target=null,near=null,battle=null,zoom=8
 // Une guirlande a toujours une corde, tendue entre deux vrais points d'attache.
@@ -1391,7 +1393,7 @@ let h=0
 for(let i=0;i<peaks.length;i++){let P=peaks[i],d=P[3],f=((x-P[0])**2+(z-P[1])**2)/(d*d);if(f<1.6)h+=P[2]*ease(1-f/1.6)}
 return h*ease((22.32-Math.abs(x))/3.42)*ease((21.96-Math.abs(z))/3.5)}
 let pads=coords.map(([x,z],i)=>[x,z,Math.cos(turns[i]),Math.sin(turns[i]),rolling(x,z)])
-function groundY(x,z){if(Math.abs(x)>22.4||Math.abs(z)>22)return 0
+function groundY(x,z){if(Math.abs(x)>22.4||Math.abs(z)>22)return jardin133(x,z,0)
 let y=rolling(x,z)
 for(let i=0,n=pads.length;i<n;i++){let P=pads[i],dx=x-P[0],dz=z-P[1];if(Math.abs(dx)>6||Math.abs(dz)>6)continue
 let c=P[2],s=P[3],h=P[4]
@@ -1431,7 +1433,7 @@ let door=i=>local(i,0,3.15)
 lane(1.13,door(9),[-14,1],[-9,-1.7],[-5,.62],[1,0],[4.62,.94],[7,.16],[9.78,-1.25],[11.52,-1.25],[13.59,-1.25],door(5))
 lane(.89,door(8),local(8,0,4.03),[-14.28,13.33],[-13.43,10.43],[-10.25,9.86],[-7.55,9.58],[-5.37,8.65],[-4.5,6.6],[-1.8,3.2],[1,0],[1.14,-4.8],[.16,-9],[1,-12],door(6))
 lane(.85,door(7),[-2,-10],[3,-10.5],[8.47,-9.75],[10.49,-9.75],[12.52,-9.75],door(10))
-lane(.85,[-15.65,-10.64],[-15.34,-9.56],[-15.02,-7.87],[-15,-5.55],[-14.94,-2.09],[-14,1]);lane(.74,[-15.34,-9.56],[-12.56,-9.04],[-10.3,-9.07],[-8.37,-10.03],door(7));lane(.448,[-8.37,-10.03],[-8.85,-11.76],[-9.14,-13.63],[-9.23,-15.58],[-9.03,-17.55],[-8.93,-19.5]);lane(.65,[-9.03,-17.55],[-8.93,-19.5],[-10.4,-20.68],[-12.6,-21.76]);lane(.76,[15,-10],[19,-12],[19,-21]);lane(.75,[-10,13],[-11,18],[-11.65,20],[-12.05,21.5]);lane(.68,door(11),[20.71,10.48],[21.21,13.43],[21.64,15.28],[21.55,17.24],[21.09,19.4],[21,20.87])
+lane(.85,[-15.65,-10.64],[-15.34,-9.56],[-15.02,-7.87],[-15,-5.55],[-14.94,-2.09],[-14,1]);lane(.74,[-15.34,-9.56],[-12.56,-9.04],[-10.3,-9.07],[-8.37,-10.03],door(7));lane(.448,[-8.37,-10.03],[-8.85,-11.76],[-9.14,-13.63],[-9.23,-15.58],[-9.03,-17.55],[-8.93,-19.5]);lane(.65,[-9.03,-17.55],[-8.93,-19.5],[-10.4,-20.68],[-12.6,-21.76]);lane(.76,[15,-10],[19,-12],[19,-21]);lane(.75,[-10,13],[-10.75,17],[-11.15,20],[-11.3,21.65]);lane(.68,door(11),[20.71,10.48],[21.21,13.43],[21.64,15.28],[21.55,17.24],[21.09,19.4],[21,20.87])
 lane(.82,[21.64,15.28],[22.62,16.04],[24,16.9]);lane(.9,door(1),[5.4,-2.16],[4.4,-1],[2,0])
 lane(.77,door(4),[-3.72,-.34],[-1,.3],[1,0])
 lane(.74,door(10),[15,-10],[14.23,-6.59],[14.27,-4.75],[13.59,-1.25],[12,-1.3])
@@ -1567,8 +1569,9 @@ for(let j=0;j<14;j++){let f=group(world);f.userData={x:rand()*24-12,z:rand()*23-
 
 
 const lands=['Bois des lanternes','Pics de givre','Port Corail','Ruines du soleil'],bases=[[-36,0],[3,-36],[36,0],[3,36]],shrines=[],sanctuaries=['Crypte des spores','Mine de glace','Caverne des marées','Temple de l’aube'],guardians=[15,14,17,16],inks=['#cf97fc','#b6f5ff','#49d6e0','#ffc649']
-function region(x,z){if(district48(x,z))return -1;return x< -22?0:z< -21?1:x>22?2:z>21?3:-1}
-function inside(x,z){if(district48(x,z))return true;if(x>44.7&&Math.abs(z-1.42)>.92)return false;return Math.abs(x)<=22&&Math.abs(z)<=21||Math.abs(x)<=48&&Math.abs(z)<=11||Math.abs(x-3)<12&&Math.abs(z)<=48}
+function region(x,z){if(district48(x,z)||dans133(x,z))return -1;return x< -22?0:z< -21?1:x>22?2:z>21?3:-1}
+function inside(x,z){if(district48(x,z)||dans133(x,z))return true;if(x>44.7&&Math.abs(z-1.42)>.92)return false;if(x>=22&&x<23&&z<-17&&z>=-21)return true; // passage à l'est de la tour
+ return Math.abs(x)<=22&&Math.abs(z)<=21||Math.abs(x)<=48&&Math.abs(z)<=11||Math.abs(x-3)<12&&Math.abs(z)<=48}
 const seaglass=group(world)
 function pine(p,x,z,h,snow){
 C(p,wood,x,h*.21,z,.39,h*.42,.39);if(h>2.65&&!snow)branches50(p,x,z,h,true,null);for(let n=0;n<3;n++){let y=h*(.41+n*.2),w=h*(.6-n*.104);K(p,n?'#398779':'#326760',x,y,z,w,h*.48,w);if(snow)K(p,'#e4faff',x,y+h*.06,z,w*.9,h*.44,w*.9)}}
@@ -3170,7 +3173,7 @@ function edge17(x,z,u,v,k){
  K(cliffs,'#756382',a,-h-.72,b,2.24,3+r17()*3,2.24).rotation.z=Math.PI
  L(cliffs,k,a,-.17,b,w+.53,.72+r17()*.4,w+.5)
  if(j%2===0){let s=Math.sin(j*13+x),r=Math.cos(j*13+x);L(cliffs,"#987276",a+s*1.32,-h*.35,b+r*1.32,1.81,h*.71,1.83).rotation.z=s*.21;L(cliffs,k,a+s*1.27,-.32,b+r*1.27,1.62,.63,1.71)}if(j%3==0)L(cliffs,k,a,.12,b,.9,.51+r17()*.72,1.16)
- if(j%4==0)for(let l=0;l<3;l++)O(cliffs,'#549570',a+1.65*Math.sin(l*2),-.4,b+1.65*Math.cos(l*2),.38,1+r17()*2.9,.38)
+ if(j%4==0)for(let l=0;l<3;l++){let u=a+1.65*Math.sin(l*2),v=b+1.65*Math.cos(l*2),h=1+r17()*2.9;if(!dans133(u,v,.7))O(cliffs,'#549570',u,-.4,v,.38,h,.38)}
  }}
 for(let s of [-1,1]){
  let a=s*25,b=s<0?-49:49,k=s<0?'#d9f4f8':'#da9a5e'
@@ -4437,7 +4440,7 @@ function routine(w,dt){
  if(w.slot!==key){
   w.slot=key;w.seat31=null
   let dest=p<13?items[p]:items.find(q=>q.label===(p===13?'Potager':'Ponton'))
-  let [x,z]=shopping?[marketX-.84,marketZ+1.01]:b?[b.x,b.z+(b===benches[0]?-.63:.63)]:p===15?[w.i?2.12:.45,2.1]:p===13?[J133.x+.3,19.62]:[dest.x,dest.z]
+  let [x,z]=shopping?[marketX-.84,marketZ+1.01]:b?[b.x,b.z+(b===benches[0]?-.63:.63)]:p===15?[w.i?2.12:.45,2.1]:p===13?[J133.porteS,20.975]:[dest.x,dest.z]
   if(p<11){let side=w.i%2?1:-1;for(let off of [side*1.41,-side*1.41,side*.88,-side*.88]){let [u,v]=local(p,off,3.54);if(free(u,v)){x=u;z=v;break}}}
   if(homeAlba){x=20;z=-35}else if(bedtime){x=items[p].x;z=items[p].z}
   if(p===14){x=15.04;z=11.66}
@@ -5374,9 +5377,11 @@ const harvest37=[
 let seed37=0,lastMinute37=-1,owner37
 function field37(){
  if(!S.farm37){
-  S.farm37={plots:Array(9).fill(null),stock:[0,0,0,0,0,0],hens:[0]}
+  S.farm37={plots:Array(12).fill(null),stock:[0,0,0,0,0,0],hens:[0]}
   if(S.plant){S.farm37.plots[4]={id:0,end:S.plant};S.plant=0}
  }
+ // Les parties d'avant l'agrandissement avaient neuf planches : les nouvelles s'ajoutent à la suite.
+ while(S.farm37.plots.length<J133.lits.length)S.farm37.plots.push(null)
  return S.farm37
 }
 function water37(p,manual=false){
@@ -5490,7 +5495,7 @@ function plots38(c,x,y,unit,mini){
  c.save();c.translate(x,y)
  c.scale(unit,unit)
  function rect(x,y,w,h,k){c.fillStyle=k;c.fillRect(x,y,w,h)}
- rect(-4.5,-3.45,9,6.9,'#6b4a2f');rect(-4.25,-3.2,8.5,6.4,'#e8c88f')
+ rect(-J133.w-.15,-J133.h-.15,J133.w*2+.3,J133.h*2+.3,'#6b4a2f');rect(-J133.w+.1,-J133.h+.1,J133.w*2-.2,J133.h*2-.2,'#e8c88f')
  plots.forEach((p,i)=>{
   let a=0,b=0,ready=p&&p.end<=S.clock,[u,v]=J133.lits[i]
   c.save();c.translate(u-J133.x,v-J133.z);c.scale(2.3,1.45)
@@ -5635,7 +5640,7 @@ const journal39=(()=>{
   if(dist(pos.x,pos.z,x,z)>.003)moved=tick
   x=pos.x;z=pos.z;nav.classList.toggle('moving39',tick-moved<.52)
   if(!intro&&S.name&&!battle&&$('veil').hidden&&!flight18&&!run17){
-   let n=room>=0?(room===11&&monde72.porte?monde72.porte.name:places[room]):isles18[isle18(x,z)]?.[2]||district48(x,z)?.name||lands[region(x,z)]||'Mossyvale'
+   let n=room>=0?(room===11&&monde72.porte?monde72.porte.name:places[room]):isles18[isle18(x,z)]?.[2]||(dans133(x,z)?'Potager':district48(x,z)?.name)||lands[region(x,z)]||'Mossyvale'
    if(n&&zone!==n){
     zone=n
     if(!document.getElementById('cross20')){
@@ -5995,7 +6000,7 @@ let guest64=null
 function garden64(data,check){
  const raw=Array.isArray(data?.items)?data.items:default64().items
  const items=raw.slice(0,100).filter(a=>Array.isArray(a)&&a.length===4&&a.every(Number.isFinite)&&Number.isInteger(a[0])&&a[0]>=0&&a[0]<8&&Math.abs(a[1])<8&&Math.abs(a[2])<6)
- const plots=Array.from({length:9},(_,i)=>{let p=data?.plots?.[i];return Number.isInteger(p?.id)&&p.id>=0&&p.id<5?{id:p.id,wet:p.wet===true,end:p.ripe?0:Infinity}:null})
+ const plots=Array.from({length:12},(_,i)=>{let p=data?.plots?.[i];return Number.isInteger(p?.id)&&p.id>=0&&p.id<5?{id:p.id,wet:p.wet===true,end:p.ripe?0:Infinity}:null})
  let current=guest64={items,plots,hens:Array(Math.min(8,Math.max(0,Number.isInteger(data?.hens)?data.hens:0))).fill(0),large:data?.large===true,wall:[0,1,2,3].includes(data?.wall)?data.wall:0,roof:[0,1,2,3].includes(data?.roof)?data.roof:0}
  open()
  const timer=setInterval(async()=>{
@@ -6029,12 +6034,12 @@ if(p){let a=group(stuff,x,.24,z);a.scale.setScalar(p.end>S.clock?.56:1);for(let 
 ;(guest64||field37()).hens.forEach(()=>{let a=group(birds);O(a,white,0,.29,0,.57,.53,.73);O(a,white,0,.56,.23,.4,.42,.41);O(a,red,0,.78,.23,.12,.17,.26);K(a,gold,0,.56,.47,.14,.18,.14).rotation.x=1.57;for(let s of [-1,1])O(a,dark,s*.13,.6,.36,.064,.076,.065)})
 if(!guest64)troupeau69(stuff);batch(stuff);home.scale.x=(guest64?guest64.large:S.large)?1.26:1}
 function build(){
-for(let s of [-1,1])for(let i=0;i<11;i++){let x=s*(7.04+.18*Math.sin(i)),z=i-5;L(base,i%3?'#619b43':'#7eb546',x,.26,z,.79,.78,.85);O(base,i%2?white:gold,x,.58,z,.18,.16,.18)}
+for(let s of [-1,1])for(let i=0;i<11;i++){let x=s*((s>0?6.98:7.04)+.18*Math.sin(i)),z=i-5;L(base,i%3?'#619b43':'#7eb546',x,.26,z,.79,.78,.85);O(base,i%2?white:gold,x,.58,z,.18,.16,.18)}
 B(base,'#956b49',0,-.8,0,16,1.4,12);B(base,'#9cc957',0,-.17,0,16.14,.33,12.12)
 for(let i=0;i<460;i++){let x=Math.sin(75*i)*7.86,z=Math.cos(37*i)*5.89;L(base,i%3?'#a9d05d':'#89b951',x,0,z,.23+i%4*.13,.035,.28)}
 for(let j=0;j<10;j++)details143.dalle(base,.11*Math.sin(j*4),.02,-.91+j*.72,1.5,.72,j)
 for(let j=-5;j<=5;j++){prop(base,0,j*1.41,-5.75,0);if(Math.abs(j)>1)prop(base,0,j*1.41,5.75,0)}
-for(let s of [-1,1])for(let j=-3;j<=3;j++){prop(base,0,7.77*s,j*1.42,1);L(base,'#5f9e48',s*7.85,.35,j*1.43,1,1.25,1.6)}
+for(let s of [-1,1])for(let j=-3;j<=3;j++){let h=s>0?7.4:7.77;prop(base,0,h*s,j*1.42,1);L(base,'#5f9e48',s>0?7.36:-7.85,.35,j*1.43,s>0?.62:1,1.25,1.6)} // à droite, la haie se serre : le sentier de l'auberge passe derrière
 for(let j of [-1,1]){B(base,wood,-5.1+j*1.54,.18,2.6,.12,.36,3.2);B(base,wood,-5.1,.18,2.6+j*1.54,3.12,.36,.12)}
 let coop=group(base,5.3,0,1.28)
 details143.poulailler(coop,0,0,0)
@@ -6101,7 +6106,7 @@ signature47=key;rebuild();fronts[0].scale.set(S.large?.945:.75,.75,.75)
 for(let b of blocks47){let j=blocks.indexOf(b);if(j>=0)blocks.splice(j,1)}
 blocks47=[]
 function fence(x,z,w,h){block(-15.65+x*.75,-14.8825+z*.75,w*.75,h*.75);blocks47.push(blocks.at(-1))}
-for(let s of [-1,1]){fence(s*7.58,0,.68,11.38);fence(s*4.935,5.75,5.64,.16)}
+fence(-7.58,0,.68,11.38);fence(7.33,0,.3,11.38);for(let s of [-1,1]){fence(s*4.935,5.75,5.64,.16)}
 fence(0,-5.75,15.48,.16);fence(-5.1,2.6,3.18,3.18);fence(5.3,1.28,2.22,1.74);fence(5.3,2.66,.81,1.11);fence(-1.97,3.4,.74,.57)
 for(let v of d.items){let [x,z,w,h]=rect(v);if(v[0]===6){let t=v[3]*Math.PI/2;for(let s of [-1,1])fence(x+s*1.03*Math.cos(t)-.73*Math.sin(t),z-.73*Math.cos(t)-s*1.03*Math.sin(t),.11,.11)}else if(v[0]!==2)fence(x,z,v[0]===1?.4:w*2,v[0]===1?.4:h*2)}
 gridCache.clear();links.clear()
@@ -6587,8 +6592,10 @@ let d=Math.max(Math.abs(x-u)-w,Math.abs(z-v)-h)
 if(d<s)y+=(k-y)*(1-ease(d/s))}
 if(x< -2&&z<0)for(let i=7;i<10;i+=2){let P=pads[i],u=P[0],v=P[1],c=P[2],s=P[3],h=P[4],dx=x-u,dz=z-v,d=Math.max(Math.abs(dx*c-dz*s)-2.65,Math.abs(dz*c+dx*s)-2.1);if(d<.74)y+=(h-y)*(1-ease(d/.74))}
 // Le potager descend en pente douce vers le sud.
-{let d=Math.max(Math.abs(x-J133.x)-J133.w-.1,Math.abs(z-J133.z)-J133.h-.1);if(d<1.1)y+=(.05+.42*clamp((19.8-z)/4.7,0,1)-y)*(1-ease(d/1.1))}
-return y}
+return jardin133(x,z,y)}
+function jardin133(x,z,y){
+let d=Math.max(Math.abs(x-J133.x)-J133.w-.1,Math.abs(z-J133.z)-J133.h-.1),l=z>21?.35:1.1
+return d<l?y+(.05+.42*clamp((19.8-z)/4.7,0,1)-y)*(1-ease(d/l)):y}
 function entrance47(){
 let {x,z}=quarry47,g=group(world,x,groundY(x,z),z)
 for(let j=-3;j<=3;j++){
@@ -6675,11 +6682,14 @@ const world48=(()=>{
  let q=plantation142.placer('chene',x,z,3.7),pommes=Array.from({length:8},()=>2.36+r());if(!q)continue
  oak(q.x,q.z,3.7,q.k);pommes.forEach((y,j)=>O(decor,'#ff7357',q.x+Math.sin(j)*1.3*q.k,y*q.k,q.z+Math.cos(j)*1.3*q.k,.28,.31,.28))}
  let rang72=0
+ // Le tirage suit l'ancien tracé du sentier : chaque arbre garde ainsi son numéro. Ceux qui gêneraient le potager ou le sentier ne sont plus plantés.
+ const traces72=Object.fromEntries(Object.entries({'Bois des murmures':[[-11.65,20],[-12.05,21.5],[-14.3,25.15],[-19.9,28.08],[-22,32],[-20.14,36.1],[-23.8,38.85],[-27,40]],'Géode ouest':[[-19.9,28.08],[-22.2,26.8],[-24.5,26.22],[-27.96,28]]}).map(([n,l])=>[n,new T.CatmullRomCurve3(l.map(([x,z])=>new T.Vector3(x,0,z))).getSpacedPoints(300)]))
+ const avant72=(u,v)=>splines49().every(([n,w],i)=>(traces72[n]||lanes49[i].samples).every(p=>(p.x-u)**2+(p.z-v)**2>(w+1.07)**2)),libre72=(a,b)=>clear48(a,b,1.62)&&!dans133(a,b,1.75)&&a>-30.6&&a<-9.6&&b>22.4&&b<41.6
  for(let x=-30;x<-10;x+=1.85)for(let z=22.8;z<42;z+=1.93){
- let u=x+r(),v=z+r();if(!clear48(u,v,1.62))continue
+ let u=x+r(),v=z+r();if(!avant72(u,v))continue
  let first72=decor.children.length,chene=r()<.48,h=chene?3+r()*2.2:3.2+r()*3,fleurs=r()<.42,id=rang72++
  // Le numéro d'un arbre reste le même dans les parties gardées, même si un voisin a disparu.
- let q=plantation142.placer(chene?'chene':'pin',u,v,h,{tailles:[1,.86,.74],libre:(a,b)=>clear48(a,b,1.62)&&a>-30.6&&a<-9.6&&b>22.4&&b<41.6});if(fleurs)flowers(u+.4,v+.7,'#ffdf79');if(!q)continue
+ let place=libre72(u,v),q=place&&plantation142.placer(chene?'chene':'pin',u,v,h,{tailles:[1,.86,.74],libre:libre72});if(fleurs){if(place)flowers(u+.4,v+.7,'#ffdf79');else for(let j=0;j<14;j++)r()}if(!q)continue
  u=q.x;v=q.z;first72=decor.children.length
  if(chene)oak(u,v,h,q.k);else{timber59.push([u,v]);pine(decor,u,v,h*q.k,false);block(u,v,.54,.54)}
  let tree={x:u,z:v,id,parts:[],scale:0};bois72.push(tree);timber59.at(-1).tree=tree;for(let obj of decor.children.slice(first72))obj.traverse(m=>{m.tree72=tree})}
