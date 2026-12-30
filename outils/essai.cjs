@@ -78,7 +78,10 @@ async function jouer(origine){
   }
   // La tour : le voyage dans l’escalier se termine par le premier combat.
   await page.evaluate(()=>{tour106.debut();if(!voyages136.actif)throw Error('pas de voyage dans la tour')});await images();await attendre(()=>battle&&!portails130.actif);await page.evaluate(()=>finish('Tu prends la fuite.'));await attendre(()=>!battle);await page.evaluate(()=>closeUI());await libre()
-  await page.evaluate(()=>ocean78.open());await images();await attendre(()=>ocean78.active&&!portails130.actif)
+  // L'embarcadère : on marche sur le ponton, on monte à bord, et l'on se retrouve à la barre, en mer.
+  // Peu après le combat, la tour rouvre son panneau : on le ferme avant de marcher.
+  await attendre(()=>!voyages136.actif);await page.waitForTimeout(1500);await page.evaluate(()=>closeUI());await libre();await page.evaluate(()=>{pos.set(44.5,.2,1.42);let q=embarcadere144.entree;go(q.x,q.z,q)});try{await page.waitForFunction(()=>voyages136.etat?.genre==='mer',null,{timeout:20000,polling:100})}catch{throw Error('pas de départ depuis le ponton : '+JSON.stringify(await page.evaluate(()=>[pos.x,pos.z,!!target,room,voyages136.actif])))}await images();await attendre(()=>ocean78.active&&!portails130.actif)
+  if(await page.evaluate(()=>ocean78.marin.land)!==-1)throw Error('on devrait commencer à la barre')
   // Le large : naviguer, découvrir une île, y marcher, voir les dauphins et la baleine, ouvrir le carnet.
   await page.evaluate(()=>{ocean78.placer(150,-60,3);S.clock=700});await page.keyboard.down('ArrowUp');await attendre(()=>ocean78.marin.vit>3);await page.keyboard.up('ArrowUp')
   await page.evaluate(()=>{for(let n of ['dauphin','baleine','volant'])large143.forcer(n)});await images()
