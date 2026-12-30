@@ -41,6 +41,7 @@ const nature110=(()=>{
   while(ligne<grille&&performance.now()-t<ms){
    for(let i=0;i<grille;i++){let x=((i+.5)/grille*2-1)*ETENDUE,z=((ligne+.5)/grille*2-1)*ETENDUE,k=(ligne*grille+i)*4,r=source[k],g=source[k+1],b=source[k+2],v=clamp((g-Math.max(r*1.02,b*1.08))/13,0,1)
     if(v>0&&(Math.abs(x)<24&&Math.abs(z)<24?roofs(x,z,.12)||wet(x,z):blocks.some(b=>Math.abs(x-b[0])<b[2]&&Math.abs(z-b[1])<b[3])||wet(x,z)))v=0
+    if(v>0&&(x>22.6&&x<37.2&&z>11.2&&z<20.6||Math.abs(x+19.475)<1.36&&Math.abs(z+12.93)<1.36||cottages48.some(([u,w])=>Math.abs(x-u)<.95&&z>w+2&&z<w+3.5)||[-2,2].some(u=>{let q=local(3,u,3.18);return dist(x,z,...q)<1.2})))v=0
     if(v>0&&(dans133(x,z,-.05)||dist(x,z,26,32)<8.7||dist(x,z,16,16)<4.9))v=0
     if(v>0&&typeof tour106!=='undefined'&&dist(x,z,18.5,-22.6)<2.6)v=0
     donnees[k]=groundY(x,z);donnees[k+1]=v;donnees[k+3]=1}

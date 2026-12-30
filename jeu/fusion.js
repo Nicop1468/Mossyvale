@@ -84,6 +84,25 @@ const fusion110=(()=>{
  }
  const hsl={},rose=new T.Color('#f59883').getHex(),givre=new T.Color('#e4faff').getHex(),roux=new Set(['#b8662f','#7d4a33'].map(c=>new T.Color(c).getHex())),vegetal=c=>{c.getHSL(hsl);return hsl.h>.17&&hsl.h<.52&&hsl.s>.2&&hsl.l<.62||c.getHex()===rose||roux.has(c.getHex())}
  let modeles=null
+ // Ce qui reste des anciennes formes à facettes : rochers taillés, galets, mousse, touffes et fougères, selon la taille et la couleur.
+ function tailler(racine){
+  let O4=ornements144,l=[],tour=new T.Matrix4();racine.traverse(o=>{if(o.isInstancedMesh&&(o.geometry===O4.marguerite||o.geometry===O4.dahlia||o.geometry===O4.tulipe))o.castShadow=false;if(o.isInstancedMesh&&o.geometry===low&&o.material.isMeshStandardMaterial&&!o.material.userData.coat&&!o.tree72&&o.parent!==actors&&!o.parent.userData.rig35)l.push(o)})
+  for(let o of l){
+   let lots=new Map()
+   for(let j=0;j<o.count;j++){
+    o.getMatrixAt(j,mat4);let e=mat4.elements,x=Math.hypot(e[0],e[1],e[2]),y=Math.hypot(e[4],e[5],e[6]),z=Math.hypot(e[8],e[9],e[10]),m=Math.max(x,y,z),h=Math.abs(Math.floor(e[12]*41.3+e[14]*67.7+e[13]*13)),g,a=0
+    c.copy(o.material.color);if(o.instanceColor){o.getColorAt(j,c2);c.multiply(c2)}
+    if(m<.1&&!vegetal(c))g=low
+    else if(vegetal(c)&&z>x*2.4&&z>y*2.4)g=O4.fronde
+    else if(vegetal(c)&&m<.95&&y>x*.7){g=O4.pousse;a=h}
+    else if(m>3.2){g=O4.rocher[h%3];a=h%7}
+    else if(m>1.7){g=O4.bloc[h%2];a=h%7}
+    else if(m>.8){g=O4.caillou[h%2];a=h%7}
+    else g=O4.galet
+    if(a)mat4.multiply(tour.makeRotationY(a));let q=lots.get(g);if(!q)lots.set(g,q=[]);q.push([mat4.clone(),j])}
+   for(let [g,q] of lots){let m=new T.InstancedMesh(g,o.material,q.length);q.forEach(([M,j],i)=>{m.setMatrixAt(i,M);if(o.instanceColor){o.getColorAt(j,c2);m.setColorAt(i,c2)}});m.castShadow=o.castShadow&&g!==O4.pousse&&g!==O4.fronde;m.receiveShadow=o.receiveShadow;m.renderOrder=o.renderOrder;m.position.copy(o.position);m.quaternion.copy(o.quaternion);m.scale.copy(o.scale);m.visible=o.visible;m.computeBoundingSphere();o.parent.add(m)}
+   o.parent.remove(o)}
+ }
  function feuillages(racine=world){
   let [T1,T3,T2]=modeles??=[touffe(),touffe(54,1.35),sapin()],faits=0,l=[]
   racine.traverse(o=>{if(o.isInstancedMesh&&(o.geometry===low||o.geometry===cone)&&o.material.isMeshStandardMaterial&&!o.material.userData.coat&&!o.material.transparent)l.push(o)})
@@ -97,6 +116,7 @@ const fusion110=(()=>{
    if(decoupe){let z=new Map();for(let j of bon){o.getMatrixAt(j,mat4);let k=carre(mat4.elements[12],mat4.elements[14]);(z.get(k)||z.set(k,[]).get(k)).push(j)}let petits=[];for(let ids of z.values())if(ids.length*geo.attributes.position.count>12000)extrait(ids,geo);else petits.push(...ids);if(petits.length)extrait(petits,geo)}else extrait(bon,geo)
    if(reste.length)extrait(reste,o.geometry);o.parent.remove(o)
   }
+  tailler(racine)
   racine.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.geometry===low&&o.material.isMeshStandardMaterial&&!o.material.userData.coat&&o.scale.x>.42&&vegetal(c.copy(o.material.color))){o.geometry=o.scale.x>.95?T1:T3;doser(o);faits++}})
   return faits
  }

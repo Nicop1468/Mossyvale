@@ -49,7 +49,7 @@ function buildMarket48(decor){
  B(decor,wood,x,1.46,z,.14,2.88,.14);C(decor,gold,x,2.96,z,.25,.19,.25)
  B(decor,'#b56845',x,.26,z,.74,.5,.74);block(x,z,.75,.75)
  for(let n=0;n<9;n++){let u=x+.29*Math.sin(n*2),v=z+.29*Math.cos(n*2)
- O(decor,'#579746',u,.53,v,.36,.33,.36);O(decor,n%2?'#ff904a':'#ffe19f',u,.73,v,.2,.19,.2)}
+ L(decor,'#579746',u,.62,v,.34,.36,.34);ornements144.fleur(decor,n%2?'#ff904a':'#ffe19f',u,.78,v,.2,.19,.2)}
  B(decor,'#ffdc84',x,2.52,z,.35,.41,.35);B(decor,wood,x,2.76,z,.4,.08,.4)}
  for(let j=0;j<=32;j++){
  let t=j/32,x=24+t*9.9,y=2.86-.43*Math.sin(Math.PI*t)
@@ -689,7 +689,7 @@ function enclos66(x,z,mail,j){
    block(u,mid,.16,.78)
    if(!(k%2)){
     L(g,'#487e48',u-x+s*.13,.26,start-.4,.42,.49,.62)
-    for(let n=0;n<3;n++)O(g,n===0?'#ffe6a1':'#fff4d7',u-x+s*.24,.44+.06*Math.sin(n*3),start-.53+n*.153,.135,.12,.143)
+    for(let n=0;n<3;n++)ornements144.fleur(g,n===0?'#ffe6a1':'#fff4d7',u-x+s*.24,.44+.06*Math.sin(n*3),start-.53+n*.153,.135,.12,.143)
    }
   }
  }
@@ -1144,17 +1144,16 @@ B(a,wood,s*2.51,1.35,j,.13,2.52,.13)}
 B(a,wood,s*2.53,1.52,0,.12,1.25,1.23)
 B(a,'#ffdb83',s*2.61,1.52,0,.055,1.07,1.02)
 B(a,wood,s*2.66,1.52,0,.05,.083,1.05);B(a,wood,s*2.66,1.52,0,.05,1.11,.083)
-if(i==0){C(a,wood,s*.88,1.17,2.64,.15,2.3,.15);B(a,cream,s*.88,1.87,2.65,.23,.19,.23)
-B(a,leaf,s*2.22,1.55,2.02,.27,1.27,.14)}
+if(i==0){C(a,wood,s*.88,1.17,2.64,.15,2.3,.15);B(a,cream,s*.88,1.87,2.65,.23,.19,.23)}
 if(i==4){
 let h=group(a,1.56*s,3.54,.12);B(h,cream,0,0,0,1.03,1.12,1.72);B(h,wood,0,.14,.91,.72,.68,.11);B(h,'#ffdb83',0,.15,.99,.54,.49,.11)
 for(let d of [-1,1])B(h,roof,d*.32,.71,0,.84,.16,2.14).rotation.z=-d*.52}
 if(i==4||i==9||i==7)B(a,wood,s*1.11,3.22,1.99,.11,1.38,.13).rotation.z=s*.74
-if(i==3)for(let j=0;j<4;j++){let u=group(a,s*(.29+j*.56),2.13,2.93);O(u,j%2?gold:white,0,0,0,.16,.17,.16)}
+if(i==3){}
 }
 if(i==0){B(a,'#9b4431',0,2.38,2.45,2.41,.2,1.65).rotation.x=.17;B(a,wood,0,2.22,3.22,2.46,.17,.16)
 for(let j=0;j<5;j++)B(a,roof,j*.47-.94,2.49,2.44,.43,.089,1.62).rotation.x=.17}
-if(i==1){B(a,'#359f99',0,2.43,2.33,4.87,.21,1.11);for(let n=-4;n<=4;n++)B(a,cream,n*.5,2.33,2.84,.17,.19,.15)}if(i==10){B(a,wood,0,2.42,2.35,4.78,.19,1.18);for(let n=-5;n<=5;n++)B(a,cream,n*.4,2.73,2.81,.08,.56,.08);B(a,wood,0,3.05,2.84,4.57,.14,.13)}
+if(i==1){B(a,'#359f99',0,2.43,2.33,4.87,.21,1.11);for(let n=-5;n<=5;n++)ornements144.volant(a,n%2?cream:'#2b8a80',n*.437,2.27,2.9,.435,.27,.1)}if(i==10){B(a,wood,0,2.42,2.35,4.78,.19,1.18);for(let n=-5;n<=5;n++)B(a,cream,n*.4,2.73,2.81,.08,.56,.08);B(a,wood,0,3.05,2.84,4.57,.14,.13)}
 }
 function detailPet(a,i,c,accent){let g=genre105(i)
 for(let s of [-1,1]){
@@ -1324,7 +1323,7 @@ function tree(x,z,h=1){if(district48(x,z))return;if(reserve47(x,z,h*1.65)||roofs
 if(rand()<.32)for(let i=0;i<3;i++)K(a,i==0?'#377858':i==1?'#459562':'#73b457',0,1.45+i*.73,0,2.3-.45*i,1.72,2.3-.45*i)
 else {for(let j=0;j<5;j++)L(a,c,.63*Math.sin(j*1.257),1.85+rand()*.45,.63*Math.cos(j*1.257),1.8,1.89,1.8);L(a,c,0,2.87,0,1.96,1.8,1.96);for(let k=0;k<6;k++)O(a,rand()<.5?red:gold,Math.sin(k*2)*1.32,2+rand()*.5,Math.cos(k*2)*1.32,.19,.21,.19)}
 if(Math.abs(x)>=23&&Math.abs(z)<9||Math.abs(z)>=23&&Math.abs(x-3)<9)h=.27;if((Math.abs(x)>=23&&Math.abs(z)>14&&Math.abs(z)<22)||(Math.abs(z)>=23&&Math.abs(x)>15&&Math.abs(x)<23))h=.145;if(!clearLane30(x,z,.24*h,.24*h,.18)){fixed.remove(a);return}let pine50=a.children.length===4;branches50(a,0,0,3.54,pine50,c);canopy44(a,x,z,c,pine50);a.scale.setScalar(h);block(x,z,.71,.71);arbors.push([x,z,h])}
-function blooms(x,y,z,n=6){for(let j=0;j<n;j++){let X=x+rand()*.94-.47,Z=z+rand()*.45-.22;L(fixed,leaf,X,y+.1,Z,.26,.32,.23);O(fixed,pick([gold,white,'#ff7892']),X,y+.26,Z,.17,.15,.17)}}
+function blooms(x,y,z,n=6){for(let j=0;j<n;j++){let X=x+rand()*.94-.47,Z=z+rand()*.45-.22;L(fixed,leaf,X,y+.13,Z,.26,.34,.26);ornements144.fleur(fixed,pick([gold,white,'#ff7892']),X,y+.29,Z,.17,.15,.17)}}
 function fence(x,z,n){let edge=verge30(x+n/2,z,n/2+.1,.12,(u,v)=>dist(u,v,-4.95,3.15)>2.25+n/2);if(!edge)return;x=edge[0]-n/2;z=edge[1];for(let j=0;j<=n;j++){B(fixed,'#d39450',x+j,.38,z,.15,.79,.16);K(fixed,cream,x+j,.824,z,.23,.15,.23)}
 for(let j=0;j<n;j++)for(let s of [-1,1])B(fixed,wood,x+j+.5,.43,z+s*.018,1.025,.066,.059).rotation.z=s*.308;for(let y of [.27,.57])B(fixed,'#efb96c',x+n/2,y,z,n,.146,.1);block(x+n/2,z,n,.13)}
 function landmark(i,a){
@@ -1333,7 +1332,7 @@ for(let s of [-1,1]){if(i==2)solid(1.93*s,2.77,1.08,.82);if(i==3)solid(2*s,3.18,
 if(i==0){solid(-.66,1.98,.14,.14);solid(.66,1.98,.14,.14)}if(i==9)solid(-2.67,-.8,2,2)
 if(i==8){for(let j=-3;j<=3;j++)B(a,cream,j*.72,1.34,1.918,.072,2.52,.11)
 for(let s of [-1,1])for(let j=-2;j<=2;j++)B(a,cream,s*2.52,1.29,j*.82,.095,2.52,.088)
-for(let s of [-1,1]){C(a,wood,s*2.19,.25,2.39,.55,.49,.55);for(let n=-1;n<=1;n++)O(a,leaf,s*2.19+.23*n,.82,2.39,.28,.97,.34).rotation.z=-n*.43}}
+for(let s of [-1,1]){ornements144.jarre(a,s*2.19,0,2.42,1.05)}}
 if(i==9){C(a,'#edc9a1',-2.67,1.99,-.8,2,4,2);K(a,'#61727a',-2.67,4.52,-.8,2.32,1.23,2.32)
 for(let j=0;j<5;j++)C(a,'#986d54',-2.67,.62+j*.72,-.8,2.07,.086,2.07)
 for(let s of [-1,1])B(a,cream,0,.98,2.21,.094,1.89,.06).rotation.z=s*.51}
@@ -1341,7 +1340,7 @@ if(i==5){C(a,'#435c62',.17,4.39,-.45,3.35,.49,3.35);O(a,'#8dcad8',.17,4.52,-.45,
 let scope=group(a,.17,4.74,-.45);scope.rotation.z=-.94;C(scope,'#344e5c',0,1.6,0,.63,2.31,.63);C(scope,gold,0,2.65,0,.84,.27,.84);C(scope,blue,0,2.8,0,.67,.06,.67)}
 if(i==6){for(let s of [-1,1]){C(a,'#e1ba95',2.52*s,1.77,1.36,1.43,3.54,1.43);K(a,'#8c5791',2.52*s,4.31,1.36,1.89,1.76,1.89);C(a,wood,2.52*s,5.61,1.36,.083,1.22,.083);B(a,gold,2.52*s+.39,5.91,1.36,.84,.55,.073);B(a,dark,2.52*s,2.21,2.081,.21,.69,.072)}}
 if(i==7){for(let s of [-1,1]){B(a,cream,1.69*s,3.58,.41,1.23,1.13,1.57);B(a,wood,1.69*s,3.65,1.25,.78,.79,.16);B(a,'#ffdb83',1.69*s,3.65,1.35,.62,.62,.076);B(a,red,1.69*s,4.29,.41,1.52,.29,2.15)}}
-if(i==2){for(let s of [-1,1]){B(a,wood,1.93*s,.27,2.76,1.06,.53,.78);for(let j=0;j<6;j++)O(a,s==1?gold:red,1.93*s-.34+j%3*.34,.57,2.57+Math.floor(j/3)*.33,.32,.32,.32)}}
+if(i==2){for(let s of [-1,1]){ornements144.cageot(a,1.93*s,0,2.98,s==1?'oranges':'pommes',s*.05,.92);ornements144.cageot(a,1.93*s,.36,2.5,s==1?'aubergines':'salades',-s*.04,.92);B(a,wood,1.93*s,.18,2.5,.92,.36,.5)}}
 }
 
 function detail89(root,i){
@@ -1351,8 +1350,8 @@ function detail89(root,i){
    for(let n=0;n<3;n++)B(root,(n+i)%2?'#c28c65':'#cfa17b',side*(1.015+.51*n),.21,1.975,.48,.263,.071)
    if(i===2||i===3||i===7)for(let k=0;k<4;k++){
     let u=side*(1.19+k*.226)
-    O(root,k%2?'#699e4f':'#88af51',u,.99,2.22,.31,.31,.29)
-    O(root,['#ffb74e','#fee8af','#f17e73'][(k+i)%3],u,1.14,2.27,.15,.15,.15)
+    L(root,k%2?'#699e4f':'#88af51',u,1.03,2.22,.3,.32,.29)
+    ornements144.fleur(root,['#ffb74e','#fee8af','#f17e73'][(k+i)%3],u,1.17,2.27,.15,.15,.15,.8)
    }
   }
  }
@@ -1534,7 +1533,7 @@ const vergePlants30=fixed.children.slice(vergeStart30)
 for(let k=0;k<42;k++){let t=rand()*6.28,x=16+Math.sin(t)*4.7,z=16+Math.cos(t)*4.24;if(z<13&&Math.abs(x-16)<1.55)continue
 L(fixed,'#a6a688',x,.13,z,.44,.38,.38)
 for(let j=0;j<3;j++)K(fixed,leaf,x+j*.12,.32,z,.11,.44+rand()*.54,.13).rotation.z=j*.24-.19}
-for(let j=0;j<11;j++){let x=16+Math.cos(j*2.39)*3.29,z=16+Math.sin(j*2.39)*2.74;if(z<14.5&&Math.abs(x-16)<1.55)continue;C(fixed,'#69ac75',x,.112,z,.58,.051,.51);O(fixed,'#ffbdbc',x,.22,z,.28,.21,.24)}
+for(let j=0;j<11;j++){let x=16+Math.cos(j*2.39)*3.29,z=16+Math.sin(j*2.39)*2.74;if(z<14.5&&Math.abs(x-16)<1.55)continue;ornements144.pose(fixed,ornements144.nenuphar,'#69ac75',x,.112,z,.66,.07,.62).rotation.y=j*1.9;if(j%2===0)ornements144.pose(fixed,ornements144.lotus,j%4?'#ffd9e2':'#ff9fb5',x,.21,z,.34,.26,.34);if(j%2===0)O(fixed,gold,x,.21,z,.08,.08,.08)}
 let spring=group(fixed,3.04,0,.2)
 block(3.04,.2,2.14,2.14);fountain51(spring)
 C(spring,'#988478',0,.23,0,2.57,.48,2.57)
@@ -1550,14 +1549,12 @@ for(let i=0;i<80;i++){let a=mesh(motes,low,glint,rand()*36-18,1,rand()*36-18,.07
 
 C(fixed,'#f3d09a',16,.008,16,10,.05,9);block(16,16,7.88,7.55)
 for(let k=0;k<55;k++){let x=rand()*8-4,z=rand()*7-3.5;if(Math.hypot(x,z)<3.86)O(fixed,'#98e2e4',16+x,.08,16+z,.62,.016,.081)}
-for(let j=0;j<7;j++)B(fixed,wood,16,.146,11.72+j*.35,2.3,.16,.33)
+ornements144.ponton(fixed,16,.18,12.77)
 
 let mill=group(fixed,6,0,17),rotor=group(world,6,3.8,18.43)
 block(6,17,2.4,2.4)
-C(mill,cream,0,2,0,2.6,4,2.6);K(mill,red,0,4.82,0,3.45,2.15,3.45);B(mill,wood,0,.81,1.24,.91,1.62,.26)
-for(let i=0;i<4;i++){let vane=group(rotor);vane.rotation.z=i*Math.PI/2;B(vane,wood,0,1.41,0,.13,2.86,.13);B(vane,cream,.32,1.83,0,.59,2,.08);for(let h=1;h<=3;h++)B(vane,wood,.31,h*.61+.6,.08,.61,.082,.08)}
-O(rotor,gold,0,0,.07,.55,.55,.55);batch(rotor)
-for(let j=0;j<10;j++)for(let k=0;k<8;k++){let x=-8+k*.67,z=14+j*.53;if(!clearLane30(x,z,.15,.15,.1)||roofs(x,z,.2))continue;C(fixed,'#c29b42',x,.34,z,.06,.65,.06);L(fixed,j%2?gold:'#f6c051',x,.72,z,.32,.71,.3)}
+ornements144.moulin(mill);ornements144.ailes(rotor)
+for(let j=0;j<10;j++)for(let k=0;k<8;k++){let x=-8+k*.67,z=14+j*.53;if(!clearLane30(x,z,.15,.15,.1)||roofs(x,z,.2))continue;ornements144.ble(fixed,x,0,z,j*3+k,1.15)}
 for(let j=0;j<3;j++){let x=-22+j*1.2,z=6.75;C(fixed,'#efb441',x,.58,z,1.12,1.18,1.12).rotation.z=1.57;for(let s of [-1,1])C(fixed,wood,x+s*.34,.58,z,1.16,.06,1.16).rotation.z=1.57}
 for(let [x,z] of [[-3.68,1.42],[5.49,-1.23],[-10,1.71],[9.88,-1.25],[12.35,10.82],[-2.65,11.45],[-1.66,-8.01],[14.53,-8.75]].map(([x,z])=>verge30(x,z,.31,.31,(u,v)=>dist(u,v,-4.95,3.15)>2.15&&dist(u,v,3,4.3)>2.1&&signs.every(([a,b])=>dist(u,v,a,b)>1.4))).filter(Boolean)){
 block(x,z,.28,.28);lampadaires142.creer(fixed,x,0,z)
@@ -1723,9 +1720,9 @@ void main(){vec3 v=normalize(dir);float h=smoothstep(-.1,.69,v.y);vec3 col=mix(r
 let clouds=group(scene),loft=group(scene)
 scene.add(dome)
 // Nuages : clairs dessus, ombrés dessous, et toujours accordés à l'heure et au temps qu'il fait.
-const nuages110=new T.ShaderMaterial({uniforms:{clair:{value:new T.Color()},ombre:{value:new T.Color()},loin:{value:new T.Color()}},vertexShader:`attribute vec2 base143;varying vec3 n110,p110;varying float h143;
-void main(){mat3 m=mat3(instanceMatrix);n110=mat3(modelMatrix)*(m*(normal/vec3(dot(m[0],m[0]),dot(m[1],m[1]),dot(m[2],m[2]))));vec4 q143=instanceMatrix*vec4(position,1.);h143=q143.y-base143.x;q143.y=base143.x+(h143<.0?h143*.22:h143);h143=q143.y-base143.x;vec4 w=modelMatrix*q143;p110=w.xyz-cameraPosition;gl_Position=projectionMatrix*viewMatrix*w;}`,fragmentShader:`varying vec3 n110,p110;varying float h143;uniform vec3 clair,ombre,loin;
-void main(){vec3 n=normalize(n110),v=normalize(p110);float bord=1.-abs(dot(n,v));vec3 c=mix(ombre,clair,clamp(smoothstep(-.6,3.4,h143)*.8+.34*smoothstep(-.5,.9,n.y+bord*bord*.4),0.,1.));c=mix(c,loin,.18+.4*smoothstep(.3,.02,v.y));gl_FragColor=vec4(c,1.);
+const nuages110=new T.ShaderMaterial({uniforms:{voile:lumiere110.etat.voile,clair:{value:new T.Color()},ombre:{value:new T.Color()},loin:{value:new T.Color()}},vertexShader:`attribute vec2 base143;varying vec3 n110,p110;varying float h143;
+void main(){mat3 m=mat3(instanceMatrix);n110=mat3(modelMatrix)*(m*(normal/vec3(dot(m[0],m[0]),dot(m[1],m[1]),dot(m[2],m[2]))));vec4 q143=instanceMatrix*vec4(position,1.);h143=q143.y-base143.x;q143.y=base143.x+(h143<.0?h143*.22:h143);h143=q143.y-base143.x;vec4 w=modelMatrix*q143;p110=w.xyz-cameraPosition;gl_Position=projectionMatrix*viewMatrix*w;}`,fragmentShader:`varying vec3 n110,p110;varying float h143;uniform float voile;uniform vec3 clair,ombre,loin;
+void main(){vec3 n=normalize(n110),v=normalize(p110);float bord=1.-abs(dot(n,v));vec3 c=mix(ombre,clair,clamp(smoothstep(-.6,3.4,h143)*.8+.34*smoothstep(-.5,.9,n.y+bord*bord*.4),0.,1.));c=mix(c,loin,.18+.4*smoothstep(.3,.02,v.y));gl_FragColor=vec4(c,voile);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`})
@@ -2205,7 +2202,7 @@ const [marketX,marketZ]=[29,14.4]
 let fair=group(world,marketX,groundY(marketX,marketZ),marketZ);block(marketX,marketZ,2.52,1.18);let fairBlock=blocks.at(-1);fairBlock.active=day()%7===0
 B(fair,wood,0,.52,0,2.52,1.04,1.13)
 for(let s of [-1,1])C(fair,wood,s*1.13,1.22,0,.11,2.43,.11)
-for(let j=-4;j<=4;j++){B(fair,j%2?white:'#e66d65',j*.302,2.27,0,.31,.16,1.48).rotation.x=.23;O(fair,j%2?gold:red,j*.237,1.19,.28,.26,.28,.33)}
+for(let j=-4;j<=4;j++){B(fair,j%2?white:'#e66d65',j*.302,2.27,0,.31,.16,1.48).rotation.x=.23;ornements144.fruit(fair,j%2?gold:red,j*.237,1.17,.28,.25,.25,.25)}
 batch(fair);item(marketX,marketZ+1.02,'Marché du lundi',calendar,fair)
 function seasonView(){
 if(lastDay===day())return
@@ -2473,7 +2470,7 @@ let verge=verge30(x,z,.7,.56,(u,v)=>(Math.abs(u+17)>4.12||Math.abs(v-4)>2.94)&&!
 if(!verge)continue
 ;[x,z]=verge
 resources[j]=[x,z];let a=group(world,x,groundY(x,z),z),berry=j%3!=0,fruitIndex=(j-Math.floor(j/3)-1)%6
-if(berry){L(a,leaf,0,.37,0,1.37,.91,1.1);for(let k=0;k<5;k++)O(a,tint27[fruitIndex],.41*Math.cos(k*2),.68,.37*Math.sin(k*2),.24,.24,.24)}
+if(berry){L(a,leaf,0,.37,0,1.37,.91,1.1);for(let k=0;k<17;k++){let h=.95-k*.055,q=Math.sqrt(1-h*h);ornements144.fruit(a,tint27[fruitIndex],.62*q*Math.cos(k*2.4),.36+.44*h,.5*q*Math.sin(k*2.4),.155)}}
 else details143.buche(a,0,.22,0,1.16,.46,0,-.1)
 item(x,z,berry?'Cueillir · '+fruits27[fruitIndex]:'Ramasser',()=>collect('r'+j,berry?fruits27[fruitIndex]:'Bois',2),a).rid='r'+j}
 for(let [x,z] of [[-19,-7],[7,15],[-9,2.1],[20,-11]])item(x,z,'Fouiller l’herbe',()=>{let id='h'+x;if(S.cool[id])return msg('Déjà fouillé');S.cool[id]=1;S.money+=25;S.bag.Cocon+=2;msg('Trésor ! +25 pièces et 2 cocons');save()})
@@ -5776,7 +5773,7 @@ const market40=(()=>{
   for(let s of [-1,1])B(root,light,x,y+.05,z+s*.23,.68,.12,.034)
   for(let j=0;j<6;j++){
    let u=x+(j%3-1)*.19,v=z+(j<3?-.1:.1)
-   O(root,c,u,y+.15,v,.194,.2,.194)
+   ornements144.fruit(root,c,u,y+.15,v,.194,.19,.194)
    O(root,'#528743',u+.035,y+.25,v,.115,.045,.052).rotation.z=.39
   }
  }
@@ -5795,7 +5792,7 @@ const market40=(()=>{
    B(props,color,x,y,z,.293,.051,.23).rotation.x=Math.atan(.8*z)
   }
   B(props,color,x,2.273,.77,.291,.16,.054)
-  O(props,color,x,2.202,.768,.29,.164,.058)
+  ornements144.volant(props,color,x,2.17,.785,.29,.22,.06)
  }
  C(props,wood40,0,2.617,0,.082,2.77,.082).rotation.z=Math.PI/2
  for(let s of [-1,1]){
@@ -6015,9 +6012,9 @@ function prop(p,id,x,z,r){
 let a=group(p,x,0,z);a.rotation.y=r*Math.PI/2
 if(id===0){for(let j of [-.61,0,.61]){B(a,cream,j,.47,0,.14,.94,.18);K(a,wood,j,1,0,.24,.17,.24)}for(let y of [.29,.71])B(a,'#c18651',0,y,0,1.42,.14,.12)}
 if(id===1)details143.cerisier(a)
-if(id===2)for(let j=0;j<7;j++){let u=.29*Math.sin(j*5),v=.23*Math.cos(j*5);L(a,leaf,u,.2,v,.3,.43,.3);O(a,[gold,'#f56970',white][j%3],u,.43+.085*Math.cos(j),v,.3,.28,.3)}
+if(id===2)for(let j=0;j<7;j++){let u=.29*Math.sin(j*5),v=.23*Math.cos(j*5);L(a,leaf,u,.23,v,.36,.46,.36);ornements144.fleur(a,[gold,'#f56970',white][j%3],u,.45+.085*Math.cos(j),v,.22,.22,.22,.3,2)}
 if(id===3){for(let j of [-.73,.73])B(a,wood,j,.44,-.15,.13,.92,.35);for(let k=0;k<3;k++)B(a,'#db924f',0,.49,.21*k-.21,1.81,.13,.2);B(a,'#d3763c',0,.91,-.29,1.8,.33,.13)}
-if(id===4){C(a,wood,0,.41,0,.23,.82,.23);C(a,cream,0,.82,0,1.18,.13,1.18);C(a,blue,.2,1,.1,.23,.23,.23);O(a,red,-.21,.97,-.11,.26,.23,.26)}
+if(id===4){C(a,wood,0,.41,0,.23,.82,.23);C(a,cream,0,.82,0,1.18,.13,1.18);ornements144.couvert(a,0,.885,0,.4)}
 if(id===5)lampadaires142.creer(a,0,0,0,0,.8)
 if(id>=6){jardin76(a,id);a.scale.setScalar(.78)};return a}
 function clear(g){g.children.forEach(m=>{if(m.isInstancedMesh)m.dispose()});g.clear()}
@@ -6027,9 +6024,9 @@ for(let v of state().items)prop(stuff,...v)
 B(stuff,p?.wet?dark:'#ad7042',x,.13,z,.92,.23,.92)
 if(p){let a=group(stuff,x,.24,z);a.scale.setScalar(p.end>S.clock?.56:1);for(let s of [-1,1])L(a,leaf,s*.17,.25,0,.23,.62,.44).rotation.z=-s*.55;O(a,harvest37[p.id][5],0,.25,.16,.42,.45,.43)}})
 ;(guest64||field37()).hens.forEach(()=>{let a=group(birds);O(a,white,0,.29,0,.57,.53,.73);O(a,white,0,.56,.23,.4,.42,.41);O(a,red,0,.78,.23,.12,.17,.26);K(a,gold,0,.56,.47,.14,.18,.14).rotation.x=1.57;for(let s of [-1,1])O(a,dark,s*.13,.6,.36,.064,.076,.065)})
-if(!guest64)troupeau69(stuff);batch(stuff);home.scale.x=(guest64?guest64.large:S.large)?1.26:1}
+if(!guest64)troupeau69(stuff);batch(stuff);if(typeof fusion110!=='undefined'&&!eco63())try{fusion110.feuillages(stuff);if(!base.feuilles144){base.feuilles144=true;fusion110.feuillages(base)}}catch(e){console.warn(e)}home.scale.x=(guest64?guest64.large:S.large)?1.26:1}
 function build(){
-for(let s of [-1,1])for(let i=0;i<11;i++){let x=s*(7.04+.18*Math.sin(i)),z=i-5;L(base,i%3?'#619b43':'#7eb546',x,.26,z,.79,.78,.85);O(base,i%2?white:gold,x,.58,z,.18,.16,.18)}
+for(let s of [-1,1])for(let i=0;i<11;i++){let x=s*(7.04+.18*Math.sin(i)),z=i-5;L(base,i%3?'#619b43':'#7eb546',x,.26,z,.79,.78,.85);ornements144.fleur(base,i%2?white:gold,x+s*-.12,.66,z,.18,.16,.18)}
 B(base,'#956b49',0,-.8,0,16,1.4,12);B(base,'#9cc957',0,-.17,0,16.14,.33,12.12)
 for(let i=0;i<460;i++){let x=Math.sin(75*i)*7.86,z=Math.cos(37*i)*5.89;L(base,i%3?'#a9d05d':'#89b951',x,0,z,.23+i%4*.13,.035,.28)}
 for(let j=0;j<10;j++)details143.dalle(base,.11*Math.sin(j*4),.02,-.91+j*.72,1.5,.72,j)
@@ -6200,7 +6197,7 @@ C(p,'#86aa62',u,.009,z,6.8,.012,6.72)
 for(let j=0;j<64;j++){
 let t=j*2.4,r=2.19+(j%9)*.159,a=u+r*Math.cos(t),b=z+r*Math.sin(t)
 L(p,j%2?'#91b763':'#a7c875',a,.025,b,.54,.035,.43)
-if(j%3){O(p,leaf,a,.14,b,.22,.33,.15);O(p,j%4?cream:'#ffad58',a,.31,b,.17,.16,.17)}
+if(j%3){L(p,leaf,a,.17,b,.26,.36,.26);ornements144.fleur(p,j%4?cream:'#ffad58',a,.33,b,.17,.16,.17)}
 }}
 for(let j=0;j<94;j++){
 let a=Math.sin(j*139)*10,b=Math.cos(j*47)*9.44,x=a-36
@@ -6631,7 +6628,7 @@ const world48=(()=>{
  }
  function flowers(x,z,k){
  for(let j=0;j<7;j++){let u=x+r()*.94-.47,v=z+r()*.65-.32
- O(decor,'#499553',u,.14,v,.32,.32,.33);O(decor,k,u,.29,v,.15,.13,.15)}}
+ L(decor,'#499553',u,.15,v,.32,.34,.33);ornements144.fleur(decor,k,u,.31,v,.15,.13,.15)}}
  function oak(x,z,h,k=1){timber59.push([x,z]);plantation142.pousser(decor,x,z,k,decor=>{
  h*=1+.105*Math.sin(x*11+z);branches50(decor,x,z,h,false,null)
  C(decor,'#875533',x,h*.23,z,.43,h*.5,.43)
@@ -6649,7 +6646,8 @@ const world48=(()=>{
  pine(decor,q.x,q.z,h*q.k,false);block(q.x,q.z,.56,.56)}
  for(let a of cottages48){
  let [x,z,n,i]=a,f=group(world,x,.024,z);houses.push(f)
- for(let child of fronts[i].children){let o=child.clone();o.traverse(v=>{if(v.material)v.material=v.material.clone()});f.add(o)}
+ for(let child of fronts[i].children){let o=child.clone();o.traverse(v=>{if(v.material&&!v.material.vertexColors)v.material=v.material.clone()});f.add(o)}
+ for(let q of [-1,1])ornements144.rideaux(f,q*1.54,1.49,2.072,0,.92,1.061,['#f6e7cb','#d9efe6','#f7d8c4','#efe0f2'][cottages48.indexOf(a)])
  garden51(f,cottages48.indexOf(a));block(x,z,5.2,4.02)
  site(item(x,z+3,'Chez '+n,()=>{host48=a;places[10]='Chez '+n;enter(10)},f),[x,z])
  const j=cottages48.indexOf(a),mail=j%2?1:-1
@@ -6661,8 +6659,8 @@ const world48=(()=>{
   for(let k=0;k<7;k++){
    let u=x+side*(1.29+r()*.99),v=z+2.18+r()*.25
    if(side!==mail)continue
-   O(decor,'#499553',u,.14,v,.24,.31,.22)
-   O(decor,['#fff4b7','#f68484','#fcab65','#cdbafb'][j],u,.32,v,.133,.138,.134)
+   L(decor,'#499553',u,.15,v,.26,.33,.26)
+   ornements144.fleur(decor,['#fff4b7','#f68484','#fcab65','#cdbafb'][j],u,.33,v,.133,.138,.134)
   }
  }
  for(let k=0;k<3;k++){
@@ -6696,19 +6694,14 @@ const world48=(()=>{
  for(let i=0;i<9;i++){
  let u=(i-4)*.26,c=i%2?k:'#fff3cd'
  B(g,c,u,1.94,0,.265,.14,1.45).rotation.x=.17
- O(g,c,u,1.79,.7,.27,.25,.13)
- for(let j=0;j<3;j++)O(g,['#ffc039','#eb6751','#88bb48'][i%3],u,.91,.23*j-.2,.23,.24,.23)}
+ ornements144.volant(g,c,u,1.76,.72,.262,.25,.1)
+ for(let j=0;j<3;j++)ornements144.fruit(g,['#ffa52e','#dd4535','#88bb48'][i%3],u,.93,.23*j-.2,.225,.22,.225)}
  batch(g);block(x,z,2.12,.84);let q=item(x,z+.79,label,fn,g,1.24);if(fn===shop){site(q,[29,16.6]);q.label=square48.name}}
 
  buildMarket48(decor)
  // Plage des parasols
  for(let [x,z,k] of [[35.25,29.3,'#ea6452'],[35.42,33.45,'#249f98']]){
- C(decor,wood,x,1,z,.078,2,.078);block(x,z,.13,.13)
- K(decor,k,x,1.98,z,2.43,.68,2.43)
- for(let i=0;i<12;i++){
- let a=i*Math.PI/6
- O(decor,i%2?k:'#fff1bc',x+.94*Math.sin(a),1.69,z+.94*Math.cos(a),.58,.22,.58)}
- O(decor,'#ffd164',x,2.34,z,.15,.15,.15)
+ ornements144.parasol(decor,x,0,z,k);block(x,z,.13,.13)
  let mat=group(decor,x-.25,.045,z+1.12);mat.rotation.y=.35
  B(mat,k,0,0,0,1.81,.024,.81)
  for(let u of [-.7,-.59,.59,.7])B(mat,cream,u,.017,0,.045,.01,.8)
@@ -6720,8 +6713,8 @@ const world48=(()=>{
  K(decor,i%2?'#6da44e':'#8aba42',u,h*.5,v,.09,h,.1).rotation.z=r()*.4-.2
  if(i%3===0)C(decor,'#a85e38',u,h,v,.08,.28,.08)}
  for(let i=0;i<4;i++){let u=x-.79*Math.sin(a)+r()-.5,v=z-.79*Math.cos(a)+r()-.5
- C(decor,'#51ac72',u,.101+i*.006,v,.48,.034,.46)
- if(i===2)O(decor,'#ffb9cf',u,.19,v,.25,.16,.25)}}
+ ornements144.pose(decor,ornements144.nenuphar,'#51ac72',u,.101+i*.006,v,.52,.05,.5).rotation.y=i*2.1+x
+ if(i===2){ornements144.pose(decor,ornements144.lotus,'#ffb9cf',u,.2,v,.32,.24,.32);O(decor,gold,u,.2,v,.07,.07,.07)}}}
  shoulders49(decor);batch54(decor,11)
  let water=group(world,26,.06,32)
  let surface=mesh(water,new T.CircleGeometry(.5,128),lakeMaterial50(),0,.017,0,16.16,16.16,1);surface.rotation.x=-Math.PI/2;surface.castShadow=false;lakeSurface50=surface
@@ -7205,9 +7198,9 @@ function planter51(p,x,y,z,w,petal){
  B(p,'#d58b51',x,y+.086,z+.154,w+.06,.07,.058)
  for(let j=0;j<7;j++){
   let u=x+(j-3)*w*.131,v=z+.07*Math.sin(j*4)
-  L(p,j%2?'#689546':'#447144',u,y+.19,v,.29,.26,.34)
-  O(p,j%3?petal:cream,u,y+.29,v+.094,.163,.161,.161)
-  O(p,gold,u,y+.306,v+.162,.066,.061,.05)
+  L(p,j%2?'#689546':'#447144',u,y+.25,v,.27,.3,.27)
+  ornements144.fleur(p,j%3?petal:cream,u,y+.36+.03*(j%2),v+.05,.15,.15,.15,.8)
+  if(j%2)ornements144.fleur(p,petal,u+.07,y+.24,v+.15,.12,.12,.12,1.1)
  }
 }
 function lantern51(p,x,y,z){
@@ -7251,9 +7244,7 @@ function cafe51(a){
   for(let j=-4;j<=4;j++)B(t,j%2?'#b66f4c':'#cf875b',j*.245,.052,0,.238,.094,1.26)
   C(t,'#734433',0,.46,0,.143,.79,.143)
   C(t,'#f4c483',0,.82,0,.946,.1,.946)
-  C(t,cream,0,.89,0,.39,.042,.39);C(t,'#ef8c63',0,.997,0,.237,.179,.237)
-  C(t,'#733825',0,1.091,0,.18,.012,.18)
-  mesh(t,new T.TorusGeometry(.081,.022,6,14),cream,.131,.996,0,1,1,1)
+  ornements144.couvert(t,s<0?.08:0,.87,s<0?.1:0,s*.5)
   for(let v of [-1,1]){
    let chair=group(t,v*.761,0,0)
    for(let q of [-1,1])for(let r of [-1,1])B(chair,wood,q*.159,.268,r*.153,.062,.386,.062)
@@ -7266,7 +7257,7 @@ function cafe51(a){
    for(let j=0;j<12;j++){
     let k=j%2?'#fff0be':'#e68145',ang=j*Math.PI/6
     mesh(t,new T.CylinderGeometry(.025,1.13,.53,3,1,true,ang,Math.PI/6),new T.MeshStandardMaterial({side:T.DoubleSide,color:k}),-.26,2.42,-.28,1,1,1)
-    O(t,k,-.26+1.073*Math.sin(ang+.262),2.139,-.28+1.073*Math.cos(ang+.262),.585,.23,.147).rotation.y=ang+.262
+    ornements144.volant(t,k,-.26+1.09*Math.sin(ang+.262),2.09,-.28+1.09*Math.cos(ang+.262),.585,.2,.09).rotation.y=ang+.262
    }
    O(t,gold,-.26,2.73,-.28,.158,.18,.158)
   }
@@ -7289,7 +7280,7 @@ function roof51(a,i){
    for(let z of [-1.46,1.46])B(a,rim,2.546*s,.98,z,.085,1.57,.108).rotation.x=z<0?-.63:.63
    for(let j=0;j<5;j++)B(a,j%2?'#b48461':'#91634a',s*2.512,.204,j*.73-1.46,.096,.292,.707)
   }
-  if([0,2,3,7,10].includes(i))lantern51(a,.745*s,1.81,2.245)
+  if(i===0)lantern51(a,.745*s,1.81,2.245)
   if([0,4,7,9,10].includes(i))planter51(a,s*1.54,.793,2.185,1.16,i%2?'#ff8b6a':'#ffe259')
  }
  for(let j=-5;j<=5;j++)C(a,i===8?cream:rim,0,4.592,j*.449,.258,.437,.258).rotation.x=1.57
@@ -7299,7 +7290,7 @@ function roof51(a,i){
   for(let s of [-1,1]){B(a,'#cb7752',1.64+s*.32,5.04,-1,.126,.159,.77);B(a,'#cb7752',1.64,5.04,-1+s*.33,.521,.159,.115)}
  }
  if(i===3)cafe51(a)
- if(i===2||i===3)for(let k=-4;k<=4;k++)O(a,k%2?white:i===2?gold:'#d86871',k*.53,2.231,2.9,.538,.289,.125)
+ if(i===2||i===3)for(let k=-4;k<=4;k++)ornements144.volant(a,k%2?white:i===2?gold:'#d86871',k*.53,2.19,2.945,.528,.33,.1)
  if(i===1||i===4){
   const k=i===1?'#338979':'#46537c',z=i===1?-.82:.36
   B(a,cream,0,4.88,z,1.22,1.39,1.19);B(a,rim,0,5.55,z,1.4,.145,1.38)
@@ -7318,7 +7309,7 @@ function roof51(a,i){
  }
  if(i===6)for(let s of [-1,1]){
   for(let h of [.48,2.99,3.42])C(a,brass,s*2.52,h,1.36,1.51,.128,1.51)
-  B(a,'#824775',s*1.51,2,2.22,.72,1.287,.09);O(a,gold,s*1.51,2.03,2.31,.39,.45,.07)
+  B(a,brass,s*2.52,1.84,2.13,.72,.05,.05);B(a,'#824775',s*2.52,1.42,2.13,.6,.82,.05);ornements144.volant(a,'#824775',s*2.52,.93,2.13,.6,.3,.09);O(a,gold,s*2.52,1.42,2.17,.34,.38,.05)
  }
  if(i===7){
   B(a,wood,0,2.74,2.21,4.96,.171,1.11)
@@ -7330,7 +7321,7 @@ function roof51(a,i){
  if(i===8)for(let w of [-1,1]){
   for(let j=0;j<3;j++){
    let u=w*(1+j*.556)
-   L(a,'#54965b',u,.692,2.09,.46,1.037,.42);O(a,j%2?gold:'#e88ca9',u,1.193,2.14,.28,.32,.29)
+   L(a,'#54965b',u,.72,2.12,.41,.72,.41);ornements144.fleur(a,j%2?gold:'#e88ca9',u,1.12,2.17,.22,.22,.22,.7);ornements144.fleur(a,cream,u+.12,.96,2.24,.16,.16,.16,.9)
   }
  }
  if(i===9){
@@ -7383,7 +7374,7 @@ function garden51(f,j){
  for(let k=0;k<4;k++){
   let x=-s*(1.42+.37*k)
   L(p,'#499958',x,.31,2.31,.54,.618,.38)
-  for(let h=0;h<3;h++)O(p,['#fff8c9','#f7a3a0','#ffe586','#be9af3'][j],x+.16*Math.sin(h*2),.55+.08*Math.cos(k+h),2.311+.078*Math.cos(h*2),.168,.181,.17)
+  for(let h=0;h<3;h++)ornements144.fleur(p,['#fff8c9','#f7a3a0','#ffe586','#be9af3'][j],x+.16*Math.sin(h*2),.55+.08*Math.cos(k+h),2.311+.078*Math.cos(h*2),.168,.181,.17)
  }
  if(j===0||j===3){
   for(let k=-1;k<=1;k++){let x=s*(2.415+.077*Math.sin(k))
@@ -8680,12 +8671,13 @@ const ciel70=(()=>{
 function maison70(a,i,s,roof){
  // Encadrements différents pour les boutiques, logements et bâtiments publics.
  for(let v of [-1,1])B(a,wood,s*2.675,1.52,v*.57,.10,1.35,.098)
+ ornements144.rideaux(a,s*2.642,1.52,0,s*Math.PI/2,1,1.05,['#f6e7cb','#d9efe6','#f7d8c4'][i%3])
  B(a,wood,s*2.68,.91,0,.24,.14,1.34)
  if([0,2,3,7,9,10].includes(i)){
   B(a,'#9b5836',s*2.75,.98,0,.34,.25,1.23)
   for(let n=-2;n<=2;n++){
-   O(a,leaf,s*2.81,1.12,n*.225,.26,.26,.28)
-   O(a,n%2?gold:cream,s*2.91,1.2,n*.225,.144,.16,.16)
+   L(a,leaf,s*2.81,1.2,n*.225,.28,.3,.28)
+   ornements144.fleur(a,n%2?gold:cream,s*2.87,1.31,n*.225,.15,.15,.15)
   }
  }else{
   B(a,roof,s*2.78,2.25,0,.54,.11,1.57).rotation.z=-s*.23
