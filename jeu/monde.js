@@ -1688,7 +1688,7 @@ globalThis.ciel110=()=>{
 function ambiance110(){let m=S.clock%1440,dehors=room<0&&!battle,cr=globalThis.dusk||0,ex=dehors&&!intro&&S.sky!==2;return {soleil:sun,rais:room>=0?0:battle?0:ex?.1+.45*cr:.04,couleur:couleur110.set('#fff0cf').lerp(couleur111.set('#ff9e5c'),cr*.8).multiplyScalar(clamp(sun.intensity/2,.08,1)),file:opts.mouvement!==false&&first&&dehors&&!intro&&!rowing48?.55:0,heros:tp?eye.position.distanceTo(pos):0,chaud:dehors?cr:room>=0?.35:0,nuit:room<0&&!battle?clamp((.55-sun.intensity/2.1)*2,0,1):0,pluie:room<0&&S.sky===2?1:0}}
 function aimAt(ray,p){
 if(room>=0){
-if(p&&p.z>=3.29||ray.ray.direction.z>.6&&Math.abs(ray.ray.direction.x)<.54)return go(0,4,itemIn(0,4,'Sortir',leave,1.35))
+if(p&&p.z>=3.29||ray.ray.direction.z>.6&&Math.abs(ray.ray.direction.x)<.54)return go(0,4,itemIn(0,4,'Sortir',foyer140.sortir,1.35))
 if(ray.ray.direction.z<-.34)return go(0,-1,itemIn(0,-1,actions[room],service,2))
 if(p&&free(p.x,p.z))go(p.x,p.z);return}
 let best=Infinity,hit=null
@@ -1864,7 +1864,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('musique99','M
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.52 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.53 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 // La capture est tirée au sort dans turn(), puis mise en scène par jeu/cocon.js.
 function capture(ok){cocon135.lancer(ok)}
@@ -2515,7 +2515,7 @@ for(let k=1;k<=n;k++){if(!free(x0+(u-x0)*k/n,z0+(v-z0)*k/n)){ok=false;break}}if(
 let step=route[j];smooth.unshift(step);[x0,z0]=step;route.length=j}
 return smooth}
 function pathTo(...args){let g=trajet76(...args),n=g.next();while(!n.done)n=g.next();return n.value}
-function nearby(){if(rowing48){near={fn:world48.dock};$("prompt").hidden=false;$("prompt").textContent=rowing48.back?"Retour au ponton…":"ZQSD ou clic · E pour accoster";return}if(sitting){near={fn:stand};$("prompt").hidden=false;$("prompt").textContent="E　 Se lever";return}let d=Infinity;near=null;let list=hall21?hall21.points:room<0?items:[...(typeof epreuves134==='undefined'?[]:epreuves134.racines.points()),itemIn(0,3.8,haut76?'Redescendre':'Sortir',haut76?()=>changer76(false):leave,1.35),itemIn(0,-1.23,haut76?'Aménager les combles':visit33?'Visite privée':actions[room],service,2.38)]
+function nearby(){if(rowing48){near={fn:world48.dock};$("prompt").hidden=false;$("prompt").textContent=rowing48.back?"Retour au ponton…":"ZQSD ou clic · E pour accoster";return}if(sitting){near={fn:stand};$("prompt").hidden=false;$("prompt").textContent="E　 Se lever";return}let d=Infinity;near=null;let list=hall21?hall21.points:room<0?items:[...(typeof epreuves134==='undefined'?[]:epreuves134.racines.points()),itemIn(0,3.8,haut76?'Redescendre':'Sortir',foyer140.sortir,1.35),itemIn(0,-1.23,haut76?'Aménager les combles':visit33?'Visite privée':actions[room],service,2.38)]
 if(room===12&&S.depth===1)list=list.filter(q=>q.fn!==service)
 for(let q of list){let n=dist(q.x,q.z,pos.x,pos.z);if(q.obj&&!q.obj.visible&&q.obj!==crops)continue;if(n<q.r&&n<d&&!(q.until>tick)){near=q;d=n}}
 if(room<0&&!hall21&&objet91?.fn&&list.includes(objet91)&&!objet91.npc&&!(objet91.until>tick)&&dist(objet91.x,objet91.z,pos.x,pos.z)<objet91.r)near=objet91
@@ -2533,7 +2533,7 @@ R.domElement.onwheel=e=>{if(!battle&&first&&tp)tpDist=clamp(tpDist+Math.sign(e.d
 R.domElement.onclick=e=>{if(tools59.busy||flight18||!$('veil').hidden||dragged)return
 let ray=new T.Raycaster();ray.setFromCamera(globalThis.regard120?.vise?new T.Vector2():new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),first?eye:cam)
 let p=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3());if(p&&!first&&room<0)for(let k=0;k<4;k++)ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-groundY(p.x,p.z)),p)
-if(rowing48)return world48.steer(p);if(!placing&&!cast&&!intro&&!hall21&&buddy.visible&&ray.intersectObject(buddy,true).length){care();return}if(cloud25.walk?.social.pick(ray))return;if(hall21)return click21(ray,p);if(first)return aimAt(ray,p);if(!p)return;if(room>=0){if(p.z<-.6)return go(0,-1,itemIn(0,-1,actions[room],service,2));if(p.z>3.32)return go(0,4,itemIn(0,4,'Sortir',leave,1.35))}
+if(rowing48)return world48.steer(p);if(!placing&&!cast&&!intro&&!hall21&&buddy.visible&&ray.intersectObject(buddy,true).length){care();return}if(cloud25.walk?.social.pick(ray))return;if(hall21)return click21(ray,p);if(first)return aimAt(ray,p);if(!p)return;if(room>=0){if(p.z<-.6)return go(0,-1,itemIn(0,-1,actions[room],service,2));if(p.z>3.32)return go(0,4,itemIn(0,4,'Sortir',foyer140.sortir,1.35))}
 else{
 let found=items.filter(v=>v.obj?.visible&&!(v.until>tick)).find(v=>ray.intersectObject(v.obj,true).length)
 if(found)return go(found.x,found.z,found);{let l=potager133.clic(ray);if(l)return go(l.x,l.z,l)}if(dist(p.x,p.z,3.04,.2)<1.53){let a=items.find(v=>v.label.startsWith('Fontaine'));return go(a.x,a.z,a)}
@@ -8821,10 +8821,11 @@ const ocean78=(()=>{
   }else recif146.phare(a)
  }
  // Le phare et le récif : l'image s'ouvre sur la salle et le héros y fait ses premiers pas.
- let loin82=false
+ let loin82=false,dedans82=false
  const seuil82=()=>land===0?[3.42,-.8,'Phare des embruns']:land===4?[islands[4][0],islands[4][1]+.12,'Récif englouti']:null
  function franchir(n){let cave=n==='Récif englouti';loin82=false;reset();if(!cave)bruits123.geste('porte');portails130.fermer(cave?2:4,()=>{enter(n);x=0;z=3.4;goal=[0,1.9]})}
- function leaveRoom(){loin82=false;large143.cacher(false);sea.background.set('#4cb7c0');where='';terrain.visible=true;inside.visible=false;[x,z]=back;reset();saute=true}
+ function ressortir(){dedans82=false;if(!where)return;let cave=land===4;reset();if(!cave)bruits123.geste('porte');portails130.fermer(cave?2:4,leaveRoom)}
+ function leaveRoom(){loin82=dedans82=false;large143.cacher(false);sea.background.set('#4cb7c0');where='';terrain.visible=true;inside.visible=false;[x,z]=back;reset();saute=true}
  function display(){
   show('','','mer78',true);$('map57').style.display='none';$('hud').hidden=true;$('toast').hidden=true;ui.hidden=false;reset()
  }
@@ -8857,7 +8858,7 @@ const ocean78=(()=>{
     let u=stage===1?-2.36:2.36
     current=distance(u,1.19)<1.17?['Éveiller la perle',()=>{unlocked=stage;pearls[stage].visible=false;tell('Le gardien est réveillé !')}]:['Aller à la perle',()=>goal=[u,1.19]]
    }
-   alt=['Sortir',leaveRoom]
+   alt=['Sortir',ressortir]
   }else if(land<0){
    current=pin?pin.slice(2):d<3.2?['Accoster',()=>{reset();land=nearest;x=u;z=v+r-.48}]:[hook?tick>=hook?'Ferre vite !':'Patiente…':'Pêcher',fish]
    alt=['Retour au port',home]
@@ -8997,6 +8998,8 @@ const ocean78=(()=>{
    if(l){let k=Math.min(dt*speed,l)/l;if(can(x+dx*k,z))x+=dx*k;if(can(x,z+dz*k))z+=dz*k;turnTo(walker,dx,dz,dt)}
    // Avancer dans l'entrée suffit. En ressortant, il faut d'abord s'en éloigner.
    let s=!where&&seuil82();if(s){let u=Math.abs(x-s[0]),v=z-s[1];if(u>1.5||v>1)loin82=true;else if(loin82&&l&&-dz/l>.6&&u<.75&&v<0&&v>-1.4)return franchir(s[2]),true}
+   // Dedans, revenir vers l'entrée fait ressortir.
+   if(where){if(z<2.7)dedans82=true;else if(dedans82&&l&&dz/l>.6&&Math.abs(x)<1.1&&z>3.35)return ressortir(),true}
   }
   if(hook&&tick>hook+1.8){hook=0;tell('Le poisson a filé…')}
   let moving=x!==oldX||z!==oldZ;if(!moving&&!drag)goal=null
@@ -9028,7 +9031,7 @@ const ocean78=(()=>{
   Object.assign(camera78,{left:-h*aspect,right:h*aspect,top:h,bottom:-h});camera78.position.set(0,25,19);camera78.lookAt(0,.6,0);camera78.updateProjectionMatrix()
   if(!portails130.retenir(R,sea,camera78))R.render(sea,camera78);portails130.dessiner(()=>R.render(sea,camera78));return true
  }
- return {open,preparer,frame,resume,duel,figer,dire:tell,pins,can,visiter(n){if(where)leaveRoom();land=n<0?0:4;stage=Math.max(0,n);unlocked=0;enter(n<0?'Phare des embruns':'Récif englouti')},get active(){return active},get etat(){return {recif:!!where&&land===4,voile:land<0}},get marin(){return {x,z,cap,vit,land,proche}},placer(a,b,c=0){land=-1;x=a;z=b;cap=c;saute=true},poser(i){reset();land=i;let [u,v,r]=islands[i];x=u;z=v+r-.48;saute=true}}
+ return {open,preparer,frame,resume,duel,figer,dire:tell,pins,can,visiter(n){if(where)leaveRoom();land=n<0?0:4;stage=Math.max(0,n);unlocked=0;enter(n<0?'Phare des embruns':'Récif englouti')},get active(){return active},get etat(){return {recif:!!where&&land===4,voile:land<0}},get marin(){return {x,z,cap,vit,land,proche,dedans:where}},placer(a,b,c=0){land=-1;x=a;z=b;cap=c;saute=true},poser(i){reset();land=i;let [u,v,r]=islands[i];x=u;z=v+r-.48;saute=true}}
 })()
 
 if(matchMedia('(pointer:fine)').matches){

@@ -1,5 +1,6 @@
 // Entrer dans les maisons et les bâtiments : il suffit d'avancer dans la porte. Elle s'ouvre sur un vrai vestibule éclairé,
 // le héros est légèrement guidé jusqu'au seuil, puis on le retrouve à l'intérieur. La touche E et le clic mènent au même trajet.
+// Pour ressortir, c'est pareil : on revient vers la porte, on la franchit, et l'on se retrouve sur le seuil, dehors.
 const entrees147=(()=>{
  const T=THREE,PI=Math.PI,P=portails130,F=foyer140,{M,atelier,boite,boule,fut}=P.outils,doux=k=>{k=clamp(k,0,1);return k*k*(3-2*k)}
  const teintes=['#dd9968','#83cbc0','#f4bd63','#c56548','#648a73','#679cc7','#a0619e','#bc6472','#8ecb94','#dfa25b','#69bbce']
@@ -84,6 +85,59 @@ const entrees147=(()=>{
    }}],{fin:fini}))return fini(),f()
  }
 
+ // ---------- Ressortir
+ // La porte par laquelle on est entré : celle devant laquelle la partie est restée.
+ const ici147=()=>{let m=null;for(let p of liste){let d=dist(p.item.x,p.item.z,S.x,S.z);if(d<3.5&&(!m||d<m.d))m={p,d}}return m?.p||null}
+ // Dehors : la porte est ouverte sur le vestibule, le héros en sort et fait quelques pas sur le chemin.
+ let arrivee=null
+ function dehors(p){
+  arrivee=null;if(!p)return []
+  if(!p.trou)percer(p)
+  p.g.updateWorldMatrix(true,false);if(!p.seuil.mur)p.seuil.mur=mur(p)
+  let tour=face(p),[ox,oz]=sol(p,0,p.v),c=Math.cos(tour),s=Math.sin(tour),marche=p.g.getWorldPosition(new T.Vector3()).y+(p.port?.125:.16)
+  let monde=(u,d)=>[ox+u*c+d*s,oz-u*s+d*c],haut=(u,d)=>{let b=high(...monde(u,Math.max(d,.3)));return b+(marche-b)*doux((.95-d)/.4)}
+  // On s'arrête à l'endroit d'où l'on était entré, ou un peu plus loin si le chemin est libre.
+  let dx=pos.x-ox,dz=pos.z-oz,u1=dx*c-dz*s,d1=dx*s+dz*c;for(let k=0;k<6&&d1<2.5&&free(...monde(u1,d1+.25));k++)d1+=.25
+  arrivee={x:monde(u1,d1)[0],z:monde(u1,d1)[1],tour}
+  let but=new T.Vector3(...[monde(u1*.4,.7)].flatMap(([x,z])=>[x,marche+.95,z])),dir=new T.Vector3(),mieux=null,r=5.2+clamp(1.2-innerWidth/innerHeight,0,.7)*1.5
+  for(let b of [.36,-.36,.12,-.6,.6]){dir.set(Math.sin(tour+b),p.auvent?.06:.2,Math.cos(tour+b)).normalize();let l=Math.min(r,camera110.parcours(but,dir,r,false)-.25),n=l-Math.abs(b)*.4;if(!mieux||n>mieux.n+.05)mieux={n,b,l:Math.max(2.4,l),d:dir.clone()}}
+  let v=mieux.d.multiplyScalar(mieux.l).add(but),vue={coupe:true,p:[v.x,Math.max(v.y,groundY(v.x,v.z)+.5),v.z],v:but.toArray(),fov:52},cote=mieux.b<0?-1:1
+  let point=k=>[u1*doux((k-.3)/.7),-1.05+(d1+1.05)*k],placer=(k,dt)=>{
+   let [u,d]=point(k),[u2,d2]=point(Math.min(1,k+.04)),[x,z]=monde(u,d);pos.set(x,haut(u,d),z)
+   let mx=(u2-u)*c+(d2-d)*s,mz=-(u2-u)*s+(d2-d)*c;if(k<1&&dt)turnTo(hero,mx,mz,dt);else if(k>=1&&!dt)hero.rotation.y=tour
+   // Le compagnon sort juste derrière, du côté opposé à l'objectif.
+   let e=Math.min(d-.85,d1-.2),w=-cote*.8*doux((e+.2)/.9),[X,Z]=monde(u+w,e),b=buddy.position;b.set(X,haut(u+w,e)+(k<1?Math.abs(Math.sin(tick*10))*.12:0),Z);buddy.rotation.y=tour
+  }
+  actif=p;p.g.userData.entre146=true;p.o=1;voyages136.ranger(true);hero.rotation.y=tour;placer(0,0);F.scenes.couper()
+  return [{d:.3,vue:()=>vue,image(k,dt){placer(0,0);hero.rotation.y=tour;stride(hero,dt,0)}},
+   {d:(d1+1.05)/2.2,image(k,dt){placer(k,dt);stride(hero,dt,2.3)}},
+   {d:.2,debut(){bruits123.geste('porte',.5)},image(k,dt){placer(1,dt);stride(hero,dt,0)}}]
+ }
+ function dehorsFini(p){
+  if(actif===p&&p){actif=null;p.g.userData.entre146=false;p.seuil.loin=false;voyages136.ranger(false)}
+  if(arrivee){let {x,z,tour}=arrivee;arrivee=null;pos.set(x,high(x,z),z);yaw=-tour;pitch=-.05;hero.rotation.y=tour}
+  lacher();follow()
+ }
+ // En passant la porte, la caméra se retourne : une touche restée enfoncée ramènerait le héros en arrière.
+ let tenues=false
+ function lacher(){tenues=true;keys={};target=null;mobile57.reset()}
+ window.addEventListener('keydown',e=>{if(!tenues)return;if(e.repeat){e.stopImmediatePropagation();e.preventDefault()}else tenues=false},true)
+ window.addEventListener('keyup',()=>{tenues=false},true)
+
+ // Revenir vers la porte suffit : maison, bâtiments, grottes et salles des sanctuaires.
+ let pret=false
+ const libre=()=>S.name&&!intro&&room>=0&&!battle&&!locked&&!cast&&!placing&&!sitting&&!jy&&!haut76&&!tools59.busy&&!P.actif&&!F.occupe&&$('veil').hidden
+ boucles99.push(()=>{
+  if(!libre()){pret=false;return}
+  if(pos.z<3.2){pret=true;return}
+  let bord=hall21?3.95:3.72
+  if(!pret||pos.z<bord||Math.abs(pos.x)>.95||Math.cos(hero.rotation.y)<.6||target?.q||target?.friend28)return
+  if(!target&&!mobile57.axis.power&&!['z','q','s','d','w','a','arrowup','arrowdown','arrowleft','arrowright'].some(k=>keys[k]))return
+  pret=false;target=null
+  if(hall21){let q=hall21.points.find(q=>q.z>4);lacher();q?.fn()}
+  else{F.sortir();if(room<0&&!F.scene)lacher()}
+ })
+
  // En ressortant, la caméra se place face à la façade : dans l'autre sens, elle finirait dans la maison.
  const sortir0=leave;leave=function(){
   let r=room;sortir0();if(r<0||room>=0)return;let p=liste.find(q=>dist(q.item.x,q.item.z,pos.x,pos.z)<1.8);if(!p)return
@@ -104,5 +158,5 @@ const entrees147=(()=>{
    if(ouv>.01&&!p.trou)percer(p);if(p.trou)p.trou.visible=ouv>.01
   }
  })
- return {liste,entrer,get actif(){return actif}}
+ return {liste,entrer,ici:ici147,dehors,dehorsFini,get actif(){return actif}}
 })()
