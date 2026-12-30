@@ -268,7 +268,8 @@ const potager133=(()=>{
   return b
  }
  function etiquette(i){
-  let p=field37().plots[i];if(tools59.outil===5&&tousSecs().length>1)return 'Tout arroser'
+  // Une planche vide se sème toujours, même l'arrosoir en main.
+  let p=field37().plots[i];if(p&&tools59.outil===5&&tousSecs().length>1)return 'Tout arroser'
   if(!p)return S.bag.Graine?'Semer · '+NOMS[seed37]:'Acheter des graines'
   if(p.end<=S.clock)return 'Récolter · '+NOMS[p.id]
   return p.wet?NOMS[p.id]+' · mûr dans '+secondes(p)+' s':'Arroser · '+NOMS[p.id]
@@ -278,7 +279,7 @@ const potager133=(()=>{
  function agir(i,geste){
   if(tools59.busy)return;let f=field37(),p=f.plots[i],[x,z]=J.lits[i],cx=clamp(pos.x,x-LW*.7,x+LW*.7),cz=dist(pos.x,pos.z,x,z)<.35?z+.3:z
   descendre()
-  if(tools59.outil===5&&tousSecs().length>1&&!geste)return arroserTout()
+  if(p&&tools59.outil===5&&tousSecs().length>1&&!geste)return arroserTout()
   if(!p){
    if(!S.bag.Graine)return farm37(2,'Achète des graines au marché.')
    let id=seed37;tools59.agir(cx,cz,()=>{if(semer37(i,id)){etats[i].neuf=false;save();barUpdate();nearby()}},6)
@@ -330,7 +331,26 @@ const potager133=(()=>{
   choix.replaceChildren(...NOMS.map((n,i)=>{let b=document.createElement('button');b.type='button';b.innerHTML='<i>'+EMO[i]+'</i><span>'+n+'</span><small>'+(i===favori37()?'☀ ':'')+Math.ceil(duree37(i)/3)+' s</small>';b.setAttribute('aria-pressed',i===seed37);b.onclick=()=>{changer(i);b.blur()};return b}))
   let g=document.createElement('p');g.innerHTML=(touch24?'':'<kbd>L</kbd> ')+'<b>🌱 '+S.bag.Graine+'</b>';choix.append(g)
  }
+ // Un arbre fruitier garde sa planche pour toujours : on peut l'arracher sur place. Un premier appui demande, un second confirme.
+ let sur=-1,surA=0
+ function barreArbre(i){
+  let id=field37().plots[i].id;if(sur>=0&&tick-surA>5)sur=-1
+  let cle='arbre'+[i,id,sur,touch24].join();if(cle===vuBarre)return;vuBarre=cle
+  let b=document.createElement('button');b.type='button';b.innerHTML='<i>'+EMO[id]+'</i><span>'+(sur===i?'Encore une fois pour arracher':'Arracher cet arbre')+'</span><small>Libère la planche · +1 graine</small>';b.onclick=()=>{b.blur();arracher(i)}
+  choix.replaceChildren(b);if(!touch24){let g=document.createElement('p');g.innerHTML='<kbd>U</kbd>';choix.prepend(g)}
+ }
+ function arracher(i){
+  let f=field37(),p=f.plots[i];if(!(p?.id>=3)||tools59.busy)return
+  if(sur!==i){sur=i;surA=tick;bruits123.geste('grain');return}
+  sur=-1;descendre();let [x,z]=J.lits[i]
+  tools59.agir(x,z,()=>{
+   if(f.plots[i]!==p)return
+   // Les fruits mûrs vont dans le sac avant.
+   let id=p.id,n=recolter37(i);f.plots[i]=null;S.bag.Graine++;etats[i].sec=1;terreau(i,22,1.2);feuilles(i,id);if(n)envoyer(i,id,n)
+   save();barUpdate();nearby();msg('Planche libre · +1 graine')},2)
+ }
  function changer(i){seed37=(i+5)%5;bruits123.geste('grain');barre();nearby()}
+ addEventListener('keydown',e=>{if(e.key.toLowerCase()!=='u'||e.repeat||e.ctrlKey||e.altKey||e.metaKey||choix.hidden||!$('veil').hidden||vise<0||!(field37().plots[vise]?.id>=3)||e.target.matches?.('input,textarea,select,[contenteditable]'))return;e.preventDefault();arracher(vise)})
  addEventListener('keydown',e=>{if(e.key.toLowerCase()!=='l'||e.repeat||e.ctrlKey||e.altKey||e.metaKey||choix.hidden||!$('veil').hidden||e.target.matches?.('input,textarea,select,[contenteditable]'))return;e.preventDefault();changer(seed37+(e.shiftKey?-1:1))})
 
  // --- À chaque image
@@ -342,7 +362,7 @@ const potager133=(()=>{
   let i=near?.planche133??-1;if(!ouvert||tools59.busy)i=-1
   if(i>=0)vise=i;force+=((i>=0?1:0)-force)*(1-Math.exp(-dt*11));cadre.visible=force>.02
   if(cadre.visible&&vise>=0){let [x,z]=J.lits[vise];if(affiche!==vise){affiche=vise;cadre.position.set(x,SOL[vise]+.19,z);cadre.rotation.x=Math.atan(-pente[vise])*-1}cadre.scale.setScalar(1+.012*Math.sin(tick*4)+.05*(1-force));cadre.material.opacity=force*(.72+.2*Math.sin(tick*4))}
-  let montre=i>=0&&!f[i]&&S.bag.Graine>0&&!(tools59.outil===5&&tousSecs().length>1);if(choix.hidden===montre)choix.hidden=!montre;if(montre)barre()
+  let montre=i>=0&&!f[i]&&S.bag.Graine>0,arbre=i>=0&&f[i]?.id>=3;montre||=arbre;if(!arbre||sur!==i)sur=-1;if(choix.hidden===montre)choix.hidden=!montre;if(montre)arbre?barreArbre(i):barre()
   if(!dehors||loin>60)return
   temps.value=tick;vent.value=riche()?S.sky===2?2:1:.3;pieds.value[0].set(pos.x,pos.z,jy?.2:1);pieds.value[1].set(buddy.position.x,buddy.position.z,buddy.visible?1:0)
   for(let k=0;k<NL;k++){
@@ -369,5 +389,5 @@ const potager133=(()=>{
  // Une partie sauvée à l'endroit d'une clôture reprend juste à côté.
  function degager(){if(room<0&&!free(pos.x,pos.z)&&dans133(pos.x,pos.z,1)){pos.set(J.porteN,0,N0-.8);pos.y=high(pos.x,pos.z);buddy.position.copy(pos)}}
  setInterval(()=>{if(S?.name&&!intro)degager()},700)
- return {choisir,clic,etape,agir,arroserTout,lieu:()=>{let e=etape();return {...e.lieu,r:1.16}},aller:()=>etape().aller(),image,etats,get vise(){return vise}}
+ return {arracher,choisir,clic,etape,agir,arroserTout,lieu:()=>{let e=etape();return {...e.lieu,r:1.16}},aller:()=>etape().aller(),image,etats,get vise(){return vise}}
 })()
