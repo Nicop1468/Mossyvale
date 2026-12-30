@@ -106,5 +106,5 @@ const garde99=(()=>{
  function ouvrir(suite){essai=choix();creation=typeof suite==='function'?suite:null;onglet=creation?'corps':'tenue';angle=.45;ecran()}
  window.addEventListener('keydown',e=>{if(e.key.toLowerCase()!=='h'||e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target.matches?.('input,textarea,select')||!$('veil').hidden||!S.name||S.guide||intro||battle||placing||flight18||rowing48||run17||cast||document.body.classList.contains('taking39'))return;ouvrir()})
  rafraichir()
- return {ouvrir,batir,allure,ami(root,look){vetir(root,choix(look))},suivre(r){suivis.push(r);vetir(r,choix());return r},tenues,chapeaux,possede,choix}
+ return {ouvrir,batir,allure,ami(root,look){vetir(root,choix(look));return root},suivre(r){suivis.push(r);vetir(r,choix());return r},tenues,chapeaux,possede,choix}
 })()
