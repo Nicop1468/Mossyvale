@@ -2715,6 +2715,7 @@ textes:{
 "Pêcher":"Fish",
 "Retour au port":"Back to harbour",
 "Embarquer":"Board",
+"Prendre la mer":"Set sail",
 "Vers le ponton":"To the jetty",
 "Au large · ¤":"Offshore · ¤",
 "ouvre le coffre":"open the chest",

@@ -42,7 +42,8 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `jeu/nature.js` | Sol détaillé et herbe dense |
 | `jeu/eau.js` | Mer animée, embruns de la cascade, poissons sauteurs, fontaine de la place et puits |
 | `jeu/large.js` | Le grand large : eau et reflets, ciel, voilier, douze îles lointaines, vie marine (dauphins, baleine, raies…) et carnet de voyage |
-| `jeu/potager.js` | Grand potager devant la serre : planches, plantes animées, gestes de culture et étapes de quête |
+| `jeu/embarcadere.js` | L'embarcadère de Port Corail : baie ouverte, ponton, voilier amarré et départ en mer |
+| `jeu/potager.js` | Grand potager devant la serre : douze planches (places dans `J133`, `monde.js`), larges allées, trois portes, plantes animées, gestes de culture et étapes de quête |
 | `jeu/facades.js` | Arrière des maisons : fenêtres, colombages, lierre, bûches et outils |
 | `jeu/interieurs.js` | Intérieurs : sols, papiers peints, lampes, soleil aux fenêtres et commerçants |
 | `jeu/sons.js` | Musiques de chaque lieu, cris, jingles et console de mixage (volumes, écho, limiteur) |

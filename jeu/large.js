@@ -343,8 +343,9 @@ const large143=(()=>{
  const lueur=(couleur,f=1.2)=>{let m=new T.MeshStandardMaterial({color:couleur,emissive:couleur,emissiveIntensity:.15,roughness:.25});m.userData.f=f;brillants.push(m);return m}
  function halo(p,x,y,z,t,couleur){let s=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:couleur,transparent:true,opacity:0,depthWrite:false}));s.position.set(x,y,z);s.scale.set(t,t,1);s.renderOrder=5;p.add(s);halos.push(s)}
  const halos=[],mobiles=[],reperes=[]
- function construire(terrain,pins,obstacles){
-  iles.forEach(([u,v,r],n)=>{
+ function* construire(terrain,pins,obstacles){
+  for(let [n,[u,v,r]] of iles.entries()){
+   yield
    let i=n+5,vie=group(terrain,u,0,v),a=group(vie);reperes[i]=vie
    const ombre=(x,z,l)=>{let o=mesh(a,rondelle,ombrage,x+l*.18,.468,z+l*.12,l,1,l*.8);o.castShadow=o.receiveShadow=false},obst=(x,z,l)=>{obstacles.push([u+x,v+z,l]);if(l>.35)ombre(x,z,l*1.35)},pin=(x,z,t,f)=>pins.push([u+x,v+z,t,f])
    const semer=(nb,f,de=1.5,a_=r-2.4)=>{for(let k=0,e=0;k<nb&&e<nb*9;e++){let t=hasard()*PI*2,d=de+(a_-de)*Math.sqrt(hasard()),x=Math.cos(t)*d,z=Math.sin(t)*d;if(Math.abs(x)<1.3&&z>0)continue;if(obstacles.some(([X,Z,l])=>Math.hypot(X-u-x,Z-v-z)<l+.25))continue;f(x,z,k++)}}
@@ -427,7 +428,8 @@ const large143=(()=>{
    // Quelques récifs autour de chaque île.
    if(n!==1)for(let k=0;k<5;k++){let b=n+k*1.31,d=r+4.6+(k*7%4),x=Math.cos(b)*d,z=Math.sin(b)*d;if(Math.abs(x)<4&&z>0)continue;let t=.55+(k%3)*.3;L(a,['#7c8b92','#8f9b98','#6f8088'][k%3],x,.05,z,t*2.2,t*2.4,t*2);L(a,'#6fae7c',x,.05+t*.85,z,t*1.3,t*.8,t*1.2);rocs.push([u+x,v+z,t*1.25])}
    batch(a)
-  })
+  }
+  yield
   // Icebergs et arches de pierre au milieu de l’eau.
   let g=group(terrain);for(let [x,z,t] of [[2,-118,3],[58,-138,4.2],[12,-178,3.4],[60,-172,2.6],[-8,-150,2.4],[88,-128,2.2]]){L(g,'#cfe7fd',x,t*.35,z,t*1.7,t*1.7,t*1.4).rotation.set(.2,x,.1);L(g,'#a5d2ee',x+t*.6,t*.15,z+t*.3,t*1.1,t*1.1,t);L(g,'#8fd4e8',x,-.3,z,t*2,t*.8,t*1.7);rocs.push([x,z,t*1.05])}
   for(let [x,z,t,b] of [[-42,-52,1,.4],[118,-22,1.3,1.2],[-112,20,1.2,-.5],[20,112,1.1,.2],[-120,140,1.2,1.4],[190,120,1.3,.7]]){let q=group(g,x,0,z);q.rotation.y=b;for(let j=0;j<=10;j++){let w=j/10*PI;L(q,j%2?'#9fa79f':'#8b958f',Math.cos(w)*4*t,Math.sin(w)*5.2*t-.1,0,2*t,1.9*t,1.9*t).rotation.y=j}for(let j=3;j<8;j++){let w=j/10*PI;O(q,'#7cba6c',Math.cos(w)*4.1*t,Math.sin(w)*5.4*t+.75*t,0,1.7*t,.6*t,1.6*t)}for(let s of [-1,1])rocs.push([x+Math.cos(b)*4*t*s,z-Math.sin(b)*4*t*s,1.35*t])}
@@ -534,11 +536,11 @@ const large143=(()=>{
   let t=Bc.set('#4d5f94').lerp(A.set('#ffffff'),j).lerp(A.set('#ffdcc0'),g*.6);teinte.color.copy(t);for(let m of sable)m.color.copy(t);for(let c in unis)unis[c].color.set(c).multiply(t)
   for(let m of brillants)m.emissiveIntensity=Math.max(m.userData.min||.12,m.userData.f*(1-j));for(let s of halos)s.material.opacity=.7*(1-j)
  }
- function installer(sea,terrain,hemi,sol,isl){
-  iles78=isl;Object.assign(etat,{hemi,sol});U.riv.value=imageRivage();sea.fog=new T.Fog('#cdf0f3',70,230)
+ function* installer(sea,terrain,hemi,sol,isl){
+  iles78=isl;Object.assign(etat,{hemi,sol});U.riv.value=imageRivage();yield;sea.fog=new T.Fog('#cdf0f3',70,230)
   let g=disque(),f=new T.Mesh(g,fond()),o=new T.Mesh(g,surface());for(let m of [f,o]){m.frustumCulled=false;terrain.add(m)}o.renderOrder=2;etat.eau=[f,o]
   let d=new T.Mesh(new T.SphereGeometry(400,32,20),voute());d.frustumCulled=false;d.renderOrder=-9;terrain.add(d);etat.dome=d
-  effets(sea);peupler(sea)
+  yield;effets(sea);yield;peupler(sea)
  }
  // La scène vue de dessous l’eau, à moitié de la définition, pour les reflets du bateau, des îles et des dauphins.
  const mir={cam:new T.PerspectiveCamera(),plan:new T.Plane(),v4:new T.Vector4(),q:new T.Vector4()}
