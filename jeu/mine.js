@@ -318,16 +318,11 @@ const mine110=(()=>{
    g.userData.motte=X(bosseler(new T.SphereGeometry(.5,14,10),.13,2),lisse('#8a5936'),0,.62,.06,[.3,.36,.17]);g.userData.motte.visible=false;a.rotation.y=0}
   else{let N=22,P=[],I=[],c=8;for(let i=0;i<=N;i++){let t=i/N*2-1,ang=t*.86,r=.62,x=Math.sin(ang)*r,y=.49+(Math.cos(ang)-1)*r*.78,e=Math.abs(t),h=.062*(1-.62*e),p=.05*(1-.86*e*e);for(let k=0;k<c;k++){let q=k/c*6.283,u=Math.cos(q),v=Math.sin(q);u=Math.sign(u)*Math.pow(Math.abs(u),.7);P.push(x+Math.sin(ang)*u*h,y+Math.cos(ang)*u*h,v*p)}}for(let i=0;i<N;i++)for(let k=0;k<c;k++){let q=i*c+k,r=i*c+(k+1)%c;I.push(q,r,q+c,r,r+c,q+c)}let q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(P,3));q.setIndex(I);q.computeVertexNormals();X(q,fer,0,0,0);X(new T.CylinderGeometry(.075,.068,.17,16),cuivre,0,.49,0);X(new T.SphereGeometry(.05,14,10),bois,0,.6,0)}
   return g}
- // Le bras du héros, aux proportions de person() (monde.js) : moufle, poignet crème, manche bombée. La manche part de la main
- // et file toujours vers l'épaule, derrière la caméra : son bout n'entre jamais dans l'image.
- const bras=new T.Group(),EPAULE=new T.Vector3(.72,-.74,.12),PAUME=new T.Vector3(.02,-.03,.03);mains.add(bras)
- const [peauM,poignetM,mancheM]=['#ffca99','#fff3d6','#24977e'].map(color=>{let m=new T.MeshStandardMaterial({color,roughness:.92});m.defines.LISSE110='';return m})
- {let boule=new T.SphereGeometry(.5,28,20),o=(g,m,z,w,h,d)=>{let a=new T.Mesh(g,m);a.position.z=z;a.scale.set(w,h,d);bras.add(a)}
-  let tour=l=>new T.LatheGeometry(l.map(([r,y])=>new T.Vector2(r,y)),36).rotateX(Math.PI/2)
-  o(boule,peauM,0,.22,.22,.25);o(tour([[.09,-.032],[.112,-.028],[.121,-.014],[.121,.014],[.112,.028],[.09,.032]]),poignetM,.098,1,1,1)
-  o(tour([[.09,.1],[.112,.122],[.127,.155],[.135,.2],[.138,.26],[.138,.34],[.142,.6],[.15,1.6]]),mancheM,0,1,1,1)}
- // La couleur de la peau, des gants et de la manche suit la garde-robe.
- function habiller(){let [c,,q]=garde99.allure();peauM.color.set(q.gants||q.peau);mancheM.color.set(q.manches||c)}
+ // Le bras du héros : un vrai poing refermé sur le manche (heros.js), poignet crème et manche de sa tenue. L’avant-bras
+ // file toujours vers l'épaule, derrière la caméra : son bout n'entre jamais dans l'image.
+ const bras=new T.Mesh(new T.BufferGeometry(),heros150.mat),EPAULE=new T.Vector3(.72,-.74,.12),PAUME=new T.Vector3(.02,-.03,.03),AXE=new T.Vector3();mains.add(bras);let habit=''
+ // La peau, les gants et la manche suivent la garde-robe.
+ function habiller(){let [c,,q]=garde99.allure(),cle=[c,q.manches,q.gants,q.peau].join();if(cle===habit)return;habit=cle;bras.geometry.dispose();bras.geometry=heros150.poing(q.manches||c,q.gants||q.peau,!!q.gants).suite('#fff3d6');bras.frustumCulled=false}
  let tenu=null,rangTenu='',pelle=true;const outils={}
  // L’outil change tout seul : la pelle devant la terre, la pioche devant la pierre.
  function empoigner(){let d=etat(),s=barre[choix],cle=s.b?'b'+s.b:(pelle?'q':'p')+rangOutil();if(cle===rangTenu)return;rangTenu=cle;if(tenu)porte.remove(tenu);if(s.b){tenu=new T.Mesh(forme(s.b),mObjet);tenu.scale.setScalar(torche(s.b)?.62:.3);tenu.rotation.set(.15,.72,0);tenu.position.set(.01,torche(s.b)?.17:.2,-.05);if(torche(s.b))flammes141.creer(tenu,0,.1,0,.5)}else{tenu=outils[cle]??=outil(rangOutil(),pelle);tenu.scale.setScalar(.66);if(pelle)tenu.rotation.set(-.5,.35,.62);else tenu.rotation.set(-.12,2.02,.2);tenu.position.set(-.05,.25,-.12)}porte.add(tenu)}
@@ -523,7 +518,10 @@ const mine110=(()=>{
    if(pelle&&!bl){let pousse=Math.sin(clamp(coup/.45,0,1)*Math.PI*.5)*(coup<.45?1:clamp(1-(coup-.45)/.3,0,1)),leve=Math.sin(clamp((coup-.38)/.62,0,1)*Math.PI)
     prise.position.set(.46+Math.sin(balance)*.026*b-pousse*.2+leve*.1,-.36+Math.abs(Math.cos(balance))*.03*b+lent-equipe*.5-pousse*.06+leve*.17-clamp(vit.y*.006,-.06,.06),-.82-pousse*.36+leve*.04);prise.rotation.set(-pousse*.62+leve*.42,.12+pousse*.22-leve*.35,-leve*.5)}
    else{prise.position.set(.5+Math.sin(balance)*.026*b-g1*(bl?.2:.34),-.345+Math.abs(Math.cos(balance))*.03*b+lent-equipe*.5+Math.sin(e*Math.PI*2)*.13-clamp(vit.y*.006,-.06,.06),-.86-Math.sin(coup*Math.PI)*.2);prise.rotation.set(-g1*(bl?.7:1.05),.12-g2*.42+g1*.22,g1*.34)}
-   porte.position.set(0,0,0);prise.updateMatrixWorld();bras.position.copy(PAUME).applyMatrix4(prise.matrixWorld);bras.lookAt(EPAULE)
+   porte.position.set(0,0,0);prise.updateMatrixWorld();bras.position.copy(PAUME).applyMatrix4(prise.matrixWorld)
+   // Le poing se pose sur le manche et tourne avec lui.
+   if(!bl&&tenu){let a=tenu.children[0];AXE.set(0,1,0).transformDirection(a.matrixWorld);V1.setFromMatrixPosition(a.matrixWorld);let d=bras.position.sub(V1).dot(AXE);bras.position.copy(V1).addScaledVector(AXE,d);bras.up.copy(AXE)}else bras.up.set(0,1,0)
+   bras.lookAt(EPAULE)
   }
   animerGrains(dt);animerSurprises(dt)
   for(let k=chutes.length-1;k>=0;k--){let c=chutes[k],q=c.m.position;c.t+=dt;let d=Math.hypot(q.x-pieds.x,q.y-pieds.y-.8,q.z-pieds.z);if(c.t>.42&&d<3.4){let v=Math.min(1,dt*(6+c.t*6)/Math.max(d,.01));q.x+=(pieds.x-q.x)*v;q.y+=(pieds.y+.8-q.y)*v;q.z+=(pieds.z-q.z)*v}else{c.v.y-=dt*14;let ny=q.y+c.v.y*dt;if(solide(q.x,ny-.14,q.z))c.v.set(c.v.x*.5,0,c.v.z*.5);else q.y=ny;let a=q.x+c.v.x*dt,b=q.z+c.v.z*dt;if(!solide(a,q.y,b)){q.x=a;q.z=b}}c.m.rotation.y+=dt*2.6;if(c.t>.42&&d<.7||c.t>50){sc.remove(c.m);chutes.splice(k,1);ajoute(c.b,c.nb);if(c.b<=9)compter('b'+c.b,c.nb);note(620+Math.random()*180,.07,.03,1250);gain(c.b,c.nb);hud()}}

@@ -174,12 +174,12 @@ globalThis.foyer140=(()=>{
  const membres=()=>hero.userData.limbs,corps=()=>hero.userData.a
  function jambes(a){for(let {leg} of membres()){leg.rotation.x=a;leg.position.y=.35}}
  function bras(g,d,ez=0){let [a,b]=membres();a.arm.rotation.x=g;b.arm.rotation.x=d;a.arm.rotation.z=-ez;b.arm.rotation.z=ez}
- // Pose une main sur un point du héros : (x, y, z) dans son repère, la manche s’étire un peu si besoin.
- const BAS1=new T.Vector3(0,-1,0),but=new T.Vector3(),EPAULE=[-.311,.311]
- function main(j,x,y,z,k=1){let a=membres()[j].arm;but.set(x-EPAULE[j],y-.735,z);let l=but.length()||1,q=new T.Quaternion().setFromUnitVectors(BAS1,but.divideScalar(l));a.quaternion.slerp(q,k);a.scale.y=1+(clamp(l/.27,.9,1.75)-1)*k}
- function relacher(){for(let {arm} of membres()){arm.scale.y=1;arm.rotation.set(0,0,0)}}
+ // Pose une main sur un point du héros : (x, y, z) dans son repère, le coude se plie tout seul.
+ const but=new T.Vector3()
+ function main(j,x,y,z,k=1,poignet){heros150.main(hero,j,x,y,z,k,poignet)}
+ function relacher(){heros150.relacher(hero)}
  // La bouche suit la tête quand elle se penche.
- const bouche=()=>{let a=corps().rotation.x,c=Math.cos(a),s=Math.sin(a);return [0,.875*c-.4*s,.875*s+.4*c]}
+ const bouche=()=>{let a=corps().rotation.x,c=Math.cos(a),s=Math.sin(a);return [0,.86*c-.345*s,.86*s+.345*c]}
  // Un point du repère du héros vers la pièce.
  function monter(o,x,y,z,rx=0,ry=0){hero.updateMatrixWorld();but.set(x,y,z);hero.localToWorld(but);o.position.copy(but);o.rotation.set(rx,hero.rotation.y+ry,0,'YXZ')}
  // Vapeur, notes et petits cœurs
@@ -317,7 +317,6 @@ globalThis.foyer140=(()=>{
 
  // ---------- Dormir
  const LITS={6:[.68,1.02],[LIT140]:[.78,1.6]}
- let cachees=[]
  // La couverture : une vraie étoffe, repliée au pied puis remontée, qui épouse le corps et retombe sur les côtés.
  const NX=44,NZ=44,etoffeM=mobilier144.mat.clone();etoffeM.onBeforeCompile=mobilier144.mat.onBeforeCompile;etoffeM.customProgramCacheKey=()=>'etoffe144';etoffeM.side=T.DoubleSide
  function tisser(L){
@@ -332,7 +331,7 @@ globalThis.foyer140=(()=>{
   for(let j=0;j<=NZ;j++)for(let i=0;i<=NX;i++){
    let v=j/NZ,s=(i/NX*2-1)*(mi+CH),a=Math.abs(s),X=a<mi?s:Math.sign(s)*(mi+.09*Math.min(1,(a-mi)*10)+.008*Math.sin(j*1.1)),bas=Math.max(0,a-mi),Z=z0+(zp-z0)*v
    let h=.035+.014*Math.sin(i*1.3+j*.4)*Math.sin(j*.9)-bas,u=(X-L.bx)/.5,f=clamp((L.lg+.24-Z)/.3,0,1),tete=clamp((Z-(L.lg-.86))/.12,0,1)
-   h+=corps_*(.62+.022*souffle*clamp((L.lg-.3-Z)*3,0,1))*Math.exp(-u*u*u*u)*doux(f)*tete*(bas?Math.max(0,1-bas*4):1)
+   h+=corps_*(.46+.022*souffle*clamp((L.lg-.3-Z)*3,0,1))*Math.exp(-u*u*u*u)*doux(f)*tete*(bas?Math.max(0,1-bas*4):1)
    // Repliée, l’étoffe fait un gros bourrelet ; remontée, juste un ourlet.
    h+=(1-tire)*(.17*Math.sin(Math.min(1,v*1.7)*PI)+.035*Math.sin(v*16+i*.2))*(bas?.4:1)+.03*Math.max(0,1-Math.abs(v-.05)/.06);if(!bas)h=Math.max(h,.034+.006*Math.sin(i*1.3))
    p.setXYZ(j*(NX+1)+i,X,L.y+h,Z)
@@ -341,13 +340,11 @@ globalThis.foyer140=(()=>{
  }
  // Au lit, le chapeau et le sac restent sur la chaise.
  function decoiffer(oui){
-  if(!oui){for(let [m,j,M] of cachees){m.setMatrixAt(j,M);m.instanceMatrix.needsUpdate=true}cachees=[];if(hero.userData.ribbon35)hero.userData.ribbon35.visible=true;return}
-  let zero=new T.Matrix4().makeScale(0,0,0);for(let m of corps().children)if(m.isInstancedMesh)for(let j=0;j<m.count;j++){let M=new T.Matrix4();m.getMatrixAt(j,M);let e=M.elements;if(e[13]>1.33||e[14]<-.2&&e[13]<.95){cachees.push([m,j,M]);m.setMatrixAt(j,zero);m.instanceMatrix.needsUpdate=true}}
-  if(hero.userData.ribbon35)hero.userData.ribbon35.visible=false
+  hero.userData.decoiffer?.(oui)
  }
  // Une posture au lit, réglée par les hanches : lacet, inclinaison (0 assis, 1 allongé) et jambes.
  function posture(L,x,h,z,lacet,k,jambe){
-  let [X,Z]=[L.x+x*Math.cos(L.t)+z*Math.sin(L.t),L.z-x*Math.sin(L.t)+z*Math.cos(L.t)],r=-PI/2*k;hero.rotation.set(r,lacet,0,'YXZ');pos.set(X-.35*Math.sin(r)*Math.sin(lacet),h-.35*Math.cos(r),Z-.35*Math.sin(r)*Math.cos(lacet));stride(hero,0,0);jambes(jambe)
+  let [X,Z]=[L.x+x*Math.cos(L.t)+z*Math.sin(L.t),L.z-x*Math.sin(L.t)+z*Math.cos(L.t)],r=-PI/2*k;hero.rotation.set(r,lacet,0,'YXZ');pos.set(X-.35*Math.sin(r)*Math.sin(lacet),h-.35*Math.cos(r),Z-.35*Math.sin(r)*Math.cos(lacet));stride(hero,0,0);jambes(jambe);for(let {leg} of membres())leg.userData.droit=true
  }
  function dormir(v){
   if(scene||visit33)return
@@ -369,9 +366,9 @@ globalThis.foyer140=(()=>{
   // Lever du sol jusqu’au bord du lit (q de 0 à 1), et l’inverse au matin.
   const bordLit=q=>{let e=doux(q);posture(L,debout[0]+(bord-debout[0])*e,.35+(hs-.35)*e+.1*Math.sin(e*PI),debout[1]+(hz-debout[1])*e,dehors_,0,-1.25*e)}
   const pivoter=q=>{let e=doux(q),d=Math.atan2(Math.sin(L.t-dehors_),Math.cos(L.t-dehors_));posture(L,bord+(L.bx-bord)*e,hs+.05*Math.sin(e*PI),hz,dehors_+d*e,0,-1.25-.17*e);bras(.55,.55,.35)}
-  const allonger=q=>posture(L,L.bx,hs+(L.y+.3-hs)*q,hz,L.t,q,-1.42*(1-q))
-  const mains=q=>{let y=L.lg+.62-(L.lg+.0);main(0,-.2,.7*q+.25*(1-q),.4);main(1,.2,.7*q+.25*(1-q),.4)}
-  const couche=()=>{allonger(1);main(0,-.2,.665,.39);main(1,.2,.665,.39);express35(corps(),tick,2);draper(L,1,1,Math.sin(tick*1.7))}
+  const allonger=q=>posture(L,L.bx,hs+(L.y+.25-hs)*q,hz-.1*q,L.t,q,-1.42*(1-q))
+  const mains=q=>{let y=L.lg+.62-(L.lg+.0);main(0,-.17,.49*q+.25*(1-q),.34-.05*q,1,1.1*q);main(1,.17,.49*q+.25*(1-q),.34-.05*q,1,1.1*q)}
+  const couche=()=>{allonger(1);main(0,-.17,.49,.29,1,1.1);main(1,.17,.49,.29,1,1.1);express35(corps(),tick,2);draper(L,1,1,Math.sin(tick*1.7))}
   return jouer([
    aller(x,z,{face:L.t-S_*PI/2,vue}),
    // On ouvre le lit.
