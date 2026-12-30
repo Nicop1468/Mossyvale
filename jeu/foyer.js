@@ -453,24 +453,19 @@ globalThis.foyer140=(()=>{
   ouvert+=(butPorte-ouvert)*(1-Math.exp(-dt*5.5));if(ouvert<.002)ouvert=0;interieur110.porte.rotation.y=-1.75*doux(ouvert)
   dehors.g.visible=ouvert>0;let n=interieur110.nuit();jour.opacity=ouvert*(.3-.26*n)
  }
- const seuil=()=>{let v=fronts[0].localToWorld(new T.Vector3(0,0,2.35));return [v.x,v.z]}
+ // Sortir : la porte s’ouvre sur la rue, le héros la franchit, puis on le retrouve sur le seuil, dehors (jeu/entrees.js).
  function sortir(){
-  if(scene||!DEDANS())return
-  if(visit33||haut76){return haut76?changer76(false):leave()}
+  if(scene||room<0)return
+  if(haut76)return changer76(false)
+  if(!PIECE())return leave()
+  const p=entrees147.ici(),z0=clamp(pos.z,3.45,3.75),debout=innerWidth<innerHeight,vue={coupe:!first||!tp,vif:4,...debout?{p:[1.35,1.9,-1.9],v:[0,1.05,2.9],fov:56}:{p:[1.8,1.8,.1],v:[0,1.1,4.1],fov:52}}
+  const poserAmi=dt=>{let b=buddy.position;b.y*=Math.exp(-dt*12);if(dt)turnTo(buddy,-b.x*.3,1,dt)}
   jouer([
-   aller(0,3.45,{face:0,seul:true,image:(k,dt)=>k>.35?ecarter(dt):suivre(dt),vue:()=>({p:[1.75*Math.min(1.2,grande()),1.85,.7],v:[0,1.15,4.4],fov:52})}),
-   {d:.75,debut(){dehors.photographier(scene.vue);butPorte=1;bruits123.geste('porte')},image(k,dt){stride(hero,0,0);bras(.05,-1.3*Math.sin(clamp(k*1.5,0,1)*PI),0);ecarter(dt)}},
-   aller(0,6.1,{droit:true,v:2.5,image(k){nuitV.style.background='#fff4d6';nuitV.style.opacity=doux((k-.7)/.3)}}),
-   {d:.02,fin(){let q=scene;leaveVrai();if(scene===q)dehorsScene()}}
-  ],{fin(){nuitV.style.background='';nuitV.style.opacity=0}})
- }
- // Dehors : la porte du village est ouverte, le héros en sort et rejoint le chemin.
- function dehorsScene(){
-  if(dist(S.x,S.z,items[0].x,items[0].z)>3.5){S.x=items[0].x;S.z=items[0].z}
-  let [x,z]=seuil(),fx=S.x,fz=S.z,q=scene;for(let s=.4;s<=2.4&&free(S.x,S.z+s);s+=.4)fz=S.z+s;pos.set(x,high(x,z),z);buddy.position.set(x-.3,pos.y,z-.2);hero.rotation.y=Math.atan2(fx-x,fz-z);let y=high(fx,fz)
-  q.etapes.push({d:.05,debut(){neuve=true},vue:()=>({coupe:true,p:[fx+.25,y+2,fz+3.3],v:[x,y+1,z],fov:50})},
-   aller(fx,fz,{droit:true,v:2.1,image(k){nuitV.style.opacity=1-doux(k/.45)}}),
-   {d:.5,image(k,dt){stride(hero,dt,0);suivre(dt)},fin(){pos.set(fx,high(fx,fz),fz);yaw=PI;pitch=-.05;follow()}})
+   aller(0,z0,{face:0,seul:true,debut(){if(!scene.passe)dehors.photographier(vue,p||undefined);butPorte=1;bruits123.geste('porte')},image:(k,dt)=>{ecarter(dt);poserAmi(dt)},vue:()=>vue}),
+   {d:.4,image(k,dt){stride(hero,0,0);if(dt)turnTo(hero,0,1,dt);bras(.05,-1.3*Math.sin(clamp(k*1.3,0,1)*PI),0);ecarter(dt);poserAmi(dt)},fin:relacher},
+   aller(0,5.7,{droit:true,v:2.6}),
+   {d:.02,fin(){let q=scene;portails130.photo();portails130.lever(4,true);leaveVrai();if(scene===q&&room<0)q.etapes.push(...entrees147.dehors(p))}}
+  ],{fin(){if(room<0)entrees147.dehorsFini(p)}})
  }
  const leave0=leave,enter0=enter
  let premiere=null
@@ -671,5 +666,5 @@ globalThis.foyer140=(()=>{
  layout=()=>ouvrir(0)
  globalThis.catalog33=(o=0)=>{if(room===0&&!visit33)ouvrir(o===3&&!haut76?3:0)}
  globalThis.startPlace33=(id,index)=>{if(!owned33(id)||room!==0||visit33)return;let g=genre140(id);ouvrir(g==='sol'?0:g==='mur'?2:1);prendre(id,index)}
- return {scenes:{jouer,suivre,nuitV,ajouter(...e){scene?.etapes.push(...e)}},image,goute,auberge,sain,auSol,agrandir,dormir,repas,cafe,sortir,arriver,asseoir,ouvrir,fermer,prendre,poser,tourner,ranger,defaire,refus,passer,boite,deco,libre,camMaison,annuler(){if(deco.ouvert)fermer()},get scene(){return scene},get occupe(){return !!scene||deco.ouvert}}
+ return {scenes:{jouer,suivre,nuitV,couper(){neuve=true},ajouter(...e){scene?.etapes.push(...e)}},image,goute,auberge,sain,auSol,agrandir,dormir,repas,cafe,sortir,arriver,asseoir,ouvrir,fermer,prendre,poser,tourner,ranger,defaire,refus,passer,boite,deco,libre,camMaison,annuler(){if(deco.ouvert)fermer()},get scene(){return scene},get occupe(){return !!scene||deco.ouvert}}
 })()

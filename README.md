@@ -61,7 +61,7 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `jeu/salles.js` | Aménagement de chaque bâtiment, tableaux et rideaux |
 | `jeu/meubles.js` | Catalogue de la maison : cuisine, lampes, vases, tableaux, étagères murales |
 | `jeu/foyer.js` | Vivre chez soi : vue intérieure, décoration libre, repas, café, sommeil, entrée et sortie par la porte (aspect dans `style/foyer.css`) |
-| `jeu/entrees.js` | Entrer dans la maison, les bâtiments, le hameau et Port Corail en avançant dans la porte : vestibule visible, trajet guidé, caméra |
+| `jeu/entrees.js` | Entrer dans la maison, les bâtiments, le hameau et Port Corail en avançant dans la porte, et en ressortir de même : vestibule visible, trajet guidé, caméra |
 | `jeu/regard.js` | Première personne sur PC : la souris guide le regard sans cliquer, Tab rend le curseur |
 | `style/interface.css` | Place et aspect de cette interface |
 | `jeu/transitions.js` | Mouvement de l’interface sur PC : ouverture et fermeture des fenêtres, onglets, jauges, messages |
