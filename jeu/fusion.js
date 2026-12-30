@@ -101,6 +101,9 @@ transformed+=brin.xyz*2.*(1.-clamp((densite110*garde110*1.1-brin.w)*10.,0.,1.));
  const hsl={},rose=new T.Color('#f59883').getHex(),givre=new T.Color('#e4faff').getHex(),roux=new Set(['#b8662f','#7d4a33'].map(c=>new T.Color(c).getHex())),vegetal=c=>{c.getHSL(hsl);return hsl.h>.17&&hsl.h<.52&&hsl.s>.2&&hsl.l<.62||c.getHex()===rose||roux.has(c.getHex())}
  let modeles=null
  // Ce qui reste des anciennes formes à facettes : rochers taillés, galets, mousse, touffes et fougères, selon la taille et la couleur.
+ // Un petit galet n'est de la pierre que s'il en a la couleur.
+ const minerale=o=>{o.material.color.getHSL(hsl);return !o.instanceColor&&(hsl.s<.3||hsl.h>.03&&hsl.h<.15&&hsl.s<.55)}
+ const neige=o=>{o.material.color.getHSL(hsl);return !o.instanceColor&&hsl.l>.8}
  function tailler(racine){
   let O4=ornements144,l=[],tour=new T.Matrix4();racine.traverse(o=>{if(o.isInstancedMesh&&(o.geometry===O4.marguerite||o.geometry===O4.dahlia||o.geometry===O4.tulipe))o.castShadow=false;if(o.isInstancedMesh&&o.geometry===low&&o.material.isMeshStandardMaterial&&!o.material.userData.coat&&!o.tree72&&o.parent!==actors&&!o.parent.userData.rig35)l.push(o)})
   for(let o of l){
@@ -116,7 +119,7 @@ transformed+=brin.xyz*2.*(1.-clamp((densite110*garde110*1.1-brin.w)*10.,0.,1.));
     else if(m>.8){g=O4.caillou[h%2];a=h%7}
     else g=O4.galet
     if(a)mat4.multiply(tour.makeRotationY(a));let q=lots.get(g);if(!q)lots.set(g,q=[]);q.push([mat4.clone(),j])}
-   for(let [g,q] of lots){let m=new T.InstancedMesh(g,o.material,q.length);q.forEach(([M,j],i)=>{m.setMatrixAt(i,M);if(o.instanceColor){o.getColorAt(j,c2);m.setColorAt(i,c2)}});m.castShadow=o.castShadow&&g!==O4.pousse&&g!==O4.fronde;m.receiveShadow=o.receiveShadow;m.renderOrder=o.renderOrder;m.position.copy(o.position);m.quaternion.copy(o.quaternion);m.scale.copy(o.scale);m.visible=o.visible;m.computeBoundingSphere();o.parent.add(m)}
+   for(let [g,q] of lots){let pierre=g===O4.caillou[0]||g===O4.caillou[1]||O4.bloc.includes(g)||O4.rocher.includes(g)||g===O4.galet&&minerale(o),m=new T.InstancedMesh(g,pierre&&!neige(o)?roche150.matiere(o.material):o.material,q.length);q.forEach(([M,j],i)=>{m.setMatrixAt(i,M);if(o.instanceColor){o.getColorAt(j,c2);m.setColorAt(i,c2)}});m.castShadow=o.castShadow&&g!==O4.pousse&&g!==O4.fronde;m.receiveShadow=o.receiveShadow;m.renderOrder=o.renderOrder;m.position.copy(o.position);m.quaternion.copy(o.quaternion);m.scale.copy(o.scale);m.visible=o.visible;m.computeBoundingSphere();o.parent.add(m)}
    o.parent.remove(o)}
  }
  function feuillages(racine=world){
