@@ -40,6 +40,8 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `jeu/epreuves.js` | Épreuves qui ouvrent les donjons : lueurs à raccompagner, flamme à porter, crabes à rattraper, pas du soleil, trois racines |
 | `jeu/lampes.js` | Trois vraies lampes, placées sur les flammes les plus proches |
 | `jeu/fusion.js` | Décor fixe fusionné, pour la fluidité |
+| `jeu/creatures.js` | Les 55 créatures : corps, signes distinctifs et matière de chaque pièce, forme évoluée, démarche, gestes et expressions |
+| `jeu/pelage.js` | Matières des créatures : fourrure en couches, laine, plumes, écailles, peau, feuilles, nageoires, cristal, flammes, regard |
 | `jeu/nature.js` | Sol détaillé et herbe dense |
 | `jeu/eau.js` | Mer animée, embruns de la cascade, poissons sauteurs, fontaine de la place et puits |
 | `jeu/large.js` | Le grand large : eau et reflets, ciel, voilier, douze îles lointaines, vie marine (dauphins, baleine, raies…) et carnet de voyage |
