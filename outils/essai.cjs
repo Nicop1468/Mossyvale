@@ -147,6 +147,19 @@ async function jouer(origine){
   })
   if(r.mal.length)throw Error('chemin encombré : '+r.mal.slice(0,8).join(' ; '));if(!r.ferme)throw Error('anciennes cultures perdues');if(r.lits)throw Error('planches hors d’atteinte : '+r.lits)
  })
+ await faire('herbe à sa place',async()=>{
+  // Jamais dans le blé, sur les dalles, les pavés, les sentiers des quartiers, le sable ou au-dessus du vide ; toujours dans les prés, été comme hiver.
+  // Seule la photo du sol est dessinée : c'est la seule scène dont les places sont figées.
+  await page.evaluate(()=>{let avant=R.render;R.render=function(...a){let d=globalThis.dessiner;globalThis.dessiner=d||!a[0].matrixWorldAutoUpdate;try{return avant.apply(this,a)}finally{globalThis.dessiner=d}}})
+  for(let hiver of [false,true]){
+   await page.evaluate(h=>{globalThis.heure145??=S.clock;S.clock=heure145%1440+(h?21*1440:0);nature110.revoir()},hiver);await attendre(()=>nature110.pret)
+   let r=await page.evaluate(()=>{let N=nature110.FIN,v=(x,z)=>nature110.permis[Math.floor((z+50)/100*N)*N+Math.floor((x+50)/100*N)],somme=(x,z,q=.5)=>{let s=0;for(let a=-q;a<=q;a+=.1)for(let b=-q;b<=q;b+=.1)s+=v(x+a,z+b)>60;return s}
+    let sans={ble:[-6,16],dalles:[-15.6,-13.1,.1],place:[1.6,2.2],sentier:[-22,32,.3],pommiers:[27.8,-26,.3],sable:[27,-4],neige:[3,-28],vide:[-29,-17]},avec={pre:[-5.5,-9],jardin:[-13,-12.4],foret:[-30,6],lac:[18.5,38],verger:[35,-31]}
+    return Object.entries(sans).filter(([,p])=>somme(...p)).map(([n])=>'herbe en trop : '+n).concat(Object.entries(avec).filter(([,p])=>!somme(...p)).map(([n])=>'herbe disparue : '+n))})
+   if(r.length)throw Error((hiver?'hiver, ':'été, ')+r.join(' ; '))
+  }
+  await page.evaluate(()=>{S.clock=heure145})
+ })
  await faire('combat',async()=>{
   await page.evaluate(()=>{closeUI();fight(3,false)});await images()
   let pv=await page.evaluate(()=>battle.e.hp)

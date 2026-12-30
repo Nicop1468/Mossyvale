@@ -44,7 +44,7 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `jeu/fusion.js` | Décor fixe fusionné, pour la fluidité |
 | `jeu/creatures.js` | Les 55 créatures : corps, signes distinctifs et matière de chaque pièce, forme évoluée, démarche, gestes et expressions |
 | `jeu/pelage.js` | Matières des créatures : fourrure en couches, laine, plumes, écailles, peau, feuilles, nageoires, cristal, flammes, regard |
-| `jeu/nature.js` | Sol détaillé et herbe dense |
+| `jeu/nature.js` | Sol détaillé et herbe dense. L’herbe ne pousse que là où le sol, photographié d’en haut, est vert : jamais sur un chemin, des dalles, le blé ou le sable |
 | `jeu/eau.js` | Mer animée, embruns de la cascade, poissons sauteurs, fontaine de la place et puits |
 | `jeu/large.js` | Le grand large : eau et reflets, ciel, voilier, douze îles lointaines, vie marine (dauphins, baleine, raies…) et carnet de voyage |
 | `jeu/embarcadere.js` | L'embarcadère de Port Corail : baie ouverte, ponton, voilier amarré et départ en mer |
