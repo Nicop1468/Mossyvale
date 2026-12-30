@@ -183,10 +183,13 @@ const pelage147=(()=>{
   if(eco63())return 0
   // Hauteur de monde visible à l'écran, rapportée à la taille de l'animal : la même règle vaut pour la vue du dessus et pour les portraits.
   let e=Math.max(.4,o.matrixWorld.getMaxScaleOnAxis())*(o.userData.taille147||1)*(cam.zoom||1),d=cam.isPerspectiveCamera?v147.setFromMatrixPosition(o.matrixWorld).distanceTo(cam.position)/e*Math.tan(cam.fov*Math.PI/360)/.5:(cam.top-cam.bottom)/e
-  let n=d<4.5?16:d<7?8:d<11?4:d<24?2:0
+  let n=cam===eye?garde(o,d):NIVEAUX[rang(d)]
   if(globalThis.modeste110)n=Math.min(n,8)>>(n>4?1:0)
   return n
  }
+ // On ne change d'épaisseur qu'en franchissant nettement un seuil : sinon le pelage du compagnon clignote.
+ const NIVEAUX=[16,8,4,2,0],rang=d=>d<4.5?0:d<7?1:d<11?2:d<24?3:4
+ function garde(o,d){let u=o.userData,a=u.rang147??rang(d),r=rang(d);if(r>a)r=Math.max(a,rang(d/1.12));else if(r<a)r=Math.min(a,rang(d*1.08));u.rang147=r;return NIVEAUX[r]}
  function avant(R,s,cam,g){temps.value=performance.now()/1000%3600;g.setDrawRange(0,g.userData.tranche*(1+couches(this,cam)))}
  function ombre(R,o,cam,sc,g){g.setDrawRange(0,g.userData.tranche)}
  const anime=()=>{temps.value=performance.now()/1000%3600}

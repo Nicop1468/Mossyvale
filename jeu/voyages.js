@@ -171,7 +171,7 @@ const voyages136=(()=>{
  const garde=(o,...k)=>{if(o)for(let n of k)etats.push([o,n,o[n]?.clone?o[n].clone():o[n]])}
  const camera0=globalThis.camFilm110
  globalThis.camFilm110=()=>{
-  camera0?.();if(!v)return;let q=v,n=performance.now(),dt=Math.min(.05,(n-q.avant)/1000);q.avant=n;q.t+=dt
+  camera0?.();if(!v)return;eye.near=.038;let q=v,n=performance.now(),dt=Math.min(.05,(n-q.avant)/1000);q.avant=n;q.t+=dt
   garde(hero,'position','visible');etats.push([hero.rotation,'y',hero.rotation.y]);if(buddy){garde(buddy,'position','visible');etats.push([buddy.rotation,'y',buddy.rotation.y])}
   lumiere110.trou.value[3]=0
   if(q.genre==='pas'){

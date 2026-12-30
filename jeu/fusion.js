@@ -37,18 +37,19 @@ const fusion110=(()=>{
     let k=nv>18000?carre(mat4.elements[12],mat4.elements[14]):'';let q=zones.get(k);if(!q)zones.set(k,q={l:[],nv:0,ni:0});let g=mesuree(o.geometry,mat4,g0);q.l.push([o,j,g]);q.nv+=g.attributes.position.count;q.ni+=(g.index||g.attributes.position).count}}
    if(zones.size>1){let grands=[...zones.values()].sort((a,b)=>b.nv-a.nv),garde=grands.filter(q=>q.nv>7000),petits=grands.filter(q=>q.nv<=7000);if(petits.length){let r={l:[],nv:0,ni:0};for(let q of petits){r.l.push(...q.l);r.nv+=q.nv;r.ni+=q.ni}garde.push(r)}zones=garde}else zones=[...zones.values()]
    for(let {l:morceaux,nv,ni} of zones){
-   let P=new Float32Array(nv*3),N=new Float32Array(nv*3),K=new Uint8Array(nv*3),I=new Uint32Array(ni),p=0,q=0,brins=[]
+   let P=new Float32Array(nv*3),N=new Float32Array(nv*3),K=new Uint8Array(nv*3),I=new Uint32Array(ni),p=0,q=0,brins=[],R4=morceaux.some(([,,a])=>a.userData.noyau)?new Int16Array(nv*4):null
    for(let [o,j,a] of morceaux){let ap=a.attributes.position,an=a.attributes.normal,n=ap.count,ix=a.index
     {
      if(o.isInstancedMesh){o.getMatrixAt(j,mat4);mat4.premultiply(o.matrix)}else mat4.copy(o.matrix)
      nm.getNormalMatrix(mat4);c.copy(o.material.color);if(o.instanceColor){o.getColorAt(j,c2);c.multiply(c2)}
      let r=Math.round(Math.sqrt(Math.min(1,c.r))*255),ve=Math.round(Math.sqrt(Math.min(1,c.g))*255),b=Math.round(Math.sqrt(Math.min(1,c.b))*255),retourne=mat4.determinant()<0
      for(let i=0;i<n;i++){let t=(p+i)*3;v.fromBufferAttribute(ap,i).applyMatrix4(mat4);P[t]=v.x;P[t+1]=v.y;P[t+2]=v.z;v.fromBufferAttribute(an,i).applyMatrix3(nm).normalize();N[t]=v.x;N[t+1]=v.y;N[t+2]=v.z;K[t]=r;K[t+1]=ve;K[t+2]=b}
+     let bu=R4&&a.attributes.brin;if(bu)for(let i=a.userData.noyau;i<n;i++){let e=mat4.elements,x=bu.getX(i),y=bu.getY(i),z=bu.getZ(i),t=(p+i)*4;R4[t]=32767*clamp(e[0]*x+e[4]*y+e[8]*z,-1,1);R4[t+1]=32767*clamp(e[1]*x+e[5]*y+e[9]*z,-1,1);R4[t+2]=32767*clamp(e[2]*x+e[6]*y+e[10]*z,-1,1);R4[t+3]=Math.floor((i-a.userData.noyau)/12)}
      let m=ix?ix.count:n,coeur=a.userData.noyau;if(coeur){for(let i=coeur;i<m;i+=12)(brins[(i-coeur)/12]??=[]).push(p+i);m=coeur}for(let i=0;i<m;i+=3){let x=ix?ix.getX(i):i,y=ix?ix.getX(i+1):i+1,z=ix?ix.getX(i+2):i+2;I[q]=p+x;I[q+1]=p+(retourne?z:y);I[q+2]=p+(retourne?y:z);q+=3}
      p+=n}}
    // Les feuilles passent en dernier, une par arbre à tour de rôle : on peut en dessiner moins sans dégarnir un arbre.
    let coeur=q;for(let rang of brins)for(let d of rang)for(let i=0;i<12;i++)I[q++]=d+i
-   let geo=new T.BufferGeometry();if(brins.length){geo.userData={noyau:coeur,total:q};touffes.push(geo)}geo.setAttribute('position',new T.BufferAttribute(P,3));geo.setAttribute('normal',new T.BufferAttribute(N,3));geo.setAttribute('color',new T.BufferAttribute(K,3,true));geo.setIndex(new T.BufferAttribute(I,1));geo.computeBoundingSphere()
+   let geo=new T.BufferGeometry();if(brins.length){geo.userData={noyau:coeur,total:q};touffes.push(geo)}geo.setAttribute('position',new T.BufferAttribute(P,3));geo.setAttribute('normal',new T.BufferAttribute(N,3));geo.setAttribute('color',new T.BufferAttribute(K,3,true));if(R4&&brins.length){let n=0,cum=brins.map(l=>[n,n+=l.length][0]);for(let i=3;i<R4.length;i+=4)R4[i]=32767*cum[R4[i]]/n;geo.setAttribute('brin',new T.BufferAttribute(R4,4,true))}geo.setIndex(new T.BufferAttribute(I,1));geo.computeBoundingSphere()
    let f=new T.Mesh(geo,matiere(l[0].material));f.castShadow=l[0].castShadow;f.receiveShadow=l[0].receiveShadow;f.userData.fusion110=true;doser(f)
    g.add(f)}
    for(let o of l)g.remove(o);gain+=l.length-1
@@ -60,21 +61,36 @@ const fusion110=(()=>{
  // Machines modestes : on garde le volume et la moitié des feuilles.
  let dense=1
  const garnir=(e,k)=>{let {noyau:a,total:b}=e.userData;e.setDrawRange(0,k>=1?Infinity:a+Math.floor((b-a)/12*k)*12)}
- function densite(k){dense=k;for(let e of touffes)garnir(e,k)}
+ function densite(k){dense=densite110.value=k;for(let e of touffes)garnir(e,k)}
+ // Une feuille qui s'en va se replie doucement sur sa tige : les arbres ne grésillent plus quand on marche.
+ const densite110={value:1}
+ function replier(m){
+  if(m.userData.replie)return;m.userData.replie=true;let c0=m.onBeforeCompile,k0=m.customProgramCacheKey()
+  m.onBeforeCompile=(sh,r)=>{c0.call(m,sh,r);sh.uniforms.densite110=densite110;sh.vertexShader='attribute vec4 brin;uniform float densite110;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+#ifdef USE_INSTANCING
+vec3 lieu110=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;
+#else
+vec3 lieu110=(modelMatrix*vec4(position,1.)).xyz;
+#endif
+float garde110=projectionMatrix[3][3]>.5?1.:clamp(1.6-distance(cameraPosition,lieu110)/36.,.35,1.);
+transformed+=brin.xyz*2.*(1.-clamp((densite110*garde110*1.1-brin.w)*10.,0.,1.));`)}
+  m.customProgramCacheKey=()=>k0+'§brin';m.needsUpdate=true
+ }
  // De loin, les arbres perdent peu à peu les feuilles qu'on ne distingue plus ; leur ombre se contente du volume.
  function doser(o){
   if(!o.geometry.userData.noyau)return
-  o.onBeforeRender=(r,s,cam,g)=>{let k=1;if(cam.isPerspectiveCamera){let b=o.boundingSphere||g.boundingSphere;if(b){v.copy(b.center).applyMatrix4(o.matrixWorld);k=clamp(1.5-(v.distanceTo(cam.position)-b.radius)/32,.35,1)}}garnir(g,dense*k)}
+  replier(o.material)
+  o.onBeforeRender=(r,s,cam,g)=>{let k=1;if(cam.isPerspectiveCamera){let b=o.boundingSphere||g.boundingSphere;if(b){v.copy(b.center).applyMatrix4(o.matrixWorld);k=clamp(1.6-(v.distanceTo(cam.position)-b.radius*o.matrixWorld.getMaxScaleOnAxis())/36,.35,1)}}garnir(g,dense*k*1.1)}
   o.onBeforeShadow=(r,ob,cam,sh,g)=>garnir(g,dense*.4)
  }
  function touffe(nb=112,taille=1){
-  let g=new T.IcosahedronGeometry(.42,1),p=g.attributes.position,P=[],N=[],s=9,r=(a=1,b)=>{s=s*48271%2147483647;let q=s/2147483647;return b===undefined?q*a:a+q*(b-a)}
-  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);let q=1+.07*Math.sin(v.x*13+1)*Math.sin(v.y*11)*Math.sin(v.z*12+2);P.push(v.x*q,v.y*q*.94,v.z*q);v.normalize();N.push(v.x,v.y,v.z)}
+  let g=new T.IcosahedronGeometry(.42,1),p=g.attributes.position,P=[],N=[],F=[],s=9,r=(a=1,b)=>{s=s*48271%2147483647;let q=s/2147483647;return b===undefined?q*a:a+q*(b-a)}
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);let q=1+.07*Math.sin(v.x*13+1)*Math.sin(v.y*11)*Math.sin(v.z*12+2);P.push(v.x*q,v.y*q*.94,v.z*q);F.push(0,0,0,0);v.normalize();N.push(v.x,v.y,v.z)}
   let n=new T.Vector3(),t=new T.Vector3(),d=new T.Vector3(),w=new T.Vector3()
   let saut=nb===112?43:23;for(let j=0;j<nb;j++){let i=j*saut%nb,y=1-(i+.5)/nb*2,a=i*2.39996,q=Math.sqrt(1-y*y);n.set(q*Math.cos(a),y,q*Math.sin(a));t.set(r(-1,1),r(-1,.35),r(-1,1)).cross(n).normalize();d.copy(n).multiplyScalar(.55).add(t).normalize();w.crossVectors(d,n).normalize()
    let L=r(.12,.18)*taille,W=L*.32,o=n.clone().multiplyScalar(r(.37,.43)),k=[o,o.clone().addScaledVector(d,L*.5).addScaledVector(w,W),o.clone().addScaledVector(d,L),o.clone().addScaledVector(d,L*.5).addScaledVector(w,-W)]
-   n.addScaledVector(d,.35).normalize();for(let z of [0,1,2,0,2,3,0,2,1,0,3,2]){P.push(k[z].x,k[z].y,k[z].z);N.push(n.x,n.y,n.z)}}
-  let e=new T.BufferGeometry();e.setAttribute('position',new T.Float32BufferAttribute(P,3));e.setAttribute('normal',new T.Float32BufferAttribute(N,3));e.userData={noyau:p.count,total:P.length/3};touffes.push(e);return e
+   n.addScaledVector(d,.35).normalize();for(let z of [0,1,2,0,2,3,0,2,1,0,3,2]){P.push(k[z].x,k[z].y,k[z].z);F.push((o.x-k[z].x)/2,(o.y-k[z].y)/2,(o.z-k[z].z)/2,j/nb);N.push(n.x,n.y,n.z)}}
+  let e=new T.BufferGeometry();e.setAttribute('position',new T.Float32BufferAttribute(P,3));e.setAttribute('normal',new T.Float32BufferAttribute(N,3));e.setAttribute('brin',new T.BufferAttribute(Int16Array.from(F,x=>Math.round(x*32767)),4,true));e.userData={noyau:p.count,total:P.length/3};touffes.push(e);return e
  }
  function sapin(){
   let P=[],N=[],put=(a,b,c)=>{let m=new T.Vector3().subVectors(b,a).cross(new T.Vector3().subVectors(c,a)).normalize();for(let l of [[a,b,c],[a,c,b]])for(let q of l){P.push(q.x,q.y,q.z);let u=new T.Vector3(q.x,.18,q.z).normalize().lerp(m.y<0?m.clone().negate():m,.35).normalize();N.push(u.x,u.y,u.z)}},S2=20
