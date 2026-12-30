@@ -105,6 +105,14 @@ async function jouer(origine){
   }
   await avancer('mine',()=>mine110.visible);await page.evaluate(()=>wagonnet136.passer());await attendre(()=>!wagonnet136.actif);await page.evaluate(()=>mine110.fermer());await page.keyboard.press('Escape');await attendre(()=>!mine110.visible);await libre()
   await page.keyboard.down('ArrowUp');await page.waitForTimeout(700);await page.keyboard.up('ArrowUp');if(await page.evaluate(()=>mine110.visible))throw Error('le héros redescend aussitôt remonté')
+  // Les bâtiments aussi : on avance dans la porte, on se retrouve à l’intérieur, et l’on ressort devant sans rentrer de nouveau.
+  await page.evaluate(()=>{S.clock=S.clock-S.clock%1440+720})
+  for(let [k,n] of [['m0',0],['m3',3],['h0',10],['p1',18]]){
+   await page.evaluate(k=>{let p=entrees147.liste.find(p=>p.cle===k),v=p.g.localToWorld(new THREE.Vector3(0,0,3.7)),w=p.g.getWorldPosition(new THREE.Vector3());pos.set(v.x,high(v.x,v.z),v.z);yaw=Math.atan2(w.x-v.x,v.z-w.z);stand()},k)
+   await attendre(k=>seuils142.portes.find(p=>p.k===k).loin,k);await page.keyboard.down('ArrowUp');await attendre(()=>entrees147.actif);await images();await attendre(n=>room===n,n);await page.keyboard.up('ArrowUp');await attendre(()=>!foyer140.scene)
+   await page.evaluate(()=>{closeUI();leave()});await attendre(()=>room<0&&!portails130.actif);await page.keyboard.down('ArrowUp');await page.waitForTimeout(700);await page.keyboard.up('ArrowUp')
+   if(await page.evaluate(()=>room>=0||entrees147.actif))throw Error('le héros rentre aussitôt sorti ('+k+')')
+  }
   // Portail fermé : l’épreuve se présente, puis ne revient plus une fois commencée.
   await avancer('1',()=>document.getElementById('panel').innerText.includes('Commencer l’épreuve')&&!document.getElementById('veil').hidden);await page.click('#panel button:has-text("Commencer l’épreuve")');await libre()
   await devant('1',3.4);await attendre(()=>seuils142.portes[1].loin);await page.keyboard.down('ArrowUp');await attendre(()=>!seuils142.portes[1].loin);await page.waitForTimeout(300);await page.keyboard.up('ArrowUp')
@@ -286,6 +294,9 @@ async function jouer(origine){
  // verif110 : le jeu vérifie aussi ses effets graphiques (voir lumiere.js).
  // Moins de pixels, pour la même raison de lenteur.
  await page.addInitScript(()=>{globalThis.verif110=true;if(!localStorage.getItem('mossy-pref'))localStorage.setItem('mossy-pref','{"quality":0.25}')})
+ // Si la page se recharge, on veut savoir d'où cela vient.
+ await page.addInitScript(()=>addEventListener('beforeunload',()=>console.log('rechargement : '+new Error().stack)))
+ page.on('console',m=>{if(m.text().startsWith('rechargement'))console.log(etape+' · '+m.text().slice(0,700))})
  page.on('pageerror',e=>noter((e.stack||e.message||String(e)).split('\n').slice(0,3).join(' ')))
  page.on('response',r=>{if(r.status()>=400&&r.url().startsWith(origine)&&!r.url().endsWith('/favicon.ico'))noter('fichier introuvable '+r.url().slice(origine.length))})
  // Le jeu rattrape certaines erreurs et les signale par console.warn : elles comptent aussi.
