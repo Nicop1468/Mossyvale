@@ -1211,7 +1211,8 @@ for(let s of [-1,1])for(let j=-2;j<=2;j++)B(a,cream,s*2.52,1.29,j*.82,.095,2.52,
 for(let s of [-1,1]){ornements144.jarre(a,s*2.19,0,2.42,1.05)}}
 if(i==9){C(a,'#edc9a1',-2.67,1.99,-.8,2,4,2);K(a,'#61727a',-2.67,4.52,-.8,2.32,1.23,2.32)
 for(let j=0;j<5;j++)C(a,'#986d54',-2.67,.62+j*.72,-.8,2.07,.086,2.07)
-for(let s of [-1,1])B(a,cream,0,.98,2.21,.094,1.89,.06).rotation.z=s*.51}
+// La croix de la ferme est clouée sur la porte : elle s'ouvre avec elle.
+for(let s of [-1,1])B(a.userData.porte83,cream,.54,.98,.07+.004*s,.094,1.89,.05).rotation.z=s*.51}
 if(i==5){C(a,'#435c62',.17,4.39,-.45,3.35,.49,3.35);O(a,'#8dcad8',.17,4.52,-.45,3.28,3.04,3.28)
 let scope=group(a,.17,4.74,-.45);scope.rotation.z=-.94;C(scope,'#344e5c',0,1.6,0,.63,2.31,.63);C(scope,gold,0,2.65,0,.84,.27,.84);C(scope,blue,0,2.8,0,.67,.06,.67)}
 if(i==6){for(let s of [-1,1]){C(a,'#e1ba95',2.52*s,1.77,1.36,1.43,3.54,1.43);K(a,'#8c5791',2.52*s,4.31,1.36,1.89,1.76,1.89);C(a,wood,2.52*s,5.61,1.36,.083,1.22,.083);B(a,gold,2.52*s+.39,5.91,1.36,.84,.55,.073);B(a,dark,2.52*s,2.21,2.081,.21,.69,.072)}}
@@ -1843,7 +1844,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('musique99','M
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.45 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.47 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 // La capture est tirée au sort dans turn(), puis mise en scène par jeu/cocon.js.
 function capture(ok){cocon135.lancer(ok)}
@@ -2295,7 +2296,7 @@ batch(f)}
 
 
 function fondu110(){let d=$('fondu110');if(!d){d=document.createElement('div');d.id='fondu110';document.body.append(d)}if(opts.fx===false)return;d.classList.remove('va110');void d.offsetWidth;d.classList.add('va110')}
-function enter(i){if(!closed31(i)){if(i<11||i>16)fondu110();bruits123.geste(i>=11&&i<=16?'grotte':'porte')}gridCache.clear();links.clear();if(closed31(i))return hours31(i);if(i>=11&&i<=16)iris20(i);yaw=0;pitch=-.09;stand();save();room=i;cloud25.walk?.pause();target=null;world.visible=false;ride=bike.visible=false;zoom=5.8;resize();pos.set(0,0,2.1);follow()
+function enter(i){if(!closed31(i)){if(i<11||i>16)fondu110();if(!globalThis.foyer140?.scene)bruits123.geste(i>=11&&i<=16?'grotte':'porte')}gridCache.clear();links.clear();if(closed31(i))return hours31(i);if(i>=11&&i<=16)iris20(i);yaw=0;pitch=-.09;stand();save();room=i;cloud25.walk?.pause();target=null;world.visible=false;ride=bike.visible=false;zoom=5.8;resize();pos.set(0,0,2.1);follow()
 if(in21())return change21(0)
 if(i===11&&monde72.porte){indoor=monde72.salle();indoor.visible=true;return}
 if(!rooms[i]){
@@ -8719,7 +8720,7 @@ const ocean78=(()=>{
    }
    if(i===4){
     recif146.entree(group(terrain,u,0,v))
-    pins.push([u,v-.18,'Plonger au récif',()=>enter('Récif englouti')]);obstacles.push([u,v-1.94,1.77])
+    pins.push([u,v-.18,'Plonger au récif',()=>franchir('Récif englouti')]);obstacles.push([u,v-1.94,1.77])
    }else for(let j=0;j<3;j++){
     let X=u+(i?(j-1)*2.27:[-4.9,4.9,2.62][j]),Z=v+(i?(j===1?-1:1.27):[1.45,2,5.31][j])
     let index=40+i*3+j,obj=pet(terrain,index);obj.position.set(X,.47,Z);obj.scale.setScalar(1.19);beasts.push(obj)
@@ -8760,7 +8761,7 @@ const ocean78=(()=>{
   K(tower,coral,0,6.02,0,2.63,1.12,2.63);O(tower,gold,0,6.65,0,.35,.35,.35);B(tower,teal,0,.71,1.26,.82,1.45,.17)
   O(tower,gold,.24,.68,1.38,.14,.14,.14)
   for(let j=0;j<3;j++){O(tower,wood,0,1.88+j*.81,1.1-.08*j,.57,.57,.16);O(tower,'#96e7da',0,1.88+j*.81,1.16-.08*j,.39,.39,.17)}
-  pins.push([3.42,-.75,'Visiter le phare',()=>enter('Phare des embruns')])
+  pins.push([3.42,-.75,'Visiter le phare',()=>franchir('Phare des embruns')])
   beacon=group(terrain,3.42,5.45,-2.62)
   let halo=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:'#ffe798',transparent:true,opacity:.8,depthWrite:false}));halo.scale.set(3.6,3.6,1);halo.position.z=1;halo.renderOrder=5;beacon.add(halo)
   let stall=group(g,-3,.44,4.61)
@@ -8853,7 +8854,11 @@ const ocean78=(()=>{
    if(stage<3){let m=pet(a,52+stage);m.position.set(0,.45,-1.7);m.scale.setScalar(1.86)}
   }else recif146.phare(a)
  }
- function leaveRoom(){large143.cacher(false);sea.background.set('#4cb7c0');where='';terrain.visible=true;inside.visible=false;[x,z]=back;reset();saute=true}
+ // Le phare et le récif : l'image s'ouvre sur la salle et le héros y fait ses premiers pas.
+ let loin82=false
+ const seuil82=()=>land===0?[3.42,-.8,'Phare des embruns']:land===4?[islands[4][0],islands[4][1]+.12,'Récif englouti']:null
+ function franchir(n){let cave=n==='Récif englouti';loin82=false;reset();if(!cave)bruits123.geste('porte');portails130.fermer(cave?2:4,()=>{enter(n);x=0;z=3.4;goal=[0,1.9]})}
+ function leaveRoom(){loin82=false;large143.cacher(false);sea.background.set('#4cb7c0');where='';terrain.visible=true;inside.visible=false;[x,z]=back;reset();saute=true}
  function display(){
   show('','','mer78',true);$('map57').style.display='none';$('hud').hidden=true;$('toast').hidden=true;ui.hidden=false;reset()
  }
@@ -9024,6 +9029,8 @@ const ocean78=(()=>{
    if(goal){dx=goal[0]-x;dz=goal[1]-z;if(Math.hypot(dx,dz)<.14){goal=null;dx=dz=0}}
    vit=0;vire=0;let l=Math.hypot(dx,dz)
    if(l){let k=Math.min(dt*speed,l)/l;if(can(x+dx*k,z))x+=dx*k;if(can(x,z+dz*k))z+=dz*k;turnTo(walker,dx,dz,dt)}
+   // Avancer dans l'entrée suffit. En ressortant, il faut d'abord s'en éloigner.
+   let s=!where&&seuil82();if(s){let u=Math.abs(x-s[0]),v=z-s[1];if(u>1.5||v>1)loin82=true;else if(loin82&&l&&-dz/l>.6&&u<.75&&v<0&&v>-1.4)return franchir(s[2]),true}
   }
   if(hook&&tick>hook+1.8){hook=0;tell('Le poisson a filé…')}
   let moving=x!==oldX||z!==oldZ;if(!moving&&!drag)goal=null
@@ -9258,7 +9265,7 @@ const bourg83=(()=>{
    panes.forEach((m,i)=>m.color.setScalar(closed31(i)?.17:.79+(1-light)*.47))
   }
   for(let h of hinges){
-   let q=items[h.i],d=dist(pos.x,pos.z,q.x,q.z),open=!closed31(h.i)&&!flight18&&(d<1.38||residents31.some(v=>v.obj.visible&&dist(v.x,v.z,q.x,q.z)<.88))
+   let q=items[h.i],d=dist(pos.x,pos.z,q.x,q.z),open=!closed31(h.i)&&!flight18&&(fronts[h.i].userData.entre146||d<1.38||residents31.some(v=>v.obj.visible&&dist(v.x,v.z,q.x,q.z)<.88))
    if(h.k===+open)continue
    h.k+=(+open-h.k)*(1-Math.exp(-dt*9));if(Math.abs(h.k-+open)<.001)h.k=+open
    h.hinge.rotation.y=-1.24*ease(h.k)
