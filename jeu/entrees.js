@@ -96,7 +96,8 @@ const entrees147=(()=>{
   if(room>=0||battle||intro)return
   for(let p of liste){
    if(dist(p.item.x,p.item.z,pos.x,pos.z)>30){if(p.trou)p.trou.visible=false;continue}
-   if(!p.seuil.mur){p.seuil.mur=mur(p);p.seuil.fond=.3}
+   if(!p.seuil.mur){// La maison n'est pas à la même échelle que les autres : la place où l'on ressort doit rester dans la zone du seuil.
+    p.seuil.mur=mur(p);p.seuil.fond=.3;p.g.updateWorldMatrix(true,false);p.seuil.recul=Math.max(1.3,p.g.worldToLocal(ici.set(p.item.x,0,p.item.z)).z-p.seuil.mur+.1)}
    let ouv
    if(p.seul){let but=!flight18&&(actif===p||dist(p.item.x,p.item.z,pos.x,pos.z)<1.38)?1:0;p.o=(p.o||0)+(but-(p.o||0))*(1-Math.exp(-dt*9));if(Math.abs(p.o-but)<.001)p.o=but;ouv=p.o;p.gond.rotation.y=-1.24*ease(ouv)}
    else ouv=-p.gond.rotation.y/1.24

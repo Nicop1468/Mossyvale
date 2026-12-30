@@ -281,6 +281,9 @@ async function jouer(origine){
  // verif110 : le jeu vérifie aussi ses effets graphiques (voir lumiere.js).
  // Moins de pixels, pour la même raison de lenteur.
  await page.addInitScript(()=>{globalThis.verif110=true;if(!localStorage.getItem('mossy-pref'))localStorage.setItem('mossy-pref','{"quality":0.25}')})
+ // Si la page se recharge, on veut savoir d'où cela vient.
+ await page.addInitScript(()=>addEventListener('beforeunload',()=>console.log('rechargement : '+new Error().stack)))
+ page.on('console',m=>{if(m.text().startsWith('rechargement'))console.log(etape+' · '+m.text().slice(0,700))})
  page.on('pageerror',e=>noter((e.stack||e.message||String(e)).split('\n').slice(0,3).join(' ')))
  page.on('response',r=>{if(r.status()>=400&&r.url().startsWith(origine)&&!r.url().endsWith('/favicon.ico'))noter('fichier introuvable '+r.url().slice(origine.length))})
  // Le jeu rattrape certaines erreurs et les signale par console.warn : elles comptent aussi.
