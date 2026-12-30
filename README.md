@@ -30,6 +30,7 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `jeu/arbres.js` | Place de chaque arbre : aucun feuillage ne rentre dans celui d’un voisin |
 | `jeu/lampadaires.js` | Lampadaires en fonte du village et des chemins, allumés à la tombée du jour |
 | `jeu/details.js` | Objets de la carte en détail : portes, maisons du port, coffres, palmiers, colonnes, cristaux, montagnes, bûches, jardin, nuages |
+| `jeu/ornements.js` | Petites choses vues de près : fleurs à pétales, touffes, fougères, rochers taillés, blé, nénuphars, cageots de fruits, stores, rideaux, lierre, moulin, parasols, ponton et tables du café |
 | `jeu/flammes.js` | Toutes les flammes du jeu : feux de camp, brasiers, torches, cheminée, bougies |
 | `jeu/portails.js` | Portes et passages : cadres sculptés, éveil à l’approche, et l’image qui s’efface d’un lieu à l’autre |
 | `jeu/voyages.js` | Voyages : les galeries derrière chaque porte, les battants, le trajet du héros (marche, glissade, barque, escaliers), la sortie, le départ en mer, et l’entrée automatique quand le héros franchit une porte |

@@ -229,8 +229,8 @@ diffuseColor.rgb*=t;}`)}
    for(let [X,Y,Z,R] of t){
     let g=new T.IcosahedronGeometry(R*.82,2),q=g.attributes.position;for(let i=0;i<q.count;i++){v.fromBufferAttribute(q,i);let k=1+.09*Math.sin(v.x*9+X)*Math.sin(v.y*8)*Math.sin(v.z*9);q.setXYZ(i,v.x*k,v.y*k,v.z*k)}for(let i=0;i<q.count;i++){v.fromBufferAttribute(q,i).normalize();g.attributes.normal.setXYZ(i,v.x,v.y,v.z)}
     poser(g,'#e58fa3',UNI,en(X,Y,Z),w=>.8+.24*clamp143((w.y-Y+R)/(2*R)))
-    for(let j=0;j<120;j++){let y=1-(j+.5)/60,a=j*2.39996,e=Math.sqrt(1-y*y),o=new T.Vector3(e*Math.cos(a),y,e*Math.sin(a)),u=new T.Vector3(r()-.5,r()-.5,r()-.5).cross(o).normalize(),w=o.clone().cross(u),L=.13+.07*r(),c=o.clone().multiplyScalar(R*(.8+.16*r())).add(v.set(X,Y,Z)),H=[o,o,o],k=['#ffc2cf','#ffd9df','#f7a3b5','#fff0ee'][Math.floor(r()*4)],b=c.clone().addScaledVector(o,.05)
-     let s=[[1,0],[0,1],[-1,0],[0,-1]].map(([m,n])=>b.clone().addScaledVector(u,m*L*.62).addScaledVector(w,n*L*.62).addScaledVector(o,.05*r()).toArray()),m=c.toArray()
+    for(let j=0;j<170;j++){let y=1-(j+.5)/85,a=j*2.39996,e=Math.sqrt(1-y*y),o=new T.Vector3(e*Math.cos(a),y,e*Math.sin(a)),u=new T.Vector3(r()-.5,r()-.5,r()-.5).cross(o).normalize(),w=o.clone().cross(u),L=.12+.06*r(),c=o.clone().multiplyScalar(R*(.8+.16*r())).add(v.set(X,Y,Z)),H=[o,o,o],k=['#ffc2cf','#ffd9df','#f7a3b5','#fff0ee'][Math.floor(r()*4)],b=c.clone().addScaledVector(o,.05)
+     let s=[[1,0],[0,1],[-1,0],[0,-1]].map(([m,n])=>b.clone().addScaledVector(u,m*L*.78).addScaledVector(w,n*L*.4).addScaledVector(o,.05*r()).toArray()),m=c.toArray()
      for(let i=0;i<4;i++){let f=s[i],h=s[(i+1)%4];tri(m,f,h,k,UNI,H);tri(m,h,f,k,UNI,H)}}
    }
    for(let j=0;j<46;j++){let a=j*2.4,q=.2+1.05*Math.sqrt(r()),X=q*Math.sin(a),Z=q*Math.cos(a),e=.05+.04*r(),h=.03;quatre([X-e,h,Z],[X,h+.01,Z+e],[X+e,h,Z],[X,h+.02,Z-e],r()<.5?'#ffc9d4':'#ffe4e6')}
@@ -285,6 +285,5 @@ diffuseColor.rgb*=t;}`)}
   let a=P.length/3;f();let b=P.length/3,q=new T.Matrix3().getNormalMatrix(M)
   for(let i=a;i<b;i++){v.set(P[i*3],P[i*3+1],P[i*3+2]).applyMatrix4(M);P[i*3]=v.x;P[i*3+1]=v.y;P[i*3+2]=v.z;v.set(N[i*3],N[i*3+1],N[i*3+2]).applyMatrix3(q).normalize();N[i*3]=v.x;N[i*3+1]=v.y;N[i*3+2]=v.z}
  }
- const outils={UNI,BOIS,PLANCHE,PIERRE,graine,en,poser,tri,quatre,fin,pave,tourne,barre,anneau,nuance,vers,dans}
- return {outils,porte,peinture,port,coffre,palmier,colonne,cristaux,montagne,buche,cerisier,dalle,lettres,poulailler,nuages}
+ return {outils:{poser,tri,quatre,pave,tourne,bille,barre,anneau,en,fin,une,mettre,nuance,vers,graine,mat,lisse,FER,OR,MIEL,NOYER,SOMBRE,UNI,BOIS,PLANCHE,PIERRE,dans},porte,peinture,port,coffre,palmier,colonne,cristaux,montagne,buche,cerisier,dalle,lettres,poulailler,nuages}
 })()
