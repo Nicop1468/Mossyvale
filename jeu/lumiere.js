@@ -163,7 +163,7 @@ const lumiere110=(()=>{
  }
  function tirer(R,m,c){quad.material=m;R.setRenderTarget(c);R.render(plan,oeil)}
  const choisi=()=>eco63()||opts.fx===false||opts.finition===0?0:opts.finition===1?1:opts.finition===2?2:Math.min(2,etat.palier)
- function regler(p){etat.palier=p;lentes=0;if(typeof fusion110!=='undefined')fusion110.densite([.25,.5,1][choisi()])}
+ function regler(p){etat.palier=p;lentes=0;if(typeof fusion110!=='undefined')fusion110.densite([.35,.75,1][choisi()])}
  // Qualité automatique : on descend d'un cran si l'image ne suit pas.
  function mesurer(){
   let n=performance.now();if(!t0||n-t0>400||!$('veil').hidden){t0=n;mes=0;return}
