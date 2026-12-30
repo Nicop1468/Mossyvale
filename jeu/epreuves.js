@@ -265,7 +265,9 @@ const epreuves134=(()=>{
       if(phase==='montre'){for(let j=0;j<chemin.length;j++)if(j<k-3)but[chemin[j]]=.25;let u=clamp((t/pas-Math.max(0,k))/.8,0,1),d=chemin[Math.max(0,Math.min(k,chemin.length-1))],e=chemin[Math.min(Math.max(0,k)+1,chemin.length-1)];p.set(cx(d)+(cx(e)-cx(d))*u,.6+.7*Math.sin(u*PI),cz(d)+(cz(e)-cz(d))*u)}
      }else if(phase==='jeu'){
       let j=jy>.05?-1:sous()
-      if(j>=0&&j!==dalle&&!chemin.slice(0,k).includes(j)){
+      // Rejoindre la première dalle en biais ne compte pas comme une erreur.
+      let entree=!k&&j!==chemin[0]&&Math.floor(j/COL)===Math.floor(chemin[0]/COL)
+      if(j>=0&&!entree&&j!==dalle&&!chemin.slice(0,k).includes(j)){
        dalle=j
        if(j===chemin[k]){ton[j]='or';but[j]=1;note(392*Math.pow(1.1225,k%12),.28,.06);k++;if(k===chemin.length){let m=manche;phase='attente';t=-1.2;reussir(3,m,'Le soleil te suit')}}
        else{phase='rate';t=0;erreurs++;ton[j]='mal';but[j]=1;note(180,.5,.08,95);msg(erreurs>2?'Presque ! Cette fois, le chemin restera un peu éclairé.':'Ce n’est pas son chemin. Reviens au bord pour le revoir.')}

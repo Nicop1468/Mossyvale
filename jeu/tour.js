@@ -27,7 +27,7 @@ const tour106=(()=>{
   let t=etat(),suiv=Object.keys(paliers).map(Number).find(n=>n>t.best)
   if(t.oeufs?.length&&(S.oeufs??=[]).length<3){S.oeufs.push(t.oeufs.pop());save();msg('Ton œuf brillant de la tour est dans ta couveuse !')}
   let v=[1,2,3,4,5].map(f=>adversaire(f))
-  show('','<div class="tete90 tete94" style="--fond:#3d4f94"><div><small>ASCENSION</small><h2>La tour de l’horizon</h2></div></div><div class="hall106"><div class="cadran106"><small>CETTE SEMAINE</small><b>'+(t.semBest||0)+'</b><span>étage</span></div><div class="cadran106 or106"><small>MON RECORD</small><b>'+t.best+'</b><span>étage</span></div><div class="suite106"><small>PREMIERS ADVERSAIRES</small><div>'+v.map(a=>portrait(a,46)).join('')+'</div>'+(suiv?'<em>Étage '+suiv+' · '+paliers[suiv][0]+'</em>':'<em>Tu as gagné toutes les récompenses de palier !</em>')+'</div></div><p class="dit90">Les combats s’enchaînent et tes PV ne remontent pas tout seuls. Après chaque victoire, choisis une bénédiction. Un gardien t’attend tous les 5 étages. Ni potion ni capture ici ; toute l’équipe est soignée au départ et à la sortie.</p><div class="bas94">'+btn('Commencer l’ascension',debut,'green')+btn('Classement',()=>classement(true))+btn('Fermer',closeUI)+'</div>','boutique90 lieu94')
+  show('','<div class="tete90 tete94" style="--fond:#3d4f94"><div><small>ASCENSION</small><h2>La tour de l’horizon</h2></div></div><div class="hall106"><div class="cadran106"><small>CETTE SEMAINE</small><b>'+(t.semBest||0)+'</b><span>étage'+(t.semBest>1?'s':'')+'</span></div><div class="cadran106 or106"><small>MON RECORD</small><b>'+t.best+'</b><span>étage'+(t.best>1?'s':'')+'</span></div><div class="suite106"><small>PREMIERS ADVERSAIRES</small><div>'+v.map(a=>portrait(a,46)).join('')+'</div>'+(suiv?'<em>Étage '+suiv+' · '+paliers[suiv][0]+'</em>':'<em>Tu as gagné toutes les récompenses de palier !</em>')+'</div></div><p class="dit90">Les combats s’enchaînent et tes PV ne remontent pas tout seuls. Après chaque victoire, choisis une bénédiction. Un gardien t’attend tous les 5 étages. Ni potion ni capture ici ; toute l’équipe est soignée au départ et à la sortie.</p><div class="bas94">'+btn('Commencer l’ascension',debut,'green')+btn('Classement',()=>classement(true))+btn('Fermer',closeUI)+'</div>','boutique90 lieu94')
  }
  const soigner=()=>{for(let a of S.team)a.hp=max(a)}
  function debut(){if(room>=0||battle)return;soigner();run={f:1,atk:1,def:1,source:0,or:0,piege:0,gains:0,cristaux:0,dons:{}};let r=run;closeUI();portails130.traverser(portails130.parPorte.tour,()=>{if(run===r)monter()},{tard:true})}
@@ -41,8 +41,8 @@ const tour106=(()=>{
   let r=run,t=etat(),f=r.f,or=(5+f+(a.chef?15:0))*(r.or>0?2:1),neuf=f>t.best;r.combat=false;if(r.or>0)r.or--
   S.money+=or;r.gains+=or;if(a.chef){S.bag.Cristal+=2;r.cristaux+=2}
   for(let c of S.team)if(c.hp)c.hp=Math.min(max(c),Math.round(c.hp+max(c)*(.06+r.source)))
-  t.best=Math.max(t.best,f);t.semBest=Math.max(t.semBest||0,f);if(typeof livre2!=='undefined')livre2.etage(f)
-  let prix='';if(neuf&&paliers[f]){paliers[f][1]();prix='<p class="palier106">🏅 Palier '+f+' · <b>'+paliers[f][0]+'</b></p>';sons99.air('trouve')}
+  t.best=Math.max(t.best,f);t.semBest=Math.max(t.semBest||0,f);let voie=typeof livre2!=='undefined'&&livre2.etage(f)
+  let prix=voie?'<p class="palier106">🔔 La voie est libre ! Redescends quand tu veux : Sacha t’attend au pied de la tour.</p>':'';if(neuf&&paliers[f]){paliers[f][1]();prix+='<p class="palier106">🏅 Palier '+f+' · <b>'+paliers[f][0]+'</b></p>';sons99.air('trouve')}
   r.f++;save();barUpdate();choisir(or,a,prix)
  }
  function choisir(or,a,prix){
@@ -53,7 +53,7 @@ const tour106=(()=>{
  function fin(texte){
   let r=run,t=etat();if(!r)return;run=null;soigner();save();barUpdate()
   let fait=r.f-1
-  show('','<div class="tete90 tete94" style="--fond:#3d4f94"><div><small>FIN DE L’ASCENSION</small><h2>'+texte+'</h2></div></div><div class="hall106"><div class="cadran106"><small>FRANCHIS</small><b>'+fait+'</b><span>étage'+(fait>1?'s':'')+'</span></div><div class="cadran106 or106"><small>MON RECORD</small><b>'+t.best+'</b><span>étage</span></div><div class="suite106"><small>GAGNÉ</small><div class="butin92">'+icones91.piece+'<b>+'+r.gains+'</b>'+(r.cristaux?supply('Cristal')+'<b>× '+r.cristaux+'</b>':'')+'</div><em>Ton équipe est soignée.</em></div></div><div class="bas94">'+btn('Recommencer',debut,'green')+btn('Classement',()=>classement(true))+btn('Fermer',closeUI)+'</div>','boutique90 lieu94')
+  show('','<div class="tete90 tete94" style="--fond:#3d4f94"><div><small>FIN DE L’ASCENSION</small><h2>'+texte+'</h2></div></div><div class="hall106"><div class="cadran106"><small>FRANCHIS</small><b>'+fait+'</b><span>étage'+(fait>1?'s':'')+'</span></div><div class="cadran106 or106"><small>MON RECORD</small><b>'+t.best+'</b><span>étage'+(t.best>1?'s':'')+'</span></div><div class="suite106"><small>GAGNÉ</small><div class="butin92">'+icones91.piece+'<b>+'+r.gains+'</b>'+(r.cristaux?supply('Cristal')+'<b>× '+r.cristaux+'</b>':'')+'</div><em>Ton équipe est soignée.</em></div></div><div class="bas94">'+btn('Recommencer',debut,'green')+btn('Classement',()=>classement(true))+btn('Fermer',closeUI)+'</div>','boutique90 lieu94')
   if(fait&&fait===t.best)sons99.air('histoire')
  }
  // --- Classement en ligne, seulement avec l'accord du joueur.
