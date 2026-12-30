@@ -2986,7 +2986,7 @@ body #prompt#prompt,body #toast#toast{background:var(--wood);border:2px solid #f
 @media(max-width:640px){body #nav#nav{gap:3px;padding:5px}#nav svg{width:26px!important;height:26px!important}#nav kbd{display:none}body #nav#nav button{font-size:10px;padding:5px 3px}}`
 document.head.append(css);tracker.style.cssText+=';border:2px solid #9a6038;background:#fff4d9ee;color:#4f341f;font-family:Georgia,serif'
 // Les îles suspendues
-const cliffs=group(world),islets=group(world),mist17=group(world),falls17=group(world)
+const cliffs=group(world),islets=group(world),mist17=group(world)
 let seed17=913
 function r17(){seed17=seed17*16807%2147483647;return seed17/2147483647}
 function floatIsland(p,x,y,z,r,i){
@@ -3005,7 +3005,10 @@ function cloudBank(p,x,y,z,r){
  for(let j=-2;j<=2;j++)O(p,j%2?'#fff9ee':'#ebf3ff',x+j*r*.59,y+r17()*.48*r,z+r17()*r,1.58*r,(.78+r17()*.69)*r,1.52*r)}
 // Demi-largeur de la mer à l'est de Port Corail : une baie qui s'ouvre jusqu'à l'horizon.
 function large17(x){let d=Math.max(0,x-53.2);return 13+d*1.25+d*d*.035}
+// Les bords herbeux reçoivent une vraie pelouse, et la mer une vraie chute (jeu/bords.js) : ici, seulement la roche.
+const pelouses17=[]
 function edge17(x,z,u,v,k){
+ let vert=k==='#91bf5f'||k==='#7ba068',nu=vert||k==='#6ddedd';if(vert)pelouses17.push([x,z,u,v])
  let n=Math.ceil(dist(x,z,u,v)/1.36)
  for(let j=0;j<=n;j++){
  let a=x+(u-x)*j/n,b=z+(v-z)*j/n,h=5+r17()*4
@@ -3014,9 +3017,9 @@ function edge17(x,z,u,v,k){
  L(cliffs,j%2?'#886881':'#95737c',a,-h*.55,b,w,1.05*h,w).rotation.y=j*1.35
  L(cliffs,j%3?'#ac8174':'#c59474',a,-1.47,b,w+.29,3.1,w+.29)
  K(cliffs,'#756382',a,-h-.72,b,2.24,3+r17()*3,2.24).rotation.z=Math.PI
- L(cliffs,k,a,-.17,b,w+.53,.72+r17()*.4,w+.5)
- if(j%2===0){let s=Math.sin(j*13+x),r=Math.cos(j*13+x);L(cliffs,"#987276",a+s*1.32,-h*.35,b+r*1.32,1.81,h*.71,1.83).rotation.z=s*.21;L(cliffs,k,a+s*1.27,-.32,b+r*1.27,1.62,.63,1.71)}if(j%3==0)L(cliffs,k,a,.12,b,.9,.51+r17()*.72,1.16)
- if(j%4==0)for(let l=0;l<3;l++){let u=a+1.65*Math.sin(l*2),v=b+1.65*Math.cos(l*2),h=1+r17()*2.9;if(!dans133(u,v,.7)){h=.7+(h-1)*.38;ornements144.pose(cliffs,ornements144.pousse,['#549570','#6aa85c','#47855a'][l],u,-.15+h/2,v,.75+h*.25,h,.75+h*.25).rotation.y=j+l*2}}
+ let haut=.72+r17()*.4;if(!nu)L(cliffs,k,a,-.17,b,w+.53,haut,w+.5)
+ if(j%2===0){let s=Math.sin(j*13+x),r=Math.cos(j*13+x);L(cliffs,"#987276",a+s*1.32,-h*.35,b+r*1.32,1.81,h*.71,1.83).rotation.z=s*.21;if(!nu)L(cliffs,k,a+s*1.27,-.32,b+r*1.27,1.62,.63,1.71)}if(j%3==0){let haut=.51+r17()*.72;if(!nu)L(cliffs,k,a,.12,b,.9,haut,1.16)}
+ if(j%4==0)for(let l=0;l<3;l++){let u=a+1.65*Math.sin(l*2),v=b+1.65*Math.cos(l*2),h=1+r17()*2.9;if(!dans133(u,v,.7)&&!(vert&&(l||j%8))){h=vert?.55+(h-1)*.14:.7+(h-1)*.38;ornements144.pose(cliffs,ornements144.pousse,['#549570','#6aa85c','#47855a'][l],u,-.15+h/2,v,.75+h*.25,h,.75+h*.25).rotation.y=j+l*2}}
  }}
 for(let s of [-1,1]){
  let a=s*25,b=s<0?-49:49,k=s<0?'#d9f4f8':'#da9a5e'
@@ -3028,9 +3031,7 @@ for(let s of [-1,1]){
 }
 edge17(-49,-13,-49,13,'#7ba068')
 for(let d of [-1,1])edge17(49,d*13,52.4,d*13,'#6ddedd')
-for(let j=0;j<40;j++){
- // La mer s'ouvre à l'est (jeu/embarcadere.js) : les cascades tombent de ses deux bords.
- let x=54+(j>>1)*2.2;O(falls17,'#e1ffff',x+.2,-r17()*8,(j%2?1:-1)*(large17(x)+.25),.14,.8+r17(),.14)}
+for(let j=0;j<80;j++)r17() // Garde la place des îles flottantes.
 for(let j=0;j<22;j++){
  let a=j*2.4,r=62+12*r17()
  if(isles18.some(([x,z])=>Math.hypot(x-r*Math.cos(a),z-r*Math.sin(a))<13))r=76+2*(j%3)
@@ -3042,7 +3043,6 @@ for(let p of [cliffs,islets,mist17]){batch(p);p.children.forEach(m=>m.castShadow
 function breeze17(){
  mist17.position.x=Math.sin(tick*.12)*3
  islets.position.y=.48*Math.sin(tick*.5)
- falls17.children.forEach((v,j)=>v.position.y=-1-(j*1.35+tick*5)%8)
 }
 // Parcours des quatre sanctuaires
 let run17=null
