@@ -3,7 +3,7 @@ const portails130=(()=>{
  const T=THREE,PI=Math.PI,V=(x,y,z=0)=>new T.Vector3(x,y,z),temps={value:0},brume={value:0},ciel=haze.color,hauteur={value:600}
  // ---------- Atelier : tout un cadre tient dans une seule forme, donc un seul dessin par portail.
  function atelier(){
-  const P=[],N=[],C=[],a=new T.Color(),b=new T.Color(),c=new T.Color(),v=new T.Vector3(),n=new T.Vector3(),nm=new T.Matrix3()
+  const P=[],N=[],C=[],D=[],a=new T.Color(),b=new T.Color(),c=new T.Color(),v=new T.Vector3(),n=new T.Vector3(),nm=new T.Matrix3()
   // teinte : une couleur, ou [bas, haut] pour un dégradé.
   function pose(geo,teinte,m,net=false){
    let g=geo.index?geo.toNonIndexed():geo.clone();if(net&&!geo.userData.doux){g.deleteAttribute('normal');g.computeVertexNormals()}
@@ -11,10 +11,10 @@ const portails130=(()=>{
    nm.getNormalMatrix(m)
    for(let i=0;i<p.count;i++){
     v.fromBufferAttribute(p,i);if(k)c.fromBufferAttribute(k,i);else{c.copy(a);if(deux)c.lerp(b,(v.y-bas)/(haut-bas||1))}
-    n.fromBufferAttribute(q,i).applyMatrix3(nm).normalize();v.applyMatrix4(m);P.push(v.x,v.y,v.z);N.push(n.x,n.y,n.z);C.push(c.r,c.g,c.b)}
+    n.fromBufferAttribute(q,i).applyMatrix3(nm).normalize();v.applyMatrix4(m);P.push(v.x,v.y,v.z);N.push(n.x,n.y,n.z);C.push(c.r,c.g,c.b);D.push(geo.userData.doux?1:-1)}
    g.dispose();return o
   }
-  const o={pose,get vide(){return !P.length},fin(){let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.computeBoundingSphere();return g}}
+  const o={pose,get vide(){return !P.length},fin(){let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setAttribute('roche150',new T.Float32BufferAttribute(D,1));g.computeBoundingSphere();return g}}
   return o
  }
  const E_=new T.Euler(),Q_=new T.Quaternion()
@@ -199,7 +199,7 @@ const portails130=(()=>{
  // Flammes : elles grandissent quand le portail s'éveille.
  const flamme=(x,y,z,t)=>({flamme:t*1.35,p:[x,y-.04,z],f:(o,e,k)=>o.scale.set(t*1.35,t*1.35*(1+.2*k),t*1.35)})
  // ---------- Les cadres
- const matiere=new T.MeshStandardMaterial({vertexColors:true,roughness:.86,side:T.DoubleSide}),lueur=()=>new T.MeshBasicMaterial({vertexColors:true})
+ const matiere=new T.MeshStandardMaterial({vertexColors:true,roughness:.86,side:T.DoubleSide}),pierre=roche150.mixte(matiere,'p'),lueur=()=>new T.MeshBasicMaterial({vertexColors:true})
  function longer(l,pas,f){for(let i=0;i<l.length;i+=pas){let n=normale(l,i);f(l[i][0],l[i][1],n[0],n[1],i/(l.length-1),i)}}
  const bordure=(l,e,z)=>l.map((p,i)=>{let n=normale(l,i);return V(p[0]+n[0]*e,p[1]+n[1]*e,z)})
  const LAMPES=[[-2.14,1.36],[2.14,1.36],[-2.55,3.36],[2.55,3.36]]
@@ -319,7 +319,7 @@ const portails130=(()=>{
  // racine : groupe tourné vers l'arrivant. rec.ouvert() dit si le passage est libre.
  function habiller(racine,i,o={}){
   let f=forger(i),g=group(racine,o.x||0,o.y||0,o.z||0),m=voile(i,o.ouvert&&!o.ouvert()),feu=lueur(),r={i,g,m,feu,o,eveil:0,mobiles:[],p:new T.Vector3(),ici:new T.Vector3()}
-  r.voile=piece(g,f.toile,m);r.voile.position.z=o.fond??.02;if(i<8||i===9)piece(g,f.cadre,matiere,!o.petit);else piece(g,f.cadre,matiere,true);piece(g,f.feu,feu)
+  r.voile=piece(g,f.toile,m);r.voile.position.z=o.fond??.02;if(i<8||i===9)piece(g,f.cadre,pierre,!o.petit);else piece(g,f.cadre,pierre,true);piece(g,f.feu,feu)
   for(let x of f.X){let q=x.flamme?flammes141.creer(g,0,0,0,x.flamme):piece(g,x.g,x.feu?feu:matiere,!x.feu&&!o.petit);q.position.set(...x.p);if(x.f)r.mobiles.push([q,x.f])}
   if(f.sceau){r.sceau=group(g,0,1.9,.3);r.anneau=piece(r.sceau,f.sceau[0],feu);r.marque=piece(r.sceau,f.sceau[1],feu);r.libre=!!o.ouvert?.();r.sceau.scale.setScalar(r.libre?0:1);m.uniforms.ouvert.value=r.libre?1:0}
   let pm=poussieres(i);r.grains=new T.Points(semis,pm);if(!o.petit)g.add(r.grains)

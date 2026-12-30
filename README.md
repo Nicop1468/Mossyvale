@@ -33,6 +33,7 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `jeu/details.js` | Objets de la carte en détail : portes, maisons du port, coffres, palmiers, colonnes, cristaux, montagnes, bûches, jardin, nuages |
 | `jeu/ornements.js` | Petites choses vues de près : fleurs à pétales, touffes, fougères, rochers taillés, blé, nénuphars, cageots de fruits, stores, rideaux, lierre, moulin, parasols, ponton et tables du café |
 | `jeu/flammes.js` | Toutes les flammes du jeu : feux de camp, brasiers, torches, cheminée, bougies |
+| `jeu/roche.js` | Matière de la pierre : fissures, strates, grain, lichen et mousse, calculés dans le shader ; partagée par tous les rochers, galets, falaises, montagnes et cadres de portail |
 | `jeu/buttes.js` | Rochers en amas derrière les quatre sanctuaires, la grotte de jade et le donjon des racines, pyramide du temple, grès du port et des ruines |
 | `jeu/portails.js` | Portes et passages : cadres sculptés, éveil à l’approche, et l’image qui s’efface d’un lieu à l’autre |
 | `jeu/arenes.js` | Terrains de combat : le sol, la végétation, les objets et la vie de chaque lieu |
@@ -46,9 +47,12 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `jeu/animaux.js` | Animaux de la vallée, de la ferme et du rivage : corps, robes, squelette, démarche et habitudes |
 | `jeu/pelage.js` | Matières des créatures : fourrure en couches, laine, plumes, écailles, peau, feuilles, nageoires, cristal, flammes, regard |
 | `jeu/nature.js` | Sol détaillé et herbe dense. L’herbe ne pousse que là où le sol, photographié d’en haut, est vert : jamais sur un chemin, des dalles, le blé ou le sable |
+| `jeu/onde.js` | L’aspect de l’eau : couleurs, vagues, ciel reflété et écume, les mêmes pour le grand large, la mer de Port Corail, le lac, l’étang et la rivière |
 | `jeu/eau.js` | Mer animée, embruns de la cascade, poissons sauteurs, fontaine de la place et puits |
+| `jeu/iles.js` | Modèles des îles du large : arches, récifs, sols, pontons, maisons, phare, étal, igloo, volcan, temple, champignons, vaisseau pirate, grand arbre, moulin, falaises, squelette de baleine |
 | `jeu/large.js` | Le grand large : eau et reflets, ciel, voilier, douze îles lointaines, vie marine (dauphins, baleine, raies…) et carnet de voyage |
 | `jeu/embarcadere.js` | L'embarcadère de Port Corail : baie ouverte, ponton, voilier amarré et départ en mer |
+| `jeu/bords.js` | Bords de la vallée : pelouse arrondie au-dessus du vide (tracé dans `pelouses17`, `monde.js`) et chutes de la mer, avec leur écume et leur brume |
 | `jeu/potager.js` | Grand potager devant la serre : douze planches (places dans `J133`, `monde.js`), larges allées, trois portes, plantes animées, gestes de culture et étapes de quête |
 | `jeu/facades.js` | Arrière des maisons : fenêtres, colombages, lierre, bûches et outils |
 | `jeu/interieurs.js` | Intérieurs : sols, papiers peints, lampes, soleil aux fenêtres et commerçants |

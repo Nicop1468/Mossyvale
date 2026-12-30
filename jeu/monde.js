@@ -1022,7 +1022,7 @@ const NIVEAUX110={
 const niveau110=()=>Object.keys(NIVEAUX110).find(k=>Object.entries(NIVEAUX110[k][2]).every(([a,b])=>(opts[a]??({mouvement:true,fx:true,profile63:'auto'})[a]??null)===b))
 function choisirNiveau110(k){
  let n=NIVEAUX110[k][2];msg('Réglage des graphismes…')
- setTimeout(()=>{Object.assign(opts,n);delete opts.limite110;preference('profile63',n.profile63);if(k==='auto')lumiere110.etat.palier=globalThis.modeste110?1:2;fusion110.densite([.25,.5,1][lumiere110.choisi()]);resize();settings();msg('Graphismes : '+NIVEAUX110[k][0])},60)
+ setTimeout(()=>{Object.assign(opts,n);delete opts.limite110;preference('profile63',n.profile63);if(k==='auto')lumiere110.etat.palier=globalThis.modeste110?1:2;fusion110.densite([.35,.75,1][lumiere110.choisi()]);resize();settings();msg('Graphismes : '+NIVEAUX110[k][0])},60)
 }
 function graph110(){
  let a=niveau110()
@@ -1709,103 +1709,8 @@ if(p&&dist(pos.x,pos.z,p.x,p.z)<17)go(p.x,p.z);else if(near)near.fn()}
 
 
 let reflect89={x:NaN,z:NaN,yaw:NaN,pitch:NaN,first:null,zoom:0},mirrorTarget=Object.assign(new T.WebGLRenderTarget(512,320,{colorSpace:T.SRGBColorSpace,stencilBuffer:true}),{isXRRenderTarget:true}),mirrorVP=new T.Matrix4(),waterClock={value:0},reflectionOn={value:0},reflectionTime=-10,mirrorEye=eye.clone(),mirrorTop=cam.clone()
-const waterMat=new T.ShaderMaterial({uniforms:{mirrorVP:{value:mirrorVP},surface:{value:mirrorTarget.texture},waterClock,reflectionOn,boat50:{value:new T.Vector4()},big50:{value:0},mer110:{value:0},brightness:{value:1},ducks34:{value:[new T.Vector4(),new T.Vector4(),new T.Vector4()]},flow34:{value:0},gold34:{value:0},rain34:{value:0},fx34:{value:1}},vertexShader:`
-uniform mat4 mirrorVP;
-varying vec4 ref;
-varying vec3 wp;
-void main(){wp=(modelMatrix*vec4(position,1.)).xyz;ref=mirrorVP*vec4(wp,1.);gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`,fragmentShader:`
-varying vec4 ref;
-varying vec3 wp;
-uniform sampler2D surface;
-uniform vec4 boat50;uniform float big50,mer110;
-uniform float waterClock,reflectionOn,brightness,rain34,gold34,flow34,fx34;uniform vec4 ducks34[3];
-float hash34(vec2 q){return fract(sin(dot(q,vec2(54.27,127.51)))*4375.13);}
-float bruit110(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(hash34(i),hash34(i+vec2(1.,0.)),f.x),mix(hash34(i+vec2(0.,1.)),hash34(i+vec2(1.,1.)),f.x),f.y);}
-float houle110(vec2 q,float t){return bruit110(q*1.15+vec2(.21,.34)*t)*.55+bruit110(mat2(.8,-.6,.6,.8)*q*2.5-vec2(.37,.22)*t)*.3+bruit110(mat2(.6,.8,-.8,.6)*q*5.6+vec2(.5,-.4)*t)*.15;}
-float toile110(vec2 q,float t){vec2 i=floor(q),f=fract(q);float a=8.,b=8.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y));float h=hash34(i+g);vec2 o=g+.5+.38*vec2(sin(t+6.283*h),cos(t*.8+17.*h))-f;float d=dot(o,o);if(d<a){b=a;a=d;}else if(d<b)b=d;}return 1.-smoothstep(.0,.13,sqrt(b)-sqrt(a));}
-void main(){
- vec2 p=wp.xz;
- float t=waterClock;
- float river=abs(p.x-(12.12+.166*p.y+.53*sin(p.y*.64)))/1.16;
- float shore=mix(length((p-16.)/vec2(4.675,4.24)),river,flow34);
- if(big50>.5){shore=mer110>.5?1.-(p.x-44.75+.2*sin(p.y*.8+1.)+.32*sin(t*.55+p.y*.24))/8.:length(p-vec2(26.,32.))/7.94;}
- vec2 q=p-vec2(.02,.84*flow34)*t;
- float oeil110=distance(cameraPosition,wp),fin110=1.-smoothstep(9.,34.,oeil110);
- float h0=houle110(q,t),hx=houle110(q+vec2(.06,0.),t),hz=houle110(q+vec2(0.,.06),t);
- vec2 slope=vec2(hx-h0,hz-h0)*(5.2*mix(.35,1.,fin110));
- float a=clamp((h0-.5)*4.4,-1.,1.),b=clamp((bruit110(q*2.1-t*.3)-.5)*2.4,-1.,1.),c=clamp((bruit110(q*3.3+t*.4)-.5)*2.4,-1.,1.);
- float ring=0.;
- if(rain34>.0){
-  vec2 cell=p*2.35,id=floor(cell);
-  float seed=hash34(id),age=fract(t*1.29+seed*7.);
-  float d=distance(fract(cell),vec2(.32+.36*seed,.32+.36*hash34(id+3.1)));
-  ring=(1.-smoothstep(.0,.038,abs(d-age*.32)))*(1.-age);
-  slope+=ring*.62;
- }
- float wake=0.,bodyShade=0.;
- if(flow34<.5){
-  for(int i=0;i<3;i++){
-   vec2 delta=p-ducks34[i].xy;
-   float size=ducks34[i].z;
-   vec2 axis=vec2(sin(ducks34[i].w),cos(ducks34[i].w));
-   float r=length(delta+axis*.22*size)/max(.1,size);
-   float phase=fract(r*1.9-t*.94+.027*b);
-   wake+=smoothstep(.76,.98,phase)*(1.-smoothstep(.47,1.4,r))*.6;
-   bodyShade+=1.-smoothstep(.12,.67,length(delta)/max(.1,size));
-  }
-  slope+=wake*.61;
- }
- float rim=smoothstep(.57,1.04,shore+.036*a);
- vec3 vue110=normalize(cameraPosition-wp),nor110=normalize(vec3(-slope.x*.42,1.,-slope.y*.42));
- float glint=pow(max(dot(reflect(-vue110,nor110),normalize(vec3(-.38,.62,-.3))),0.),70.)*1.5+pow(max(dot(reflect(-vue110,nor110),normalize(vec3(.3,.7,.42))),0.),110.);
- vec3 water=mix(vec3(.016,.265,.334),vec3(.16,.635,.534),rim*.89+.12*a+.09*b+.13);
- float lightWeb=max(toile110(q*1.15+slope*.16,t*.9),.6*toile110(q*2.1+3.7-slope*.12,t*1.2))*(.25+.75*fin110);
- water*=.86+.3*h0;
- water+=vec3(.074,.10,.079)*lightWeb*(.23+rim)*fx34;
- vec2 uv=ref.xy/max(.001,ref.w)*.5+.5;
- float ok=smoothstep(.0,.04,min(min(uv.x,uv.y),min(1.-uv.x,1.-uv.y)));
- vec3 reflected=pow(texture2D(surface,clamp(uv+vec2(.016,.034)*slope,vec2(.002),vec2(.998))).rgb,vec3(2.2));
- float fresnel=pow(1.-clamp(normalize(cameraPosition-wp).y,0.,1.),3.);
- reflected=mix(vec3(.46,.76,.9)*brightness,reflected,reflectionOn*ok);
- float strength=.16+.13*reflectionOn*ok+.34*fresnel+.04*a;
-if(flow34<.5 && big50<.5 && fx34>.5){
- for(int i=0;i<6;i++){
-  float j=float(i),theta=t*(.34+.017*j)+1.08*j;
-  vec2 aim=vec2(cos(theta),sin(theta));
-  vec2 dv=p-vec2(16.,16.)-vec2(2.7+.66*sin(j*3.),2.29)*aim+slope*.023;
-  float u=dot(dv,vec2(-aim.y,aim.x)),v=dot(dv,aim)+.055*sin(14.*u+7.*t+j);
-  float mask=1.-smoothstep(.85,1.,length(vec2(u*2.7,v*6.4)));
-  mask=max(mask,(1.-smoothstep(.08,.14,abs(v)))*step(-.52,u)*step(u,-.28));
-  water=mix(water,mix(vec3(.016,.109,.131),vec3(.92,.44,.12),step(3.,j)),.78*mask);
- }
-}
- float beach=0.;
- if(big50>.5){
-   float edge=shore+.005*b+.009*a;
-   if(edge>1.003)discard;
-   float shallows=smoothstep(.35,1.,edge);
-   water=mix(vec3(.012,.205,.317),vec3(.18,.777,.613),shallows);
-   water+=vec3(.05,.12,.13)*lightWeb*(.24+shallows);
-   beach=(1.-smoothstep(.0,.015,abs(edge-.976-.008*sin(t*2.+a))))*.57;
-   float ripple=sin(edge*122.-t*3.+.54*b);
-   water+=vec3(.16,.27,.25)*smoothstep(.68,1.,ripple)*smoothstep(.82,.99,edge);
-   if(boat50.w>.1){
-    vec2 d=p-boat50.xy;
-    vec2 f=vec2(sin(boat50.z),cos(boat50.z));
-    float aft=-dot(d,f),side=abs(dot(d,vec2(f.y,-f.x)));
-    float trail=(1.-smoothstep(0.,.16,abs(side-.63-.39*aft+.04*a)))*smoothstep(-.35,.71,aft)*(1.-smoothstep(.7,3.3,aft));
-    beach+=trail*min(1.,boat50.w*.32)*(.76+.22*b);
-   }
-   strength*=1.33;
- }
- vec3 colour=mix(water*brightness,reflected,strength)+vec3(.71,.95,.94)*beach*brightness;
- float column=exp(-pow(abs((p.x-16.7)+.39*slope.x)*.91,2.))*(1.-flow34);
- colour+=vec3(1.,.51,.145)*gold34*column*(.095+glint*1.36+.08*a);
- colour+=brightness*(.34*glint+.23*ring+.62*smoothstep(.47,.6,bruit110(p*4.6+vec2(sin(t*.5),t*.35))*.55+smoothstep(.86,1.02,shore+.022*sin(t*1.4+p.x*2.+p.y*1.3))*.62)*(1.-step(1.06,shore)))*vec3(.88,1.,1.);
- colour=colour*(1.-.49*min(1.,bodyShade))+vec3(.39,.55,.49)*wake*brightness*fx34;gl_FragColor=vec4(colour,big50>.5?.52+.24*rim:1.);
- #include <tonemapping_fragment>
- #include <colorspace_fragment>
-}`})
+// L'aspect de l'eau est dans jeu/onde.js, le même qu'au grand large.
+const waterMat=new T.ShaderMaterial({uniforms:{...onde148.U,t:waterClock,mirrorVP:{value:mirrorVP},surface:{value:mirrorTarget.texture},reflectionOn,boat50:{value:new T.Vector4()},big50:{value:0},mer110:{value:0},brightness:{value:1},ducks34:{value:[new T.Vector4(),new T.Vector4(),new T.Vector4()]},flow34:{value:0},gold34:{value:0},rain34:{value:0},fx34:{value:1}},vertexShader:onde148.vertex,fragmentShader:onde148.fragment})
 let lakeSurface50;let lake=mesh(world,new T.CylinderGeometry(.5,.5,1,80),waterMat,16,.049,16,9.35,.055,8.48);lake.castShadow=false
 const rain=pluie76();rain.visible=false;
 function oblique110(m){
@@ -1814,8 +1719,8 @@ function oblique110(m){
 }
 function reflectWater(c,x,z){
 if(!lumiere110.etat.pret)return
-waterClock.value=performance.now()/1000;waterMat.uniforms.brightness.value=.25+sun.intensity*.35
-let active=world.visible&&!eco63()&&opts.water&&(Math.hypot(x-26,z-32)<(first?30:zoom*2+10)||Math.hypot(x-16,z-16)<(first?24:zoom*2+9)||z<14&&z> -21&&Math.abs(x-stream(z))<(first?15:zoom*1.9))
+waterClock.value=performance.now()/1000;{let b=waterMat.uniforms.brightness.value=.25+sun.intensity*.35,[j]=onde148.heure(onde148.U,S.clock%1440);onde148.U.meteo.value=clamp(b/(.36+.64*j),.62,1.08)}
+let active=world.visible&&!eco63()&&opts.water&&(Math.hypot(x-26,z-32)<(first?30:zoom*2+10)||Math.hypot(x-16,z-16)<(first?24:zoom*2+9)||x>40&&Math.abs(z)<14||z<14&&z> -21&&Math.abs(x-stream(z))<(first?15:zoom*1.9))
 if(performance.now()<pause76){reflectionOn.value=0;return}reflectionOn.value=active?1:0;if(!active)return
 let still=reflect89.first===first&&reflect89.zoom===zoom&&Math.abs(reflect89.x-x)+Math.abs(reflect89.z-z)<.013&&(!first||Math.abs(yaw-reflect89.yaw)+Math.abs(pitch-reflect89.pitch)<.002)
 if(waterClock.value-reflectionTime<(still?.26:first?.16:.125))return
@@ -1824,7 +1729,7 @@ reflectionTime=waterClock.value
 let m=c===eye?mirrorEye:mirrorTop,d=new T.Vector3();c.getWorldDirection(d);d.y=-d.y
 m.projectionMatrix.copy(c.projectionMatrix);m.position.copy(c.position);m.position.y=.154-c.position.y;m.up.set(0,-1,0);m.lookAt(d.add(m.position));m.updateMatrixWorld();mirrorVP.multiplyMatrices(m.projectionMatrix,m.matrixWorldInverse);if(m.isPerspectiveCamera)oblique110(m)
 let prev=R.getRenderTarget(),auto=R.shadowMap.autoUpdate
-if(lens34)lens34.current.visible=false;lake.visible=false;let mer110=globalThis.mer110g;if(mer110)mer110.visible=false;if(lakeSurface50)lakeSurface50.visible=false;R.shadowMap.autoUpdate=false;R.setRenderTarget(mirrorTarget);let pluieVisible=rain.visible;rain.visible=false;let foule110=globalThis.foule110g,vu110=foule110?.visible;if(foule110)foule110.visible=false;R.render(scene,m);rain.visible=pluieVisible;if(foule110)foule110.visible=vu110;R.setRenderTarget(prev);R.shadowMap.autoUpdate=auto;lake.visible=true;if(mer110)mer110.visible=true;if(lakeSurface50)lakeSurface50.visible=true;if(lens34)lens34.current.visible=true}
+if(lens34)lens34.current.visible=false;lake.visible=false;let mer110=globalThis.mer110g;if(mer110)mer110.visible=false;if(lakeSurface50)lakeSurface50.visible=false;R.shadowMap.autoUpdate=false;R.setRenderTarget(mirrorTarget);let pluieVisible=rain.visible;rain.visible=false;/* Seul le décor se reflète : le ciel est calculé avec l'eau. */let fond148=scene.background,ciel148=[dome,clouds].map(o=>[o,o.visible]),clair148=R.getClearColor(new T.Color()),alpha148=R.getClearAlpha();for(let [o] of ciel148)o.visible=false;scene.background=null;R.setClearColor(0,0);let foule110=globalThis.foule110g,vu110=foule110?.visible;if(foule110)foule110.visible=false;R.clear();R.render(scene,m);scene.background=fond148;R.setClearColor(clair148,alpha148);for(let [o,v] of ciel148)o.visible=v;rain.visible=pluieVisible;if(foule110)foule110.visible=vu110;R.setRenderTarget(prev);R.shadowMap.autoUpdate=auto;lake.visible=true;if(mer110)mer110.visible=true;if(lakeSurface50)lakeSurface50.visible=true;if(lens34)lens34.current.visible=true}
 
 
 function bar(){ $('time').textContent='☀️  09 h 20  ·  Soleil';$('coins').textContent='🪙  60';$('place').textContent='🌱 Brindoux   ·   Niv. 3'}
@@ -1864,7 +1769,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('musique99','M
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.54 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.59 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 // La capture est tirée au sort dans turn(), puis mise en scène par jeu/cocon.js.
 function capture(ok){cocon135.lancer(ok)}
@@ -2986,7 +2891,7 @@ body #prompt#prompt,body #toast#toast{background:var(--wood);border:2px solid #f
 @media(max-width:640px){body #nav#nav{gap:3px;padding:5px}#nav svg{width:26px!important;height:26px!important}#nav kbd{display:none}body #nav#nav button{font-size:10px;padding:5px 3px}}`
 document.head.append(css);tracker.style.cssText+=';border:2px solid #9a6038;background:#fff4d9ee;color:#4f341f;font-family:Georgia,serif'
 // Les îles suspendues
-const cliffs=group(world),islets=group(world),mist17=group(world),falls17=group(world)
+const cliffs=group(world),islets=group(world),mist17=group(world)
 let seed17=913
 function r17(){seed17=seed17*16807%2147483647;return seed17/2147483647}
 function floatIsland(p,x,y,z,r,i){
@@ -3005,7 +2910,10 @@ function cloudBank(p,x,y,z,r){
  for(let j=-2;j<=2;j++)O(p,j%2?'#fff9ee':'#ebf3ff',x+j*r*.59,y+r17()*.48*r,z+r17()*r,1.58*r,(.78+r17()*.69)*r,1.52*r)}
 // Demi-largeur de la mer à l'est de Port Corail : une baie qui s'ouvre jusqu'à l'horizon.
 function large17(x){let d=Math.max(0,x-53.2);return 13+d*1.25+d*d*.035}
+// Les bords herbeux reçoivent une vraie pelouse, et la mer une vraie chute (jeu/bords.js) : ici, seulement la roche.
+const pelouses17=[]
 function edge17(x,z,u,v,k){
+ let vert=k==='#91bf5f'||k==='#7ba068',nu=vert||k==='#6ddedd';if(vert)pelouses17.push([x,z,u,v])
  let n=Math.ceil(dist(x,z,u,v)/1.36)
  for(let j=0;j<=n;j++){
  let a=x+(u-x)*j/n,b=z+(v-z)*j/n,h=5+r17()*4
@@ -3014,9 +2922,9 @@ function edge17(x,z,u,v,k){
  L(cliffs,j%2?'#886881':'#95737c',a,-h*.55,b,w,1.05*h,w).rotation.y=j*1.35
  L(cliffs,j%3?'#ac8174':'#c59474',a,-1.47,b,w+.29,3.1,w+.29)
  K(cliffs,'#756382',a,-h-.72,b,2.24,3+r17()*3,2.24).rotation.z=Math.PI
- L(cliffs,k,a,-.17,b,w+.53,.72+r17()*.4,w+.5)
- if(j%2===0){let s=Math.sin(j*13+x),r=Math.cos(j*13+x);L(cliffs,"#987276",a+s*1.32,-h*.35,b+r*1.32,1.81,h*.71,1.83).rotation.z=s*.21;L(cliffs,k,a+s*1.27,-.32,b+r*1.27,1.62,.63,1.71)}if(j%3==0)L(cliffs,k,a,.12,b,.9,.51+r17()*.72,1.16)
- if(j%4==0)for(let l=0;l<3;l++){let u=a+1.65*Math.sin(l*2),v=b+1.65*Math.cos(l*2),h=1+r17()*2.9;if(!dans133(u,v,.7)){h=.7+(h-1)*.38;ornements144.pose(cliffs,ornements144.pousse,['#549570','#6aa85c','#47855a'][l],u,-.15+h/2,v,.75+h*.25,h,.75+h*.25).rotation.y=j+l*2}}
+ let haut=.72+r17()*.4;if(!nu)L(cliffs,k,a,-.17,b,w+.53,haut,w+.5)
+ if(j%2===0){let s=Math.sin(j*13+x),r=Math.cos(j*13+x);L(cliffs,"#987276",a+s*1.32,-h*.35,b+r*1.32,1.81,h*.71,1.83).rotation.z=s*.21;if(!nu)L(cliffs,k,a+s*1.27,-.32,b+r*1.27,1.62,.63,1.71)}if(j%3==0){let haut=.51+r17()*.72;if(!nu)L(cliffs,k,a,.12,b,.9,haut,1.16)}
+ if(j%4==0)for(let l=0;l<3;l++){let u=a+1.65*Math.sin(l*2),v=b+1.65*Math.cos(l*2),h=1+r17()*2.9;if(!dans133(u,v,.7)&&!(vert&&(l||j%8))){h=vert?.55+(h-1)*.14:.7+(h-1)*.38;ornements144.pose(cliffs,ornements144.pousse,['#549570','#6aa85c','#47855a'][l],u,-.15+h/2,v,.75+h*.25,h,.75+h*.25).rotation.y=j+l*2}}
  }}
 for(let s of [-1,1]){
  let a=s*25,b=s<0?-49:49,k=s<0?'#d9f4f8':'#da9a5e'
@@ -3028,9 +2936,7 @@ for(let s of [-1,1]){
 }
 edge17(-49,-13,-49,13,'#7ba068')
 for(let d of [-1,1])edge17(49,d*13,52.4,d*13,'#6ddedd')
-for(let j=0;j<40;j++){
- // La mer s'ouvre à l'est (jeu/embarcadere.js) : les cascades tombent de ses deux bords.
- let x=54+(j>>1)*2.2;O(falls17,'#e1ffff',x+.2,-r17()*8,(j%2?1:-1)*(large17(x)+.25),.14,.8+r17(),.14)}
+for(let j=0;j<80;j++)r17() // Garde la place des îles flottantes.
 for(let j=0;j<22;j++){
  let a=j*2.4,r=62+12*r17()
  if(isles18.some(([x,z])=>Math.hypot(x-r*Math.cos(a),z-r*Math.sin(a))<13))r=76+2*(j%3)
@@ -3042,7 +2948,6 @@ for(let p of [cliffs,islets,mist17]){batch(p);p.children.forEach(m=>m.castShadow
 function breeze17(){
  mist17.position.x=Math.sin(tick*.12)*3
  islets.position.y=.48*Math.sin(tick*.5)
- falls17.children.forEach((v,j)=>v.position.y=-1-(j*1.35+tick*5)%8)
 }
 // Parcours des quatre sanctuaires
 let run17=null
@@ -6798,7 +6703,7 @@ function cascade50(){
  void main(){float chute=pow(1.-v.y,.6)*3.2+0.*v.x;vec2 q=vec2(v.x*17.+.5*sin(v.y*6.),v.y*3.4+clock*1.9);
  float filets=br(q)*.6+br(q*vec2(2.3,1.7)+7.)*.4,fin=br(vec2(v.x*46.,v.y*5.+clock*3.2));
  float ecume=smoothstep(.0,.34,.34-v.y+.2*(br(vec2(v.x*12.,v.y*8.+clock*2.6))-.5))+smoothstep(.9,1.,v.y)*.7+smoothstep(.41,.5,abs(v.x-.5)+.05*filets)*.6;
- vec3 c=mix(vec3(.03,.36,.47),vec3(.17,.68,.76),filets);c=mix(c,vec3(.86,1.,1.),smoothstep(.56,.82,filets*.72+fin*.36));c=mix(c,vec3(1.),clamp(ecume,0.,1.)*.86);
+ vec3 c=mix(vec3(.012,.23,.42),vec3(.12,.56,.78),filets);c=mix(c,vec3(.86,1.,1.),smoothstep(.56,.82,filets*.72+fin*.36));c=mix(c,vec3(1.),clamp(ecume,0.,1.)*.86);
  gl_FragColor=vec4(c*bright,1.);
  #include <colorspace_fragment>
  }`})
@@ -8583,7 +8488,7 @@ function plage82(g,r,i){
  }
  let geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setAttribute('color',new T.Float32BufferAttribute(co,3));geo.setIndex(idx);geo.computeVertexNormals()
- let m=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});g.add(new T.Mesh(geo,m));return m
+ let m=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});if(typeof iles160!=='undefined')iles160.grain(m);g.add(new T.Mesh(geo,m));return m
 }
 // Coraux, animaux du bord et traces de pas. L'eau elle-même est dans large.js.
 function mer82(terrain,islands){
@@ -8659,7 +8564,7 @@ const ocean78=(()=>{
    shadow(p,x,z,1.05);details143.palmier(terrain,p.position.x+x,.43,p.position.z+z,-ang+.6,.78+.1*Math.sin(ang*5))
    obstacles.push([p.position.x+x,p.position.z+z,.59])
   }
-  let seed=873,rand=()=>((seed=seed*16807%2147483647)/2147483647)
+  let grain78=new T.CircleGeometry(.5,10).rotateX(-Math.PI/2),seed=873,rand=()=>((seed=seed*16807%2147483647)/2147483647)
   
   for(let [i,[u,v,r]] of islands.entries()){
    yield
@@ -8667,23 +8572,25 @@ const ocean78=(()=>{
    let a=group(g,u,0,v)
    for(let j=0;j<90;j++){
     let t=j*2.399,d=r*(.19+.78*rand()),w=.17+rand()*.28
-    O(a,j%2?'#f8d492':'#ffe6b4',Math.sin(t)*d,.439,Math.cos(t)*d,w*2,.008,w)
+    mesh(a,grain78,j%2?'#f8d492':'#ffe6b4',Math.sin(t)*d,.443,Math.cos(t)*d,w*2,1,w)
    }
    sable.push(plage82(group(terrain,u,0,v),r,i))
    for(let n=0;n<65;n++){
     let t=n*2.4,d=r*(.33+.65*rand()),w=.03+rand()*.1
-    O(a,n%3?'#edbf78':white78,Math.cos(t)*d,.444,Math.sin(t)*d,w*2,.022,w)
-    if(n%4===0&&Math.abs(Math.cos(t))>.28)L(a,n%3?reef:'#f79d79',Math.cos(t)*(r+1.2),.06,Math.sin(t)*(r+1.2),.49,.33,.41)
+    mesh(a,ornements144.galet,n%3?'#edbf78':white78,Math.cos(t)*d,.444,Math.sin(t)*d,w*2,.03,w)
+    if(n%4===0&&Math.abs(Math.cos(t))>.28)mesh(a,ornements144.galet,n%3?'#a9a08c':'#d98a6a',Math.cos(t)*(r+1.2),.04,Math.sin(t)*(r+1.2),.55,.34,.45)
    }
    for(let n=0;n<(i?4:5);n++){
     let t=i?3.14+n*.94:[3.15,3.8,4.12,5.86,6.42][n]
     palm(a,Math.cos(t)*(r-1),Math.sin(t)*(r-1),t)
    }
    let dock=group(a,0,0,r)
-   for(let j=0;j<10;j++)B(dock,j%2?'#c98650':'#da9a5c',0,.49,-.8+j*.36,2.03,.14,.33)
-   for(let s of [-1,1])for(let j of [0,1.2,2.4]){
-    C(dock,wood,s*.98,.4,j,.2,1.07,.2);C(dock,cream,s*.98,.79,j,.22,.11,.22)
-   }
+   iles160.ponton(dock)
+   for(let n=0;n<7;n++){let t=n*2.4+i,d=r-.35-.4*(n%2),q=Math.cos(t)*d,w=Math.sin(t)*d;if(Math.abs(q)<1.7&&w>0)continue;n%2?iles160.etoile(a,q,w,n):iles160.coquille(a,q,w,n)}
+   // Chaque petite île a son coin à elle, à l'écart des compagnons.
+   if(i===1){iles160.abri(a,-2.95,2.75,.5,.85);for(let [q,w] of [[-.76,-.68],[.76,-.68],[-.76,.68],[.76,.68]])obstacles.push([u-2.95+q*.88+w*.48,v+2.75-q*.48+w*.88,.2]);shadow(a,-2.95,2.75,1.3)}
+   if(i===2){iles160.palourde(a,-2.9,2.8);obstacles.push([u-2.9,v+2.8,.6]);shadow(a,-2.9,2.8,.7);iles160.caillou(a,'sable',3.1,2.7,.6,1);obstacles.push([u+3.1,v+2.7,.65])}
+   if(i===3){iles160.hamac(a,-2.75,2.9,.6);obstacles.push([u-2.75,v+2.9,.95]);shadow(a,-2.75,2.9,1.3);iles160.transat(a,3.05,2.6,-.5);ornements144.parasol(a,3.6,.45,2,'#e8804f');obstacles.push([u+3.1,v+2.5,.6],[u+3.6,v+2,.25])}
    if(i===4){
     recif146.entree(group(terrain,u,0,v))
     pins.push([u,v-.18,'Plonger au récif',()=>franchir('Récif englouti')]);obstacles.push([u,v-1.94,1.77])
@@ -8695,53 +8602,26 @@ const ocean78=(()=>{
   }
   yield
   for(let n=0;n<2;n++){
-   let x=n?-1.38:-4.65,z=-2.2,a=group(g,x,.45,z),color=n?teal:coral
-   shadow(g,x,z,2);B(a,cream,0,1,0,2.86,2,2.44)
-   for(let s of [-1,1]){
-    B(a,color,s*.74,2.36,0,1.93,.21,3.03).rotation.z=-s*.56
-    B(a,wood,s*1.32,1,1.24,.13,2,.15)
-    B(a,'#4e8c99',s*.91,1.12,1.25,.56,.67,.12);B(a,cream,s*.91,1.12,1.33,.06,.67,.08)
-   }
-   for(let j=-4;j<=4;j++)for(let side of [-1,1]){
-    B(a,n?'#248b84':'#ec8153',side*.74,2.46,j*.34,1.91,.05,.054).rotation.z=-side*.56
-   }
-   B(a,wood,0,2.92,0,.17,.15,3.17)
-   for(let j=0;j<8;j++)B(a,cream,0,2+j*.103,0,2.72-j*.34,.13,2.43)
-   B(a,wood,0,.67,1.25,.86,1.4,.15);O(a,gold,.26,.7,1.37,.12,.12,.12);if(!n)cocon135.poser(a,0,2.9,1.3,.9)
+   let x=n?-1.38:-4.65,z=-2.2,a=group(g,x,.45,z)
+   shadow(g,x,z,2);a.scale.setScalar(.75);details143.port(a,0,0,n);a.updateMatrix();if(!n)cocon135.poser(a,1.55,.45,2.25,.9)
    obstacles.push([x,z,1.73]);pins.push([x,z+.0+1.93,n?'Soigner l’équipe':'Acheter 1 cocon · 12 pièces',()=>n?heal():buy()])
   }
-  for(let [u,v] of [[-5.62,-.52],[-2.96,-.49],[-.42,-.49],[4.62,-1.34],[2.22,-1.34],[-4.48,5.62]]){
-   C(g,'#ae6944',u,.68,v,.59,.48,.59);C(g,coral,u,.92,v,.67,.13,.67)
-   for(let i=0;i<7;i++){
-    let X=u+Math.cos(i)*.24,Z=v+Math.sin(i)*.21
-    L(g,'#67ac54',X,1.04,Z,.39,.45,.37)
-    O(g,i%2?white78:gold,X,1.26,Z,.17,.14,.17)
-   }
+  for(let [i,[u,v]] of [[-5.62,-.52],[-2.96,-.49],[-.42,-.49],[4.62,-1.34],[2.22,-1.34],[-4.48,5.62]].entries()){
+   iles160.pot(g,u,v,i);shadow(g,u,v,.45)
    obstacles.push([u,v,.48])
   }
-  let tower=group(g,3.42,.45,-2.62)
+  yield;iles160.phare(g,3.42,-2.62)
   shadow(g,3.4,-2.6,1.78);obstacles.push([3.42,-2.62,1.51])
-  for(let j=0;j<5;j++)C(tower,j%2?coral:white78,0,.43+j*.86,0,2.57-j*.17,.87,2.57-j*.17)
-  C(tower,'#344e5a',0,4.33,0,2.55,.21,2.55);C(tower,'#ffd561',0,5,0,1.46,1.23,1.46)
-  for(let j=0;j<8;j++)B(tower,dark,.78*Math.cos(j*.785),5,.78*Math.sin(j*.785),.1,1.32,.1)
-  K(tower,coral,0,6.02,0,2.63,1.12,2.63);O(tower,gold,0,6.65,0,.35,.35,.35);B(tower,teal,0,.71,1.26,.82,1.45,.17)
-  O(tower,gold,.24,.68,1.38,.14,.14,.14)
-  for(let j=0;j<3;j++){O(tower,wood,0,1.88+j*.81,1.1-.08*j,.57,.57,.16);O(tower,'#96e7da',0,1.88+j*.81,1.16-.08*j,.39,.39,.17)}
   pins.push([3.42,-.75,'Visiter le phare',()=>franchir('Phare des embruns')])
   beacon=group(terrain,3.42,5.45,-2.62)
   let halo=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:'#ffe798',transparent:true,opacity:.8,depthWrite:false}));halo.scale.set(3.6,3.6,1);halo.position.z=1;halo.renderOrder=5;beacon.add(halo)
-  let stall=group(g,-3,.44,4.61)
-  B(stall,wood,0,.48,0,2.72,.94,.98)
-  for(let i=0;i<9;i++){
-   B(stall,i%2?white78:coral,(i-4)*.33,2.09,0,.34,.16,1.67).rotation.x=.23
-   O(stall,i%2?'#65adc1':'#9edace',(i-4)*.26,1,0,.21,.23,.69)
-  }
-  for(let s of [-1,1])B(stall,wood,s*1.32,1,0,.12,2,.12)
+  yield;iles160.etal(g,-3,4.61);shadow(g,-3,4.7,1.7)
   obstacles.push([-3,4.61,1.38]);pins.push([-3,5.85,'Vendre 1 poisson · 8 pièces',sell],[-3,3.42,'Vendre 1 poisson · 8 pièces',sell])
   for(let [u,v] of [[-11,2],[9,-9],[6,14]]){
    let a=group(terrain,u,.12,v);a.rotation.set(-.07,u*.3,.2);recif146.epave(a,u)
    pins.push([u,v,'Fouiller l’épave',()=>loot('wreck'+u,12),true])
   }
+  yield
   for(let j=0;j<2;j++){
    let x=j?2.83:-5.22,z=j?3.21:4.5,m=person(terrain,j?'#467e98':'#c36a49',cream,j?'marin':'rose')
    m.position.set(x,.45,z);m.rotation.y=j?-.72:.42;obstacles.push([x,z,.56])
@@ -8749,16 +8629,12 @@ const ocean78=(()=>{
   }
   if(typeof livre2!=='undefined')allume=livre2.archipel(terrain,pins,obstacles)
   for(let i=0;i<3;i++){
-   let a=group(g,(i-1)*1.66,-.05,-5.83+Math.abs(i-1)*.29)
-   B(a,i===1?'#f6d29a':'#ffe6c0',0,1.31,0,1.04,1.64,1.5)
-   for(let s of [-1,1])B(a,[teal,coral,gold][i],s*.34,2.38,0,.87,.15,1.74).rotation.z=-s*.65
-   B(a,wood,0,1.1,.76,.54,1.16,.11)
-   B(a,cream,0,1.86,.8,1.07,.16,.19);B(a,teal,0,2.12,0,1.04,.27,1.47)
-   obstacles.push([a.position.x,a.position.z,1.08])
-   pins.push([a.position.x,a.position.z+1.23,['Cabane de Rose','Atelier des voiles','Cabane de Marin'][i],()=>tell(['Rose est partie à la criée.','Les voiles sèchent au soleil.','Marin est au ponton.'][i])])
+   yield;let X=(i-1)*1.7,Z=-5.83+Math.abs(i-1)*.29;iles160.cabine(g,i,X,Z);shadow(g,X,Z,1.1)
+   obstacles.push([X,Z,1.08])
+   pins.push([X,Z+1.23,['Cabane de Rose','Atelier des voiles','Cabane de Marin'][i],()=>tell(['Rose est partie à la criée.','Les voiles sèchent au soleil.','Marin est au ponton.'][i])])
   }
   yield;batch(g);yield
-  yield* large143.construire(terrain,pins,obstacles)
+  yield* large143.construire(terrain,pins,obstacles,islands.slice(0,5))
   ship=large143.voilier(sea);yield;tide=mer82(terrain,islands.slice(0,5));yield;yield* large143.installer(sea,terrain,ciel78,sun,islands)
   cork=group(sea)
   copain=group(sea)
@@ -9019,7 +8895,7 @@ const ocean78=(()=>{
   if(hook)cork.position.set(x+Math.cos(cap)*2.6,large143.houle(x+Math.cos(cap)*2.6,z-Math.sin(cap)*2.6)+(tick>hook?.15:.08)+Math.sin(tick*(tick>hook?22:4))*(tick>hook?.13:.03),z-Math.sin(cap)*2.6)
   bubbles.visible=!!where&&land===4
   if(bubbles.visible)bubbles.children.forEach((v,i)=>v.position.set(Math.sin(i*2.35)*4,(tick*.64+i*.71)%4,-Math.cos(i*2.35)*3.66))
-  beacon.visible=allume();beacon.rotation.y=tick;beasts.forEach((v,i)=>{v.rotation.y=Math.sin(tick*.78+i)*.68;v.position.y=.48+.08*Math.sin(tick*2+i)})
+  beacon.visible=allume();beacon.rotation.y=tick;beasts.forEach((v,i)=>{if(!(v.visible=distance(v.position.x,v.position.z)<75))return;v.rotation.y=Math.sin(tick*.78+i)*.68;v.position.y=.48+.08*Math.sin(tick*2+i)})
   if(!where)tide(dt,x,z,sail,moving,walker)
   if(tick>until)toast.hidden=true
   crew82(dt);actions();map()

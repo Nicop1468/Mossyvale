@@ -14,12 +14,9 @@ const embarcadere144=(()=>{
   for(let i=0;i<I.length;i+=3)[I[i+1],I[i+2]]=[I[i+2],I[i+1]]
   g.setIndex(I);return g}
  {
-  let c1=new T.Color('#4dced6'),c2=new T.Color('#2a93b8'),fond=new T.Mesh(nappe(.052,(k,x)=>k.copy(c1).lerp(c2,lisse((x-49)/28))),new T.MeshStandardMaterial({vertexColors:true,transparent:true,roughness:.9,side:T.DoubleSide}));fond.receiveShadow=true;fond.renderOrder=-1;world.add(fond)
+  let c1=new T.Color('#3cb9cf'),c2=new T.Color('#1b76a8'),fond=new T.Mesh(nappe(.052,(k,x)=>k.copy(c1).lerp(c2,lisse((x-49)/28))),new T.MeshStandardMaterial({vertexColors:true,transparent:true,roughness:.9,side:T.DoubleSide}));fond.receiveShadow=true;fond.renderOrder=-1;world.add(fond)
   mer110g.geometry.dispose();mer110g.geometry=nappe(.102);mer110g.position.set(0,0,0)
-  // Les deux bords tombent dans le vide en cascade, comme l'ancienne côte.
-  let P=[],C=[],tons=['#4cbbd6','#81e0e2','#5cc6dc'].map(c=>new T.Color(c)),blanc=new T.Color('#e4ffff'),q=(a,b,c,d,k,l)=>{for(let [p,t] of [[a,k],[b,k],[c,l],[a,k],[c,l],[d,l]]){P.push(...p);C.push(t.r,t.g,t.b)}}
-  for(let s of [-1,1])for(let j=0;j<70;j++){let x=53.2+j*.9,u=x+.9,z=s*large17(x),w=s*large17(u),h=7+2.5*Math.sin(j*7.3),k=tons[j%3];q([x,.13,z],[u,.13,w],[u,-.35,w+s*.16],[x,-.35,z+s*.16],blanc,k);q([x,-.35,z+s*.16],[u,-.35,w+s*.16],[u,-h,w+s*.3],[x,-h,z+s*.3],k,k)}
-  let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.computeVertexNormals();world.add(new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.6,side:T.DoubleSide})))
+  // Les deux bords tombent dans le vide en cascade : jeu/bords.js.
  }
 
  // ---------- Le ponton

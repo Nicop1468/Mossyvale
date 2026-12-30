@@ -28,13 +28,13 @@ const nature110=(()=>{
    diffuseColor*=base110;`)}
   m.customProgramCacheKey=()=>'sol110';m.needsUpdate=true
  }
- world.traverse(o=>{let c=o.isMesh&&o.material.map?.image;if(c&&(o.material.map===tex||c.width===768)&&o.receiveShadow)sol(o.material)})
+ world.traverse(o=>{let c=o.isMesh&&o.material.map?.image;if(c&&(o.material.map===tex||c.width===768||o.userData.sol145)&&o.receiveShadow)sol(o.material)})
  // Carte des hauteurs et des zones d'herbe.
  const donnees=new Float32Array(grille*grille*4),plan=new T.DataTexture(donnees,grille,grille,T.RGBAFormat,T.FloatType);plan.minFilter=plan.magFilter=T.LinearFilter
  const toile=document.createElement('canvas');toile.width=toile.height=1600;const teinte=new T.CanvasTexture(toile);teinte.colorSpace=T.SRGBColorSpace
  let ligne=0,rang=0,source=null,saison=-1
  const givre={value:0};
- function peindreTeinte(base){givre.value=season()===3?1:0;let x=toile.getContext('2d',{willReadFrequently:true}),k=16;saison=season();x.fillStyle='#8a8f6a';x.fillRect(0,0,1600,1600);x.drawImage(base||ground,(ETENDUE-32)*k,(ETENDUE-32)*k,64*k,64*k);for(let o of world.children)if(o.isMesh&&o.userData.sol145){let [u,v,w,h,a=-w/2,b=-h/2,c=w/2,d=h/2]=o.userData.sol145;x.save();x.beginPath();x.rect((u+a+ETENDUE)*k,(v+b+ETENDUE)*k,(c-a)*k,(d-b)*k);x.clip();x.drawImage(o.material.map.image,(u-w/2+ETENDUE)*k,(v-h/2+ETENDUE)*k,w*k,h*k);x.restore()}
+ function peindreTeinte(base){givre.value=season()===3?1:0;let x=toile.getContext('2d',{willReadFrequently:true}),k=16;saison=season();x.fillStyle='#8a8f6a';x.fillRect(0,0,1600,1600);bords151.peindre(x,k,ETENDUE);x.drawImage(base||ground,(ETENDUE-32)*k,(ETENDUE-32)*k,64*k,64*k);for(let o of world.children)if(o.isMesh&&o.userData.sol145){let [u,v,w,h,a=-w/2,b=-h/2,c=w/2,d=h/2]=o.userData.sol145;x.save();x.beginPath();x.rect((u+a+ETENDUE)*k,(v+b+ETENDUE)*k,(c-a)*k,(d-b)*k);x.clip();x.drawImage(o.material.map.image,(u-w/2+ETENDUE)*k,(v-h/2+ETENDUE)*k,w*k,h*k);x.restore()}
   // La pelouse de la maison cache le chemin peint dessous.
   x.fillStyle='#9cc957';x.fillRect((-15.65-6.05+ETENDUE)*k,(-14.8825-4.54+ETENDUE)*k,12.1*k,9.08*k);teinte.needsUpdate=true}
  // Où l'herbe a le droit de pousser : le sol est photographié d'en haut, au ras de terre. Elle ne vient que là où l'on voit du vert.
@@ -66,7 +66,7 @@ const nature110=(()=>{
  function relever(ms){// quelques lignes par image, pour ne jamais bloquer
   let t=performance.now()
   if(ligne<grille){
-   while(ligne<grille&&performance.now()-t<ms){for(let i=0;i<grille;i++){let k=(ligne*grille+i)*4;donnees[k]=groundY(((i+.5)/grille*2-1)*ETENDUE,((ligne+.5)/grille*2-1)*ETENDUE);donnees[k+3]=1}ligne++}
+   while(ligne<grille&&performance.now()-t<ms){for(let i=0;i<grille;i++){let k=(ligne*grille+i)*4;let u=((i+.5)/grille*2-1)*ETENDUE,w=((ligne+.5)/grille*2-1)*ETENDUE;donnees[k]=Math.max(groundY(u,w),bords151.hauteur(u,w));donnees[k+3]=1}ligne++}
    if(ligne>=grille){plan.needsUpdate=true;peindreTeinte()}return}
   if(!source){try{source=photographier()}catch(e){console.warn(e);source=new Uint8Array(FIN*FIN*4)}rang=0;return}
   while(rang<FIN&&performance.now()-t<ms){
@@ -74,7 +74,7 @@ const nature110=(()=>{
    // La verdure de la ligne est lue deux lignes à l'avance : une tache isolée (feuille tombée, caillou moussu) ne fait pas pousser d'herbe.
    for(let j=rang?rang+2:0;j<=rang+2&&j<FIN;j++)for(let i=0;i<FIN;i++){let k=((FIN-1-j)*FIN+i)*4,g=source[k+1];source[k+3]=255*clamp((g-Math.max(source[k]*1.02,source[k+2]*1.08))/13,0,1)}
    for(let i=0;i<FIN;i++){let v=source[(y+i)*4+3],x=((i+.5)/FIN*2-1)*ETENDUE
-    if(v){let n=0;if(i<2||i>FIN-3||rang<2||rang>FIN-3)v=0;else for(let a=-2;a<3;a++)for(let b=-2;b<3;b++)n+=source[(y+a*FIN+i+b)*4+3]>90;if(n<11||!la.some(q=>Math.abs(x-q[0])<q[2])||interdit145(x,z,murs))v=0}
+    if(v){let n=0;if(i<2||i>FIN-3||rang<2||rang>FIN-3)v=0;else for(let a=-2;a<3;a++)for(let b=-2;b<3;b++)n+=source[(y+a*FIN+i+b)*4+3]>90;if(n<11||!la.some(q=>Math.abs(x-q[0])<q[2])&&bords151.dedans(x,z)<.12||interdit145(x,z,murs))v=0}
     permis[rang*FIN+i]=v}
    rang++}
   if(rang>=FIN){places145.needsUpdate=true;source=null;return true}
@@ -99,7 +99,7 @@ const nature110=(()=>{
   vec2 p110=brin.xy*${COTE}.;p110+=floor((centre110-p110)/${COTE}.+.5)*${COTE}.;
   vec2 u110=(p110+50.)/100.;vec4 d110=texture2D(plan110,u110);float t110=position.y,a110=brin.z*6.2831;
   float bord110=1.-smoothstep(${(COTE*.5-4).toFixed(1)},${(COTE*.5).toFixed(1)},length(p110-centre110)),pousse110=smoothstep(.25,.95,texture2D(places145,u110).r)*bord110*mix(1.,.7*step(.5,fract(brin.w*11.3)),givre110);
-  if(max(abs(p110.x),abs(p110.y))>49.)pousse110=0.;
+  if(max(abs(p110.x),abs(p110.y))>49.8)pousse110=0.;
   float touffe110=.62+.75*smoothstep(-.4,.9,sin(p110.x*.83+1.3*sin(p110.y*.61))*sin(p110.y*.94+p110.x*.27)),h110=(.15+.2*brin.w)*touffe110*pousse110;
   float raf110=sin(p110.x*.42+p110.y*.31-temps110*1.7)+.5*sin(p110.x*.9-p110.y*.7-temps110*2.6),fr110=.5*sin(temps110*5.+brin.z*40.);
   vec2 dir110=vec2(cos(a110),sin(a110)),pli110=dir110*(.35+.45*brin.w)+vec2(.55,.3)*(raf110*.32+fr110*.1+.2)*vent110;
@@ -116,7 +116,7 @@ const nature110=(()=>{
  boucles99.push(dt=>{
   if(!pret){if(lumiere110.etat.pret)semee=(pret=!!relever(intro?9:4))||semee;if(!semee)return}
   if(saison!==season()&&dernierSol76===season())peindreTeinte()
-  let n=lumiere110.choisi(),ok=n>0&&first&&room<0&&!battle&&Math.abs(heros().x)<46&&Math.abs(heros().z)<46;pre.visible=ok;if(!ok)return
+  let n=lumiere110.choisi(),ok=n>0&&first&&room<0&&!battle&&Math.abs(heros().x)<49&&Math.abs(heros().z)<49;pre.visible=ok;if(!ok)return
   temps.value=tick;vent.value=S.sky===2?1.7:1;geo.instanceCount=n>1?NB:NB*.38
   centre.value.set(heros().x+Math.sin(yaw)*(tp?6:9),heros().z-Math.cos(yaw)*(tp?6:9))
   let l=pieds.value,b=buddy;l[0].set(heros().x,heros().z,ride?1:.62,0);l[1].set(b.position.x,b.position.z,b.visible?.72:0,0);let k=2

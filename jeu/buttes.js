@@ -2,7 +2,7 @@
 // Chaque butte est un amas de rochers taillés, étagés en terrasses, avec la végétation et les objets de son lieu.
 // Elle tient dans une seule forme, peinte sommet par sommet : un seul dessin par butte.
 const buttes150=(()=>{
- const T=THREE,PI=Math.PI,O4=ornements144,{mat,graine,PIERRE,UNI,BOIS}=details143.outils
+ const T=THREE,PI=Math.PI,O4=ornements144,{graine,PIERRE,UNI,BOIS}=details143.outils
  const v=new T.Vector3(),n3=new T.Matrix3(),k1=new T.Color(),k2=new T.Color(),k3=new T.Color()
  const doux=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)}
  const h3=(x,y,z)=>{let s=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return s-Math.floor(s)}
@@ -14,36 +14,39 @@ const buttes150=(()=>{
 
  // ---------- Atelier : tout ce qu'on pose rejoint la même forme.
  function atelier(){
-  const P=[],N=[],K=[],G=[]
+  const P=[],N=[],K=[],G=[],C_=[]
   // teinte : une couleur, ou [bas, haut] pour un dégradé.
   function pose(geo,teinte,M,genre=UNI){
    let g=geo.index?geo.toNonIndexed():geo,p=g.attributes.position,q=g.attributes.normal,deux=Array.isArray(teinte),bas=1e9,haut=-1e9;k1.set(deux?teinte[0]:teinte);k2.set(deux?teinte[1]:teinte)
    for(let i=0;i<p.count;i++){bas=Math.min(bas,p.getY(i));haut=Math.max(haut,p.getY(i))}n3.getNormalMatrix(M)
-   for(let i=0;i<p.count;i++){k3.copy(k1).lerp(k2,(p.getY(i)-bas)/(haut-bas||1));K.push(k3.r,k3.g,k3.b);v.fromBufferAttribute(p,i).applyMatrix4(M);P.push(v.x,v.y,v.z);v.fromBufferAttribute(q,i).applyMatrix3(n3).normalize();N.push(v.x,v.y,v.z);G.push(genre)}
+   for(let i=0;i<p.count;i++){k3.copy(k1).lerp(k2,(p.getY(i)-bas)/(haut-bas||1));K.push(k3.r,k3.g,k3.b);v.fromBufferAttribute(p,i).applyMatrix4(M);P.push(v.x,v.y,v.z);v.fromBufferAttribute(q,i).applyMatrix3(n3).normalize();N.push(v.x,v.y,v.z);G.push(genre);C_.push(-1)}
   }
   // Un rocher : quelques plans de taille, des strates, puis ce qui pousse ou se dépose sur le dessus.
   function rocher(x,y,z,w,h,d,ry,g0,o){
    let r=graine(g0),pl=[],n=o.plans||13,{U,I}=sphere(o.detail||(Math.max(w,h,d)>1.7?9:5)),Q=[],A=new T.Vector3(),B=new T.Vector3(),c=Math.cos(ry),s=Math.sin(ry)
    for(let i=0;i<n;i++){let y0=1-(i+.5)/n*2,a=i*2.4+r()*1.2,q=Math.sqrt(1-y0*y0);pl.push([new T.Vector3(q*Math.cos(a),y0+.3*(r()-.5),q*Math.sin(a)).normalize(),.35+.13*r()])}
    pl.push([new T.Vector3(.16*(r()-.5),1,.16*(r()-.5)).normalize(),.4])
-   let portee=u=>{let t=0;for(let [m,e] of pl){let q=m.dot(u);if(q>.05)t+=Math.pow(q/e,46)}return Math.min(.56,Math.pow(t,-1/46))}
+   let portee=u=>{let t=0;for(let [m,e] of pl){let q=m.dot(u);if(q>.05)t+=Math.pow(q/e,90)}return Math.min(.56,Math.pow(t,-1/90))}
    // Sous sa ceinture, le rocher descend droit dans le sol : il est planté, pas posé.
    for(let u of U){let R=portee(u),X=u.x*R*w,Y=u.y*R*h,Z=u.z*R*d,q=Math.hypot(u.x,u.z);if(!o.vol&&u.y<-.12&&q>.02){let e=B.set(u.x/q,-.12,u.z/q).normalize(),f=portee(e)*(1.03+.05*bruit(u.x*3,g0,u.z*3)),k=doux(1,.75,-u.y);X=e.x*f*w*k;Z=e.z*f*d*k;Y=Math.min(Y,-.12*f*h-(y+.25)*doux(.12,.6,-u.y))}Q.push(new T.Vector3(x+X*c+Z*s,y+Y,z-X*s+Z*c))}
    // Strates : l'eau et le vent creusent les couches tendres.
-   if(o.strates)for(let p of Q){let f=p.y*o.strates+.5*bruit(p.x*.7,g0,p.z*.7),t=f-Math.floor(f),creux=doux(.62,.8,t)*(1-doux(.88,1,t));let q=.05*creux+.022*(h3(Math.floor(f),g0,3)-.5);p.x-=(p.x-x)*q*2.2;p.z-=(p.z-z)*q*2.2}
+   if(o.strates)for(let p of Q){let f=p.y*o.strates+.5*bruit(p.x*.7,g0,p.z*.7),t=f-Math.floor(f),creux=doux(.62,.8,t)*(1-doux(.88,1,t));let q=.016*creux+.05*(h3(Math.floor(f),g0,3)-.5);p.x-=(p.x-x)*q*2.2;p.z-=(p.z-z)*q*2.2}
    for(let p of Q){let e=.05*Math.min(1.4,Math.max(w,h,d)/2);p.x+=e*(bruit(p.x*2.3+g0,p.y*2.3,p.z*2.3)-.5);p.z+=e*(bruit(p.z*2.3,p.y*2.3+g0,p.x*2.3)-.5)}
+   // Le méplat dominant donne sa lumière à chaque sommet : des faces franches, des arêtes nettes.
+   let face=U.map(u=>{let m=null,f=0;for(let q of pl){let e=q[0].dot(u)/q[1];if(e>f){f=e;m=q[0]}}let n=new T.Vector3(m.x/w,m.y/h,m.z/d).normalize();if(!o.vol&&u.y<-.12){n.y=0;n.normalize()}return new T.Vector3(n.x*c+n.z*s,n.y,n.z*c-n.x*s)}),tailler=l=>l.forEach((n,i)=>n.lerp(face[i],.62*(1-couche[i])).normalize())
    let normales=()=>{let l=Q.map(()=>new T.Vector3());for(let i=0;i<I.length;i+=3){let [a,b,e]=[I[i],I[i+1],I[i+2]];A.subVectors(Q[b],Q[a]).cross(B.subVectors(Q[e],Q[a]));l[a].add(A);l[b].add(A);l[e].add(A)}for(let q of l)q.normalize();return l}
    let l=normales(),C=o.couvert,couche=Q.map((p,i)=>C?doux(C.seuil-.09,C.seuil+.09,l[i].y+.34*(bruit(p.x*2.1,p.y*2.1,p.z*2.1+5)-.5)+(C.haut||0)*(p.y-1.4)):0)
    if(C){Q.forEach((p,i)=>{let e=C.epais*couche[i];p.y+=e;p.x+=l[i].x*e*.7;p.z+=l[i].z*e*.7});l=normales()}
+   tailler(l)
    let roc=o.roc[Math.floor(r()*o.roc.length)],cols=Q.map((p,i)=>{
     let t=bruit(p.x*1.6,p.y*2.4,p.z*1.6),f=p.y*(o.strates||1.3)+.5*bruit(p.x*.7,g0,p.z*.7)
     k1.set(roc).lerp(k2.set(o.roc[(Math.floor(f)%o.roc.length+o.roc.length)%o.roc.length]),o.strates?.7:.25).multiplyScalar((.8+.34*t)*(.72+.28*doux(0,.75,p.y+.25*t)))
     if(o.pied)k1.lerp(k2.set(o.pied[0]),.75*(1-doux(o.pied[1]-.22,o.pied[1]+.22,p.y+.3*(t-.5))))
     if(C)k1.lerp(k2.set(C.tons[0]).lerp(k3.set(C.tons[1]),clamp(bruit(p.x*3,p.y*3,p.z*3)*.8+.35*l[i].y-.1,0,1)),couche[i])
     return [k1.r,k1.g,k1.b]})
-   for(let i of I){P.push(Q[i].x,Q[i].y,Q[i].z);N.push(l[i].x,l[i].y,l[i].z);K.push(...cols[i]);G.push(PIERRE*(couche[i]<.5?1:0))}
+   for(let i of I){P.push(Q[i].x,Q[i].y,Q[i].z);N.push(l[i].x,l[i].y,l[i].z);K.push(...cols[i]);G.push(0);C_.push(1-couche[i])}
   }
-  function fin(){let g=new T.BufferGeometry();for(let [n,l,t] of [['position',P,3],['normal',N,3],['color',K,3],['genre143',G,1]])g.setAttribute(n,new T.Float32BufferAttribute(l,t));g.computeBoundingSphere();return g}
+  function fin(){let g=new T.BufferGeometry();for(let [n,l,t] of [['position',P,3],['normal',N,3],['color',K,3],['genre143',G,1],['roche150',C_,1]])g.setAttribute(n,new T.Float32BufferAttribute(l,t));g.computeBoundingSphere();return g}
   // Hauteur du rocher sous un point : les plantes prennent racine sur la pierre, jamais dans le vide.
   const rayon=new T.Raycaster(),bas=new T.Vector3(0,-1,0);let sol_=null
   function sol(x,z){if(!sol_){let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P.slice(),3));sol_=new T.Mesh(g,new T.MeshBasicMaterial());sol_.updateMatrixWorld()}rayon.set(new T.Vector3(x,9,z),bas);let q=rayon.intersectObject(sol_)[0];return q?{y:q.point.y,n:q.face.normal}:{y:0,n:new T.Vector3(0,1,0)}}
@@ -92,7 +95,7 @@ const buttes150=(()=>{
    // Les glaçons pendent au bord des terrasses.
    for(let i=0;i<46;i++){let a=PI*(1.04+.92*i/45),R=1.75+.55*h3(i,5,1),x=R*1.2*Math.cos(a),z=-2.3+R*.82*Math.sin(a),h=A.sol(x,z),b=A.sol(x*1.1,-2.3+(z+2.3)*1.1);if(h.y-b.y<.35)continue;let L=.22+.32*h3(i,2,9);A.pose(pointe,['#f4fdff','#9ed8f4'],M(x*1.04,h.y-.04-L/2,-2.3+(z+2.3)*1.04,PI,0,0,.1,L,.1))}},
   // Caverne des marées : des rochers de grès battus par la mer, avec leurs flaques, leurs coraux et leur herbe des dunes.
-  marees(A){amas(A,307,{roc:['#dcbb8a','#c9a273','#ead2a4','#d3ae80'],strates:2.3,pied:['#5f8078',.3],couvert:{seuil:.86,epais:.03,tons:['#e9cf97','#f8e7bb']}},.86)
+  marees(A){amas(A,307,{roc:['#dcbb8a','#c9a273','#ead2a4','#d3ae80'],strates:2.3,pied:['#5f8078',.3],couvert:{seuil:1,epais:.015,tons:['#e9cf97','#f8e7bb']}},.86)
    for(let [x,z,t,k,g] of [[-1.35,-4.35,.85,['#d8434f','#ff7a68','#ffc0a0'],1],[2.15,-4.2,.75,['#b8489a','#ef7cc0','#ffd0ea'],2],[-2.95,-2.75,.7,['#f08a3c','#ffc061','#fff0c0'],3],[3.1,-2.35,.6,['#d8434f','#ff7a68','#ffc0a0'],4],[.55,-4.65,.5,['#f08a3c','#ffc061','#fff0c0'],6]])corail(A,x,z,t,k,g)
    for(let [x,z,t,k] of [[.75,-3.7,.62,'#f2824e'],[-1.55,-3.55,.5,'#e8607a'],[1.95,-2.9,.45,'#f7b14a']])etoile(A,x,z,t,k)
    for(let [x,z,t] of [[-.75,-2.6,.75],[-.4,-2.35,.6],[1.6,-2.4,.7],[1.95,-2.2,.5],[-1.95,-2.5,.7],[-1.7,-2.9,.45],[.9,-3.1,.55],[.15,-1.7,.7],[2.45,-3.5,.45],[-2.6,-3.4,.45]])touffe(A,x,z,t,['#7f9a4a','#d6d98a'])
@@ -136,9 +139,21 @@ const buttes150=(()=>{
   return fin()}
  const cache={}
  const forme=nom=>cache[nom]??=nom==='temple'?pyramide():(()=>{let A=atelier();lieux[nom](A);return A.fin()})()
- function poser(p,nom){let o=new T.Mesh(forme(nom),mat);o.castShadow=o.receiveShadow=true;p.add(o);o.userData.butte=nom;return o}
+ function poser(p,nom){let o=new T.Mesh(forme(nom),nom==='temple'?details143.outils.mat:roche150.amas);o.castShadow=o.receiveShadow=true;p.add(o);o.userData.butte=nom;return o}
  // Les rochers en bordure du port et des ruines : du grès en couches, un seul dessin par région. liste : [x, y, z, largeur, hauteur, profondeur].
- const GRES={port:{roc:['#dcb680','#cda571','#e8cd9c','#c59a68'],strates:2,detail:6,couvert:{seuil:.8,epais:.04,tons:['#e6c88c','#f6e2b0']}},ruines:{roc:['#c27a4c','#ad6540','#d18d5a','#b87048'],strates:2.2,detail:6,couvert:{seuil:.8,epais:.04,tons:['#cf8f56','#e6b075']}}}
- function rochers(p,nom,liste){let A=atelier();liste.forEach(([x,y,z,w,h,d],i)=>A.rocher(x,y,z,w,h,d,i*1.9,1301+i*53,GRES[nom]));let o=new T.Mesh(A.fin(),mat);o.castShadow=o.receiveShadow=true;p.add(o);return o}
- return {poser,rochers,forme,noms:['crypte','glace','marees','temple']}
+ const GRES={port:{herbe:['#7f9a4a','#cfd486'],roc:['#c9a26e','#b98f5e','#d6b884','#ae8456'],strates:2,detail:10,couvert:{seuil:1.02,epais:.015,tons:['#e6c88c','#f6e2b0']}},ruines:{herbe:['#8f8f48','#cbbd6c'],roc:['#c27a4c','#ad6540','#d18d5a','#b87048'],strates:2.2,detail:10,couvert:{seuil:1.02,epais:.015,tons:['#cf8f56','#e6b075']}}}
+ // Jamais deux fois le même : dressé, fendu en deux ou couché en dalles, avec ses éboulis et ses herbes au pied.
+ function bloc(A,x,y,z,w,h,d,i,o){
+  let r=graine(1301+i*53),a=i*1.9,g=1301+i*53,c=Math.cos(a),s=Math.sin(a),en=(u,v)=>[x+u*c+v*s,z-u*s+v*c],petits={...o,detail:5},haut=y+h*.42
+  if(h<1.1)A.rocher(x,y,z,w,h,d,a,g,o)
+  else if(i%3===0){A.rocher(...plus(en(-.12*w,0),y),w*.8,h*1.06,d*.86,a,g,o);A.rocher(...plus(en(.3*w,.12*d),y-h*.16),w*.56,h*.72,d*.74,a+1.1,g+7,o)}
+  else if(i%3===1){A.rocher(...plus(en(-.24*w,-.04*d),y),w*.62,h*1.1,d*.88,a,g,o);A.rocher(...plus(en(.25*w,.06*d),y-h*.08),w*.6,h*.9,d*.8,a+.5,g+7,o);A.rocher(...plus(en(.02*w,.33*d),y-h*.24),w*.5,h*.5,d*.44,a+2,g+11,petits)}
+  else{A.rocher(x,y-h*.2,z,w,h*.66,d*.96,a,g,o);A.rocher(...plus(en(-.08*w,-.06*d),y+h*.2),w*.74,h*.56,d*.72,a+.8,g+7,{...o,vol:true});if(h>1.6)A.rocher(...plus(en(.1*w,-.08*d),y+h*.42),w*.42,h*.3,d*.4,a+1.9,g+11,{...petits,vol:true})}
+  // Les éclats tombés au pied, du plus gros au plus petit.
+  for(let k=0;k<9;k++){let t=k*2.4+i,q=.5+.12*r(),e=(k<3?.34:k<6?.2:.12)*(.8+.5*r()),[X,Z]=en(w*q*Math.cos(t),d*q*Math.sin(t));A.rocher(X,e*.2,Z,e*1.3,e,e*1.1,t,g+20+k,{...o,detail:k<3?3:2})}
+  for(let k=0;k<3;k++){let t=k*2.1+i*1.3,[X,Z]=en(w*.53*Math.cos(t),d*.53*Math.sin(t)),e=.3+.16*r();A.pose(O4.pousse,o.herbe,M(X,e*.42,Z,0,t,0,e,e,e))}
+ }
+ const plus=([x,z],y)=>[x,y,z]
+ function rochers(p,nom,liste){let A=atelier();liste.forEach(([x,y,z,w,h,d],i)=>bloc(A,x,y,z,w,h,d,i,GRES[nom]));let o=new T.Mesh(A.fin(),roche150.amas);o.castShadow=o.receiveShadow=true;p.add(o);return o}
+ return {atelier,bruit,doux,brin,poser,rochers,forme,noms:['crypte','glace','marees','temple']}
 })()

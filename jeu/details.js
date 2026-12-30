@@ -201,12 +201,12 @@ diffuseColor.rgb*=t;}`)}
  // ---------- Montagnes : arêtes, éboulis et neige accrochée aux pentes. Hauteur 1, rayon .5, base en y=0.
  function montagne(p,x,y,z,w,h,d,roche,neige='#f7fcff',limite=.52){
   let i=Math.abs(Math.round(x*5+z*11))%4
-  mettre(p,une('mont'+roche+i,()=>{
+  roche150.montagne(mettre(p,une('mont'+roche+i,()=>{
    let r=graine(700+i*31),ph=[0,1,2,3,4].map(()=>r()*6.28),A=40,R=13,H=[],pt=(j,k)=>{let a=(j%A)/A*2*PI,t=k/R,arete=.5+.5*Math.cos(a*5+ph[0]+Math.sin(t*5+ph[1])*.55),fine=.5+.5*Math.sin(a*11+ph[2]+t*7),q=Math.pow(1-t,.86)*.5*(1-.3*(1-arete)*(1-t*.5)-.1*fine)+.004;return [q*Math.cos(a)+.07*t*Math.sin(ph[3]),Math.min(1,t*(1-.05*(1-arete))+.028*Math.sin(a*9+ph[4]+k*1.7)*(k&&k<R?1:0)),q*Math.sin(a)+.07*t*Math.cos(ph[3])]}
    for(let k=0;k<R;k++)for(let j=0;j<A;j++)for(let f of [[pt(j,k),pt(j,k+1),pt(j+1,k+1)],[pt(j,k),pt(j+1,k+1),pt(j+1,k)]]){
     a3.set(...f[1]).sub(v.set(...f[0]));b3.set(...f[2]).sub(v);n0.crossVectors(a3,b3).normalize();let y=(f[0][1]+f[1][1]+f[2][1])/3,m=y+.2*(n0.y-.35)+.09*Math.sin(j*1.3+ph[1])+.06*(r()-.5)
     tri(...f,m>limite?nuance(neige,.93+.07*r()):vers(nuance(roche,.8+.26*r()),neige,Math.max(0,.24*(m-limite+.16)/.16)),m>limite?UNI:PIERRE,m>limite&&[0,1,2].map(()=>n0.clone().multiplyScalar(.45).add(HAUT).normalize()))}
-  }),mat,x,y,z,0,[w,h,d])
+  }),mat,x,y,z,0,[w,h,d]))
  }
 
  // ---------- Bûche : écorce crevassée, cernes au bout, mousse et champignons. Longueur 1.16 selon x.
