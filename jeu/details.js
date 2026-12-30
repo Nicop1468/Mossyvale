@@ -280,5 +280,10 @@ diffuseColor.rgb*=t;}`)}
   let g=new T.SphereGeometry(.5,18,11),o=new T.InstancedMesh(g,m,l.length),base=new Float32Array(l.length*2);l.forEach(([x,y,z,w,h,d,b],i)=>{o.setMatrixAt(i,new T.Matrix4().makeScale(w,h,d).setPosition(x,y,z));base[i*2]=b;base[i*2+1]=i*1.7})
   g.setAttribute('base143',new T.InstancedBufferAttribute(base,2));o.castShadow=o.receiveShadow=false;p.add(o)
  }
- return {outils:{poser,tri,quatre,pave,tourne,bille,barre,anneau,en,fin,une,mettre,nuance,vers,graine,mat,lisse,FER,OR,MIEL,NOYER,SOMBRE,UNI,BOIS,PLANCHE,PIERRE},porte,peinture,port,coffre,palmier,colonne,cristaux,montagne,buche,cerisier,dalle,lettres,poulailler,nuages}
+ // Construit f, puis déplace d'un bloc tout ce qu'elle vient d'ajouter.
+ function dans(M,f){
+  let a=P.length/3;f();let b=P.length/3,q=new T.Matrix3().getNormalMatrix(M)
+  for(let i=a;i<b;i++){v.set(P[i*3],P[i*3+1],P[i*3+2]).applyMatrix4(M);P[i*3]=v.x;P[i*3+1]=v.y;P[i*3+2]=v.z;v.set(N[i*3],N[i*3+1],N[i*3+2]).applyMatrix3(q).normalize();N[i*3]=v.x;N[i*3+1]=v.y;N[i*3+2]=v.z}
+ }
+ return {outils:{poser,tri,quatre,pave,tourne,bille,barre,anneau,en,fin,une,mettre,nuance,vers,graine,mat,lisse,FER,OR,MIEL,NOYER,SOMBRE,UNI,BOIS,PLANCHE,PIERRE,dans},porte,peinture,port,coffre,palmier,colonne,cristaux,montagne,buche,cerisier,dalle,lettres,poulailler,nuages}
 })()
