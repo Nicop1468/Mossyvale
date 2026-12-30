@@ -170,5 +170,5 @@ const fusion110=(()=>{
   let l=[];root.traverse(o=>{if(o.isInstancedMesh&&o.castShadow){let r=0;for(let j=0;j<o.count;j++){o.getMatrixAt(j,mat4);let e=mat4.elements;r=Math.max(r,Math.hypot(e[0],e[1],e[2])*Math.hypot(e[4],e[5],e[6]))}l.push([r,o])}else if(o.isMesh&&o.castShadow&&!o.isInstancedMesh){let s=o.scale;l.push([s.x*s.y*.6,o])}})
   l.sort((a,b)=>b[0]-a[0]);l.slice(4).forEach(([,o])=>o.castShadow=false)
  }
- return {tout,alleger,densite,dedoubler,feuillages}
+ return {tout,alleger,densite,dedoubler,feuillages,touffe:()=>(modeles??=[touffe(),touffe(54,1.35),sapin()])[0]}
 })()

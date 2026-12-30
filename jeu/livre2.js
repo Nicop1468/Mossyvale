@@ -335,5 +335,7 @@ const livre2=(()=>{
   if(battle){if(battle.e.i===11&&!battle.asc&&!battle.friendly)croise=true}
   else if(croise&&$('veil').hidden){croise=false;moment(2);msg('Le Bruinette te laisse une plume. Elle a un goût de sel.')}
  },500)
- return {scene,pose,but,cible,archipel,cotier,phare:()=>surMer('phare'),recif:()=>surMer('recif'),mine,etage,duel,houle,berceuse,generique,chantDuSoir,phareAuRepos,epilogue,actes,moment,get fini(){return lu().e===FIN},get commence(){return ouvert()&&!!S.livre2},get vers(){return vers()}}
+ // Une fois en mer, la carte d'objectif de la vallée n'est plus là : le bandeau de la mer prend le relais.
+ const enMer=()=>ici(1,1)?'Parle à Corentin, au pied du phare du port.':ici(1,2)?'Entre dans le phare et allume la lanterne.':ici(2)?'Va à l’Écueil des sirènes, au sud-ouest, et plonge au récif.':''
+ return {enMer,scene,pose,but,cible,archipel,cotier,phare:()=>surMer('phare'),recif:()=>surMer('recif'),mine,etage,duel,houle,berceuse,generique,chantDuSoir,phareAuRepos,epilogue,actes,moment,get fini(){return lu().e===FIN},get commence(){return ouvert()&&!!S.livre2},get vers(){return vers()}}
 })()
