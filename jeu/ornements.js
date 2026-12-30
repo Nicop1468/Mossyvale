@@ -22,19 +22,23 @@ const ornements144=(()=>{
  const fronde=forme((s,t)=>{for(let c of [-1,1])for(let i=0;i<9;i++){let u=i/9,z=-.48+u*.9,w=.5*Math.pow(Math.sin(Math.min(1,.22+u*.9)*PI),.7)+.05,arc=.42*Math.sin(u*2.6)-.1,q=[s([0,arc,z],[c*.2,1,0]),s([0,arc+.03,z+.105],[c*.2,1,0]),s([c*w,arc-.3,z+.15],[c*.5,1,.2])];t(...q,q[0],q[2],q[1])}})
  // Rocher : une pierre taillée par quelques plans, arêtes émoussées et couches creusées par le vent. D'autant plus fin qu'il est gros.
  function roche(detail,g0,plans=11,strates=0,plante=false){
-  let g=new T.IcosahedronGeometry(.5,detail),p=g.attributes.position,r=graine(g0),pl=[],u=new T.Vector3(),cle=new Map(),P=[],I=[]
+  let g=new T.IcosahedronGeometry(.5,detail),p=g.attributes.position,r=graine(g0),pl=[],u=new T.Vector3(),cle=new Map(),P=[],I=[],F=[]
   for(let i=0;i<plans;i++){let y=1-(i+.5)/plans*2,a=i*2.4+r()*1.1,q=Math.sqrt(1-y*y);pl.push([new T.Vector3(q*Math.cos(a),y+.3*(r()-.5),q*Math.sin(a)).normalize(),.34+.14*r()])}
   for(let i=0;i<p.count;i++){
    u.fromBufferAttribute(p,i).normalize();let k_=[u.x,u.y,u.z].map(v=>v.toFixed(3)).join()
    if(!cle.has(k_)){
-    let portee=u=>{let s=0;for(let [m,d] of pl){let c=m.dot(u);if(c>.05)s+=Math.pow(c/d,44)}return Math.min(.55,Math.pow(s,-1/44))},e=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)}
+    let m0=pl[0][0],f0=0;for(let [m,d] of pl)if(m.dot(u)/d>f0){f0=m.dot(u)/d;m0=m}F.push(plante&&u.y<-.1?new T.Vector3(m0.x,0,m0.z).normalize():m0)
+    let portee=u=>{let s=0;for(let [m,d] of pl){let c=m.dot(u);if(c>.05)s+=Math.pow(c/d,80)}return Math.min(.55,Math.pow(s,-1/80))},e=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)}
     let R=portee(u),y=u.y*R,q=Math.hypot(u.x,u.z)
     // Les gros rochers sont plantés : sous leur ceinture, ils descendent droit au lieu de se refermer.
     if(plante&&u.y<-.1&&q>.02){let w=new T.Vector3(u.x/q,-.1,u.z/q).normalize(),f=portee(w),k=e((1+u.y)/.22);cle.set(k_,P.length/3);P.push(w.x*f*k,Math.min(y,-.1*f-.36*e((-u.y-.1)/.5)),w.z*f*k);I.push(cle.get(k_));continue}
     if(strates){let f=(y+.05*Math.sin(u.x*4+g0)+.04*Math.sin(u.z*5))*strates+g0,t=f-Math.floor(f);R*=1-(.06*e((t-.55)/.2)*(1-e((t-.84)/.14))+.03*Math.sin(Math.floor(f)*2.7))*Math.sqrt(Math.max(0,1-u.y*u.y))}
     cle.set(k_,P.length/3);P.push(u.x*R,y,u.z*R)}
    I.push(cle.get(k_))}
-  g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();g.computeBoundingSphere();return g
+  g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();
+  // Le méplat dominant donne sa lumière à chaque sommet : des faces franches.
+  let n=g.attributes.normal;for(let i=0;i<F.length;i++){u.fromBufferAttribute(n,i).lerp(F[i],detail>1?.62:.3).normalize();n.setXYZ(i,u.x,u.y,u.z)}
+  g.computeBoundingSphere();return g
  }
  const galet=roche(1,3),caillou=[roche(2,11),roche(2,29)],bloc=[roche(4,71,12,4,true),roche(4,83,13,3.4,true)],rocher=[roche(6,5,12,5,true),roche(6,17,13,4.4,true),roche(6,43,14,5.6,true)]
  // Feston de store : une languette arrondie, légèrement bombée.
