@@ -169,13 +169,12 @@ const voyages136=(()=>{
  function sortir(rec){if(v||P.calme()||!first||!tp||!rec?.percee)return;v={genre:'retour',rec,i:rec.i,g:galerie(rec.i),t:0,duree:1.5,avant:performance.now()};rec.traverse=true;rec.ouv=1;ranger(true)}
  // Dans un sanctuaire : quelques pas vers la porte, puis la salle suivante.
  function pas(sens,action){if(v)return;if(P.calme()||!first||!tp)return P.fermer(4,action);v={genre:'pas',t:0,duree:.55,de:0,a:1.35,dir:sens,action,avant:performance.now()};keys={};target=null;ranger(true);v.secours=setTimeout(()=>fini2(),1800)}
- function fini2(){let q=v;if(!q||q.fini)return;q.fini=true;clearTimeout(q.secours);if(q.rec)q.rec.traverse=false;if(q.action){P.photo(true);P.lever(q.genre==='mer'?2:4)}v=null;ranger(false);barque.visible=false;if(voile)voile.visible=false;if(q.neuf)[first,tp]=q.vue;if(q.genre==='mer')etiquette(false);if(q.action){agir(q);if(room>=0)arriver(4)}}
- // Départ en mer : le voilier quitte le ponton de Port Corail.
- let voile=null
+ function fini2(){let q=v;if(!q||q.fini)return;q.fini=true;clearTimeout(q.secours);if(q.rec)q.rec.traverse=false;if(q.action){P.photo(true);P.lever(q.genre==='mer'?2:4)}v=null;ranger(false);barque.visible=false;if(q.neuf)[first,tp]=q.vue;if(q.genre==='mer'){etiquette(false);passer.classList.remove('la136');embarcadere144.ranger()}if(q.action){agir(q);if(room>=0)arriver(4)}}
+ // Départ en mer : on monte à bord à Port Corail et le voilier s'en va (jeu/embarcadere.js). L'archipel se construit pendant ce temps.
  function embarquer(action){
-  if(v)return false;if(P.calme()||room>=0)return P.fermer(2,action,{mer:true}),true
-  if(!voile){voile=large143.voilier(world);voile.scale.setScalar(.8);voile.userData.grande.scale.x=voile.userData.petite.scale.x=.8}P.photo();P.lever(2);let deja=connu(20);if(!deja)(S.voyages136??=[]).push(20)
-  v={genre:'mer',t:0,duree:deja?1.7:3.4,action,vue:[first,tp],neuf:true,avant:performance.now()};first=tp=true;keys={};target=null;etiquette(true);v.secours=setTimeout(()=>fini2(),9e3);return true}
+  if(v)return false;let E=embarcadere144;if(P.calme()||room>=0)return P.fermer(2,action,{mer:true}),true
+  E.approcher();let deja=connu(20);if(!deja)(S.voyages136??=[]).push(20),passer.classList.add('la136')
+  v={genre:'mer',t:0,rythme:deja?2:1,action,vue:[first,tp],neuf:true,oeil:eye.position.clone(),quat:eye.quaternion.clone(),direct:first&&tp,depart:pos.clone(),dir:hero.rotation.y,ami:buddy?.position.clone(),avant:performance.now()};first=tp=true;keys={};target=null;etiquette(true);v.secours=setTimeout(()=>fini2(),2e4);return true}
 
  const etats=[]
  const garde=(o,...k)=>{if(o)for(let n of k)etats.push([o,n,o[n]?.clone?o[n].clone():o[n]])}
@@ -196,9 +195,7 @@ const voyages136=(()=>{
    if(k>=1)q.bout=true;return
   }
   if(q.genre==='mer'){
-   // Le large, vu depuis le bout du ponton.
-   let k=q.t/q.duree,x=48.9+2.5*Math.pow(clamp(k,0,1.1),1.5),z=3.1+.5*k,y=.05+.05*Math.sin(tick*2.1);voile.visible=true;voile.position.set(x+1.1,y,z);voile.rotation.set(0,PI/2,0);voile.userData.corps.rotation.set(.03*Math.sin(tick*2.4),0,.05*Math.sin(tick*1.8));hero.position.set(x-.15,y+.36,z);hero.rotation.y=PI/2+.1;stride(hero,dt,0);if(buddy){buddy.visible=true;buddy.position.set(x+2.6,y+.38,z);buddy.rotation.y=PI/2}
-   eye.position.set(x-5.2+.5*k,2.3+.35*k,z+3-.6*k);mat.lookAt(eye.position,A_.set(x+1.1,1.35,z-.35),haut);eye.quaternion.setFromRotationMatrix(mat);hero.visible=true;if(k>=1)q.bout=true;return
+   if(embarcadere144.image(q,dt))q.bout=true;return
   }
   let {rec,g,d}=q,G=rec.g;G.updateWorldMatrix(true,false)
   // Avancée : on marche, on glisse, on navigue.

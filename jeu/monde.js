@@ -1486,7 +1486,7 @@ const bridges=[-9.75,-1.25,9],riverColor='#4cbac8'
 function stream(z){return 12.12+.166*z+.53*Math.sin(z*.64)}
 function crossing(z){return bridges.some(b=>Math.abs(z-b)<.81)}
 function wet(x,z,pad=0){return z>=-18.7&&z<13.45&&Math.abs(x-stream(z))<1.17+pad}
-function deck(x,z){if(Math.abs(x-26)<1.07&&Math.abs(Math.abs(z-32)-7)<1.68)return .23;return crossing(z)&&Math.abs(x-stream(z))<1.96?.19+bal72(stream(bridges.find(b=>Math.abs(b-z)<.81)),bridges.find(b=>Math.abs(b-z)<.81)):0}
+function deck(x,z){if(x>43&&x<53.7&&Math.abs(z-1.42)<1.12)return .2;if(Math.abs(x-26)<1.07&&Math.abs(Math.abs(z-32)-7)<1.68)return .23;return crossing(z)&&Math.abs(x-stream(z))<1.96?.19+bal72(stream(bridges.find(b=>Math.abs(b-z)<.81)),bridges.find(b=>Math.abs(b-z)<.81)):0}
 let brook=group(world)
 for(let [r,c] of [[1.48,'#d7c58d'],[1.21,'#8bdac8'],[.99,riverColor]])for(let z=-19;z<13.7;z+=.075)dot(stream(z),z,r,c)
 for(let b of bridges){
@@ -1570,7 +1570,7 @@ for(let j=0;j<14;j++){let f=group(world);f.userData={x:rand()*24-12,z:rand()*23-
 
 const lands=['Bois des lanternes','Pics de givre','Port Corail','Ruines du soleil'],bases=[[-36,0],[3,-36],[36,0],[3,36]],shrines=[],sanctuaries=['Crypte des spores','Mine de glace','Caverne des marées','Temple de l’aube'],guardians=[15,14,17,16],inks=['#cf97fc','#b6f5ff','#49d6e0','#ffc649']
 function region(x,z){if(district48(x,z)||dans133(x,z))return -1;return x< -22?0:z< -21?1:x>22?2:z>21?3:-1}
-function inside(x,z){if(district48(x,z)||dans133(x,z))return true;if(x>44.7&&Math.abs(z-1.42)>.92)return false;if(x>=22&&x<23&&z<-17&&z>=-21)return true; // passage à l'est de la tour
+function inside(x,z){if(district48(x,z)||dans133(x,z))return true;if(x>44.7)return x<=53.2&&Math.abs(z-1.42)<=.92;if(x>=22&&x<23&&z<-17&&z>=-21)return true; // passage à l'est de la tour
  return Math.abs(x)<=22&&Math.abs(z)<=21||Math.abs(x)<=48&&Math.abs(z)<=11||Math.abs(x-3)<12&&Math.abs(z)<=48}
 const seaglass=group(world)
 function pine(p,x,z,h,snow){
@@ -1684,12 +1684,11 @@ if(i==3)for(let j=0;j<6;j++){let u=s*(4+.74*Math.cos(j)),v=-8+3.36*j;column(p,u,
 }
 if(i==2){
 B(p,'#4dced6',13,-.04,0,8.35,.17,26);for(let j=0;j<50;j++)O(p,'#a4f5ea',9.01,.058,j*.52-13,1.24,.058,1.08)
-for(let j=0;j<12;j++)B(p,wood,7.21+j*.42,.11,1.42,.39,.2,2.18)
 for(let j=0;j<3;j++){let u=-7+j*5.73,v=-5.87;details143.port(p,u,v,j)
 block(x+u,z+v,4.17,3.57);let q=item(x+u,z+v+2.64,['Étal du port','Taverne','Relais marin'][j],()=>enter(17+j));q.building=true}
 for(let [u,v] of [[-8,4],[3.1,5.48],[6.62,-1.7],[5.3,8.29]]){
 details143.palmier(p,u,0,v,u*1.7,1+.09*Math.sin(u*5))}
-item(x+8,1.41,'Pêcher en mer',fish)}
+item(x+8,1.41,'Pêcher en mer',fish)} // Le ponton et le voilier : jeu/embarcadere.js.
 let u=i==2? -4:0,v=i==2?6.28:i==3?6:-5.68
 let gate=gate20(world,i,x+u,z+v)
 if(i>=2)gate.rotation.y=Math.PI
@@ -3058,7 +3057,7 @@ function endFishing(text){hero.userData.a.rotation.x=0;hero.userData.limbs[1].ar
 function strike2(){if(!cast||cast.phase=='reel')return;if(cast.phase!='bite')return endFishing('Trop tôt !');cast.phase='reel';cast.t=0;reel.style.display='none';bruits123.geste('moulinet');bruits123.geste('plouf',.6)}
 reel.onclick=strike2
 addEventListener('keydown',e=>{if(!cast)return;let k=e.key.toLowerCase();if(k=='e'||k==' '||k=='escape'){e.preventDefault();e.stopPropagation();if(e.repeat)return;k=='escape'?endFishing('Ligne remontée'):strike2()}},true)
-function startFishing(q){if(cast)return;stand();target=null;keys={};let [ax,az]=q?.aim48||(pos.x>37?[47.7,1.41]:[16,15]),dx=ax-pos.x,dz=az-pos.z,l=Math.hypot(dx,dz)||1;dx/=l;dz/=l
+function startFishing(q){if(cast)return;stand();target=null;keys={};let [ax,az]=q?.aim48||(pos.x>37?[46.9,4.5]:[16,15]),dx=ax-pos.x,dz=az-pos.z,l=Math.hypot(dx,dz)||1;dx/=l;dz/=l
 let sp=trail45.draw()
 hero.rotation.y=Math.atan2(dx,dz);yaw=Math.atan2(dx,-dz)+.85;pitch=-.14
 cast={phase:'cast',t:0,dx,dz,x:pos.x,z:pos.z,bx:ax,bz:az,wait:1.5+Math.random()*3,sp};gear.visible=true;$('prompt').style.visibility='hidden';reel.style.display='block';reel.textContent='Patiente… (E pour ferrer)';bruits123.geste('lancer')}
@@ -3162,6 +3161,8 @@ function floatIsland(p,x,y,z,r,i){
 }
 function cloudBank(p,x,y,z,r){
  for(let j=-2;j<=2;j++)O(p,j%2?'#fff9ee':'#ebf3ff',x+j*r*.59,y+r17()*.48*r,z+r17()*r,1.58*r,(.78+r17()*.69)*r,1.52*r)}
+// Demi-largeur de la mer à l'est de Port Corail : une baie qui s'ouvre jusqu'à l'horizon.
+function large17(x){let d=Math.max(0,x-53.2);return 13+d*1.25+d*d*.035}
 function edge17(x,z,u,v,k){
  let n=Math.ceil(dist(x,z,u,v)/1.36)
  for(let j=0;j<=n;j++){
@@ -3186,16 +3187,15 @@ for(let s of [-1,1]){
 edge17(-49,-13,-49,13,'#7ba068')
 for(let d of [-1,1])edge17(49,d*13,52.4,d*13,'#6ddedd')
 for(let j=0;j<40;j++){
- let z=j*.654-12.77
- B(cliffs,j%3?'#4cbbd6':'#81e0e2',53.1,-5,z,.31,10,.69)
- O(cliffs,'#ceffff',53.06,.02,z,.62,.23,.96)
- O(falls17,'#e1ffff',53.3,-r17()*8,z,.09,.8+r17(),.14)}
+ // La mer s'ouvre à l'est (jeu/embarcadere.js) : les cascades tombent de ses deux bords.
+ let x=54+(j>>1)*2.2;O(falls17,'#e1ffff',x+.2,-r17()*8,(j%2?1:-1)*(large17(x)+.25),.14,.8+r17(),.14)}
 for(let j=0;j<22;j++){
  let a=j*2.4,r=62+12*r17()
  if(isles18.some(([x,z])=>Math.hypot(x-r*Math.cos(a),z-r*Math.sin(a))<13))r=76+2*(j%3)
- floatIsland(islets,r*Math.cos(a),r17()*6-3,r*Math.sin(a),1.4+r17()*2.2,j%4)}
+ let x=r*Math.cos(a),z=r*Math.sin(a),y=r17()*6-3;if(x>50&&Math.abs(z)<large17(x)+5)y=y<1?.3:y+4 // Sur la mer, une île est posée sur l'eau ou flotte bien au-dessus.
+ floatIsland(islets,x,y,z,1.4+r17()*2.2,j%4)}
 
-for(let j=0;j<130;j++){let a=j*2.4,r=24+55*r17();cloudBank(mist17,r*Math.sin(a),-9-r17()*9,r*Math.cos(a),3+r17()*6)}
+for(let j=0;j<130;j++){let a=j*2.4,r=24+55*r17();let x=r*Math.sin(a),z=r*Math.cos(a);cloudBank(mist17,x,-9-r17()*9-(x>44&&Math.abs(z)<large17(x)+9?9:0),z,3+r17()*6)}
 for(let p of [cliffs,islets,mist17]){batch(p);p.children.forEach(m=>m.castShadow=m.receiveShadow=false)}
 function breeze17(){
  mist17.position.x=Math.sin(tick*.12)*3
@@ -8997,7 +8997,14 @@ const ocean78=(()=>{
  const radar=ui.querySelector('canvas').getContext('2d'),hint=ui.querySelector('small'),toast=ui.querySelector('p'),use=$('do78'),mode=$('mode78')
  let active=false,paused=false,sea,camera78,oeil78,cap=0,vit=0,vire=0,doigt=null,saute=true,sable=[],ship,walker,terrain,inside,beacon,beasts=[],tide,pins=[],obstacles=[],land=0,x=0,z=3,where='',goal,held={},until=0,success=0,foe=-1,stage=0,zoom78=1,current,alt,drag=false
  const white78='#fff6d8',reef='#398b92',coral='#e57058',teal='#227878'
- function build(){
+ // Le large se construit par petits morceaux, pendant que le héros monte à bord.
+ let chantier=null,bati=false,cartePrete=null
+ function preparer(ms=5){
+  if(!bati){chantier??=batir();let t=performance.now();while(performance.now()-t<ms)if(chantier.next().done){bati=true;break}return false}
+  cartePrete??=lumiere110.preparerLieu(R,sea,sea,oeil78);return cartePrete()
+ }
+ function build(){if(bati)return;chantier??=batir();while(!chantier.next().done);bati=true}
+ function* batir(){
   islands.push(...large143.iles);large143.lier({dire:tell,tresor:loot,soigner:heal})
   sea=new T.Scene();sea.background=new T.Color('#4cb7c0');oeil78=new T.PerspectiveCamera(12,innerWidth/innerHeight,1,900)
   camera78=new T.OrthographicCamera(-12,12,8,-8,.1,140)
@@ -9015,8 +9022,9 @@ const ocean78=(()=>{
   }
   let seed=873,rand=()=>((seed=seed*16807%2147483647)/2147483647)
   
-  islands.forEach(([u,v,r],i)=>{
-   if(i>4)return void sable.push(plage82(group(terrain,u,0,v),r,i))
+  for(let [i,[u,v,r]] of islands.entries()){
+   yield
+   if(i>4){sable.push(plage82(group(terrain,u,0,v),r,i));continue}
    let a=group(g,u,0,v)
    for(let j=0;j<90;j++){
     let t=j*2.399,d=r*(.19+.78*rand()),w=.17+rand()*.28
@@ -9046,7 +9054,8 @@ const ocean78=(()=>{
     let index=40+i*3+j,obj=pet(terrain,index);obj.position.set(X,.47,Z);obj.scale.setScalar(1.19);beasts.push(obj)
     pins.push([X,Z,'Rencontrer '+names[index],()=>meet(index)])
    }
-  })
+  }
+  yield
   for(let n=0;n<2;n++){
    let x=n?-1.38:-4.65,z=-2.2,a=group(g,x,.45,z),color=n?teal:coral
    shadow(g,x,z,2);B(a,cream,0,1,0,2.86,2,2.44)
@@ -9113,9 +9122,9 @@ const ocean78=(()=>{
    obstacles.push([a.position.x,a.position.z,1.08])
    pins.push([a.position.x,a.position.z+1.23,['Cabane de Rose','Atelier des voiles','Cabane de Marin'][i],()=>tell(['Rose est partie à la criée.','Les voiles sèchent au soleil.','Marin est au ponton.'][i])])
   }
-  batch(g)
-  large143.construire(terrain,pins,obstacles)
-  ship=large143.voilier(sea);tide=mer82(terrain,islands.slice(0,5));large143.installer(sea,terrain,ciel78,sun,islands)
+  yield;batch(g);yield
+  yield* large143.construire(terrain,pins,obstacles)
+  ship=large143.voilier(sea);yield;tide=mer82(terrain,islands.slice(0,5));yield;yield* large143.installer(sea,terrain,ciel78,sun,islands)
   cork=group(sea)
   copain=group(sea)
   O(cork,coral,0,.1,0,.32,.49,.32);C(cork,white78,0,.12,0,.33,.13,.33)
@@ -9228,16 +9237,17 @@ const ocean78=(()=>{
  }
  function open(){
   if(active||battle||room>=0||flight18||intro||voyages136.actif)return
-  if(!sea)build();closeUI();stand();voyages136.embarquer(partir)
+  closeUI();stand();voyages136.embarquer(partir)
  }
  function partir(){
   if(active||battle||room>=0)return
-  if(!sea)build();sea.background.set('#4cb7c0')
-  closeUI();stand();active=true;land=0;where='';stage=0;unlocked=0;terrain.visible=true;inside.visible=false;x=0;z=2.4;zoom78=1;saute=true;compagnon();display();portails130.ouvrir(2,{mer:true})
-  
+  build();sea.background.set('#4cb7c0')
+  closeUI();stand();active=true;where='';stage=0;unlocked=0;terrain.visible=true;inside.visible=false;zoom78=1;saute=true;compagnon();display()
+  // On est déjà à la barre : le port de l'archipel est juste derrière.
+  land=-1;x=0;z=islands[0][2]+11;cap=0;vit=5.5;portails130.ouvrir(2,{mer:true})
  }
  function exit(){off82();
-  active=false;ui.hidden=true;reset();$('hud').hidden=false;closeUI();save();portails130.ouvrir(2,{mer:true})
+  active=false;ui.hidden=true;reset();$('hud').hidden=false;closeUI();embarcadere144.debarquer();save();portails130.ouvrir(2,{mer:true})
  }
  function home(){reset();land=0;x=0;z=2.4;saute=true}
  // Le compagnon voyage à la proue.
@@ -9423,7 +9433,7 @@ const ocean78=(()=>{
   Object.assign(camera78,{left:-h*aspect,right:h*aspect,top:h,bottom:-h});camera78.position.set(0,25,19);camera78.lookAt(0,.6,0);camera78.updateProjectionMatrix()
   if(!portails130.retenir(R,sea,camera78))R.render(sea,camera78);portails130.dessiner(()=>R.render(sea,camera78));return true
  }
- return {open,frame,resume,duel,figer,dire:tell,pins,can,get active(){return active},get etat(){return {recif:!!where&&land===4,voile:land<0}},get marin(){return {x,z,cap,vit,land,proche}},placer(a,b,c=0){land=-1;x=a;z=b;cap=c;saute=true},poser(i){reset();land=i;let [u,v,r]=islands[i];x=u;z=v+r-.48;saute=true}}
+ return {open,preparer,frame,resume,duel,figer,dire:tell,pins,can,get active(){return active},get etat(){return {recif:!!where&&land===4,voile:land<0}},get marin(){return {x,z,cap,vit,land,proche}},placer(a,b,c=0){land=-1;x=a;z=b;cap=c;saute=true},poser(i){reset();land=i;let [u,v,r]=islands[i];x=u;z=v+r-.48;saute=true}}
 })()
 
 if(matchMedia('(pointer:fine)').matches){
