@@ -2546,7 +2546,8 @@ x=route.at(-1)[0]-pos.x;z=route.at(-1)[1]-pos.z}
 let len=Math.hypot(x,z),speed=Math.min((ride?8:S.food<20?3.5:keys.shift||pad.power>.87?6:4)*(pad.power?.22+.78*pad.power:1)*dt,target?len:1)
 if(first&&target&&len){let d=Math.atan2(x,-z)-yaw;d=Math.atan2(Math.sin(d),Math.cos(d));let t110=d*(1-Math.exp(-dt*2.6));yaw+=t110;globalThis.tourne110=(globalThis.tourne110||0)+t110}let beforeX=pos.x,beforeZ=pos.z;if(len){x*=speed/len;z*=speed/len;if(free(pos.x+x,pos.z+z)){pos.x+=x;pos.z+=z}else{if(free(pos.x+x,pos.z))pos.x+=x;if(free(pos.x,pos.z+z))pos.z+=z;}turnTo(hero,x,z,dt)}
 if(target)target.stall=dist(pos.x,pos.z,beforeX,beforeZ)<.0001?(target.stall||0)+dt:0
-stride(hero,dt,dist(pos.x,pos.z,beforeX,beforeZ)/Math.max(dt,.001),ride)
+stride(hero,dt,dist(pos.x,pos.z,beforeX,beforeZ)/Math.max(dt,.001),ride);if(ride&&bike.visible&&hero.userData.os150)for(let j of [0,1])heros150.main(hero,j,j?.27:-.27,.79,.43,1,.5)
+if(cast?.mains&&hero.userData.os150)for(let j of [0,1])heros150.main(hero,j,...cast.mains[j])
 pos.y=room<0?deck(pos.x,pos.z)+groundY(pos.x,pos.z):0;let b=buddy.position,d=dist(b.x,b.z,pos.x,pos.z);if(d>1&&companion35.state!=='play'&&companion35.state!=='love'){turnTo(buddy,pos.x-b.x,pos.z-b.z,dt*.8);let k=Math.min(1,dt*6)*(d-1)/d,u=b.x+(pos.x-b.x)*k,v=b.z+(pos.z-b.z)*k;if(free(u,v)){b.x=u;b.z=v}else if(d>1.82){for(let j=0;j<12;j++){let t=hero.rotation.y+Math.PI+j*.524,U=pos.x+Math.sin(t),V=pos.z+Math.cos(t);if(free(U,V)){b.x=U;b.z=V;break}}}b.y=0}else b.y=0;if(first&&!tp&&!battle&&!ride&&!sitting&&d<1.6&&companion35.state==='idle'){
  const sn=Math.sin(yaw),cs=Math.cos(yaw),a=(b.x-pos.x)*sn-(b.z-pos.z)*cs
  if(a>-.12){
@@ -2873,7 +2874,7 @@ const rings=Array.from({length:3},()=>{let m=new T.Mesh(new T.RingGeometry(.4,.4
 const catchFish=group(gear);let skinMat=null;const fb=O(catchFish,'#aebfc8',0,0,0,.5,.3,.18),ft=K(catchFish,'#aebfc8',-.32,0,0,.26,.24,.07);ft.rotation.z=-Math.PI/2;O(catchFish,'#1b1b22',.16,.05,.09,.05,.05,.03)
 gear.visible=false;let cast=null
 const reel=document.createElement('button');reel.style.cssText='position:fixed;left:50%;bottom:140px;translate:-50%;z-index:16;padding:14px 26px;border-radius:30px;border:3px solid #fff2ca;background:#236247;color:#fff;font:700 18px sans-serif;display:none';document.body.append(reel)
-function endFishing(text){hero.userData.a.rotation.x=0;hero.userData.limbs[1].arm.rotation.x=0;$('prompt').style.visibility='';cast=null;gear.visible=false;reel.style.display='none';if(text)msg(text)}
+function endFishing(text){hero.userData.a.rotation.x=0;heros150.relacher(hero);$('prompt').style.visibility='';cast=null;gear.visible=false;reel.style.display='none';if(text)msg(text)}
 function strike2(){if(!cast||cast.phase=='reel')return;if(cast.phase!='bite')return endFishing('Trop tôt !');cast.phase='reel';cast.t=0;reel.style.display='none';bruits123.geste('moulinet');bruits123.geste('plouf',.6)}
 reel.onclick=strike2
 addEventListener('keydown',e=>{if(!cast)return;let k=e.key.toLowerCase();if(k=='e'||k==' '||k=='escape'){e.preventDefault();e.stopPropagation();if(e.repeat)return;k=='escape'?endFishing('Ligne remontée'):strike2()}},true)
@@ -2887,9 +2888,9 @@ function fishing(now){requestAnimationFrame(fishing);let dt=Math.min(.1,(now-las
 if(battle||room>=0||!$('veil').hidden||dist(pos.x,pos.z,c.x,c.z)>.4)return endFishing('Ligne remontée')
 c.t+=dt;let t=c.t,base=groundY(c.bx,c.bz)+.12
 let swing=c.phase=='cast'?(t<.35?-t/.35*1.1:-1.1+Math.min(1,(t-.35)/.25)*2.1):c.phase=='reel'?1-Math.min(1,t/.3)*1.4:1+(c.phase=='bite'?Math.sin(t*30)*.1:0)
-let hand=new T.Vector3(pos.x+c.dx*.35-c.dz*.4,pos.y+.75,pos.z+c.dz*.35+c.dx*.4),dir=new T.Vector3(c.dx*Math.sin(swing),Math.cos(swing),c.dz*Math.sin(swing)),tip=hand.clone().addScaledVector(dir,1.5)
+let hand=new T.Vector3(pos.x+c.dx*.27+c.dz*.17,pos.y+.5,pos.z+c.dz*.27-c.dx*.17),dir=new T.Vector3(c.dx*Math.sin(swing),Math.cos(swing),c.dz*Math.sin(swing)),tip=hand.clone().addScaledVector(dir,1.5)
 hero.userData.a.rotation.x=c.phase==='reel'?-.18:Math.sin(swing)*.11
-hero.userData.limbs[1].arm.rotation.x=-1.52+swing*.54
+{let sy=Math.cos(swing),sz=Math.sin(swing);c.mains=[[.1,.5+.27*sy,.27+.27*sz],[.17,.5+.1*sy,.27+.1*sz]]}
 stick.position.copy(hand).addScaledVector(dir,.75);stick.quaternion.setFromUnitVectors(up,dir)
 let water=new T.Vector3(c.bx,base,c.bz),b=water.clone(),k=1;catchFish.visible=false
 if(c.phase=='cast'){k=clamp((t-.45)/.55,0,1);b.lerpVectors(tip,water,k);b.y+=Math.sin(k*Math.PI)*1.3;if(t>1){c.phase='wait';c.t=0;bruits123.geste('plouf')}}
@@ -4490,6 +4491,7 @@ function rig35(a,human){
 function express35(root,t,mood=0,pace=0){
  const rig=root.userData.rig35
  if(!rig)return
+ if(rig.visage)return rig.visage(t+rig.phase,mood,pace)
  if(!rig.human)return expression147(root,t,mood,pace)
  let time=t+rig.phase,closed=clamp(1-Math.abs((time%3.86)-.135)/.127,0,1)
  let blink=1-.91*Math.max(closed,mood===2?1:mood===1?.78:0)
@@ -4535,6 +4537,7 @@ function step35(root,dt,speed,cycle){
   leg.position.y=cycle?.46+s*f*.11:.35+Math.max(0,s*f)*(.085+.08*run)
   leg.position.z=cycle?.13:s*v*.058;leg.rotation.z=cycle?0:-.055*f;arm.rotation.y=cycle?0:s*run*.15
  }
+ if(m.os150)heros150.pas(m,w,run,v,f,cycle)
  if(m.ribbon35){
   // Sur un sac, le pan part de sa face arrière : il s'en écarte ou s'y pose, sans jamais rentrer dedans.
   const sac=m.ribbon35.userData.sac
@@ -7720,11 +7723,10 @@ const tools59=(()=>{
    grip.position.set(.22,-.215,-.46).applyQuaternion(eye.quaternion).add(eye.position)
    grip.quaternion.copy(eye.quaternion);grip.rotateY(Math.PI);grip.scale.setScalar(.43)
   }else{
-   if(grip.parent!==arm)arm.add(grip)
-   grip.position.set(0,-.262,.055);grip.rotation.set(0,0,0);grip.scale.setScalar(1)
+   let paume=arm.userData.main||arm;if(grip.parent!==paume)paume.add(grip)
+   grip.position.set(0,-.056,.016);grip.rotation.set(0,0,0);grip.scale.setScalar(1)
   }
   if(grip.visible){
-   if(grip.parent===arm){grip.position.z=.107;grip.position.x=.056}
    grip.rotateX(tenu===5?.12:tenu===4?.57:.94)
   }
   particles.visible=drops.visible=false
@@ -7782,6 +7784,10 @@ const tools59=(()=>{
   arm.rotation.x=-lift;helper.rotation.x=j.i===2||j.i===3?-lift*.87:j.i===7?-lift*.96:.29*k
   grip.rotateZ(roll)
   grip.rotateX(j.i===5?0:lift*.6)
+  // Hache, pelle et pioche se tiennent à deux mains : la gauche vient se poser sur le manche.
+  if(j.i>0&&j.i<4&&!(first&&!tp)&&hero.userData.os150){
+   hero.updateMatrixWorld(true);const m=hero.worldToLocal(grip.localToWorld(new T.Vector3(0,.17,0))),u=Math.min(1,j.t*6,Math.max(0,(1-t)*7));heros150.main(hero,0,m.x,m.y,m.z,u)
+  }
   if(first&&!tp){
    let delta=new T.Vector3(-.14*impact+.04*twist,.06*lift-.13*impact,-.15*impact).applyQuaternion(eye.quaternion)
    grip.position.add(delta)
