@@ -1406,6 +1406,9 @@ if(j%7==0)blooms(x,0,z,4)
 else if(j%17==0){for(let k=0;k<3;k++)L(fixed,pick(['#529a50','#80b444','#619f43']),x+k*.36,.23,z+.18*Math.sin(k),.82,.54+rand()*.47,.88)}
 else for(let k=-1;k<=1;k++)K(fixed,pick(['#72aa47','#80b54a','#adc849']),x+k*.095,.105,z,.1,.15+rand()*.29,.09).rotation.z=-k*.41}
 for(let [x,z,r] of roads)if(rand()<.21){let angle=rand()*6.28,X=x+Math.sin(angle)*(r+.33),Z=z+Math.cos(angle)*(r+.33);if(openField(X,Z))blooms(X,0,Z,4)}
+// Rien ne pousse au milieu des grandes routes, sur les pavés de la place, ni de touffes vertes sur le sable, la neige ou la terre rouge.
+for(let o of fixed.children.slice(vergeStart30)){let {x,z}=o.position,pave=((x-1.6)/4.95)**4+((z-.6)/3.1)**4<1,sec=x>20.6&&Math.abs(z)<13.5||Math.abs(z)>20.4&&x>-10.5&&x<16.5
+ if(pave||!off44(x,z,0,0,-.12)||sec&&(o.geometry===cone||o.geometry===low))fixed.remove(o)}
 const vergePlants30=fixed.children.slice(vergeStart30)
 for(let k=0;k<42;k++){let t=rand()*6.28,x=16+Math.sin(t)*4.7,z=16+Math.cos(t)*4.24;if(z<13&&Math.abs(x-16)<1.55)continue
 L(fixed,'#a6a688',x,.13,z,.44,.38,.38)
@@ -1431,7 +1434,13 @@ ornements144.ponton(fixed,16,.18,12.77)
 let mill=group(fixed,6,0,17),rotor=group(world,6,3.8,18.43)
 block(6,17,2.4,2.4)
 ornements144.moulin(mill);ornements144.ailes(rotor)
-for(let j=0;j<10;j++)for(let k=0;k<8;k++){let x=-8+k*.67,z=14+j*.53;if(!clearLane30(x,z,.15,.15,.1)||roofs(x,z,.2))continue;ornements144.ble(fixed,x,0,z,j*3+k,1.15)}
+// Le champ de blé : une terre labourée, en sillons, sous chaque rang. Pas d'herbe entre les tiges.
+{let epis=[],n=3307,h=()=>((n=n*16807%2147483647)/2147483647),tache=(x,z,a,b,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,z,a,b,0,0,7);ctx.fill()}
+for(let j=0;j<10;j++)for(let k=0;k<8;k++){let x=-8+k*.67,z=14+j*.53;if(!clearLane30(x,z,.15,.15,.1)||roofs(x,z,.2))continue;epis.push([x,z]);ornements144.ble(fixed,x,0,z,j*3+k,1.15)}
+for(let [x,z] of epis)for(let k=0;k<9;k++)tache(x+(h()-.5)*.8,z+(h()-.5)*.66,.14+h()*.16,.1+h()*.12,'#a8743f')
+for(let [x,z] of epis)tache(x,z,.42,.33,'#a8743f')
+for(let [x,z] of epis){tache(x,z+.26,.4,.05,'#7d522b');tache(x,z-.02,.4,.1,'#bd8950');for(let k=0;k<7;k++)tache(x+(h()-.5)*.8,z+(h()-.5)*.6,.02+h()*.035,.015+h()*.02,h()<.5?'#d9ad6c':'#80552f')}
+tex.needsUpdate=true}
 for(let j=0;j<3;j++){let x=-22+j*1.2,z=6.75;C(fixed,'#efb441',x,.58,z,1.12,1.18,1.12).rotation.z=1.57;for(let s of [-1,1])C(fixed,wood,x+s*.34,.58,z,1.16,.06,1.16).rotation.z=1.57}
 for(let [x,z] of [[-3.68,1.42],[5.49,-1.23],[-10,1.71],[9.88,-1.25],[12.35,10.82],[-2.65,11.45],[-1.66,-8.01],[14.53,-8.75]].map(([x,z])=>verge30(x,z,.31,.31,(u,v)=>dist(u,v,-4.95,3.15)>2.15&&dist(u,v,3,4.3)>2.1&&signs.every(([a,b])=>dist(u,v,a,b)>1.4))).filter(Boolean)){
 block(x,z,.28,.28);lampadaires142.creer(fixed,x,0,z)
@@ -1500,6 +1509,7 @@ function floors20(i){
  if(i%2)uv.setY(j,.5-Math.sign(v)*11.02/27);else uv.setX(j,.5+Math.sign(v)*11.02/27)
  }}
  let o=new T.Mesh(geo,new T.MeshStandardMaterial({map}));world.add(o);o.position.set(x,.002,z);o.receiveShadow=true
+ o.userData.sol145=[x,z,27,27,...(i%2?[-13.5,i<2?-13.5:-11.02,13.5,i<2?11.02:13.5]:[i<2?-13.5:-11.02,-13.5,i<2?11.02:13.5,13.5])]
 }
 function wayside20(i){
  let g=group(world),r=i%2,sign=i<2?-1:1
@@ -1844,7 +1854,7 @@ show('Paramètres',panel63()+line('volume','Volume',0,1,.05)+line('musique99','M
 function resume(){intro=false;$('hud').hidden=false;closeUI();barUpdate();audioStart()}
 function welcome(){intro=true;$('hud').hidden=true
 let main=S.name?'<div style="margin:22px auto 10px">'+portrait(S.team[0],110)+'</div><p id=returnName></p>'+btn('Reprendre la partie',resume,'green'):'<input id=name placeholder="Ton prénom" maxlength=16><b>Choisis ton premier compagnon</b><div class=starters>'+[0,1,2].map(i=>btn(portrait({i},86)+names[i]+'<small>'+types[i]+'</small>',()=>start(i))).join('')+'</div>'
-show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.48 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
+show('Mossyvale','<div class=kicker>Les Gardiens de la Vallée</div>'+main+btn('⚙　Paramètres',settings)+'<p style="margin-bottom:0"><small>Version 2.7.49 · Matières et lumière · <span id="cloudTitle">'+cloud25.status+'</span></small></p>','title',true)
 if(S.name)$('returnName').textContent=S.name+' et '+title(S.team[0])+' · Jour '+(day()+1)}
 // La capture est tirée au sort dans turn(), puis mise en scène par jeu/cocon.js.
 function capture(ok){cocon135.lancer(ok)}
@@ -5794,7 +5804,7 @@ if(!home)build()
 for(let obj of [base,stuff,birds])if(obj.parent!==outside47)outside47.add(obj)
 let d=state(),f=field37(),key=JSON.stringify([d.items,S.large,ferme69().bêtes.map(v=>v!=null),f.hens.length,f.plots.map(p=>p&&[p.id,p.wet,p.end<=S.clock])])
 if(key!==signature47){
-signature47=key;rebuild();fronts[0].scale.set(S.large?.945:.75,.75,.75)
+signature47=key;rebuild();if(typeof nature110!=="undefined")nature110.revoir();fronts[0].scale.set(S.large?.945:.75,.75,.75)
 for(let b of blocks47){let j=blocks.indexOf(b);if(j>=0)blocks.splice(j,1)}
 blocks47=[]
 function fence(x,z,w,h){block(-15.65+x*.75,-14.8825+z*.75,w*.75,h*.75);blocks47.push(blocks.at(-1))}
@@ -6326,7 +6336,7 @@ const world48=(()=>{
  let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4
  B(decor,'#8e775f',a.x,-.52,a.z,23,1,22)
  let floor=new T.Mesh(new T.PlaneGeometry(23,22),new T.MeshStandardMaterial({map:t}))
- floor.rotation.x=-Math.PI/2;floor.position.set(a.x,.024,a.z);floor.receiveShadow=true;world.add(floor)
+ floor.rotation.x=-Math.PI/2;floor.position.set(a.x,.024,a.z);floor.receiveShadow=true;floor.userData.sol145=[a.x,a.z,23,22];world.add(floor)
  }
  function flowers(x,z,k){
  for(let j=0;j<7;j++){let u=x+r()*.94-.47,v=z+r()*.65-.32
