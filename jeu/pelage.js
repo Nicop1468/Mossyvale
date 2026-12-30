@@ -56,6 +56,7 @@ const pelage147=(()=>{
  uniform sampler2D brins147;uniform float temps147;
  varying vec3 vP,vC,vS,vT2,vT3;varying float vK;flat varying vec4 vM;
  float h147(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ float bruit147(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float r=0.;for(int k=0;k<8;k++){vec3 o=vec3(k&1,(k>>1)&1,(k>>2)&1),w=mix(1.-f,f,o),j=i+o;r+=w.x*w.y*w.z*h147(j.xy+j.z*17.3);}return r;}
  vec4 grain147(vec3 d,vec3 s,float e){vec3 p=d*s*.5*e,a=abs(d),X=dFdx(p),Y=dFdy(p);vec2 u,x,y;float k;
   if(a.x>a.y&&a.x>a.z){u=p.zy;x=X.zy;y=Y.zy;k=.13;}else if(a.y>a.z){u=p.xz;x=X.xz;y=Y.xz;k=.51;}else{u=p.xy;x=X.xy;y=Y.xy;k=.77;}
   return textureGrad(brins147,u+k*sign(d.x+d.y+d.z),x,y);}
@@ -68,7 +69,7 @@ const pelage147=(()=>{
 `
  const COULEUR_F=`
  float rug147=.85,met147=0.,bos147=0.,fb147=1.,bord147=.35;vec3 eme147=vec3(0.);
- {vec3 c=vColor,d=normalize(vP);int m=int(vM.x+.5);float z=vM.z;bool corps=z>.5&&z<1.5;vec4 g=grain147(d,vS,m==1?1.45:1.);float mo=floor(vM.w/10.),ve=vM.w-mo*10.;
+ {vec3 c=vColor,d=normalize(vP);int m=int(vM.x+.5);float z=vM.z;bool corps=z>.5&&z<1.5;float fin=clamp(.036/max(vM.y,.001),1.8,3.2)/1.8;if(m==0||m>3)fin=1.;vec4 g=grain147(d,vS,(m==1?1.45:1.)*fin);float mo=floor(vM.w/10.),ve=vM.w-mo*10.;
   float haut=smoothstep(.15,.95,corps?vC.y:.5+.4*d.y);
   float usure=0.;
   if(corps){
@@ -91,10 +92,12 @@ const pelage147=(()=>{
   if(z>1.5&&z<2.5){// Oreille : l'intérieur est rose et presque nu.
    float w=max(.12,1.-.86*pow(clamp(vP.y*.5+.5,0.,1.),2.1)),r=length(vec2(vP.x/(w*.7),(vP.y+.16)/.78));float s=smoothstep(.05,.3,vP.z)*(1.-smoothstep(.78,1.,r+(g.b-.5)*.3));c=mix(c,vT2*(.78+.22*r),s);usure=s;c*=mix(1.,.72,smoothstep(.55,1.,vP.y)*(1.-s));}
   if(z>4.5&&z<5.5){float r=length(vP.xy);float s=smoothstep(.05,.3,vP.z)*(1.-smoothstep(.55,.72,r+(g.b-.5)*.2));c=mix(c,vT2*(.8+.25*r),s);usure=s;}
+  if(z>6.5&&z<8.5){vec3 q=vT2+vP*.5*vS;float e=(g.b-.5)*.1+(g.g-.5)*.05;// Robe pie (7) ou tigrée (8), continue d'une pièce à l'autre.
+   if(z<7.5)c=mix(c,vT3,smoothstep(.55,.6,bruit147(q*vec3(3.1,2.5,2.6)+vM.w*7.3)+e));else c=mix(c,vT3,.85*smoothstep(.2,.55,sin((q.x*1.25+q.y*.35)*30.+e*16.))*smoothstep(-.1,.25,vP.y));}
   if(z>2.5&&z<3.5){float s=smoothstep(.45,.8,vP.z)*(1.-smoothstep(.0,.075,abs(abs(vP.x)-.3)))*smoothstep(.6,.1,vP.y);c*=1.-.5*s;}// Orteils
   if(m==1||m==2||m==3){
    #ifdef POILS147
-   vec4 b=m==3?grain147(d,vS,.8):g;float h=m==2?b.a*.92+.08:b.r;if(vK>0.&&vK*.94>h*(1.-.45*usure))discard;
+   vec4 b=m==3?grain147(d,vS,.8*fin):g;float h=m==2?b.a*.92+.08:b.r;if(vK>0.&&vK*.94>h*(1.-.45*usure))discard;
    float k=vK,t=mix(.68,1.12,k)*(.88+.26*b.g)*(.9+.22*b.b);t=mix(t,1.,.3*usure);if(m==2)t=mix(.74,1.05,k)*(.93+.1*b.b);
    if(corps){vec2 q=vec2(abs(vC.x),vC.y);float r=smoothstep(.08,.2,length(q-vec2(.206,.575)));t=mix(mix(.92,t,.35),t,mix(1.,r,smoothstep(.05,.25,vC.z)));}
    if(m==3){vec4 u=tuiles147(corps?d:d.xzy,corps?11.:6.,corps?24.:12.);float f=corps?smoothstep(.36,.1,vC.z):1.;t*=mix(1.,(.8+.3*u.z)*(.93+.14*u.y)*(1.-.16*smoothstep(.09,.0,abs(u.w))),f);}
@@ -147,7 +150,7 @@ const pelage147=(()=>{
   corps:new T.SphereGeometry(.5,44,30),boule:new T.SphereGeometry(.5,20,14),bille:new T.SphereGeometry(.5,12,8),tube,cone:new T.CylinderGeometry(.09,.5,1,16,4),boite:box,get gemme(){return gem90},
   oreille:oreille110,
   feuille:sculpter((v,t)=>{let k=Math.sin(Math.PI*Math.pow(t,.8))/Math.max(.05,Math.sqrt(1-4*v.y*v.y));v.x*=Math.min(1.1,k);v.z=v.z*.3*Math.min(1,k)+.16*(t-.5)**2-.22*v.x*v.x},16,14),
-  penne:sculpter((v,t)=>{v.x*=.62+.45*t;v.z=v.z*.32+.1*(t-.5)**2-.12*v.x*v.x},14,12),
+  penne:sculpter((v,t)=>{v.x*=.62+.45*t;v.z=v.z*.32+.1*(t-.5)**2-.12*v.x*v.x},10,8),plumette:sculpter((v,t)=>{v.x*=.62+.45*t;v.z=v.z*.32+.1*(t-.5)**2-.12*v.x*v.x},6,5),
   nageoire:sculpter((v,t)=>{v.x*=.45+.75*t;v.y*=1-.12*Math.cos(v.x*26)*t*t;v.z*=.34},22,12),
   bec:sculpter((v,t)=>{let k=1-.62*t;v.x*=k*1.15;v.z*=k;v.z+=.1*t*t},16,12),
   petale:sculpter((v,t)=>{let k=.35+.75*Math.pow(t,.7);v.x*=k;v.z=v.z*.34+.14*t*t-.2*v.x*v.x},14,12),
@@ -178,7 +181,9 @@ const pelage147=(()=>{
  let force=1
  function couches(o,cam){
   if(eco63())return 0
-  let n=COUCHES;if(cam.isPerspectiveCamera){let d=v147.setFromMatrixPosition(o.matrixWorld).distanceTo(cam.position)/Math.max(.4,o.matrixWorld.getMaxScaleOnAxis())/(cam.zoom||1)*Math.tan(cam.fov*Math.PI/360)/.5;n=d<4.5?16:d<8?8:d<15?4:d<24?2:0}else if(cam===globalThis.cam147?.())n=4
+  // Hauteur de monde visible à l'écran, rapportée à la taille de l'animal : la même règle vaut pour la vue du dessus et pour les portraits.
+  let e=Math.max(.4,o.matrixWorld.getMaxScaleOnAxis())*(o.userData.taille147||1)*(cam.zoom||1),d=cam.isPerspectiveCamera?v147.setFromMatrixPosition(o.matrixWorld).distanceTo(cam.position)/e*Math.tan(cam.fov*Math.PI/360)/.5:(cam.top-cam.bottom)/e
+  let n=d<4.5?16:d<7?8:d<11?4:d<24?2:0
   if(globalThis.modeste110)n=Math.min(n,8)>>(n>4?1:0)
   return n
  }
@@ -201,7 +206,7 @@ const pelage147=(()=>{
   let lots=new Map()
   for(let p of pieces){
    let poil=POILUES.has(p.m),nom=p.forme||(p.f==='boule'||p.f==='cone'&&p.m==='flamme'?FORMES[p.m]:null)||p.f
-   if(nom==='boule'&&!poil&&Math.max(p.w,p.h,p.d)<.13&&p.m!=='oeil')nom='bille'
+   if(nom==='boule'&&!poil&&Math.max(p.w,p.h,p.d)<(p.m==='oeil'?.06:.13))nom='bille'
    let k=nom+poil;if(!lots.has(k))lots.set(k,{nom,poil,l:[]});let M=new T.Matrix4();q0.setFromEuler(p.rotation)
    if(TRIEES.has(nom)&&!p.fixe)orienter(p,M);else M.compose(X.set(p.x,p.y,p.z),q0,Y.set(p.w,p.h,p.d))
    lots.get(k).l.push([p,M])
@@ -217,16 +222,16 @@ const pelage147=(()=>{
   })
  }
  const sphere=new T.Sphere(new T.Vector3(0,.6,0),1.6)
- function monter(racine,lots){
+ function monter(racine,lots,taille=1){
   let parts=[]
   for(let q of lots){
-   let m=new T.InstancedMesh(q.g,mats147[+q.poil],0);m.count=q.n;m.instanceMatrix=new T.InstancedBufferAttribute(q.mm.slice(),16);m.instanceColor=q.c;m.boundingSphere=sphere.clone()
+   let m=new T.InstancedMesh(q.g,mats147[+q.poil],0);m.count=q.n;m.instanceMatrix=new T.InstancedBufferAttribute(q.mm.slice(),16);m.instanceColor=q.c;m.boundingSphere=sphere.clone();m.userData.taille147=taille
    if(q.poil){m.onBeforeRender=avant;m.onBeforeShadow=ombre}else m.onBeforeRender=anime
    m.castShadow=q.gros>.03;m.receiveShadow=true;racine.add(m);for(let r of q.rig)parts.push({...r,m})
   }
   return parts
  }
  const modeles=new Map()
- function creer(racine,cle,dessiner){let l=modeles.get(cle);if(!l)modeles.set(cle,l=modele(dessiner()));return monter(racine,l)}
+ function creer(racine,cle,dessiner,taille){let l=modeles.get(cle);if(!l)modeles.set(cle,l=modele(dessiner()));return monter(racine,l,taille)}
  return {creer,mats:mats147,modeles,temps}
 })()
