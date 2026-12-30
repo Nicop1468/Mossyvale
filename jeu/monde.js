@@ -3833,6 +3833,8 @@ function recense95(){
  vus95=[];let evite=new Set([actors,...animals.map(m=>m.root)]),M=new T.Matrix4(),sp=new T.Sphere(),e=new T.Vector3()
  let va=o=>{
   if(evite.has(o))return
+  // Un personnage s'efface d'un seul bloc : jamais un visage sans ses yeux.
+  if(o.userData.limbs){let c=o.getWorldPosition(new T.Vector3());o.traverse(m=>{if(m.isMesh)vus95.push({o:m,x:c.x,y:c.y+.8,z:c.z,r:1,on:true})});return}
   if(o.isMesh){
    if(o.isInstancedMesh){
     if(o.castShadow){let g=0;for(let i=0;i<o.count&&g<.24;i++){o.getMatrixAt(i,M);let m=M.elements;g=Math.max(g,Math.hypot(m[0],m[1],m[2]),Math.hypot(m[4],m[5],m[6]),Math.hypot(m[8],m[9],m[10]))}if(g<.24)o.castShadow=false}
