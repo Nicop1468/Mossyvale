@@ -33,6 +33,7 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `jeu/details.js` | Objets de la carte en détail : portes, maisons du port, coffres, palmiers, colonnes, cristaux, montagnes, bûches, jardin, nuages |
 | `jeu/ornements.js` | Petites choses vues de près : fleurs à pétales, touffes, fougères, rochers taillés, blé, nénuphars, cageots de fruits, stores, rideaux, lierre, moulin, parasols, ponton et tables du café |
 | `jeu/flammes.js` | Toutes les flammes du jeu : feux de camp, brasiers, torches, cheminée, bougies |
+| `jeu/buttes.js` | Rochers en amas derrière les quatre sanctuaires, la grotte de jade et le donjon des racines, pyramide du temple, grès du port et des ruines |
 | `jeu/portails.js` | Portes et passages : cadres sculptés, éveil à l’approche, et l’image qui s’efface d’un lieu à l’autre |
 | `jeu/arenes.js` | Terrains de combat : le sol, la végétation, les objets et la vie de chaque lieu |
 | `jeu/sanctuaires.js` | Les quatre sanctuaires : murs, voûte, plates-bandes, instruments, coffres et passages des seize salles |
@@ -42,6 +43,7 @@ Jeu : https://nicop1468.github.io/Mossyvale/
 | `jeu/lampes.js` | Trois vraies lampes, placées sur les flammes les plus proches |
 | `jeu/fusion.js` | Décor fixe fusionné, pour la fluidité |
 | `jeu/creatures.js` | Les 55 créatures : corps, signes distinctifs et matière de chaque pièce, forme évoluée, démarche, gestes et expressions |
+| `jeu/animaux.js` | Animaux de la vallée, de la ferme et du rivage : corps, robes, squelette, démarche et habitudes |
 | `jeu/pelage.js` | Matières des créatures : fourrure en couches, laine, plumes, écailles, peau, feuilles, nageoires, cristal, flammes, regard |
 | `jeu/nature.js` | Sol détaillé et herbe dense. L’herbe ne pousse que là où le sol, photographié d’en haut, est vert : jamais sur un chemin, des dalles, le blé ou le sable |
 | `jeu/eau.js` | Mer animée, embruns de la cascade, poissons sauteurs, fontaine de la place et puits |

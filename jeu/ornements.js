@@ -20,20 +20,23 @@ const ornements144=(()=>{
  const pousse=forme((s,t)=>{let r=graine(41);for(let i=0;i<12;i++){let a=i*2.4,h=i<5?.92+.1*r():.55+.3*r(),l=i<5?.2+.14*r():.4+.12*r(),w=.085+.03*r(),c=Math.cos(a),n=Math.sin(a),pt=(d,y,u)=>[d*c-u*n,y-.5,d*n+u*c],q=[pt(.03,0,-w*.5),pt(.03,0,w*.5),pt(l*.62,h*.68,-w),pt(l*.62,h*.68,w),pt(l*1.05,h*(i<5?1:.86),0)],b=q.map((p,i)=>s(p,[c*.5,.75,n*.5]));for(let [x,y,z] of [[0,1,2],[1,3,2],[2,3,4]])t(b[x],b[y],b[z],b[x],b[z],b[y])}})
  // Fronde de fougère, couchée le long de z.
  const fronde=forme((s,t)=>{for(let c of [-1,1])for(let i=0;i<9;i++){let u=i/9,z=-.48+u*.9,w=.5*Math.pow(Math.sin(Math.min(1,.22+u*.9)*PI),.7)+.05,arc=.42*Math.sin(u*2.6)-.1,q=[s([0,arc,z],[c*.2,1,0]),s([0,arc+.03,z+.105],[c*.2,1,0]),s([c*w,arc-.3,z+.15],[c*.5,1,.2])];t(...q,q[0],q[2],q[1])}})
- // Rocher : un galet taillé par quelques plans, arêtes émoussées. D'autant plus fin qu'il est gros.
- function roche(detail,g0,plans=11){
-  let g=new T.IcosahedronGeometry(.5,detail),p=g.attributes.position,r=graine(g0),pl=[],u=new T.Vector3(),cle=new Map(),P=[],N=[],I=[]
-  for(let i=0;i<plans;i++){let y=1-(i+.5)/plans*2,a=i*2.4+r()*1.1,q=Math.sqrt(1-y*y);pl.push([new T.Vector3(q*Math.cos(a),y+.25*(r()-.5),q*Math.sin(a)).normalize(),.36+.1*r()])}
+ // Rocher : une pierre taillée par quelques plans, arêtes émoussées et couches creusées par le vent. D'autant plus fin qu'il est gros.
+ function roche(detail,g0,plans=11,strates=0,plante=false){
+  let g=new T.IcosahedronGeometry(.5,detail),p=g.attributes.position,r=graine(g0),pl=[],u=new T.Vector3(),cle=new Map(),P=[],I=[]
+  for(let i=0;i<plans;i++){let y=1-(i+.5)/plans*2,a=i*2.4+r()*1.1,q=Math.sqrt(1-y*y);pl.push([new T.Vector3(q*Math.cos(a),y+.3*(r()-.5),q*Math.sin(a)).normalize(),.34+.14*r()])}
   for(let i=0;i<p.count;i++){
-   u.fromBufferAttribute(p,i).normalize();let k=[u.x,u.y,u.z].map(v=>v.toFixed(3)).join()
-   if(!cle.has(k)){
-    let s=0,n=new T.Vector3();for(let [m,d] of pl){let c=m.dot(u);if(c>.05){let w=Math.pow(c/d,34);s+=w;n.addScaledVector(m,w)}}
-    // Le méplat dominant donne sa lumière au sommet : faces franches, arêtes émoussées.
-    let R=Math.min(.54,Math.pow(s,-1/34));n.normalize().lerp(u,R>.535?.5:.06).normalize();cle.set(k,P.length/3);P.push(u.x*R,u.y*R,u.z*R);N.push(n.x,n.y,n.z)}
-   I.push(cle.get(k))}
-  g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setIndex(I);g.computeBoundingSphere();return g
+   u.fromBufferAttribute(p,i).normalize();let k_=[u.x,u.y,u.z].map(v=>v.toFixed(3)).join()
+   if(!cle.has(k_)){
+    let portee=u=>{let s=0;for(let [m,d] of pl){let c=m.dot(u);if(c>.05)s+=Math.pow(c/d,44)}return Math.min(.55,Math.pow(s,-1/44))},e=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)}
+    let R=portee(u),y=u.y*R,q=Math.hypot(u.x,u.z)
+    // Les gros rochers sont plantés : sous leur ceinture, ils descendent droit au lieu de se refermer.
+    if(plante&&u.y<-.1&&q>.02){let w=new T.Vector3(u.x/q,-.1,u.z/q).normalize(),f=portee(w),k=e((1+u.y)/.22);cle.set(k_,P.length/3);P.push(w.x*f*k,Math.min(y,-.1*f-.36*e((-u.y-.1)/.5)),w.z*f*k);I.push(cle.get(k_));continue}
+    if(strates){let f=(y+.05*Math.sin(u.x*4+g0)+.04*Math.sin(u.z*5))*strates+g0,t=f-Math.floor(f);R*=1-(.06*e((t-.55)/.2)*(1-e((t-.84)/.14))+.03*Math.sin(Math.floor(f)*2.7))*Math.sqrt(Math.max(0,1-u.y*u.y))}
+    cle.set(k_,P.length/3);P.push(u.x*R,y,u.z*R)}
+   I.push(cle.get(k_))}
+  g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();g.computeBoundingSphere();return g
  }
- const galet=roche(1,3),caillou=[roche(2,11),roche(2,29)],bloc=[roche(3,71,12),roche(3,83,13)],rocher=[roche(5,5,12),roche(5,17,13),roche(5,43,14)]
+ const galet=roche(1,3),caillou=[roche(2,11),roche(2,29)],bloc=[roche(4,71,12,4,true),roche(4,83,13,3.4,true)],rocher=[roche(6,5,12,5,true),roche(6,17,13,4.4,true),roche(6,43,14,5.6,true)]
  // Feston de store : une languette arrondie, légèrement bombée.
  const feston=forme((s,t)=>{for(let c of [1,-1]){let m=s([0,.12,c*.3],[0,0,c]),b=[s([-.5,.5,c*.16],[-.3,0,c]),...Array.from({length:11},(_,i)=>{let a=PI+i/10*PI;return s([.5*Math.cos(a),.12+.62*Math.sin(a),c*.1],[Math.cos(a)*.6,Math.sin(a)*.6,c])}),s([.5,.5,c*.16],[.3,0,c])];for(let i=0;i<b.length;i++){let j=(i+1)%b.length;c>0?t(m,b[i],b[j]):t(m,b[j],b[i])}}})
  // Pomme : creusée en haut et en bas.

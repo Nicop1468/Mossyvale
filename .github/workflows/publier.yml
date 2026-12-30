@@ -29,7 +29,8 @@ jobs:
           node outils/textes.cjs
   essai:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # La partie complète dure 6 à 11 minutes selon la machine prêtée.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Lancer le jeu et jouer un moment
