@@ -1132,18 +1132,21 @@ if(!q.coiffe||q.coiffe==='classique')O(a,gold,.333,1.47,.36,.076,.076,.059)}
 
 // 0.91 · Une allure par habitant : teint, coiffure, couvre-chef et accessoires.
 const allures91={
- lise:{taille:[.93,.9],peau:'#ffcfa3',cheveux:'#c4632f',meche:'#d9783a',coiffe:'paille',nattes:1,tablier:'#fff3d6',fleur:'#e8574a'},
- noe:{taille:[1.1,1.07],peau:'#dfa071',cheveux:'#4a3128',meche:'#5b3c2e',coiffe:'casquette',barbe:1,tablier:'#8a5a35'},
- mina:{taille:[1.07,.98],peau:'#f6bd8d',cheveux:'#5a2f3e',meche:'#70394b',coiffe:'toque',chignon:1,tablier:'#ffffff'},
- iris:{taille:[.98,1.05],peau:'#b97a52',cheveux:'#3d2a35',meche:'#523746',coiffe:'couronne',longs:1,tablier:'#cfe6b0'},
- leo:{taille:[.95,.88],peau:'#ffd4ac',cheveux:'#b9b4ad',meche:'#d0cbc3',coiffe:'lunettes',moustache:1,tablier:'#6c5a8e'},
- soin:{taille:[.98,1],peau:'#ffd0a6',cheveux:'#e0a04a',meche:'#efb75f',coiffe:'soin',chignon:1,tablier:'#ffffff'},
- livre:{taille:[.97,.96],peau:'#e2a679',cheveux:'#6d3f2c',meche:'#824c34',coiffe:'nu',binocles:1,chignon:1,tablier:'#e9d9b0'},
- labo:{taille:[.94,1.03],peau:'#f3c298',cheveux:'#39506b',meche:'#48658a',coiffe:'lunettes',tablier:'#f4fbff'},
- hote:{taille:[1.13,1.06],peau:'#c98a5e',cheveux:'#2f2430',meche:'#43333f',coiffe:'nu',barbe:1,tablier:'#d8b06f'},
- mode1:{peau:'#ffd0a6',cheveux:'#8a4b9a',meche:'#a05fb2',coiffe:'beret',nattes:1},
- mode2:{peau:'#a86d49',cheveux:'#2d2226',meche:'#3f2f33',coiffe:'bonnet'},
- mode3:{peau:'#ffdbb8',cheveux:'#d9a441',meche:'#ecbd5d',coiffe:'nu',longs:1}
+ lise:{taille:[.93,.9],peau:'#ffcfa3',cheveux:'#c4632f',meche:'#d9783a',coiffe:'paille',nattes:1,tablier:'#fff3d6',fleur:'#e8574a',visage:'taches',echarpe:'#e8574a'},
+ noe:{taille:[1.1,1.07],peau:'#dfa071',cheveux:'#4a3128',meche:'#5b3c2e',coiffe:'casquette',barbe:1,tablier:'#8a5a35',tenue:'outilleur'},
+ mina:{taille:[1.07,.98],peau:'#f6bd8d',cheveux:'#5a2f3e',meche:'#70394b',coiffe:'toque',chignon:1,tablier:'#ffffff',tenue:'chef',echarpe:'#d9603a'},
+ iris:{taille:[.98,1.05],peau:'#b97a52',cheveux:'#3d2a35',meche:'#523746',coiffe:'couronne',longs:1,tablier:'#cfe6b0',echarpe:'#f0c25a'},
+ leo:{taille:[.95,.88],peau:'#ffd4ac',cheveux:'#b9b4ad',meche:'#d0cbc3',coiffe:'lunettes',moustache:1,tablier:'#6c5a8e',tenue:'outilleur',echarpe:'#d9603a'},
+ soin:{taille:[.98,1],peau:'#ffd0a6',cheveux:'#e0a04a',meche:'#efb75f',coiffe:'soin',chignon:1,tablier:'#ffffff',tenue:'soigneur'},
+ livre:{taille:[.97,.96],peau:'#e2a679',cheveux:'#6d3f2c',meche:'#824c34',coiffe:'nu',binocles:1,chignon:1,tenue:'gilet',gilet:'#6b4f7a'},
+ labo:{taille:[.94,1.03],peau:'#f3c298',cheveux:'#39506b',meche:'#48658a',coiffe:'lunettes',tenue:'blouse',manches:'#f4fbff'},
+ hote:{taille:[1.13,1.06],peau:'#c98a5e',cheveux:'#2f2430',meche:'#43333f',coiffe:'nu',barbe:1,tablier:'#d8b06f',tenue:'gilet',gilet:'#5a3b2a',forme:'droit'},
+ mode1:{peau:'#ffd0a6',cheveux:'#8a4b9a',meche:'#a05fb2',coiffe:'beret',nattes:1,echarpe:'#f0d9a0'},
+ mode2:{peau:'#a86d49',cheveux:'#2d2226',meche:'#3f2f33',coiffe:'bonnet',coupe:'boucles',tenue:'gilet',forme:'droit'},
+ mode3:{peau:'#ffdbb8',cheveux:'#d9a441',meche:'#ecbd5d',coiffe:'nu',longs:1},
+ rose:{taille:[.98,.98],peau:'#f6bd8d',cheveux:'#a8412f',meche:'#cf6a4c',coiffe:'beret',nattes:1,tablier:'#cfe0ea',visage:'taches'},
+ marin:{taille:[1.08,1.05],peau:'#c98a5e',cheveux:'#8f8a86',meche:'#c4bfb9',coiffe:'casquette',barbe:1,tenue:'marin',pantalon:'#2a3350',forme:'droit'},
+ nola:{taille:[.96,1],peau:'#a86d49',cheveux:'#2d2226',meche:'#5a4148',coiffe:'paille',longs:1,fleur:'#5b8fc0',echarpe:'#f0c25a'}
 }
 function coiffer91(a,c,hat,q){
  let k=q.cheveux,m=q.coiffe
@@ -1165,7 +1168,11 @@ function coiffer91(a,c,hat,q){
  if(q.tablier){B(a,q.tablier,0,.55,.27,.38,.38,.06).rotation.x=-.24;B(a,q.tablier,0,.73,.215,.28,.12,.06).rotation.x=-.2;B(a,c,0,.5,.335,.2,.1,.03).rotation.x=-.24;for(let s of [-1,1])O(a,gold,s*.12,.76,.245,.05,.05,.04)}
 }
 const rond91=new T.TorusGeometry(.098,.016,6,16)
-function person(p,c,hat,nom){let root=group(p),a=group(root),q=typeof nom==='object'?nom:allures91[nom]||{},sac=!nom||nom.sac,paille=!q.coiffe||q.coiffe==='classique',peau=q.peau||'#ffca99',k=q.cheveux||dark
+// Les villageois reçoivent leur corps dans heros.js ; ceux qui naissent avant lui attendent leur tour dans gens150.
+let gens150=[]
+function person(p,c,hat,nom){
+if(nom&&typeof heros150!=='undefined'){let q=typeof nom==='object'?nom:allures91[nom]||{},root=group(p),a=group(root),limbs=[-1,1].map(s=>({s,arm:group(root,s*.311,.735,0),leg:group(root,s*.15,.35,0)}));root.userData={a,limbs,ribbon35:null,phase:0};if(q.taille)root.scale.set(q.taille[0],q.taille[1],q.taille[0]);return heros150.habitant(root,c,hat,q)}
+let root=group(p),a=group(root),q=typeof nom==='object'?nom:allures91[nom]||{},sac=!nom||nom.sac,paille=!q.coiffe||q.coiffe==='classique',peau=q.peau||'#ffca99',k=q.cheveux||dark
 outfit(a,c,q,!!sac);for(let s of [-1,1]){O(a,white,s*.15-.012,1.03,.389,.036,.04,.024);O(a,cream,s*.174,.515,.249,.062,.062,.051);if(sac)B(a,wood,s*.232,.636,-.257,.065,.37,.09);if(sac)O(a,gold,s*.23,.68,-.31,.068,.07,.044)};if(paille&&!allures91[nom])O(a,gold,.36,1.462,.337,.084,.085,.064);K(a,c,0,.56,0,.76,.76,.57);if(q.ourlet!==0){let c2='#'+new T.Color(c).lerp(new T.Color(q.ourlet||'#fff3d6'),q.ourlet?1:.55).getHexString();C(a,c2,0,.215,0,.735,.05,.552);C(a,c2,0,.3,0,.655,.022,.492)}O(a,peau,0,1,0,.82,.79,.78);O(a,k,0,1.12,-.08,.88,.79,.78);if(sac)B(a,wood,0,.65,-.27,.52,.52,.26)
 for(let s of [-1,1]){O(a,dark,s*.15,1,.36,.088,.134,.062);O(a,'#f18977',s*.23,.91,.31,.112,.064,.06);O(a,k,s*.32,1.15,.187,.21,.33,.23)}
 if(q.coiffe)coiffer91(a,c,hat,q);if(paille){C(a,hat,0,1.345,0,1.15,.071,1.11);O(a,hat,0,1.4,0,.84,.48,.82);C(a,c,0,1.422,0,.861,.101,.84);O(a,white,.36,1.45,.254,.19,.18,.18)}q.plus?.(a);lisser110(a);assembler110(a)
@@ -1175,7 +1182,7 @@ let arm=group(root,s*.311,.735,0),leg=group(root,s*.15,.35,0)
 O(arm,q.manches||c,0,-.087,0,.225,.245,.224);O(arm,q.gants||peau,0,-.241,.026,.186,.213,.197);C(arm,'#fff3d6',0,-.168,.006,.205,.052,.205)
 C(leg,q.pantalon||'#54445b',0,-.115,0,.18,.234,.18);O(leg,q.bottes||dark,0,-.235,.046,.242,.226,.35);B(leg,'#c88a50',0,-.307,.053,.19,.051,.28)
 limbs.push({s,arm,leg})}
-root.userData={a,limbs,ribbon35,phase:0};for(let l of limbs){lisser110(l.arm);lisser110(l.leg);membre110(l.arm);membre110(l.leg)}if(q.taille)root.scale.set(q.taille[0],q.taille[1],q.taille[0]);return root}
+root.userData={a,limbs,ribbon35,phase:0};for(let l of limbs){lisser110(l.arm);lisser110(l.leg);membre110(l.arm);membre110(l.leg)}if(q.taille)root.scale.set(q.taille[0],q.taille[1],q.taille[0]);if(nom)gens150.push([root,c,hat,q]);return root}
 function turnTo(a,x,z,dt){let r=Math.atan2(x,z)-a.rotation.y;a.rotation.y+=Math.atan2(Math.sin(r),Math.cos(r))*Math.min(1,dt*14)}
 function stride(root,dt,speed,cycle=false){step35(root,dt,speed,cycle)}
 
@@ -8787,7 +8794,7 @@ const ocean78=(()=>{
    pins.push([u,v,'Fouiller l’épave',()=>loot('wreck'+u,12),true])
   }
   for(let j=0;j<2;j++){
-   let x=j?2.83:-5.22,z=j?3.21:4.5,m=person(terrain,j?'#467e98':'#c36a49',cream)
+   let x=j?2.83:-5.22,z=j?3.21:4.5,m=person(terrain,j?'#467e98':'#c36a49',cream,j?'marin':'rose')
    m.position.set(x,.45,z);m.rotation.y=j?-.72:.42;obstacles.push([x,z,.56])
    pins.push([x,z,j?'Parler à Marin':'Parler à Rose',()=>tell(typeof livre2!=='undefined'&&livre2.cotier(j)||(j?'L’entrée du récif se trouve sur l’île au sud-ouest.':'La criée reprend chaque poisson pour 8 pièces.'))])
   }
@@ -8991,7 +8998,7 @@ const ocean78=(()=>{
    for(let v of data){
     let a=marins.get(v.code)
     if(!a){
-     let model=person(terrain,'#995188',cream),hull=large143.voilier(terrain,'#7a55b8')
+     let model=garde99.ami(person(terrain,'#995188',cream),{...(v.look||{teinte:4})}),hull=large143.voilier(terrain,'#7a55b8')
      let canvas=document.createElement('canvas');canvas.width=384;canvas.height=80
      let c=canvas.getContext('2d');c.fillStyle='#153f38';c.beginPath();c.roundRect(2,2,380,76,38);c.fill();c.fillStyle='#ffe0a2';c.font='bold 34px system-ui';c.textAlign='center';c.fillText(v.name||'Voyageur',192,53,354)
      let map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace
@@ -9283,7 +9290,7 @@ const bourg83=(()=>{
   for(let w of residents31){
    if(!w.obj.visible||w.activity31!=='banc'||w.sit31<.9)continue
    let eat=Math.max(0,Math.sin(tick*1.78+w.i))**3
-   if(!w.fruit83){let hand=w.obj.userData.limbs[1].arm;w.fruit83=O(hand,'#f28a43',0,-.34,.1,.18,.18,.18)}
+   if(!w.fruit83){let hand=w.obj.userData.limbs[1].arm,m=hand.userData.main;w.fruit83=O(m||hand,'#f28a43',0,m?-.075:-.34,m?.075:.1,.18,.18,.18)}
    w.obj.userData.limbs[1].arm.rotation.x=-.83-eat*1.16
    w.fruit83.visible=true
   }

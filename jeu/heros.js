@@ -41,10 +41,13 @@ const heros150=(()=>{
  const matPeau=tisser(),matFixe=tisser()
 
  // ---------- Atelier : chaque forme est une grille, avec couleur, matière et os
+ // Les villageois sont nombreux : leurs formes ont moins de facettes que celles du héros.
+ let leger=false
  function atelier(){
   let P=[],N=[],C=[],M=[],SI=[],SW=[],I=[]
   // f(u,v) rend [x,y,z,couleur?,ombre?,uu?,vv?]. u tourne vers la droite du héros, v descend.
   function grille(nu,nv,f,o={}){
+   if(leger&&!o.fixe)nu=max(5,Math.round(nu*.62))
    let b=P.length/3,c0=coul(o.c||'#ffffff'),m=o.m??TOILE,p=[],L=0
    for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){let q=f(i/nu,j/nv,i,j),c=q[3]?coul(q[3]):c0;p.push(q);P.push(q[0],q[1],q[2]);C.push(c.r,c.g,c.b);M.push(m,q[5]??i/nu*(o.ru||1),q[6]??j/nv*(o.rv||1),q[4]??1)
     let w=o.w?o.w(q[0],q[1],q[2],i/nu,j/nv):[[0,1]];for(let k=0;k<4;k++){SI.push(w[k]?.[0]||0);SW.push(w[k]?.[1]||0)}}
@@ -54,7 +57,7 @@ const heros150=(()=>{
   }
   // Un tube le long d'une courbe. r(t) rend [épaisseur vers « haut », largeur].
   function tube(pts,r,o={}){
-   let cv=pts.length>2?new T.CatmullRomCurve3(pts.map(p=>p.isVector3?p:V(...p)),false,'centripetal'):new T.LineCurve3(...pts.map(p=>p.isVector3?p:V(...p))),nv=o.nv||10,nu=o.nu||8,R=[],n0=null,L=cv.getLength()
+   let cv=pts.length>2?new T.CatmullRomCurve3(pts.map(p=>p.isVector3?p:V(...p)),false,'centripetal'):new T.LineCurve3(...pts.map(p=>p.isVector3?p:V(...p))),nv=leger?max(2,Math.round((o.nv||10)*.6)):o.nv||10,nu=o.nu||8,R=[],n0=null,L=cv.getLength()
    for(let j=0;j<=nv;j++){let t=j/nv,p=cv.getPoint(t),g=cv.getTangent(t),h=o.haut?(typeof o.haut==='function'?o.haut(p,t):o.haut.clone()):n0||(abs(g.y)<.8?V(0,1,0):V(0,0,1));h.addScaledVector(g,-h.dot(g));if(h.lengthSq()<1e-8)h.copy(n0||V(1,0,0));h.normalize();if(o.tord)h.applyAxisAngle(g,o.tord*t);n0=o.tord?n0:h.clone();R.push([p,h,V().crossVectors(g,h)])}
    let bouts=o.bouts!==false,k=bouts?2:0
    grille(nu,nv+k,(u,v,i,jj)=>{let j=bouts?clamp(jj-1,0,nv):jj,ferme=bouts&&(jj===0||jj===nv+k),t=j/nv,[p,h,b]=R[j],q=r(t,u),[e,l]=Array.isArray(q)?q:[q,q],a=u*2*PI,x=ferme?0:cos(a)*e,y=ferme?0:-sin(a)*l,c=o.teinte?.(t,u);return [p.x+h.x*x+b.x*y,p.y+h.y*x+b.y*y,p.z+h.z*x+b.z*y,c,o.ombre?.(t,u),o.uv==='poil'?u+(o.decale||0):u*(o.ru||.2),t*(o.rv||L)]},o)
@@ -120,7 +123,7 @@ const heros150=(()=>{
  const devant=(x,y)=>{let f=Math.acos(clamp((y-CY)/RY,-1,1)),a=-1.5,b=1.5;for(let i=0;i<16;i++){let m=(a+b)/2;tete(m,f)[0]<x?a=m:b=m}return tete((a+b)/2,f)}
  function peindreTete(F,q){
   let peau=coul(q.peau),rose=mel(q.peau,'#e8584a',.56),ombre=mel(q.peau,'#a04a3a',.3)
-  F.grille(100,88,(u,v)=>{let s=u*2*PI-PI,t=s-.68*sin(s),p=tete(t,v*PI),[x,y,z]=p,c=peau;if(z>0){let j=bosse(abs(x)-.2,.05)*bosse(y-.9,.036)*.85+.2*bosse(x,.022)*bosse(y-.93,.02);c=mel(c,rose,j);c=mel(c,ombre,.42*(bosse(abs(x)-OX,.07)*bosse(y-OY-.055,.03))+.3*bosse(x,.03)*bosse(y-.899,.011))}return [x,y,z,c,1-.22*doux(.8,.7,y)]},{m:PEAU})
+  F.grille(100,leger?60:88,(u,v)=>{let s=u*2*PI-PI,t=s-.68*sin(s),p=tete(t,v*PI),[x,y,z]=p,c=peau;if(z>0){let j=bosse(abs(x)-.2,.05)*bosse(y-.9,.036)*.85+.2*bosse(x,.022)*bosse(y-.93,.02);c=mel(c,rose,j);c=mel(c,ombre,.42*(bosse(abs(x)-OX,.07)*bosse(y-OY-.055,.03))+.3*bosse(x,.03)*bosse(y-.899,.011))}return [x,y,z,c,1-.22*doux(.8,.7,y)]},{m:PEAU})
   // Oreilles : pavillon, ourlet et creux.
   for(let s of [-1,1]){F.grille(18,12,(u,v)=>{let a=u*2*PI,r=v,h=.062*r*(1-.18*sin(a)*(sin(a)<0?-1.1:.2)),e=.026*sin(min(1,r*1.06)*PI*.5)+(r<.75?-.018*(1-r/.75):.004);let y=.965+h*sin(a)*1.12,z=-.01+h*cos(a)*.72;return [s*(.342+(r>.99?-.02:.03-e*.2+(r>.55?.012*sin((r-.55)/.45*PI):-.012*(1-r/.55))+.16*max(0,-z)*.25)),y,z-.012,mel(q.peau,'#d8604c',.3*(1-r)+.12)]},{m:PEAU,inv:s>0})}
   // Cou
@@ -198,13 +201,13 @@ const heros150=(()=>{
   S.bas=bas;return S}
  const poidsBuste=(x,y)=>{let b=doux(.41,.27,y)*.5,r=doux(-.09,.09,x);return b<=0?[[0,1]]:[[0,1-b],[os(0,3),b*(1-r)],[os(1,3),b*r]]}
  function etoffe(F,S,c,m,o={}){
-  let nv=46,haut=.665,bas=S.bas
+  let nv=leger?28:46,haut=.665,bas=S.bas
   F.grille(96,nv+3,(u,v,i,j)=>{let t=u*2*PI,k=min(1,j/nv),y=li(haut,bas,k),p=S(t,y);if(j>nv){let q=(j-nv)/3;p=S(t,bas+.004+.03*q*(q>.4?1:0),-.012-.01*q)}let om=1-.2*bosse(y-.46,.02)-.18*doux(.05,0,k)*0;return [p[0],p[1],p[2],j>nv?mel(c,'#1a1210',.45):o.teinte?.(t,y),(j>nv?.7:1)*om*(1-.16*doux(.4,S.bas,y)*(.5-.5*sin(t*9+.6))),t*.2,y]},{c,m,w:poidsBuste})
  }
  // Pièce cousue sur le buste : bande, poche, bavette, tablier. th(v) et le bord s'arrondissent.
  function piece(F,S,t0,t1,y0,y1,c,o={}){let e=o.e??.007,nu=o.nu||max(6,Math.ceil(abs(t1-t0)*14)),nv=o.nv||max(3,Math.ceil(abs(y0-y1)*70))
-  F.grille(nu+2,nv+2,(u,v,i,j)=>{let a=clamp((i-1)/nu,0,1),b=clamp((j-1)/nv,0,1),bord=i===0||j===0||i===nu+2||j===nv+2,g=o.g?o.g(b):1,m=(t0+t1)/2,t=m+(li(t0,t1,a)-m)*g,y=li(y0,y1,b)+(o.dy?.(a,b)||0),p=S(t,y,bord?-.002:e+(o.vol?o.vol*sin(PI*a)*sin(PI*b):0)),pt=o.point&&!bord&&(a<.09||a>.91||b<.09||b>.93);return [p[0],p[1],p[2],o.teinte?.(a,b)||(pt?mel(c,'#fff6e0',.28):null),bord?.6:1,t*.2,y]},{c,m:o.m??TOILE,w:o.w||poidsBuste})}
- const tourBande=(F,S,y0,y1,c,e=.006,m=TOILE)=>piece(F,S,0,2*PI,y0,y1,c,{e,m,nu:96,nv:3})
+  F.grille(nu+2,nv+2,(u,v,i,j)=>{let a=clamp((i-1)/nu,0,1),b=clamp((j-1)/nv,0,1),bord=i===0||j===0||i===nu+2||j===nv+2,g=o.g?o.g(b):1,m=(t0+t1)/2,t=m+(li(t0,t1,a)-m)*g,y=li(y0,y1,b)+(o.dy?.(a,b)||0),p=S(t,y,bord?-.002:e+(o.vol?o.vol*sin(PI*a)*sin(PI*b):0)),pt=o.point&&!bord&&(a<.09||a>.91||b<.09||b>.93);return [p[0],p[1],p[2],o.teinte?.(a,b)||(pt?mel(c,'#fff6e0',.28):null),bord?.6:1,t*.2,y]},{c,m:o.m??TOILE,w:o.w||poidsBuste,fixe:1})}
+ const tourBande=(F,S,y0,y1,c,e=.006,m=TOILE)=>piece(F,S,0,2*PI,y0,y1,c,{e,m,nu:leger?48:96,nv:leger?2:3})
  function bouton(F,S,t,y,r,c,m=LISSE,e=.008){let p=S(t,y,e),n=[sin(t),0,cos(t)];F.tour([[0,.35],[.6,.35],[.92,.2],[1,-.1],[.9,-.5]].map(q=>q),c,m,{nu:16,f:()=>[1,0]});return [p,n]}
  function pastille(F,p,n,r,c,m=LISSE,ep=.35){let N_=V(...n).normalize(),A=V(0,1,0);if(abs(N_.y)>.9)A.set(1,0,0);let B=V().crossVectors(A,N_).normalize(),C_=V().crossVectors(N_,B),pr=[[0,ep*.7],[.55,ep*.62],[.7,ep*.95],[.93,ep*.75],[1,0],[.95,-ep]];let w=poidsBuste(p[0],p[1])
   F.grille(16,5,(u,v,i,j)=>{let a=u*2*PI,[k,h]=pr[j],x=k*r*sin(a),y=k*r*cos(a),z=h*r;return [p[0]+B.x*x+C_.x*y+N_.x*z,p[1]+B.y*x+C_.y*y+N_.y*z,p[2]+B.z*x+C_.z*y+N_.z*z,j<2&&m===LISSE?mel(c,'#000',.12):null]},{c,m,w:()=>w,inv:true})}
@@ -243,7 +246,7 @@ const heros150=(()=>{
  }
  function jambe(F,j,c,m,bottes,o){
   let s=cote(j),x0=s*HX,pds=(x,y)=>{let g=doux(HY-GEN+.045,HY-GEN-.045,y);return [[os(j,3),1-g],[os(j,4),g]]},larg=o.large||0
-  F.grille(24,22,(u,v)=>{let a=u*2*PI,y=li(.385,.125,v),r=li(.092,.07,doux(0,.8,v))+larg*v+.004*bosse(v-.72,.09)*sin(v*70+a*2)+.004*sin(a*5+v*4)*v;return [x0+r*sin(a),y,r*cos(a),null,1-.2*doux(.3,0,v),a*.08,y]},{c,m,w:pds})
+  F.grille(24,leger?14:22,(u,v)=>{let a=u*2*PI,y=li(.385,.125,v),r=li(.092,.07,doux(0,.8,v))+larg*v+.004*bosse(v-.72,.09)*sin(v*70+a*2)+.004*sin(a*5+v*4)*v;return [x0+r*sin(a),y,r*cos(a),null,1-.2*doux(.3,0,v),a*.08,y]},{c,m,w:pds})
   if(o.pyjama)return pied(F,s,x0,j,bottes,1)
   // Tige de la botte, rebord, puis pied
   let W=(x,y,z)=>{let k=doux(.085,.045,y);return [[os(j,4),1-k],[os(j,5),k]]},rev=mel(bottes,'#fff0d8',.2)
@@ -289,9 +292,16 @@ const heros150=(()=>{
  const claire=c=>mel(c,'#fff3d6',.55)
  // Chaque tenue : coupe du buste, puis ce qui est cousu dessus.
  const PATRONS={
+  // Les métiers du village
+  habitant:{pose(F,S,c){galons(F,S,claire(c));ceinture(F,S);for(let i=0;i<3;i++)bt(F,S,0,.62-.05*i,.0105,'#f3e2bd')}},
+  chef:{pose(F,S,c,q){let t='#fffdf6';piece(F,S,-.62,.62,.652,.47,t,{e:.007,point:1});for(let s of [-1,1])for(let i=0;i<3;i++)bt(F,S,s*.3,.615-.05*i,.011,c);piece(F,S,-1.05,1.05,.46,.28,t,{e:.012,point:1,nv:14,g:v=>li(.86,1,v)});tourBande(F,S,.468,.436,mel(t,'#a07840',.2),.015)}},
+  soigneur:{pose(F,S,c,q){let t='#ffffff';galons(F,S,t);piece(F,S,-.62,.62,.6,.46,t,{e:.01,point:1});piece(F,S,-1.0,1.0,.455,.285,t,{e:.012,point:1,nv:14,g:v=>li(.86,1,v)});tourBande(F,S,.468,.436,'#f3b8b0',.015);for(let [a,b] of [[.13,.012],[.045,.036]])piece(F,S,-a,a,.548+b,.548-b,'#e2413f',{e:.02})}},
+  blouse:{forme:'droit',pose(F,S,c,q){let t='#f7fbff',o=mel(t,'#7f93a8',.35);piece(F,S,.2,2*PI-.2,.652,.245,t,{e:.013,point:1,nv:26});for(let s of [-1,1]){piece(F,S,s*.2,s*.44,.65,.52,o,{e:.02,g:v=>li(1,.25,v)});piece(F,S,s*.55,s*1.05,.4,.32,mel(t,'#7f93a8',.12),{e:.021,vol:.005,point:1})}for(let i=0;i<3;i++)bt(F,S,.27,.49-.07*i,.0105,'#8fa3b8',LISSE,.02);for(let i=0;i<2;i++){let p=S(.62+.12*i,.56,.026);F.tube([[p[0],.545,p[2]],[p[0],.6,p[2]+.003]],()=>.0062,{c:i?'#d9603a':'#3f7fc4',m:LISSE,nv:3,nu:6,w:poidsBuste})}piece(F,S,.5,.88,.575,.52,mel(t,'#7f93a8',.12),{e:.021,point:1})}},
+  gilet:{pose(F,S,c,q){let t=q.gilet||mel(c,'#2a1a18',.4);galons(F,S,claire(c));piece(F,S,.24,2*PI-.24,.652,.42,t,{e:.013,nv:18});for(let s of [-1,1])piece(F,S,s*.24,s*.285,.645,.425,claire(t),{e:.016});piece(F,S,.24,2*PI-.24,.432,.42,claire(t),{e:.016,nv:2});for(let i=0;i<3;i++)bt(F,S,.32,.57-.05*i,.0105,gold,METAL,.02);ceinture(F,S);if(q.tablier){piece(F,S,-.95,.95,.455,.29,q.tablier,{e:.014,point:1,nv:14,g:v=>li(.88,1,v)})}}},
+  outilleur:{forme:'droit',pose(F,S,c,q){let t=q.tablier||'#6c5a8e';galons(F,S,claire(c));piece(F,S,-.66,.66,.61,.46,t,{e:.01,m:CUIR,point:1});piece(F,S,-1.05,1.05,.455,.3,t,{e:.012,m:CUIR,point:1,nv:14});tourBande(F,S,.472,.438,'#5a3b2a',.017,CUIR);for(let s of [-1,1])piece(F,S,s*.22,s*.66,.41,.335,mel(t,'#000',.16),{e:.022,vol:.007,m:CUIR,point:1});for(let [th,h,co] of [[.36,.45,'#c9d3d8'],[.5,.44,'#e0a83e'],[-.42,.455,'#a0683a']]){let p=S(th,.4,.03);F.tube([[p[0],.385,p[2]],[p[0],h,p[2]+.004]],k=>k>.7?.011:.006,{c:co,m:co==='#a0683a'?CUIR:METAL,nv:6,nu:7,w:poidsBuste})}}},
   tunique:{echarpe:1,pose(F,S,c){galons(F,S,claire(c));ceinture(F,S);piece(F,S,-.075,.075,.645,.475,mel(c,'#000',.08),{e:.004,point:1});for(let i=0;i<3;i++)bt(F,S,0,.617-.05*i,.0105,'#f3e2bd')}},
   salopette:{echarpe:1,forme:'droit',m:JEAN,large:.012,teinte:(t,y,c)=>y<.462?'#3f6791':null,pose(F,S,c){let j='#4472a0';piece(F,S,-.72,.72,.6,.445,j,{e:.011,m:JEAN,point:1,g:v=>li(.78,1,v)});tourBande(F,S,.47,.436,mel(j,'#0a1830',.15),.012,JEAN);piece(F,S,-.3,.3,.56,.495,mel(j,'#ffffff',.07),{e:.018,m:JEAN,point:1});for(let s of [-1,1]){ruban(F,[V(...S(s*.5,.585,.018)),V(s*.115,.65,.075),V(s*.11,.668,0),V(s*.1,.65,-.09),V(...S(PI-s*.3,.56,.01)),V(...S(PI-s*.12,.46,.012))],.02,.0055,j,JEAN,{nv:40,haut:p=>V(p.x*.4,max(0,p.y-.58)*3,p.z)});bt(F,S,s*.5,.58,.0145,gold,METAL,.024);piece(F,S,s*.45,s*1.15,.42,.35,mel(j,'#ffffff',.05),{e:.009,m:JEAN,point:1})}}},
-  tablier:{echarpe:1,pose(F,S,c){galons(F,S,claire(c));let t='#f6ecd2';piece(F,S,-.62,.62,.6,.46,t,{e:.01,point:1});piece(F,S,-1.0,1.0,.455,.285,t,{e:.012,point:1,nv:14,g:v=>li(.86,1,v)});tourBande(F,S,.468,.44,mel(t,'#a07840',.22),.015);piece(F,S,-.42,.42,.405,.33,mel(t,'#a07840',.1),{e:.02,vol:.006,point:1});for(let s of [-1,1]){let p=S(PI,.45,.03);F.tube([[0,p[1],p[2]],[s*.05,.475,p[2]-.012],[s*.075,.45,p[2]-.012],[0,.447,p[2]-.004]],()=>[.004,.012],{c:t,nv:12,nu:7})}for(let i=0;i<3;i++){let p=S(-.12+.1*i,.4,.024);F.tube([p,[p[0]+.006*(i-1),.43+.008*(i%2),p[2]+.004]],()=>.004,{c:'#6f9b4d',nv:3,nu:5,w:poidsBuste})}}},
+  tablier:{echarpe:1,pose(F,S,c,q){galons(F,S,claire(c));let t=q.tablier||'#f6ecd2';piece(F,S,-.62,.62,.6,.46,t,{e:.01,point:1});piece(F,S,-1.0,1.0,.455,.285,t,{e:.012,point:1,nv:14,g:v=>li(.86,1,v)});tourBande(F,S,.468,.44,mel(t,'#a07840',.22),.015);piece(F,S,-.42,.42,.405,.33,mel(t,'#a07840',.1),{e:.02,vol:.006,point:1});for(let s of [-1,1]){let p=S(PI,.45,.03);F.tube([[0,p[1],p[2]],[s*.05,.475,p[2]-.012],[s*.075,.45,p[2]-.012],[0,.447,p[2]-.004]],()=>[.004,.012],{c:t,nv:12,nu:7})}for(let i=0;i<3;i++){let p=S(-.12+.1*i,.4,.024);F.tube([p,[p[0]+.006*(i-1),.43+.008*(i%2),p[2]+.004]],()=>.004,{c:'#6f9b4d',nv:3,nu:5,w:poidsBuste})}}},
   marin:{pose(F,S,c){let b='#2c5590';for(let y of [.3,.345,.39,.5,.545])tourBande(F,S,y+.009,y-.009,b,.0035);for(let cc of [0,1])F.grille(40,10,(u,v)=>{let q=u*2-1,t=PI+q*2.75,av=max(0,cos(t)),y=li(.678,cos(t)<-.2?.555:.6-.06*av*(1-v)*0-.05*av,v),p=S(t,min(.655,y),.011+.012*(1-v)-cc*.003),k=v<.12?.72+v*2:1;return [p[0]*k,y,p[2]*k,cc?null:v>.8&&v<.92?'#f7f3e6':null]},{c:b,m:TOILE});for(let s of [-1,1]){F.boule(s*.034,.6,.158,.036,.021,.013,red,TOILE,{rot:[0,0,s*.35]});ruban(F,[[0,.6,.158],[s*.014,.565,.166],[s*.026,.525,.162]],.014,.004,red,TOILE,{haut:V(0,0,1),nv:8})}F.boule(0,.6,.164,.014,.014,.012,mel(red,'#000',.12))}},
   pyjama:{forme:'droit',large:.012,pyjama:1,pose(F,S,c){let cl='#fff0a8';semer(5);for(let r=0;r<5;r++)for(let i=0;i<7;i++){let t=(i+.5*(r%2))/7*2*PI+.35,y=.59-r*.066;if(abs(Math.atan2(sin(t),cos(t)))<.2)continue;etoile(F,S(t,y,.004),[sin(t),0,cos(t)],.013+.004*(i%2),cl)}piece(F,S,-.07,.07,.65,.3,mel(c,'#fff',.18),{e:.005});for(let i=0;i<4;i++)bt(F,S,0,.61-.075*i,.011,'#ffffff');col(F,mel(c,'#ffffff',.35));tourBande(F,S,.305,.29,mel(c,'#fff',.35),.006)}},
   cape:{pose(F,S,c){galons(F,S,claire(c));ceinture(F,S);cape(F,c,{bord:mel(c,'#fff3d6',.5)});bt(F,S,0,.632,.024,gold,METAL,.03)}},
@@ -305,7 +315,7 @@ const heros150=(()=>{
  }
 
  // ---------- Chapeaux
- function marguerite(F,x,y,z,n,r){let N_=V(...n).normalize(),B=V(0,1,0).cross(N_).normalize(),U=V().crossVectors(N_,B);for(let k=0;k<2;k++)for(let i=0;i<12;i++){let a=(i+.5*k)/12*2*PI,d=V().addScaledVector(B,sin(a)).addScaledVector(U,cos(a)),R=r*(1-.1*k),o=V(x,y,z).addScaledVector(N_,.006+.007*k);F.tube([o.clone().addScaledVector(d,R*.15),o.clone().addScaledVector(d,R*.6).addScaledVector(N_,.012),o.clone().addScaledVector(d,R).addScaledVector(N_,.003-.008*(i%3)*.5)],t=>[.003,r*.17*sin(PI*(.14+.8*t))],{m:LISSE,haut:N_,nv:8,nu:6,teinte:t=>mel('#f3e6b8','#fffdf4',t*2)})}let o=V(x,y,z).addScaledVector(N_,.014);F.boule(o.x,o.y,o.z,r*.27,r*.27,r*.2,'#f2a922',FOURRURE,{nu:14,nv:9})}
+ function marguerite(F,x,y,z,n,r){let N_=V(...n).normalize(),B=V(0,1,0).cross(N_).normalize(),U=V().crossVectors(N_,B);for(let k=0;k<(leger?1:2);k++)for(let i=0;i<12;i++){let a=(i+.5*k)/12*2*PI,d=V().addScaledVector(B,sin(a)).addScaledVector(U,cos(a)),R=r*(1-.1*k),o=V(x,y,z).addScaledVector(N_,.006+.007*k);F.tube([o.clone().addScaledVector(d,R*.15),o.clone().addScaledVector(d,R*.6).addScaledVector(N_,.012),o.clone().addScaledVector(d,R).addScaledVector(N_,.003-.008*(i%3)*.5)],t=>[.003,r*.17*sin(PI*(.14+.8*t))],{m:LISSE,haut:N_,nv:8,nu:6,teinte:t=>mel('#f3e6b8','#fffdf4',t*2)})}let o=V(x,y,z).addScaledVector(N_,.014);F.boule(o.x,o.y,o.z,r*.27,r*.27,r*.2,'#f2a922',FOURRURE,{nu:14,nv:9})}
  function paille(F,c,rub,o={}){
   let nu=96,on=(t,k)=>.012*sin(t*2+.6)*k+.006*sin(t*5+1)*k,cal=[[.001,1.6],[.1,1.598],[.2,1.585],[.29,1.558],[.355,1.515],[.392,1.46],[.408,1.4],[.415,1.35],[.422,1.335],[.46,1.33],[.5,1.33],[.54,1.333],[.575,1.34],[.592,1.346],[.594,1.338],[.575,1.33],[.5,1.32],[.425,1.322]]
   F.grille(nu,cal.length-1,(u,v,i,j)=>{let t=u*2*PI,[r,y]=cal[j],b=j>8?1:0;return [r*sin(t),y+(b?on(t,(r-.42)/.17):0)-(j<4?.012*bosse(sin(t)*r,.05)*0:0),r*cos(t),j>12?mel(c,'#7a5220',.22):mel(c,'#d79a3c',.16*(.5+.5*sin(t*3+j))),1-.16*bosse(j-8,1)-(j>13?.18:0),u*220,j]},{c,m:PAILLE})
@@ -318,6 +328,7 @@ const heros150=(()=>{
   else if(m==='paille'){paille(F,hat,q.fleur,{simple:1});for(let i=0;i<11;i++){let t=i/11*2*PI+.2;marguerite(F,.425*sin(t),1.39,.425*cos(t),[sin(t),.3,cos(t)],i%2?.05:.062)}}
   else if(m==='bonnet'){F.tour([[.001,1.66],[.12,1.652],[.24,1.612],[.34,1.54],[.405,1.44],[.432,1.35],[.436,1.29]],c,TRICOT,{nu:80,f:(t,v)=>[1+.012*sin(t*26),0]});F.tour([[.43,1.315],[.455,1.312],[.466,1.29],[.466,1.235],[.455,1.205],[.43,1.205]],cream,TRICOT,{nu:80,f:t=>[1+.014*sin(t*40),0]});F.boule(0,1.7,0,.1,.095,.1,cream,FOURRURE,{nu:28,nv:18,f:(t,f)=>1+.07*sin(t*9)*sin(f*8)})}
   else if(m==='casquette'){F.tour([[.001,1.6],[.13,1.592],[.26,1.555],[.36,1.485],[.42,1.39],[.44,1.3],[.442,1.255],[.425,1.25]],c,TOILE,{nu:72,f:t=>[1-.012*Math.pow(abs(cos(t*3)),24),0]});for(let cc of [0,1])F.grille(26,8,(u,v)=>{let t=(u-.5)*2.1,r=.425+.23*v*Math.pow(cos(t*.72),.6);return [r*sin(t)*(1-.06*v),1.268-.05*v*v-.09*Math.pow(abs(t)/1.05,2)*v-cc*.012,r*cos(t),v>.85&&v<.93?mel(k,'#fff6e0',.35):null,cc?.7:1]},{c:mel(k,'#000',.1),m:TOILE});F.boule(0,1.603,0,.022,.012,.022,mel(k,'#000',.2));F.tour([[.443,1.29],[.449,1.285],[.449,1.26],[.443,1.255]],mel(k,'#000',.25),TOILE,{nu:60})}
+  else if(m==='soin'){for(let cc of [0,1])F.grille(26,7,(u,v)=>{let a=(u-.5)*2.3,h=.13*Math.pow(cos(a*.68),.55),e=.43-.035*v-cc*.012;return [e*sin(a),1.35+h*v+.03*cos(a),-.01+e*cos(a)+.012*sin(v*PI),v>.85?mel('#ffffff','#9db4c8',.18):null,cc?.8:1]},{c:'#ffffff',m:TOILE});for(let d of [[.042,0],[0,.042]])F.tube([[-d[0],1.445-d[1],.415],[d[0],1.445+d[1],.405]],()=>.0125,{c:'#e2413f',m:LISSE,nv:4,nu:8})}
   else if(m==='beret'){F.tour([[.001,1.6],[.16,1.595],[.33,1.575],[.46,1.52],[.505,1.45],[.49,1.38],[.45,1.33],[.436,1.27],[.42,1.27]],c,FOURRURE,{nu:60,f:(t,v)=>[1+.02*sin(t*3+1)*v,-.05*sin(t+.3)*(1-v)]});F.tube([[.0,1.58,0],[.01,1.64,0],[.03,1.67,.01]],t=>.014*(1-.3*t),{c,m:FOURRURE,nv:5,nu:7});F.tour([[.444,1.31],[.452,1.3],[.452,1.258],[.44,1.255]],dark,CUIR,{nu:48})}
   else if(m==='toque'){F.tour([[.001,1.83],[.15,1.83],[.32,1.8],[.44,1.73],[.455,1.64],[.4,1.56],[.385,1.5]],'#fffdf4',TOILE,{nu:96,f:(t,v)=>[1+.06*sin(t*13)*sin(v*PI),.02*sin(t*4)*(1-v)]});F.tour([[.39,1.52],[.408,1.515],[.442,1.27],[.436,1.245]],'#ffffff',TOILE,{nu:72,f:t=>[1+.008*sin(t*34),0]});F.tour([[.44,1.315],[.446,1.31],[.45,1.268],[.442,1.262]],c,TOILE,{nu:60})}
   else if(m==='couronne'){semer(21);F.tube(Array.from({length:25},(_,i)=>{let a=i/24*2*PI;return [.425*sin(a),1.38+.008*sin(a*7),-.02+.415*cos(a)]}),()=>.016,{c:'#7a5a34',m:CUIR,nv:60,nu:7,bouts:false});for(let i=0;i<34;i++){let t=i/34*2*PI,x=.43*sin(t),z=-.02+.42*cos(t),h=(i%2?1:-1)*.035;F.tube([[x,1.38,z],[x*1.04+.02*cos(t),1.38+h,z*1.04],[x*1.09+.045*cos(t),1.38+h*1.5,z*1.07-.045*sin(t)]],u=>[.003,.017*sin(PI*(.1+.86*u))],{c:i%3?'#5fa050':'#3f8040',m:LISSE,nv:6,nu:6,haut:V(sin(t),.3,cos(t))})}for(let n=0;n<11;n++){let t=n*.571;let cc=['#fff6d8','#f08aa5','#ffcb4d','#b28ce8'][n%4],x=.44*sin(t),z=-.02+.43*cos(t);for(let r=0;r<3;r++)for(let i=0;i<6;i++){let a=i*1.047+r*.5,R=.042*(1-r*.27),B=V(cos(t),0,-sin(t)),N_=V(sin(t),.35,cos(t)).normalize(),U=V().crossVectors(N_,B).negate(),o=V(x,1.39,z).addScaledVector(N_,.006+.009*r).addScaledVector(B,R*.6*sin(a)).addScaledVector(U,R*.6*cos(a));F.boule(o.x,o.y,o.z,R*.55,R*.55,R*.4,mel(cc,'#fff',.12*r),LISSE,{nu:8,nv:6})}F.boule(x*1.06,1.4,z*1.06,.012,.012,.012,gold,FOURRURE,{nu:8,nv:6})}}
@@ -334,28 +345,30 @@ const heros150=(()=>{
   diademe(F){anneau(F,1.39,.014,.435,'#fff2c0',METAL);['#7cc35a','#8ad4ef','#ffc93c','#4b8fe0','#d08cf0'].forEach((c,n)=>{let t=(n-2)*.3,h=n===2?.17:.115,x=.437*sin(t),z=.437*cos(t);F.tube([[x,1.4,z],[x*1.02,1.4+h*.4,z*1.02],[x*1.02,1.4+h,z*1.02]],k=>[.02*sin(PI*(.2+.78*k)),.034*sin(PI*(.2+.78*k))],{c,m:LISSE,nv:8,nu:6,haut:V(sin(t),0,cos(t))});for(let s of [-1,1])F.tube([[x,1.4,z],[.445*sin(t+s*.09),1.4+h*.35,.445*cos(t+s*.09)],[.445*sin(t+s*.05),1.4+h*.62,.445*cos(t+s*.05)]],()=>.0055,{c:gold,m:METAL,nv:8,nu:6})})}
  }
  // ---------- Assemblage, avec les formes gardées en mémoire pour chaque allure
- const cache=new Map()
+ const cache=new Map(),gens=new Map()
  function formes(cle,v,c,hat,q){
-  let r=cache.get(cle);if(r){cache.delete(cle);cache.set(cle,r);return r}
-  let P_=PATRONS[v.tenue]||PATRONS.tunique,S=buste(P_.forme||'robe'),F=atelier(),pant=q.pantalon||'#54445b',bottes=q.bottes||'#5f3f33',jean=v.tenue==='salopette'
+  let r=gens.get(cle);if(r)return r;r=cache.get(cle);if(r){cache.delete(cle);cache.set(cle,r);return r}
+  let P_=PATRONS[v.tenue]||PATRONS.tunique,S=buste(q.forme||P_.forme||'robe'),F=atelier(),pant=q.pantalon||'#54445b',bottes=q.bottes||'#5f3f33',jean=v.tenue==='salopette'
   r={sacQ:!!q.sac,echarpe:!!P_.echarpe}
-  etoffe(F,S,c,TOILE,{teinte:P_.teinte&&((t,y)=>P_.teinte(t,y,c))});P_.pose(F,S,c)
-  if(P_.echarpe){col(F,'#fff3d6');echarpe(F,'#d9603a')}else if(v.tenue==='marin'){}
+  etoffe(F,S,c,TOILE,{teinte:P_.teinte&&((t,y)=>P_.teinte(t,y,c))});P_.pose(F,S,c,q)
+  let laine=q.echarpe??(P_.echarpe?'#d9603a':0);r.echarpe=!!laine
+  if(q.cape){cape(F,q.cape[0],{bord:q.cape[1]});bt(F,S,0,.632,.024,gold,METAL,.03)}
+  if(P_.echarpe||leger&&v.tenue!=='marin')col(F,'#fff3d6');if(laine)echarpe(F,laine)
   for(let j of [0,1]){manche(F,j,q.manches||c,TOILE,{poignet:P_.pelisse||(P_.pyjama?mel(c,'#fff',.4):'#fff3d6'),pelisse:P_.pelisse});mainDetail(F,j,q.gants||q.peau,!!q.gants);jambe(F,j,pant,jean?JEAN:TOILE,bottes,{large:P_.large,pyjama:P_.pyjama})}
   r.corps=F.fin(1);r.cape=F.cape?.fin()||null
   F=atelier();peindreTete(F,q)
   if(v.visage==='taches'){semer(3);for(let s of [-1,1])for(let i=0;i<11;i++){let x=s*(.05+.17*al()),y=.945-.05*al()+.02*abs(x),p=devant(x,y);F.boule(p[0],p[1],p[2],.0042+.003*al(),.0042+.002*al(),.0016,mel(q.peau,'#9c4a24',.62),PEAU,{nu:7,nv:4,rot:[0,x*2.6,0]})}}
   if(v.visage==='lunettes'){let c2='#5a3524';for(let s of [-1,1]){F.tube(Array.from({length:21},(_,i)=>{let a=i/20*2*PI;return [s*OX+.088*sin(a),OY-.004+.09*cos(a),.352-.05*max(0,s*sin(a))]}),()=>.0072,{c:c2,m:LISSE,nv:36,nu:7,bouts:false});F.tube([[s*(OX+.086),OY+.01,.302],[s*.345,OY+.012,.16],[s*.362,OY+.005,.0]],()=>[.0045,.0075],{c:c2,m:LISSE,nv:8,nu:6})}F.tube([[-.056,OY+.008,.35],[0,OY+.022,.362],[.056,OY+.008,.35]],()=>.0065,{c:c2,m:LISSE,nv:8,nu:6})}
   r.tete=F.fin();F=atelier();let D=atelier();coiffure(F,D,q,v.coupe);r.cheveux=F.fin();r.dessus=D.fin()
-  F=atelier();chapeau(F,q,c,hat);RARES[v.chapeau]?.(F);r.chapeau=F.fin();r.nu=['nu','couronne','lunettes'].includes(q.coiffe)
-  r.sac=q.sac?sacADos(S):null;r.pan=P_.echarpe?panEcharpe('#d9603a'):null;r.visage=visageMobile(q)
-  cache.set(cle,r);if(cache.size>14){let [k,o]=cache.entries().next().value;cache.delete(k);for(let g of [o.corps,o.tete,o.cheveux,o.dessus,o.chapeau,o.sac,o.pan,o.cape,...Object.values(o.visage)])g?.dispose()}
+  F=atelier();chapeau(F,q,c,hat);RARES[v.chapeau]?.(F);r.chapeau=F.fin();r.nu=['nu','couronne','lunettes','soin'].includes(q.coiffe)
+  r.sac=q.sac?sacADos(S):null;r.pan=laine&&!q.cape?panEcharpe(laine):null;r.visage=visageMobile(q)
+  cache.set(cle,r);if(leger){gens.set(cle,r);cache.delete(cle)}else if(cache.size>14){let [k,o]=cache.entries().next().value;cache.delete(k);for(let g of [o.corps,o.tete,o.cheveux,o.dessus,o.chapeau,o.sac,o.pan,o.cape,...Object.values(o.visage)])g?.dispose()}
   return r
  }
  const b150=(m,g)=>m.cape150=g
  const piecesDe=r=>r.userData.pieces150??=[]
  function habiller(root,v,[c,hat,q]){
-  let m=root.userData,a=m.a,sq=squelette(root),f=formes(JSON.stringify(v),v,c,hat,q),P=piecesDe(root)
+  let m=root.userData,a=m.a,sq=squelette(root),f=formes(JSON.stringify(leger?[v,c,hat,q]:v),v,c,hat,q),P=piecesDe(root)
   // Les anciennes formes simples s'en vont ; ce que d'autres scripts ont ajouté (outils, parures) reste.
   for(let e of P)e.removeFromParent();P.length=0
   for(let e of [...a.children])if(e.isInstancedMesh||e===m.ribbon35)a.remove(e)
@@ -378,5 +391,12 @@ const heros150=(()=>{
   m.decoiffer=oui=>{if(chap)chap.visible=!oui;if(sac)sac.visible=!oui;if(m.ribbon35)m.ribbon35.visible=!oui;if(dessus)dessus.visible=oui||f.nu;for(let e of P)if(e.geometry===formes.pont)e.visible=!oui;for(let g of a.children)if(g.isGroup&&!P.includes(g))g.visible=!oui}
   accorder(root);return root
  }
- return {habiller,pas,main,relacher,poing,mat:matFixe}
+ // Un villageois : même corps que le héros, avec sa coiffure, son chapeau et les habits de son métier.
+ function habitant(root,c,hat,q){
+  let v={coupe:q.coupe||(q.nattes?'nattes':q.chignon?'chignon':q.longs?'long':'court'),visage:q.binocles?'lunettes':q.visage||'rien',tenue:q.tenue||(q.tablier?'tablier':'habitant'),chapeau:''}
+  leger=true;try{return habiller(root,v,[c,hat,{coiffe:'classique',cheveux:dark,meche:'#714328',peau:'#ffca99',...q,sac:0}])}finally{leger=false}
+ }
+ // Ceux qui sont nés avant ce fichier s'habillent un par un, du plus proche au plus lointain.
+ ;(function peupler(){if(!gens150.length)return;let d=g=>Math.hypot(g[0].position.x-pos.x,g[0].position.z-pos.z);gens150.sort((a,b)=>d(b)-d(a));let g=gens150.pop();try{habitant(...g)}catch(e){console.warn(e)}setTimeout(peupler,30)})()
+ return {habitant,habiller,pas,main,relacher,poing,mat:matFixe}
 })()
